@@ -63,7 +63,7 @@ export ANDROID_HOME=/path/to/android-sdk
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **24개 통과(실패 0)**.
+`./gradlew testDebugUnitTest` 결과 **17개 통과(실패 0)**.
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
