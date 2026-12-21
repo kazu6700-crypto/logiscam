@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 바깥 네 모서리: 기준물 검출 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M30,42 L30,30 L42,30 M66,30 L78,30 L78,42 M78,66 L78,78 L66,78 M42,78 L30,78 L30,66"
+        android:strokeColor="#5b7fae"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+    <!-- 안쪽 측정 사각형 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M39,42 L69,42 L69,66 L39,66 Z"
+        android:strokeColor="#26324a"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.1" />
+    <!-- 눈금 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M44,42 L44,47 M49,42 L49,45 M54,42 L54,47 M59,42 L59,45 M64,42 L64,47"
+        android:strokeColor="#5b7fae"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <!-- 측정선 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M39,54 L69,54"
+        android:strokeColor="#5b7fae"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:fillColor="#5b7fae"
+        android:pathData="M39,54 m-2.2,0 a2.2,2.2 0,1 0,4.4 0 a2.2,2.2 0,1 0,-4.4 0" />
+    <path
+        android:fillColor="#5b7fae"
+        android:pathData="M69,54 m-2.2,0 a2.2,2.2 0,1 0,4.4 0 a2.2,2.2 0,1 0,-4.4 0" />
+</vector>

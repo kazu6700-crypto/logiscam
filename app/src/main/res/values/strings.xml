@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">로지스캠</string>
+    <string name="app_name_en">LOGISCAM</string>
+    <string name="tagline">사진 한 장으로 치수가 나옵니다.</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 출근온 배경 팔레트 -->
+    <color name="bg">#f1f4f9</color>
+    <color name="bg_soft">#f7f9fc</color>
+    <color name="card">#ffffff</color>
+    <color name="text">#26324a</color>
+    <color name="muted">#6b7a90</color>
+    <color name="line">#dfe6ef</color>
+    <color name="chip_bg">#eef2f8</color>
+    <color name="accent">#5b7fae</color>
+    <color name="navy">#1f3556</color>
+    <color name="navy_deep">#162233</color>
+    <color name="white">#ffffff</color>
+    <color name="photo_bg">#10161f</color>
+</resources>

@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f1f4f9" />
+  <title>로지스캠 시험본 — LOGISCAM</title>
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 로지스캠의 v0.1.0 시험본입니다." />
+  <style>
+    :root {
+      --bg: #f1f4f9;
+      --bg-soft: #f7f9fc;
+      --card: #ffffff;
+      --text: #26324a;
+      --muted: #6b7a90;
+      --line: #dfe6ef;
+      --chip-bg: #eef2f8;
+      --accent: #5b7fae;
+      --navy: #1f3556;
+      --deep: #162233;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      letter-spacing: 0.06em;
+    }
+    .wrap {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand .en {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .brand .ko {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    main { padding: 58px 0 40px; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+      gap: 56px;
+      align-items: center;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(36px, 5vw, 58px);
+      line-height: 1.16;
+      letter-spacing: -0.045em;
+      font-weight: 750;
+      word-break: keep-all;
+    }
+    .lead {
+      margin: 26px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.85;
+    }
+    .lead li::before {
+      content: "—";
+      margin-right: 9px;
+      color: var(--accent);
+    }
+    .download {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 50px;
+      padding: 0 22px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(91, 127, 174, 0.18);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { background: #4e709d; transform: translateY(-1px); }
+    .btn small { font-weight: 500; opacity: 0.82; font-size: 11px; }
+    .btn-ghost {
+      min-height: 50px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg-soft);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .meta {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    /* 계측 도면 느낌의 시각 요소 */
+    .instrument {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 22px 60px rgba(38, 50, 74, 0.08);
+    }
+    .instrument-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 9px;
+      padding: 2px 2px 12px;
+    }
+    .viewport {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 16px;
+      background:
+        linear-gradient(to right, rgba(255,255,255,.055) 1px, transparent 1px) 0 0 / 33.333% 100%,
+        linear-gradient(to bottom, rgba(255,255,255,.055) 1px, transparent 1px) 0 0 / 100% 33.333%,
+        var(--deep);
+    }
+    .corner {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-color: rgba(255,255,255,.72);
+      border-style: solid;
+      border-width: 0;
+    }
+    .corner.tl { top: 18px; left: 18px; border-top-width: 2px; border-left-width: 2px; }
+    .corner.tr { top: 18px; right: 18px; border-top-width: 2px; border-right-width: 2px; }
+    .corner.bl { bottom: 18px; left: 18px; border-bottom-width: 2px; border-left-width: 2px; }
+    .corner.br { bottom: 18px; right: 18px; border-bottom-width: 2px; border-right-width: 2px; }
+    .cross {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      opacity: .45;
+    }
+    .cross::before, .cross::after {
+      content: "";
+      position: absolute;
+      background: #fff;
+    }
+    .cross::before { left: 50%; top: 0; width: 1px; height: 100%; }
+    .cross::after { top: 50%; left: 0; height: 1px; width: 100%; }
+    .parcel {
+      position: absolute;
+      left: 23%;
+      top: 28%;
+      width: 46%;
+      height: 43%;
+      border: 2px solid #9fc2ec;
+      background: rgba(91, 127, 174, 0.17);
+      border-radius: 2px;
+    }
+    .parcel::before {
+      content: "";
+      position: absolute;
+      left: 12%;
+      top: 14%;
+      width: 42%;
+      height: 36%;
+      border: 1px solid rgba(255,255,255,.85);
+      background:
+        repeating-linear-gradient(to bottom, rgba(255,255,255,.75) 0 1px, transparent 1px 5px);
+      opacity: .9;
+    }
+    .measure {
+      position: absolute;
+      left: 23%;
+      top: 77%;
+      width: 46%;
+      height: 1px;
+      background: #fff;
+    }
+    .measure::before, .measure::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--accent);
+    }
+    .measure::before { left: -4px; }
+    .measure::after { right: -4px; }
+    .measure-tag {
+      position: absolute;
+      left: 50%;
+      top: calc(77% + 12px);
+      transform: translateX(-50%);
+      padding: 4px 9px;
+      border: 1px solid var(--accent);
+      border-radius: 7px;
+      background: rgba(16, 28, 45, .9);
+      color: #fff;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+    .ruler {
+      position: absolute;
+      left: 36px;
+      bottom: 18px;
+      display: flex;
+      align-items: flex-end;
+      gap: 5px;
+      height: 11px;
+      opacity: .55;
+    }
+    .ruler i { display: block; width: 1px; background: #fff; height: 4px; }
+    .ruler i:nth-child(4n+1) { height: 10px; }
+    .instrument-foot {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .instrument-foot div {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .instrument-foot span { display: block; color: var(--muted); font-size: 9px; }
+    .instrument-foot strong {
+      display: block;
+      margin-top: 3px;
+      color: var(--navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+    .section {
+      margin-top: 76px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .section-head .num {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 23px;
+      letter-spacing: -0.025em;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      counter-reset: step;
+    }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .step .idx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--chip-bg);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .step h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+      color: var(--navy);
+    }
+    .step p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .mode {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .mode .tag {
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .mode h3 {
+      margin: 8px 0 10px;
+      color: var(--navy);
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+    .mode p { margin: 0; color: var(--muted); font-size: 13.5px; }
+    .notice {
+      margin-top: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--bg-soft);
+    }
+    .notice .mark {
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .notice strong {
+      display: block;
+      color: var(--navy);
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+    .notice p { margin: 0; color: var(--muted); font-size: 13px; }
+    footer {
+      margin-top: 76px;
+      padding: 24px 0 36px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; gap: 38px; }
+      .instrument { max-width: 520px; }
+      .steps { grid-template-columns: 1fr; }
+      .modes { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px, 1080px); }
+      header { padding: 20px 0; }
+      .brand .ko { font-size: 16px; }
+      main { padding-top: 40px; }
+      .badge { font-size: 10px; padding: 5px 9px; }
+      .section { margin-top: 54px; }
+      .download .btn { width: 100%; }
+      .download .btn-ghost { width: 100%; justify-content: center; }
+      .instrument { padding: 14px; border-radius: 20px; }
+      .instrument-foot strong { font-size: 11px; }
+      .instrument-foot div { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="en mono">LOGISCAM</span>
+        <span class="ko">로지스캠</span>
+      </div>
+      <span class="badge mono">PROTOTYPE v0.1.0</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow mono">BRINWORKS · FIELD CAMERA</div>
+          <h1>사진 한 장으로<br />치수가 나옵니다.</h1>
+          <ul class="lead">
+            <li>물류센터에서 쓰는 카메라 앱입니다.</li>
+            <li>날짜 모드와 사이즈 모드, 두 가지만 담았습니다.</li>
+            <li>측정은 모두 기기 안에서 계산합니다.</li>
+          </ul>
+          <div class="download">
+            <a class="btn" href="./logiscam-v0.1.0.apk" download>
+              APK 다운로드 <small>v0.1.0 · 40 MB</small>
+            </a>
+            <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
+          </div>
+          <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO INTERNET</div>
+        </div>
+
+        <div class="instrument" aria-hidden="true">
+          <div class="instrument-head mono">
+            <span>● LIVE · AUTO</span>
+            <span>MODE SIZE · 0.5–1.0 m</span>
+          </div>
+          <div class="viewport">
+            <span class="corner tl"></span>
+            <span class="corner tr"></span>
+            <span class="corner bl"></span>
+            <span class="corner br"></span>
+            <span class="cross"></span>
+            <div class="parcel"></div>
+            <div class="measure"></div>
+            <div class="measure-tag mono">42.1 cm</div>
+            <div class="ruler">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="instrument-foot">
+            <div><span class="mono">WIDTH</span><strong>42.1 cm</strong></div>
+            <div><span class="mono">DEPTH</span><strong>31.4 cm</strong></div>
+            <div><span class="mono">HEIGHT</span><strong>28.0 cm</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="num mono">01</span>
+          <h2>재는 방법</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="idx mono">1</div>
+            <h3>기준물과 물건을 함께 담기</h3>
+            <p>운송장, A4 용지, 신용카드 중 하나를 잴 물건과 같은 화면에 놓고 촬영합니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">2</div>
+            <h3>기준물 네 모서리 지정</h3>
+            <p>자동으로 찾은 네 모서리를 확인하거나, 찾지 못한 경우 직접 네 점을 찍습니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">3</div>
+            <h3>두 점씩 찍어 치수 보기</h3>
+            <p>가로, 세로, 높이 순서로 두 점을 찍습니다. 점을 끌면 값이 바로 바뀝니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="num mono">02</span>
+          <h2>이번 시험본의 두 모드</h2>
+        </div>
+        <div class="modes">
+          <article class="mode">
+            <div class="tag mono">MODE DATE</div>
+            <h3>날짜 모드</h3>
+            <p>찍은 사진 오른쪽 아래에 현재 날짜와 시간을 박아 Pictures/LogiScam 폴더에 저장합니다.</p>
+          </article>
+          <article class="mode">
+            <div class="tag mono">MODE SIZE</div>
+            <h3>사이즈 모드</h3>
+            <p>기준물로 축척을 잡고 두 점 사이 거리를 mm·cm로 보여 줍니다. 측정값은 저장하지 않습니다.</p>
+          </article>
+        </div>
+        <div class="notice">
+          <span class="mark">!</span>
+          <div>
+            <strong>아직 시험본이라 오차 ±1~2cm가 날 수 있습니다.</strong>
+            <p>기준물 1개로 추정한 값이며, 기준물과 다른 평면에 있는 변은 오차가 더 커집니다. 정확도를 보장하지 않습니다.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 BRINWORKS · 로지스캠 시험본</span>
+      <span><a href="./logiscam-v0.1.0.apk.sha256">SHA-256</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+    </footer>
+  </div>
+</body>
+</html>
