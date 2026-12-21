@@ -366,11 +366,10 @@ class MeasureView @JvmOverloads constructor(
             val by = b.y.toFloat()
             canvas.drawLine(ax, ay, bx, by, shadowPaint)
             canvas.drawLine(ax, ay, bx, by, measureLinePaint)
-            for (px in floatArrayOf(ax, bx)) {
-                val py = if (px == ax) ay else by
-                canvas.drawCircle(px, py, 5.5f * density, pointFillPaint)
-                canvas.drawCircle(px, py, 5.5f * density, pointRingPaint)
-            }
+            canvas.drawCircle(ax, ay, 5.5f * density, pointFillPaint)
+            canvas.drawCircle(ax, ay, 5.5f * density, pointRingPaint)
+            canvas.drawCircle(bx, by, 5.5f * density, pointFillPaint)
+            canvas.drawCircle(bx, by, 5.5f * density, pointRingPaint)
             val pairIndex = i / 2
             val label = measureLabels.getOrNull(pairIndex)
             if (!label.isNullOrBlank()) {
