@@ -57,6 +57,7 @@ class MeasureActivity : AppCompatActivity() {
     private var spec: ReferenceType = ReferenceType.SHIPPING_LABEL
     private var phase: Phase = Phase.DETECTING
     private var longHorizontal: Boolean = true
+    private var orientationUserSet = false
     private var calibration: com.brinworks.logiscam.core.PlaneCalibration? = null
     private var manualRef = ArrayList<Vec2>()
     private var manualError = false
@@ -108,6 +109,7 @@ class MeasureActivity : AppCompatActivity() {
 
         btnOrientation.setOnClickListener {
             longHorizontal = !longHorizontal
+            orientationUserSet = true
             refresh()
         }
         btnMeasureStart.setOnClickListener {
@@ -158,6 +160,7 @@ class MeasureActivity : AppCompatActivity() {
         val bmp = bitmap ?: return
         phase = Phase.DETECTING
         manualError = false
+        orientationUserSet = false
         manualRef.clear()
         measureView.setReferencePoints(emptyList())
         measureView.clearMeasurePoints()
@@ -211,7 +214,7 @@ class MeasureActivity : AppCompatActivity() {
                 if (manualRef.size == 4) {
                     val ordered = orderQuad(manualRef)
                     if (ordered != null) {
-                        val inferred = inferLongHorizontal(ordered)
+                        val inferred = if (orientationUserSet) longHorizontal else inferLongHorizontal(ordered)
                         val test = calibratePlane(spec, ordered, inferred)
                         if (test != null) {
                             longHorizontal = inferred

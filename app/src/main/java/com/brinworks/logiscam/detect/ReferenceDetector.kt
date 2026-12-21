@@ -88,21 +88,28 @@ object ReferenceDetector {
             val expectedAspect = type.aspect
             val invScale = bitmap.width.toDouble() / sw
 
+            val minContourArea = sw.toDouble() * sh.toDouble() * 0.006
             for (contour in contours) {
                 val contourPoints = contour.toArray()
                 if (contourPoints.size < 4) continue
+                if (Imgproc.contourArea(contour) < minContourArea) continue
                 val curve = MatOfPoint2f(*contourPoints)
-                val perimeter = Imgproc.arcLength(curve, true)
-                if (perimeter < 40.0) continue
                 val approx = MatOfPoint2f()
-                Imgproc.approxPolyDP(curve, approx, 0.02 * perimeter, true)
-                if (approx.total() != 4L) continue
-                val raw = approx.toArray().map { Vec2(it.x, it.y) }
-                val ordered = orderQuad(raw) ?: continue
-                val score = scoreCandidate(ordered, sw.toDouble(), sh.toDouble(), expectedAspect) ?: continue
-                if (score > bestScore) {
-                    bestScore = score
-                    best = ordered.map { Vec2(it.x * invScale, it.y * invScale) }
+                try {
+                    val perimeter = Imgproc.arcLength(curve, true)
+                    if (perimeter < 40.0) continue
+                    Imgproc.approxPolyDP(curve, approx, 0.02 * perimeter, true)
+                    if (approx.total() != 4L) continue
+                    val raw = approx.toArray().map { Vec2(it.x, it.y) }
+                    val ordered = orderQuad(raw) ?: continue
+                    val score = scoreCandidate(ordered, sw.toDouble(), sh.toDouble(), expectedAspect) ?: continue
+                    if (score > bestScore) {
+                        bestScore = score
+                        best = ordered.map { Vec2(it.x * invScale, it.y * invScale) }
+                    }
+                } finally {
+                    try { curve.release() } catch (_: Throwable) { }
+                    try { approx.release() } catch (_: Throwable) { }
                 }
             }
             return if (bestScore >= 0.035) best else null

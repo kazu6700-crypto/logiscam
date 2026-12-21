@@ -6,7 +6,7 @@
 
 - 설치 페이지: https://kazu6700-crypto.github.io/logiscam/
 - APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.1.0.apk
-- SHA-256: `07e4bb90d9b45a8c7538c254974336bc7f38b0c479f2977d8d3b27d923964662`
+- SHA-256: `a83864c9eb80f9b59a79bf1e1f8a21ec220294c1a698d7c63036b4713cca3ea8`
 
 > 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 값은 오차 ±1~2cm 정도가 날 수 있습니다.
 
