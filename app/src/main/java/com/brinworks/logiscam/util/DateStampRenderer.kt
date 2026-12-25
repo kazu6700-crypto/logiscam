@@ -11,7 +11,7 @@ import kotlin.math.max
 /** 날짜 모드 사진의 오른쪽 아래 모서리에 날짜·시간을 고정 서식으로 박습니다. */
 object DateStampRenderer {
 
-    fun render(source: Bitmap, stamp: String): Bitmap {
+    fun render(source: Bitmap, stamp: String, provenance: String): Bitmap {
         val output = source.copy(Bitmap.Config.ARGB_8888, true)
         val canvas = Canvas(output)
         val width = output.width.toFloat()
@@ -23,14 +23,16 @@ object DateStampRenderer {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
         val maxTextWidth = width * 0.55f
-        val measured = textPaint.measureText(stamp)
+        val lines = listOf(stamp, provenance)
+        val measured = lines.maxOf { textPaint.measureText(it) }
         if (measured > maxTextWidth) {
             textPaint.textSize = textPaint.textSize * (maxTextWidth / measured)
         }
 
-        val textWidth = textPaint.measureText(stamp)
+        val textWidth = lines.maxOf { textPaint.measureText(it) }
         val fontMetrics = textPaint.fontMetrics
-        val textHeight = fontMetrics.descent - fontMetrics.ascent
+        val lineHeight = fontMetrics.descent - fontMetrics.ascent
+        val textHeight = lineHeight * lines.size
         val padX = textPaint.textSize * 0.55f
         val padY = textPaint.textSize * 0.32f
         val margin = width * 0.032f
@@ -48,7 +50,9 @@ object DateStampRenderer {
         canvas.drawRoundRect(box, radius, radius, backgroundPaint)
 
         val baseline = box.top + padY - fontMetrics.ascent
-        canvas.drawText(stamp, box.left + padX, baseline, textPaint)
+        lines.forEachIndexed { index, line ->
+            canvas.drawText(line, box.left + padX, baseline + index * lineHeight, textPaint)
+        }
         return output
     }
 }

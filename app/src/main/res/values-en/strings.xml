@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LogiScam</string>
+    <string name="app_name_en">LOGISCAM</string>
+    <string name="tagline">Dimensions from a single photo.</string>
+
+    <!-- Capture time (Tingrin) -->
+    <string name="time_network_source">Network time (OS)</string>
+    <string name="time_offline_source">Offline · device time (unverified)</string>
+    <string name="time_unverified_source">Device time (network unavailable)</string>
+    <string name="time_clock_changed">Device clock changed</string>
+    <string name="time_clock_differs">Differs from device clock</string>
+    <string name="time_date_help">Saves the original photo and a dated copy to Pictures/LogiScam.</string>
+    <string name="time_preview_note">Saved the original and dated copy to Pictures/LogiScam.\n%1$s</string>
+    <string name="time_save_failed">Could not save the original and copy. Check free storage and try again.</string>
+
+    <!-- Level guide -->
+    <string name="guide_level_ok">Level looks good.</string>
+    <string name="guide_tilt_left">Tilted to the left. Raise the right side slightly.</string>
+    <string name="guide_tilt_right">Tilted to the right. Raise the left side slightly.</string>
+    <string name="guide_pitch_off">The camera is not square to the surface. Adjust the angle slightly.</string>
+
+    <!-- Shot quality warnings -->
+    <string name="guide_shot_ok">Ready to shoot.</string>
+    <string name="guide_low_light">Too dark, accuracy may drop. Add light or avoid shadows.</string>
+    <string name="guide_overexposed">Too bright. Avoid glare and reflections.</string>
+    <string name="guide_blurry">The image is blurry. Hold steady and refocus.</string>
+    <string name="guide_shaky">The camera is shaking. Hold still for a moment, then shoot.</string>
+
+    <!-- Language switch button -->
+    <string name="language_toggle">한국어</string>
+
+    <!-- Field watermark -->
+    <string name="wm_template_inbound">Inbound check</string>
+    <string name="wm_template_work">Work done</string>
+    <string name="wm_template_defect">Defect log</string>
+    <string name="wm_option_site">Site name</string>
+    <string name="wm_option_memo">Memo</string>
+    <string name="wm_option_logo">Company logo</string>
+    <string name="wm_option_coordinates">Location (lat, lng)</string>
+    <string name="wm_location_denied">Location isn\'t stamped because location permission is off.</string>
+
+    <!-- Export and share -->
+    <string name="export_pdf">PDF report</string>
+    <string name="export_zip">ZIP bundle</string>
+    <string name="export_share_kakao">Send to KakaoTalk</string>
+    <string name="export_saved">Saved to Downloads/LogiScam.</string>
+    <string name="export_failed">Couldn\'t save. Check free storage.</string>
+    <string name="export_no_app">No app found to share with.</string>
+</resources>

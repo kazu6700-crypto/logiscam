@@ -8,89 +8,94 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.io.IOException
+import java.io.OutputStream
+import java.util.UUID
 
-/** 사진 저장만 담당합니다. 측정값·계정·서버는 없습니다. */
 object PhotoStore {
-
     private const val ALBUM = "LogiScam"
 
-    suspend fun saveJpeg(context: Context, bitmap: Bitmap): Uri? = withContext(Dispatchers.IO) {
-        val name = "LOGISCAM_${SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())}.jpg"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            saveWithMediaStore(context, bitmap, name)
-        } else {
-            saveLegacy(context, bitmap, name)
+    /** Independent originals and derivatives; never compress into or overwrite the original. */
+    suspend fun saveDatePair(context: Context, original: ByteArray, stamped: Bitmap): Boolean =
+        withContext(Dispatchers.IO) {
+            val stem = "LOGISCAM_${UUID.randomUUID()}"
+            val originalWriter: (OutputStream) -> Boolean = { out -> out.write(original); true }
+            val stampedWriter: (OutputStream) -> Boolean = { stamped.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                saveMediaPair(context, stem, originalWriter, stampedWriter)
+            } else {
+                saveLegacyPair(context, stem, originalWriter, stampedWriter)
+            }
         }
-    }
 
-    private fun saveWithMediaStore(context: Context, bitmap: Bitmap, name: String): Uri? {
+    private fun saveMediaPair(context: Context, stem: String, original: (OutputStream) -> Boolean,
+                              stamped: (OutputStream) -> Boolean): Boolean {
         val resolver = context.contentResolver
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$ALBUM")
-            put(MediaStore.Images.Media.IS_PENDING, 1)
-        }
-        val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
-        return try {
-            val written = resolver.openOutputStream(uri)?.use { out ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)
-            } ?: false
-            if (!written) {
-                resolver.delete(uri, null, null)
-                return null
-            }
-            val finish = ContentValues().apply {
-                put(MediaStore.Images.Media.IS_PENDING, 0)
-            }
-            resolver.update(uri, finish, null, null)
-            uri
-        } catch (_: Throwable) {
-            try { resolver.delete(uri, null, null) } catch (_: Throwable) { }
-            null
-        }
-    }
-
-    private fun saveLegacy(context: Context, bitmap: Bitmap, name: String): Uri? {
-        val granted = ContextCompat.checkSelfPermission(
-            context, android.Manifest.permission.WRITE_EXTERNAL_STORAGE
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (!granted) return null
-        return try {
-            @Suppress("DEPRECATION")
-            val pictures = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-            val dir = File(pictures, ALBUM)
-            if (!dir.exists() && !dir.mkdirs()) return null
-            val file = File(dir, name)
-            FileOutputStream(file).use { out ->
-                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)) return null
-            }
-            MediaScannerConnection.scanFile(
-                context, arrayOf(file.absolutePath), arrayOf("image/jpeg"), null
-            )
-            Uri.fromFile(file)
-        } catch (_: Throwable) {
-            null
-        }
-    }
-
-    /** 사이즈 모드에서 측정 화면으로 넘기는 임시 사진입니다. 앱 캐시 폴더에만 둡니다. */
-    suspend fun writeCaptureCache(context: Context, bitmap: Bitmap): File? = withContext(Dispatchers.IO) {
+        val uris = mutableListOf<Uri>()
+        var complete = false
         try {
-            val file = File(context.cacheDir, "measure_capture.jpg")
-            FileOutputStream(file).use { out ->
-                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 95, out)) return@withContext null
+            for ((suffix, write) in listOf("original" to original, "stamp" to stamped)) {
+                val item = ContentValues().apply {
+                    put(MediaStore.Images.Media.DISPLAY_NAME, "${stem}_${suffix}.jpg")
+                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$ALBUM")
+                    put(MediaStore.Images.Media.IS_PENDING, 1)
+                }
+                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, item) ?: return false
+                uris += uri
+                if (resolver.openOutputStream(uri)?.use(write) != true) return false
             }
+            val ready = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
+            complete = uris.all { resolver.update(it, ready, null, null) == 1 }
+            return complete
+        } catch (_: IOException) {
+            return false
+        } catch (_: RuntimeException) {
+            return false
+        } finally {
+            if (!complete) uris.forEach { runCatching { resolver.delete(it, null, null) } }
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveLegacyPair(context: Context, stem: String, original: (OutputStream) -> Boolean,
+                                stamped: (OutputStream) -> Boolean): Boolean {
+        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), ALBUM)
+        val files = mutableListOf<File>()
+        var complete = false
+        try {
+            if (!dir.exists() && !dir.mkdirs()) return false
+            for ((suffix, write) in listOf("original" to original, "stamp" to stamped)) {
+                val file = File(dir, "${stem}_${suffix}.jpg")
+                if (!file.createNewFile()) return false
+                files += file
+                if (!file.outputStream().use(write)) return false
+            }
+            MediaScannerConnection.scanFile(context, files.map { it.absolutePath }.toTypedArray(),
+                arrayOf("image/jpeg", "image/jpeg"), null)
+            complete = true
+            return true
+        } catch (_: IOException) {
+            return false
+        } catch (_: RuntimeException) {
+            return false
+        } finally {
+            if (!complete) files.forEach { runCatching { it.delete() } }
+        }
+    }
+
+    /** Unique source JPEG for each measurement. It stays in app cache, not in the gallery. */
+    suspend fun writeCaptureCache(context: Context, original: ByteArray): File? = withContext(Dispatchers.IO) {
+        var file: File? = null
+        try {
+            file = File.createTempFile("measure_capture_", ".jpg", context.cacheDir)
+            file.writeBytes(original)
             file
-        } catch (_: Throwable) {
+        } catch (_: IOException) {
+            file?.delete()
             null
         }
     }

@@ -1,10 +1,15 @@
 package com.brinworks.logiscam
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Typeface
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Size
@@ -16,6 +21,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
@@ -26,16 +32,30 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.brinworks.logiscam.core.ClockReading
 import com.brinworks.logiscam.core.DateStampFormatter
+import com.brinworks.logiscam.core.LevelGuide
+import com.brinworks.logiscam.core.LevelIndicator
+import com.brinworks.logiscam.core.LevelReading
+import com.brinworks.logiscam.core.ShotAdvice
+import com.brinworks.logiscam.core.ShotQuality
+import com.brinworks.logiscam.core.TimeSource
 import com.brinworks.logiscam.ui.CameraOverlayView
+import com.brinworks.logiscam.ui.GuideText
 import com.brinworks.logiscam.ui.HelpCopy
+import com.brinworks.logiscam.util.AndroidCaptureClock
+import com.brinworks.logiscam.util.CapturedJpeg
 import com.brinworks.logiscam.util.DateStampRenderer
+import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PhotoStore
-import com.brinworks.logiscam.util.imageProxyToBitmap
+import com.brinworks.logiscam.util.ShotQualityAnalyzer
+import com.brinworks.logiscam.util.imageProxyToJpeg
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
@@ -49,12 +69,39 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnModeDate: TextView
     private lateinit var btnModeSize: TextView
     private lateinit var tvHelper: TextView
+    private lateinit var tvGuide: TextView
     private lateinit var btnShutter: View
     private lateinit var tvStorage: TextView
 
     private var imageCapture: ImageCapture? = null
     private var mode = Mode.DATE
     private var isCapturing = false
+
+    // 촬영 보조(팰린): 수평 가이드와 저조도·흔들림 경고. 촬영은 막지 않고 안내만 띄웁니다.
+    private var sensorManager: SensorManager? = null
+    private var smoothedLevel: LevelReading? = null
+    private var levelGuide: LevelGuide? = null
+    private var shotAdvice: ShotAdvice? = null
+    private val shotState = ShotQualityAnalyzer.State()
+    private val analysisExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+
+    private val levelListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            val reading = LevelIndicator.fromGravity(
+                event.values[0].toDouble(), event.values[1].toDouble(), event.values[2].toDouble()
+            ) ?: return
+            val smoothed = LevelIndicator.smooth(smoothedLevel, reading)
+            smoothedLevel = smoothed
+            levelGuide = LevelIndicator.evaluate(smoothed)
+            refreshGuideText()
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
 
     private val cameraPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -91,6 +138,7 @@ class MainActivity : AppCompatActivity() {
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModeSize = findViewById(R.id.btnModeSize)
         tvHelper = findViewById(R.id.tvHelper)
+        tvGuide = findViewById(R.id.tvGuide)
         btnShutter = findViewById(R.id.btnShutter)
         tvStorage = findViewById(R.id.tvStorage)
 
@@ -101,6 +149,7 @@ class MainActivity : AppCompatActivity() {
         btnModeSize.setOnClickListener { setMode(Mode.SIZE) }
         btnShutter.setOnClickListener { onShutterClicked() }
 
+        AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
         setMode(Mode.DATE)
 
         val prefs = getSharedPreferences("logiscam", MODE_PRIVATE)
@@ -110,6 +159,50 @@ class MainActivity : AppCompatActivity() {
             showHelpDialog(onDismiss = { ensureCameraPermission() })
         } else {
             ensureCameraPermission()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        shotState.reset()
+        registerLevelSensor()
+    }
+
+    override fun onPause() {
+        unregisterLevelSensor()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        analysisExecutor.shutdown()
+        super.onDestroy()
+    }
+
+    private fun registerLevelSensor() {
+        val manager = sensorManager
+            ?: (getSystemService(Context.SENSOR_SERVICE) as? SensorManager)?.also { sensorManager = it }
+        val sensor = manager?.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: return
+        smoothedLevel = null
+        manager.registerListener(levelListener, sensor, SensorManager.SENSOR_DELAY_UI)
+    }
+
+    private fun unregisterLevelSensor() {
+        sensorManager?.unregisterListener(levelListener)
+    }
+
+    /** 촬영 상태 경고가 있으면 먼저, 없으면 수평 가이드를 띄웁니다. 둘 다 없으면 숨깁니다. */
+    private fun refreshGuideText() {
+        val advice = shotAdvice
+        val messageRes = when {
+            advice != null && !advice.ok -> GuideText.shotMessageRes(advice)
+            levelGuide != null -> GuideText.levelMessageRes(levelGuide!!)
+            else -> null
+        }
+        if (messageRes == null) {
+            tvGuide.visibility = View.GONE
+        } else {
+            tvGuide.setText(messageRes)
+            tvGuide.visibility = View.VISIBLE
         }
     }
 
@@ -142,10 +235,50 @@ class MainActivity : AppCompatActivity() {
                     .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                     .setResolutionSelector(selector)
                     .build()
+                val analysis = ImageAnalysis.Builder()
+                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                    .setResolutionSelector(
+                        ResolutionSelector.Builder()
+                            .setResolutionStrategy(
+                                ResolutionStrategy(
+                                    Size(640, 480),
+                                    ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                                )
+                            )
+                            .build()
+                    )
+                    .build()
+                analysis.setAnalyzer(analysisExecutor) { image ->
+                    val advice = try {
+                        val luma = ShotQualityAnalyzer.lumaFromImageProxy(image)
+                        if (luma != null) {
+                            ShotQuality.advice(shotState.analyze(luma, image.width, image.height))
+                        } else null
+                    } catch (_: Throwable) {
+                        null
+                    } finally {
+                        image.close()
+                    }
+                    runOnUiThread {
+                        shotAdvice = advice
+                        refreshGuideText()
+                    }
+                }
                 provider.unbindAll()
-                provider.bindToLifecycle(
-                    this, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture
-                )
+                val boundWithAnalysis = try {
+                    provider.bindToLifecycle(
+                        this, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture, analysis
+                    )
+                    true
+                } catch (_: Throwable) {
+                    false
+                }
+                if (!boundWithAnalysis) {
+                    // 분석용 사용을 붙이지 못하면 기존처럼 미리보기·촬영만으로 엽니다.
+                    provider.bindToLifecycle(
+                        this, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture
+                    )
+                }
                 imageCapture = capture
             } catch (_: Throwable) {
                 tvPermission.text = "카메라를 시작하지 못했습니다. 잠시 뒤 다시 시도합니다."
@@ -156,12 +289,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun setMode(newMode: Mode) {
         mode = newMode
+        shotState.reset()
+        shotAdvice = null
+        refreshGuideText()
         val dateSelected = newMode == Mode.DATE
         styleModeButton(btnModeDate, dateSelected)
         styleModeButton(btnModeSize, !dateSelected)
         cameraOverlay.modeLabel = if (dateSelected) "DATE" else "SIZE"
         if (dateSelected) {
-            tvHelper.text = "찍은 사진 오른쪽 아래에 현재 날짜와 시간이 박힙니다. 사진은 Pictures/LogiScam 폴더에 저장됩니다."
+            tvHelper.text = getString(R.string.time_date_help)
             tvStorage.text = "Pictures/LogiScam · JPEG · 날짜 고정"
             btnShutter.contentDescription = "날짜 사진 찍기"
         } else {
@@ -200,6 +336,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun captureNow() {
         val capture = imageCapture ?: return
+        if (isCapturing) return
+        val captureMode = mode
         isCapturing = true
         btnShutter.isEnabled = false
         btnShutter.alpha = 0.55f
@@ -207,15 +345,20 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.getMainExecutor(this),
             object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
-                    val bitmap = imageProxyToBitmap(image)
-                    try { image.close() } catch (_: Throwable) { }
-                    if (bitmap == null) {
+                    val time = try {
+                        if (captureMode == Mode.DATE) AndroidCaptureClock.read(this@MainActivity) else null
+                    } catch (_: RuntimeException) {
+                        null
+                    }
+                    val jpeg = try { imageProxyToJpeg(image) } finally { image.close() }
+                    if (jpeg == null) {
                         captureFailed()
                         return
                     }
-                    when (mode) {
-                        Mode.DATE -> handleDateCapture(bitmap)
-                        Mode.SIZE -> handleSizeCapture(bitmap)
+                    if (captureMode == Mode.DATE) {
+                        if (time == null) captureFailed() else handleDateCapture(jpeg, time)
+                    } else {
+                        handleSizeCapture(jpeg)
                     }
                 }
 
@@ -239,29 +382,43 @@ class MainActivity : AppCompatActivity() {
         btnShutter.alpha = 1f
     }
 
-    private fun handleDateCapture(bitmap: Bitmap) {
-        val stamp = DateStampFormatter.format(System.currentTimeMillis())
+    private fun handleDateCapture(jpeg: CapturedJpeg, clock: ClockReading) {
+        val stamp = DateStampFormatter.formatWithOffset(clock.epochMs)
+        val source = getString(when (clock.source) {
+            TimeSource.ANDROID_NETWORK -> R.string.time_network_source
+            TimeSource.DEVICE_OFFLINE -> R.string.time_offline_source
+            TimeSource.DEVICE_NETWORK_UNAVAILABLE -> R.string.time_unverified_source
+        })
+        val flag = when {
+            clock.wallClockChanged -> getString(R.string.time_clock_changed)
+            clock.deviceClockDisagrees -> getString(R.string.time_clock_differs)
+            else -> null
+        }
+        val provenance = listOfNotNull(source, flag).joinToString(" · ")
         lifecycleScope.launch {
-            val stamped = withContext(Dispatchers.Default) { DateStampRenderer.render(bitmap, stamp) }
-            val uri = PhotoStore.saveJpeg(this@MainActivity, stamped)
+            val stamped = withContext(Dispatchers.Default) {
+                val bitmap = jpeg.decode() ?: return@withContext null
+                try { DateStampRenderer.render(bitmap, stamp, provenance) } finally { bitmap.recycle() }
+            }
+            if (stamped == null) {
+                captureFailed()
+                return@launch
+            }
+            val saved = PhotoStore.saveDatePair(this@MainActivity, jpeg.bytes, stamped)
             resetShutter()
-            if (uri == null) {
-                Toast.makeText(
-                    this@MainActivity,
-                    "사진을 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도할 수 있습니다.",
-                    Toast.LENGTH_LONG
-                ).show()
+            if (!saved) {
+                stamped.recycle()
+                Toast.makeText(this@MainActivity, R.string.time_save_failed, Toast.LENGTH_LONG).show()
             } else {
-                showPreviewDialog(stamped)
+                showPreviewDialog(stamped, provenance)
             }
         }
     }
 
-    private fun showPreviewDialog(bitmap: Bitmap) {
+    private fun showPreviewDialog(bitmap: Bitmap, provenance: String) {
         val view = layoutInflater.inflate(R.layout.dialog_photo_preview, null)
         view.findViewById<ImageView>(R.id.ivPreview).setImageBitmap(bitmap)
-        view.findViewById<TextView>(R.id.tvPreviewNote).text =
-            "Pictures/LogiScam 폴더에 저장했습니다.\n날짜와 시간은 사진 오른쪽 아래에 박혀 있습니다."
+        view.findViewById<TextView>(R.id.tvPreviewNote).text = getString(R.string.time_preview_note, provenance)
         MaterialAlertDialogBuilder(this)
             .setTitle("날짜 사진")
             .setView(view)
@@ -269,9 +426,9 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun handleSizeCapture(bitmap: Bitmap) {
+    private fun handleSizeCapture(jpeg: CapturedJpeg) {
         lifecycleScope.launch {
-            val file = PhotoStore.writeCaptureCache(this@MainActivity, bitmap)
+            val file = PhotoStore.writeCaptureCache(this@MainActivity, jpeg.bytes)
             resetShutter()
             if (file == null) {
                 Toast.makeText(
@@ -283,6 +440,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(
                     Intent(this@MainActivity, MeasureActivity::class.java)
                         .putExtra(MeasureActivity.EXTRA_PHOTO_PATH, file.absolutePath)
+                        .putExtra(MeasureActivity.EXTRA_PHOTO_ROTATION, jpeg.rotationDegrees)
                 )
             }
         }

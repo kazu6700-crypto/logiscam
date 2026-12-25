@@ -10,6 +10,11 @@ object DateStampFormatter {
     private val formatter: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy.MM.dd HH:mm", Locale.KOREA)
 
+    fun formatWithOffset(timestampMs: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+        val local = Instant.ofEpochMilli(timestampMs).atZone(zone)
+        return "${formatter.format(local)} ${local.offset.id}"
+    }
+
     fun format(timestampMs: Long, zone: ZoneId = ZoneId.systemDefault()): String {
         return formatter.format(Instant.ofEpochMilli(timestampMs).atZone(zone))
     }

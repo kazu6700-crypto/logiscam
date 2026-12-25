@@ -1,0 +1,153 @@
+package com.brinworks.logiscam.core
+
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.abs
+
+/**
+ * 위경도 값입니다. 범위를 벗어났거나 (0, 0)이면 찍지 않습니다(위치 오표기 방지).
+ */
+data class Coordinates(val latitude: Double, val longitude: Double) {
+    val isValid: Boolean
+        get() = latitude.isFinite() && longitude.isFinite() &&
+            latitude in -90.0..90.0 && longitude in -180.0..180.0
+
+    val isNullIsland: Boolean
+        get() = abs(latitude) < 1e-4 && abs(longitude) < 1e-4
+
+    /** 워터마크·CSV에 써도 되는 좌표인지. */
+    val isUsable: Boolean
+        get() = isValid && !isNullIsland
+}
+
+/**
+ * 사진 왼쪽 아래에 찍히는 줄의 순서입니다.
+ * 설정 목록과 사진 표시가 같은 이 순서를 쓰기 때문에 표기 순서가 어긋나지 않습니다.
+ */
+enum class WatermarkField(val labelKo: String, val labelEn: String) {
+    DATE_TIME("날짜·시간", "Date and time"),
+    SITE("현장명", "Site name"),
+    MEMO("메모", "Memo"),
+    COORDINATES("위치(위도, 경도)", "Location (lat, lng)"),
+    TIME_SOURCE("시간 기준", "Time source");
+
+    fun label(language: AppLanguage): String =
+        if (language == AppLanguage.KOREAN) labelKo else labelEn
+}
+
+/**
+ * 현장 워터마크 템플릿 3종입니다.
+ * - 입고검수: 초까지 표시, 기본 메모 "이상 없음"
+ * - 작업완료: 분 단위 표시
+ * - 불량기록: 초까지 표시, 기본 메모 "파손 흠집 확인"
+ */
+enum class WatermarkTemplate(
+    val id: String,
+    val showsSeconds: Boolean,
+    private val titleKo: String,
+    private val titleEn: String,
+    private val defaultMemoKo: String,
+    private val defaultMemoEn: String
+) {
+    INBOUND_CHECK("inbound_check", true, "입고검수", "Inbound check", "이상 없음", "No issues"),
+    WORK_DONE("work_done", false, "작업완료", "Work done", "", ""),
+    DEFECT("defect", true, "불량기록", "Defect log", "파손 흠집 확인", "Damaged or scratched");
+
+    fun title(language: AppLanguage): String =
+        if (language == AppLanguage.KOREAN) titleKo else titleEn
+
+    fun defaultMemo(language: AppLanguage): String =
+        if (language == AppLanguage.KOREAN) defaultMemoKo else defaultMemoEn
+
+    companion object {
+        /** 모르는 id면 기본 템플릿(입고검수)으로 돌아갑니다. */
+        fun fromId(id: String?): WatermarkTemplate =
+            entries.firstOrNull { it.id == id } ?: INBOUND_CHECK
+    }
+}
+
+/**
+ * 워터마크 한 장에 들어가는 값입니다.
+ * [timeSource]가 있으면 시간 출처를, 시계가 바뀌었거나 네트워크 시각과 다르면 그 경고도 함께 찍습니다.
+ */
+data class WatermarkData(
+    val template: WatermarkTemplate,
+    val capturedAtMillis: Long,
+    val zone: ZoneId = ZoneId.systemDefault(),
+    val siteName: String? = null,
+    val memo: String? = null,
+    val coordinates: Coordinates? = null,
+    val hasLogo: Boolean = false,
+    val timeSource: TimeSource? = null,
+    val wallClockChanged: Boolean = false,
+    val deviceClockDisagrees: Boolean = false
+)
+
+/** [WatermarkData]를 사진에 찍을 줄 목록으로 바꿉니다. 첫 줄은 제목입니다. */
+object WatermarkComposer {
+
+    private val dateTimeWithSeconds: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
+    private val dateTimeWithoutSeconds: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)
+
+    fun dateTime(millis: Long, zone: ZoneId, withSeconds: Boolean): String {
+        val local = Instant.ofEpochMilli(millis).atZone(zone)
+        return (if (withSeconds) dateTimeWithSeconds else dateTimeWithoutSeconds).format(local)
+    }
+
+    /** 좌표가 없거나 범위를 벗어났거나 (0, 0)이면 null입니다. 순서는 항상 위도 → 경도입니다. */
+    fun coordinatesLine(coordinates: Coordinates?, language: AppLanguage): String? {
+        if (coordinates == null || !coordinates.isUsable) return null
+        return if (language == AppLanguage.KOREAN) {
+            String.format(Locale.ROOT, "위도 %.5f, 경도 %.5f", coordinates.latitude, coordinates.longitude)
+        } else {
+            String.format(Locale.ROOT, "Lat %.5f, Lng %.5f", coordinates.latitude, coordinates.longitude)
+        }
+    }
+
+    /** 시간 출처와 시계 경고 줄입니다. [WatermarkData.timeSource]가 없으면 null입니다. */
+    fun timeSourceLine(data: WatermarkData, language: AppLanguage): String? {
+        val source = data.timeSource ?: return null
+        val ko = language == AppLanguage.KOREAN
+        val base = when (source) {
+            TimeSource.ANDROID_NETWORK ->
+                if (ko) "네트워크 기준(OS)" else "Network time (OS)"
+            TimeSource.DEVICE_OFFLINE ->
+                if (ko) "오프라인 · 기기 시간(미확인)" else "Offline · device time (unverified)"
+            TimeSource.DEVICE_NETWORK_UNAVAILABLE ->
+                if (ko) "기기 시간(네트워크 확인 불가)" else "Device time (network unavailable)"
+        }
+        val flag = when {
+            data.wallClockChanged -> if (ko) "기기 시계 변경 감지" else "Device clock changed"
+            data.deviceClockDisagrees -> if (ko) "기기 시계와 차이 있음" else "Differs from device clock"
+            else -> null
+        }
+        val prefix = if (ko) "시간 기준: " else "Time: "
+        return prefix + listOfNotNull(base, flag).joinToString(" · ")
+    }
+
+    fun lines(data: WatermarkData, language: AppLanguage): List<String> {
+        val ko = language == AppLanguage.KOREAN
+        val out = ArrayList<String>(1 + WatermarkField.entries.size)
+        out += data.template.title(language)
+        for (field in WatermarkField.entries) {
+            when (field) {
+                WatermarkField.DATE_TIME -> out += dateTime(
+                    data.capturedAtMillis, data.zone, data.template.showsSeconds
+                )
+                WatermarkField.SITE -> data.siteName?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                    out += (if (ko) "현장: " else "Site: ") + it
+                }
+                WatermarkField.MEMO -> data.memo?.trim()?.takeIf { it.isNotEmpty() }?.let {
+                    out += (if (ko) "메모: " else "Memo: ") + it
+                }
+                WatermarkField.COORDINATES -> coordinatesLine(data.coordinates, language)?.let { out += it }
+                WatermarkField.TIME_SOURCE -> timeSourceLine(data, language)?.let { out += it }
+            }
+        }
+        return out
+    }
+}

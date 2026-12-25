@@ -3,4 +3,48 @@
     <string name="app_name">로지스캠</string>
     <string name="app_name_en">LOGISCAM</string>
     <string name="tagline">사진 한 장으로 치수가 나옵니다.</string>
+
+    <!-- 촬영 시각(팅린) -->
+    <string name="time_network_source">네트워크 기준(OS)</string>
+    <string name="time_offline_source">오프라인 · 기기 시간(미확인)</string>
+    <string name="time_unverified_source">기기 시간(네트워크 확인 불가)</string>
+    <string name="time_clock_changed">기기 시계 변경 감지</string>
+    <string name="time_clock_differs">기기 시계와 차이 있음</string>
+    <string name="time_date_help">사진 원본과 날짜·시간을 넣은 사본을 Pictures/LogiScam에 저장합니다.</string>
+    <string name="time_preview_note">Pictures/LogiScam에 원본과 날짜가 표시된 사본을 저장했습니다.\n%1$s</string>
+    <string name="time_save_failed">원본과 사본을 모두 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.</string>
+
+    <!-- 레벨(수평) 가이드 -->
+    <string name="guide_level_ok">수평이 맞습니다.</string>
+    <string name="guide_tilt_left">왼쪽으로 기울었습니다. 오른쪽을 조금 올리면 수평이 맞습니다.</string>
+    <string name="guide_tilt_right">오른쪽으로 기울었습니다. 왼쪽을 조금 올리면 수평이 맞습니다.</string>
+    <string name="guide_pitch_off">카메라가 대상을 비스듬히 봅니다. 각도를 조금 맞춰 주십시오.</string>
+
+    <!-- 촬영 상태 경고 -->
+    <string name="guide_shot_ok">촬영하기 좋은 상태입니다.</string>
+    <string name="guide_low_light">어두워 정확도가 떨어질 수 있습니다. 조명을 밝히거나 그림자를 피해 주십시오.</string>
+    <string name="guide_overexposed">화면이 너무 밝습니다. 반사광을 피해 주십시오.</string>
+    <string name="guide_blurry">사진이 흐립니다. 손을 고정하고 다시 맞춰 주십시오.</string>
+    <string name="guide_shaky">카메라가 흔들립니다. 잠시 멈춘 뒤 촬영해 주십시오.</string>
+
+    <!-- 언어 전환 버튼 -->
+    <string name="language_toggle">English</string>
+
+    <!-- 현장 워터마크 -->
+    <string name="wm_template_inbound">입고검수</string>
+    <string name="wm_template_work">작업완료</string>
+    <string name="wm_template_defect">불량기록</string>
+    <string name="wm_option_site">현장명</string>
+    <string name="wm_option_memo">메모</string>
+    <string name="wm_option_logo">회사 로고</string>
+    <string name="wm_option_coordinates">위치(위도, 경도)</string>
+    <string name="wm_location_denied">위치 권한이 없어 위치는 찍지 않습니다.</string>
+
+    <!-- 내보내기·공유 -->
+    <string name="export_pdf">PDF 보고서</string>
+    <string name="export_zip">ZIP 묶음</string>
+    <string name="export_share_kakao">카카오톡으로 보내기</string>
+    <string name="export_saved">다운로드/LogiScam 폴더에 저장했습니다.</string>
+    <string name="export_failed">저장하지 못했습니다. 저장 공간을 확인해 주십시오.</string>
+    <string name="export_no_app">공유할 앱을 찾지 못했습니다.</string>
 </resources>

@@ -21,16 +21,19 @@ import com.brinworks.logiscam.core.orderQuad
 import com.brinworks.logiscam.detect.ReferenceDetector
 import com.brinworks.logiscam.ui.HelpCopy
 import com.brinworks.logiscam.ui.MeasureView
+import com.brinworks.logiscam.util.rotateCapture
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 
 class MeasureActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_PHOTO_PATH = "photo_path"
+        const val EXTRA_PHOTO_ROTATION = "photo_rotation"
     }
 
     private enum class Phase { DETECTING, REF_AUTO, REF_MANUAL, MEASURE }
@@ -69,7 +72,8 @@ class MeasureActivity : AppCompatActivity() {
         setContentView(R.layout.activity_measure)
 
         val path = intent.getStringExtra(EXTRA_PHOTO_PATH)
-        val decoded = if (path != null) BitmapFactory.decodeFile(path) else null
+        val rotation = intent.getIntExtra(EXTRA_PHOTO_ROTATION, 0)
+        val decoded = if (path != null) BitmapFactory.decodeFile(path)?.let { rotateCapture(it, rotation) } else null
         if (decoded == null) {
             Toast.makeText(this, "측정할 사진을 불러오지 못했습니다. 카메라 화면으로 돌아갑니다.", Toast.LENGTH_SHORT).show()
             finish()
@@ -127,6 +131,13 @@ class MeasureActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         detectJob?.cancel()
+        if (isFinishing) {
+            val path = intent.getStringExtra(EXTRA_PHOTO_PATH)
+            if (path != null) runCatching {
+                val file = File(path).canonicalFile
+                if (file.parentFile == cacheDir.canonicalFile && file.name.startsWith("measure_capture_")) file.delete()
+            }
+        }
         super.onDestroy()
     }
 
