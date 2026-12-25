@@ -10,7 +10,7 @@ class TimeTrustTest {
     fun networkTimeWithoutWarnings_isVerified() {
         assertEquals(
             TimeTrust.VERIFIED,
-            TimeTrust.of(TimeSource.ANDROID_NETWORK, wallClockChanged = false, deviceClockDisagrees = false)
+            TimeTrust.of(ClockSource.ANDROID_NETWORK, wallClockChanged = false, deviceClockDisagrees = false)
         )
     }
 
@@ -18,7 +18,7 @@ class TimeTrustTest {
     fun offlineDeviceTime_isUnverified() {
         assertEquals(
             TimeTrust.UNVERIFIED,
-            TimeTrust.of(TimeSource.DEVICE_OFFLINE, wallClockChanged = false, deviceClockDisagrees = false)
+            TimeTrust.of(ClockSource.DEVICE_OFFLINE, wallClockChanged = false, deviceClockDisagrees = false)
         )
     }
 
@@ -26,7 +26,7 @@ class TimeTrustTest {
     fun networkUnavailableDeviceTime_isUnverified() {
         assertEquals(
             TimeTrust.UNVERIFIED,
-            TimeTrust.of(TimeSource.DEVICE_NETWORK_UNAVAILABLE, wallClockChanged = false, deviceClockDisagrees = false)
+            TimeTrust.of(ClockSource.DEVICE_NETWORK_UNAVAILABLE, wallClockChanged = false, deviceClockDisagrees = false)
         )
     }
 
@@ -34,11 +34,11 @@ class TimeTrustTest {
     fun clockChanged_isAlwaysWarning() {
         assertEquals(
             TimeTrust.WARNING,
-            TimeTrust.of(TimeSource.ANDROID_NETWORK, wallClockChanged = true, deviceClockDisagrees = false)
+            TimeTrust.of(ClockSource.ANDROID_NETWORK, wallClockChanged = true, deviceClockDisagrees = false)
         )
         assertEquals(
             TimeTrust.WARNING,
-            TimeTrust.of(TimeSource.DEVICE_OFFLINE, wallClockChanged = true, deviceClockDisagrees = false)
+            TimeTrust.of(ClockSource.DEVICE_OFFLINE, wallClockChanged = true, deviceClockDisagrees = false)
         )
     }
 
@@ -46,11 +46,39 @@ class TimeTrustTest {
     fun deviceClockDisagrees_isAlwaysWarning() {
         assertEquals(
             TimeTrust.WARNING,
-            TimeTrust.of(TimeSource.ANDROID_NETWORK, wallClockChanged = false, deviceClockDisagrees = true)
+            TimeTrust.of(ClockSource.ANDROID_NETWORK, wallClockChanged = false, deviceClockDisagrees = true)
         )
         assertEquals(
             TimeTrust.WARNING,
-            TimeTrust.of(TimeSource.DEVICE_NETWORK_UNAVAILABLE, wallClockChanged = false, deviceClockDisagrees = true)
+            TimeTrust.of(ClockSource.DEVICE_NETWORK_UNAVAILABLE, wallClockChanged = false, deviceClockDisagrees = true)
+        )
+    }
+
+    @Test
+    fun toTimeSource_mapsTrustLevelsToReportLabels() {
+        assertEquals(TimeSource.NETWORK_VERIFIED, TimeTrust.VERIFIED.toTimeSource())
+        assertEquals(TimeSource.DEVICE_UNVERIFIED, TimeTrust.UNVERIFIED.toTimeSource())
+        assertEquals(TimeSource.CLOCK_CHANGED, TimeTrust.WARNING.toTimeSource())
+    }
+
+    @Test
+    fun reportSource_mapsClockReadingAndTreatsMissingSourceAsUnknown() {
+        assertEquals(
+            TimeSource.NETWORK_VERIFIED,
+            TimeTrust.reportSource(ClockSource.ANDROID_NETWORK, wallClockChanged = false, deviceClockDisagrees = false)
+        )
+        assertEquals(
+            TimeSource.DEVICE_UNVERIFIED,
+            TimeTrust.reportSource(ClockSource.DEVICE_OFFLINE, wallClockChanged = false, deviceClockDisagrees = false)
+        )
+        assertEquals(
+            TimeSource.CLOCK_CHANGED,
+            TimeTrust.reportSource(ClockSource.ANDROID_NETWORK, wallClockChanged = true, deviceClockDisagrees = false)
+        )
+        assertEquals(null, TimeTrust.reportSource(null, wallClockChanged = false, deviceClockDisagrees = false))
+        assertEquals(
+            TimeSource.CLOCK_CHANGED,
+            TimeTrust.reportSource(null, wallClockChanged = false, deviceClockDisagrees = true)
         )
     }
 }

@@ -24,7 +24,7 @@ class ShotSessionTest {
             zone = zone,
             siteName = "3센터",
             memo = "이상 없음",
-            timeSource = TimeSource.ANDROID_NETWORK
+            timeSource = ClockSource.ANDROID_NETWORK
         )
         add(
             template = WatermarkTemplate.DEFECT,
@@ -32,7 +32,7 @@ class ShotSessionTest {
             zone = zone,
             siteName = "3센터",
             memo = "파손, 흠집",
-            timeSource = TimeSource.DEVICE_OFFLINE,
+            timeSource = ClockSource.DEVICE_OFFLINE,
             wallClockChanged = true
         )
     }
@@ -53,7 +53,7 @@ class ShotSessionTest {
         assertEquals(WatermarkTemplate.DEFECT, shot.template)
         assertEquals("파손, 흠집", shot.memo)
         assertEquals("3센터", shot.siteName)
-        assertEquals(TimeSource.DEVICE_OFFLINE, shot.timeSource)
+        assertEquals(ClockSource.DEVICE_OFFLINE, shot.timeSource)
         assertTrue(shot.wallClockChanged)
         assertFalse(shot.deviceClockDisagrees)
         assertEquals(millis(25, 14, 36, 12), shot.capturedAtMillis)
@@ -142,7 +142,28 @@ class ShotSessionTest {
         val csv = SessionExportPlan.manifestCsv(session.selected(), zone, AppLanguage.KOREAN)
         val rows = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(2, rows.size)
-        assertEquals("1,불량기록,2026-12-25 14:36:12,3센터,\"파손, 흠집\",,", rows[1])
+        assertEquals("1,불량기록,2026-12-25 14:36:12,기기 시계 변경 경고,3센터,\"파손, 흠집\",,", rows[1])
+    }
+
+    @Test
+    fun exportItems_mapClockReadingToReportTimeSource() {
+        val session = sessionWithTwo()
+        session.add(WatermarkTemplate.WORK_DONE, millis(25, 14, 40, 0), zone, timeSource = ClockSource.DEVICE_NETWORK_UNAVAILABLE)
+        session.add(WatermarkTemplate.WORK_DONE, millis(25, 14, 41, 0), zone, timeSource = ClockSource.DEVICE_NETWORK_UNAVAILABLE, deviceClockDisagrees = true)
+        session.add(WatermarkTemplate.WORK_DONE, millis(25, 14, 42, 0), zone)
+        session.add(WatermarkTemplate.WORK_DONE, millis(25, 14, 43, 0), zone, wallClockChanged = true)
+        val items = SessionExportPlan.exportItems(session.all())
+        assertEquals(
+            listOf(
+                TimeSource.NETWORK_VERIFIED,
+                TimeSource.CLOCK_CHANGED,
+                TimeSource.DEVICE_UNVERIFIED,
+                TimeSource.CLOCK_CHANGED,
+                null,
+                TimeSource.CLOCK_CHANGED
+            ),
+            items.map { it.timeSource }
+        )
     }
 
     @Test
@@ -165,25 +186,35 @@ class ShotSessionTest {
     }
 
     @Test
-    fun captionLines_includeTemplateMemoSiteSourceAndOriginalNote() {
-        val ko = sessionWithTwo().find(2)!!.captionLines(AppLanguage.KOREAN)
-        assertEquals("02 · 불량기록 · 2026-12-25 14:36:12", ko.first())
-        assertTrue(ko.contains("현장: 3센터"))
-        assertTrue(ko.contains("메모: 파손, 흠집"))
-        assertTrue(ko.contains("시간 기준: 오프라인 · 기기 시간(미확인) · 기기 시계 변경 감지"))
-        assertTrue(ko.contains("원본 사진 함께 보관"))
+    fun exportCaptionLines_includeTemplateMemoSiteAndTimeSourceLast() {
+        val shot = sessionWithTwo().find(2)!!
+        assertEquals(
+            listOf(
+                "불량기록",
+                "촬영 시각 2026-12-25 14:36:12",
+                "현장 3센터",
+                "메모 파손, 흠집",
+                "시간 기준 기기 시계 변경 경고"
+            ),
+            ExportPlan.captionLines(shot.exportItem(), zone, AppLanguage.KOREAN)
+        )
 
-        val en = sessionWithTwo().find(2)!!.captionLines(AppLanguage.ENGLISH)
-        assertTrue(en.contains("Site: 3센터"))
-        assertTrue(en.contains("Memo: 파손, 흠집"))
-        assertTrue(en.contains("Original photo kept"))
+        val en = ExportPlan.captionLines(shot.exportItem(), zone, AppLanguage.ENGLISH)
+        assertEquals("Defect log", en.first())
+        assertTrue(en.contains("Captured at 2026-12-25 14:36:12"))
+        assertTrue(en.contains("Site 3센터"))
+        assertTrue(en.contains("Memo 파손, 흠집"))
+        assertEquals("Time source: Device clock changed warning", en.last())
     }
 
     @Test
-    fun pdfTitle_andCopyOnlyNote_followLanguage() {
+    fun pdfTitle_andUnknownTimeSourceCaption_followLanguage() {
         assertEquals("로지스캠 현장 보고서", SessionExportPlan.pdfTitle(AppLanguage.KOREAN))
         assertEquals("LogiScam field report", SessionExportPlan.pdfTitle(AppLanguage.ENGLISH))
         val copyOnly = sessionWithTwo().find(1)!!.copy(hasOriginal = false, siteName = null, memo = null, timeSource = null)
-        assertEquals(listOf("01 · 입고검수 · 2026-12-25 14:35:07", "워터마크 사본만 보관"), copyOnly.captionLines(AppLanguage.KOREAN))
+        assertEquals(
+            listOf("입고검수", "촬영 시각 2026-12-25 14:35:07", "시간 기준 미상"),
+            ExportPlan.captionLines(copyOnly.exportItem(), zone, AppLanguage.KOREAN)
+        )
     }
 }

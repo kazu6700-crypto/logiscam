@@ -9,7 +9,7 @@ class CaptureClockTest {
     @Test fun networkPreferredAndOffsetRetained() {
         val reading = CaptureClock().record(wall, 100, true, wall + 400)
         assertEquals(wall + 400, reading.epochMs)
-        assertEquals(TimeSource.ANDROID_NETWORK, reading.source)
+        assertEquals(ClockSource.ANDROID_NETWORK, reading.source)
         assertEquals(400L, reading.networkOffsetMs)
         assertFalse(reading.deviceClockDisagrees)
     }
@@ -19,19 +19,19 @@ class CaptureClockTest {
         clock.record(wall, 100, true, wall + 400)
         val reading = clock.record(wall + 5_000, 5_100, false, null)
         assertEquals(wall + 5_000, reading.epochMs)
-        assertEquals(TimeSource.DEVICE_OFFLINE, reading.source)
+        assertEquals(ClockSource.DEVICE_OFFLINE, reading.source)
         assertNull(reading.networkOffsetMs)
     }
 
     @Test fun offlineIgnoresOsCachedNetworkTimeEvenIfPassed() {
         val reading = CaptureClock().record(wall, 100, false, wall + 400)
         assertEquals(wall, reading.epochMs)
-        assertEquals(TimeSource.DEVICE_OFFLINE, reading.source)
+        assertEquals(ClockSource.DEVICE_OFFLINE, reading.source)
     }
 
     @Test fun connectedWithoutClockUsesDistinctUnverifiedFallback() {
         val reading = CaptureClock().record(wall, 100, true, null)
-        assertEquals(TimeSource.DEVICE_NETWORK_UNAVAILABLE, reading.source)
+        assertEquals(ClockSource.DEVICE_NETWORK_UNAVAILABLE, reading.source)
         assertEquals(wall, reading.epochMs)
         assertNull(reading.networkOffsetMs)
     }

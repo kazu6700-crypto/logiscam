@@ -63,7 +63,7 @@ class WatermarkTemplateTest {
             memo = "이상 없음",
             coordinates = Coordinates(37.5665, 126.978),
             hasLogo = true,
-            timeSource = TimeSource.ANDROID_NETWORK,
+            timeSource = ClockSource.ANDROID_NETWORK,
             deviceClockDisagrees = true
         )
         assertEquals(
@@ -140,7 +140,7 @@ class WatermarkTemplateTest {
             template = WatermarkTemplate.INBOUND_CHECK,
             capturedAtMillis = millis,
             zone = zone,
-            timeSource = TimeSource.DEVICE_OFFLINE,
+            timeSource = ClockSource.DEVICE_OFFLINE,
             wallClockChanged = true
         )
         assertEquals(
@@ -151,7 +151,7 @@ class WatermarkTemplateTest {
             template = WatermarkTemplate.INBOUND_CHECK,
             capturedAtMillis = millis,
             zone = zone,
-            timeSource = TimeSource.DEVICE_NETWORK_UNAVAILABLE
+            timeSource = ClockSource.DEVICE_NETWORK_UNAVAILABLE
         )
         assertEquals(
             "시간 기준: 기기 시간(네트워크 확인 불가)",
@@ -161,7 +161,7 @@ class WatermarkTemplateTest {
             template = WatermarkTemplate.INBOUND_CHECK,
             capturedAtMillis = millis,
             zone = zone,
-            timeSource = TimeSource.ANDROID_NETWORK
+            timeSource = ClockSource.ANDROID_NETWORK
         )
         assertEquals(
             "Time: Network time (OS)",

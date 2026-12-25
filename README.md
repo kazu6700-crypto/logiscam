@@ -1,14 +1,24 @@
-# 로지스캠 (LOGISCAM) — 시험본 v0.3.0
+# 로지스캠 (LOGISCAM) — 시험본 v0.3.1
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정, AR 줄자를 한 화면에서 씁니다.
 
 - 설치 페이지: https://kazu6700-crypto.github.io/logiscam/
-- APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.3.0.apk
-- SHA-256: `0f23ea71333e0982fb3b2a81e97736d4b3adcc9e700a608d746dca184f9fef68` (42,506,962바이트)
+- APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.3.1.apk
+- SHA-256: `652c9841dcfdb9a4aa75f891b52f1e22328f9fa74e99db54fa113016bf8857a9` (43,803,210바이트)
 
 > 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
+
+## v0.3.1에서 달라진 점
+
+### 시간 출처 칸(TimeSource) — PDF 설명 줄·manifest.csv
+- 팰린이 올린 시간 출처 보강분(`TimeSource.kt`, `ExportPlan.kt`, `ExportPlanTest.kt`, `INTEGRATION.md`)을 통합했습니다.
+- **`TimeSource` 3단계**: `NETWORK_VERIFIED`(`네트워크 확인`) · `DEVICE_UNVERIFIED`(`미확인 기기 시간`) · `CLOCK_CHANGED`(`기기 시계 변경 경고`). 화면의 시간 신뢰 3색(`TimeTrust`)과 같은 상태입니다.
+- **manifest.csv**: `촬영시각` 뒤에 `시간 출처` 열(영문 `Time source`)을 넣었습니다. 출처를 모르면 빈 칸으로 둡니다.
+- **PDF 설명 줄**: `ExportPlan.captionLines(item, zone, language)`로 만들고, 순서는 템플릿 → 촬영 시각 → 현장 → 메모 → 위경도 → 시간 기준입니다. 마지막 줄이 `시간 기준 네트워크 확인` 같은 시간 출처 줄이고 출처가 없으면 `시간 기준 미상`으로 남습니다.
+- **기존 시계 원천과의 구분**: 촬영 순간 시계를 읽은 원천은 `ClockSource`(OS 네트워크·오프라인·네트워크 확인 불가)로 이름을 바꿔 그대로 두고(워터마크 문구 변경 없음), 보고서에는 `TimeTrust`를 거쳐 `TimeSource`로 매핑해 싣습니다. `SessionShot.exportItem()`이 그 매핑을 담당합니다.
+- `versionCode = 4`, `versionName = "0.3.1"`. 패키지명과 서명 키(`debug.keystore`, `CN=Android Debug`)는 v0.3.0과 같아 **v0.3.0 위에 그대로 덮어 설치**됩니다. (v0.3.1 APK는 `assembleDebug` 빌드입니다.)
 
 ## v0.3.0에서 달라진 점
 
@@ -24,7 +34,7 @@
 - 날짜 모드로 촬영하면 바로 **촬영 결과 시트**가 열립니다. 이번 세션에 찍은 사진이 메모리 목록에 쌓이고, 썸네일 줄에서 골라 내보낼 수 있습니다.
   - 썸네일을 누르면 **선택/해제**(고른 사진만 내보냄), 길게 누르면 이번 세션에서 뺍니다(이미 저장된 파일은 그대로). `전체 선택/전체 해제` 버튼.
   - **원본 ↔ 워터마크 사본** 전환 미리보기.
-  - **PDF 저장**: 선택한 사진을 A4 한 쪽씩 담고, 사진 아래에 템플릿·촬영 시각·현장·메모·위치·시간 기준·원본 보관 여부를 적은 현장 보고서.
+  - **PDF 저장**: 선택한 사진을 A4 한 쪽씩 담고, 사진 아래에 템플릿·촬영 시각·현장·메모·위치·시간 기준을 적은 현장 보고서. v0.3.1부터 마지막 줄에 시간 출처(`네트워크 확인` / `미확인 기기 시간` / `기기 시계 변경 경고`)가 들어갑니다.
   - **ZIP 저장**: `01_inbound_check_20261225_143507.jpg` 꼴의 사진들과 엑셀용 `manifest.csv`(BOM 포함)를 한 묶음으로.
   - **카톡 공유**: 1장이면 JPEG, 여러 장이면 `ACTION_SEND_MULTIPLE`로 사진을 한 번에 보냅니다. 주소가 없으면 ZIP 하나로 묶어 보내고, 카카오톡이 없으면 일반 공유 창을 띄웁니다.
   - **전/후 비교**: 선택한 사진이 2장 이상이면 처음 사진을 `전`, 마지막 사진을 `후`로 좌우 비교 사진을 만들어 `Pictures/LogiScam`에 저장합니다.
@@ -110,16 +120,17 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.3.1 배포분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리와 ARCore 자바 라이브러리가 담깁니다(약 42.5MB).
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리와 ARCore 자바 라이브러리가 담깁니다(v0.3.1 debug APK 약 43.8MB).
+- v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1은 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **117개 통과(실패 0)**.
+`./gradlew testDebugUnitTest` 결과 **125개 통과(실패 0)**.
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
@@ -133,10 +144,10 @@ export ANDROID_HOME=/path/to/android-sdk
 | `ShotQualityTest` | 10 | 평균 밝기·어두운/과노출 비율·라플라시안 분산(흐림)·프레임 차이(흔들림) 경고 단계 |
 | `AppLanguageTest` | 5 | 언어 태그 해석, 저장 언어 우선, 시스템 언어 폴백, 한↔영 전환 |
 | `WatermarkTemplateTest` | 10 | 템플릿 3종 제목·기본 메모·초 표시, 줄 순서, 위경도 순서·(0,0) 미표기, 시간 출처 경고 |
-| `ExportPlanTest` | 7 | PDF·ZIP 파일명, ZIP 항목명, CSV BOM·따옴표 처리, 좌표 빈 칸 |
-| `ShotSessionTest` | 14 | 세션 번호·선택·토글·삭제, 내보내기 항목·ZIP 이름·CSV, 파일명 기준 시각, 공유 문구, PDF 설명 줄 |
+| `ExportPlanTest` | 12 | PDF·ZIP 파일명, ZIP 항목명, CSV BOM·따옴표 처리·시간 출처 열, 시간 출처 라벨, PDF 설명 줄 |
+| `ShotSessionTest` | 15 | 세션 번호·선택·토글·삭제, 내보내기 항목·시간 출처 매핑·ZIP 이름·CSV, 파일명 기준 시각, 공유 문구, PDF 설명 줄 |
 | `ArMeasureTest` | 13 | 3D 거리(m→mm), 유효 구간 경계, 길이·합계 표시, 중간점, view-projection 투영과 화면 밖·카메라 뒤 처리 |
-| `TimeTrustTest` | 5 | 시각 신뢰 등급(네트워크 확인·미확인·경고) 판정 |
+| `TimeTrustTest` | 7 | 시각 신뢰 등급(네트워크 확인·미확인·경고) 판정, 보고서용 `TimeSource` 매핑 |
 | `BeforeAfterPlanTest` | 6 | 전/후 사진 고르기, 파일명, 라벨·제목·설명 줄 한/영 |
 
 OpenCV 자동 사각형 검출과 ARCore·카메라·MediaStore·공유는 Android 기기 기능이라 JVM 단위 테스트에서 실행하지 못했습니다. 실기기에서 검증할 항목입니다.
@@ -146,7 +157,7 @@ OpenCV 자동 사각형 검출과 ARCore·카메라·MediaStore·공유는 Andro
 app/src/main/java/com/brinworks/logiscam/
   core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, DateStampFormatter,
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
-              WatermarkTemplate, ExportPlan, ShotSession, ArMeasure, TimeTrust, BeforeAfterPlan (순수 Kotlin)
+              WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, TimeTrust, BeforeAfterPlan (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
   ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), GuideText, HelpCopy
   util/       DateStampRenderer, PhotoStore, CameraBitmap, AndroidCaptureClock,

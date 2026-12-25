@@ -80,7 +80,7 @@ data class WatermarkData(
     val memo: String? = null,
     val coordinates: Coordinates? = null,
     val hasLogo: Boolean = false,
-    val timeSource: TimeSource? = null,
+    val timeSource: ClockSource? = null,
     val wallClockChanged: Boolean = false,
     val deviceClockDisagrees: Boolean = false
 )
@@ -113,11 +113,11 @@ object WatermarkComposer {
         val source = data.timeSource ?: return null
         val ko = language == AppLanguage.KOREAN
         val base = when (source) {
-            TimeSource.ANDROID_NETWORK ->
+            ClockSource.ANDROID_NETWORK ->
                 if (ko) "네트워크 기준(OS)" else "Network time (OS)"
-            TimeSource.DEVICE_OFFLINE ->
+            ClockSource.DEVICE_OFFLINE ->
                 if (ko) "오프라인 · 기기 시간(미확인)" else "Offline · device time (unverified)"
-            TimeSource.DEVICE_NETWORK_UNAVAILABLE ->
+            ClockSource.DEVICE_NETWORK_UNAVAILABLE ->
                 if (ko) "기기 시간(네트워크 확인 불가)" else "Device time (network unavailable)"
         }
         val flag = when {

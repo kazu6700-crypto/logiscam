@@ -1,11 +1,15 @@
 package com.brinworks.logiscam.core
 
-/** Sampled together at CameraX delivery, not an exposure-time or security proof. */
-enum class TimeSource { ANDROID_NETWORK, DEVICE_OFFLINE, DEVICE_NETWORK_UNAVAILABLE }
+/**
+ * 촬영 순간 시각을 어디서 읽었는지 구분합니다(OS 네트워크 시각 / 오프라인 기기 시계 / 네트워크 확인 불가 기기 시계).
+ * Sampled together at CameraX delivery, not an exposure-time or security proof.
+ * 보고서에 적는 3단계 시간 출처([TimeSource])는 [TimeTrust]를 거쳐 매핑합니다.
+ */
+enum class ClockSource { ANDROID_NETWORK, DEVICE_OFFLINE, DEVICE_NETWORK_UNAVAILABLE }
 
 data class ClockReading(
     val epochMs: Long,
-    val source: TimeSource,
+    val source: ClockSource,
     val networkOffsetMs: Long?,
     val wallClockChanged: Boolean,
     val deviceClockDisagrees: Boolean,
@@ -33,9 +37,9 @@ class CaptureClock(private val warningThresholdMs: Long = 2_000) {
         val currentNetworkMs = networkMs.takeIf { validatedNetwork }
         val networkOffsetMs = currentNetworkMs?.minus(wallMs)
         val source = when {
-            currentNetworkMs != null -> TimeSource.ANDROID_NETWORK
-            !validatedNetwork -> TimeSource.DEVICE_OFFLINE
-            else -> TimeSource.DEVICE_NETWORK_UNAVAILABLE
+            currentNetworkMs != null -> ClockSource.ANDROID_NETWORK
+            !validatedNetwork -> ClockSource.DEVICE_OFFLINE
+            else -> ClockSource.DEVICE_NETWORK_UNAVAILABLE
         }
         return ClockReading(
             currentNetworkMs ?: wallMs,

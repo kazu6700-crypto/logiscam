@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f1f4f9" />
   <title>로지스캠 시험본 — LOGISCAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 로지스캠의 v0.3.0 시험본입니다. 타임마크형 워터마크·사진 측정·AR 줄자." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 로지스캠의 v0.3.1 시험본입니다. 타임마크형 워터마크·사진 측정·AR 줄자·보고서 시간 출처." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -464,7 +464,7 @@
         <span class="en mono">LOGISCAM</span>
         <span class="ko">로지스캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.3.0</span>
+      <span class="badge mono">PROTOTYPE v0.3.1</span>
     </header>
 
     <main>
@@ -478,8 +478,8 @@
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 서버도 없습니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.3.0.apk" download>
-              APK 다운로드 <small>v0.3.0 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.3.1.apk" download>
+              APK 다운로드 <small>v0.3.1 · 42 MB</small>
             </a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
@@ -575,6 +575,20 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">03</span>
+          <h2>v0.3.1에 더한 것</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="idx mono">1</div>
+            <h3>PDF·CSV에 시간 출처 칸</h3>
+            <p>PDF 사진 아래 설명 줄의 마지막 줄과 ZIP 안 <code>manifest.csv</code>의 촬영시각 뒤에 시간 출처 칸을 넣었습니다. 값은 화면의 신뢰 3색과 같은 <code>네트워크 확인</code> · <code>미확인 기기 시간</code> · <code>기기 시계 변경 경고</code>이고, 출처를 모르면 CSV는 빈 칸, PDF는 <code>시간 기준 미상</code>으로 남습니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="num mono">04</span>
           <h2>v0.3.0에 더한 것</h2>
         </div>
         <div class="steps">
@@ -599,7 +613,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 로지스캠 시험본</span>
-      <span><a href="./logiscam-v0.3.0.apk.sha256">SHA-256</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.3.1.apk.sha256">SHA-256</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

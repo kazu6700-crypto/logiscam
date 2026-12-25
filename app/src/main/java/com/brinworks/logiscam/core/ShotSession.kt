@@ -15,7 +15,7 @@ data class SessionShot(
     val siteName: String? = null,
     val memo: String? = null,
     val coordinates: Coordinates? = null,
-    val timeSource: TimeSource? = null,
+    val timeSource: ClockSource? = null,
     val wallClockChanged: Boolean = false,
     val deviceClockDisagrees: Boolean = false,
     val hasOriginal: Boolean = true,
@@ -42,39 +42,19 @@ data class SessionShot(
     /** 원본 파일 이름입니다. 예: LOGISCAM_0001_original.jpg */
     fun originalName(): String = String.format(Locale.ROOT, "LOGISCAM_%04d_original.jpg", id)
 
-    /** PDF·ZIP 보고서에 넣을 항목입니다. 확장자는 사본 파일 이름에서 가져옵니다. */
+    /**
+     * PDF·ZIP 보고서에 넣을 항목입니다. 확장자는 사본 파일 이름에서 가져옵니다.
+     * 시간 출처는 화면의 신뢰 3색과 같은 3단계([TimeSource])로 매핑해 싣습니다.
+     */
     fun exportItem(): ExportItem = ExportItem(
         fileName = stampedName(),
         template = template,
         capturedAtMillis = capturedAtMillis,
         siteName = siteName,
         memo = memo,
-        coordinates = coordinates
+        coordinates = coordinates,
+        timeSource = TimeTrust.reportSource(timeSource, wallClockChanged, deviceClockDisagrees)
     )
-
-    /** PDF 한 쪽 사진 아래에 넣는 설명 줄입니다. 첫 줄은 번호·템플릿·촬영 시각입니다. */
-    fun captionLines(language: AppLanguage): List<String> {
-        val ko = language == AppLanguage.KOREAN
-        val out = ArrayList<String>(6)
-        out += String.format(
-            Locale.ROOT, "%02d · %s · %s",
-            id, template.title(language), ExportPlan.dateTimeText(capturedAtMillis, zone)
-        )
-        siteName?.trim()?.takeIf { it.isNotEmpty() }?.let {
-            out += (if (ko) "현장: " else "Site: ") + it
-        }
-        memo?.trim()?.takeIf { it.isNotEmpty() }?.let {
-            out += (if (ko) "메모: " else "Memo: ") + it
-        }
-        WatermarkComposer.coordinatesLine(coordinates, language)?.let { out += it }
-        WatermarkComposer.timeSourceLine(watermarkData(), language)?.let { out += it }
-        out += if (hasOriginal) {
-            if (ko) "원본 사진 함께 보관" else "Original photo kept"
-        } else {
-            if (ko) "워터마크 사본만 보관" else "Watermarked copy only"
-        }
-        return out
-    }
 
     fun withSelected(value: Boolean): SessionShot = copy(selected = value)
 }
@@ -100,7 +80,7 @@ class ShotSession {
         siteName: String? = null,
         memo: String? = null,
         coordinates: Coordinates? = null,
-        timeSource: TimeSource? = null,
+        timeSource: ClockSource? = null,
         wallClockChanged: Boolean = false,
         deviceClockDisagrees: Boolean = false,
         hasOriginal: Boolean = true

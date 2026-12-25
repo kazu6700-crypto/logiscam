@@ -973,7 +973,7 @@ class MainActivity : AppCompatActivity() {
                         val pages = shots.mapNotNull { shot ->
                             val stamped = assets[shot.id]?.stampedBytes ?: return@mapNotNull null
                             val bitmap = decodeJpeg(stamped, 1600) ?: return@mapNotNull null
-                            PdfReportWriter.Page(bitmap, shot.captionLines(lang))
+                            PdfReportWriter.Page(bitmap, ExportPlan.captionLines(shot.exportItem(), zone, lang))
                         }
                         val generated = getString(
                             R.string.pdf_generated_at,
