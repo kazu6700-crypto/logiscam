@@ -47,4 +47,82 @@
     <string name="export_saved">Saved to Downloads/LogiScam.</string>
     <string name="export_failed">Couldn\'t save. Check free storage.</string>
     <string name="export_no_app">No app found to share with.</string>
+
+    <!-- v0.3.0 modes -->
+    <string name="mode_date">Date</string>
+    <string name="mode_photo">Photo measure</string>
+    <string name="mode_ar">AR ruler</string>
+
+    <!-- v0.3.0 Timemark-style screen -->
+    <string name="wm_hint_site">Site (optional)</string>
+    <string name="wm_hint_memo">Memo (optional)</string>
+    <string name="helper_date">Pick a template and memo; the live preview at the bottom-left is burned into the photo. Shots can be saved as PDF/ZIP or shared to KakaoTalk right away.</string>
+    <string name="helper_photo">Place a reference (waybill, A4, card) beside the item and shoot; the dimension screen opens next.</string>
+    <string name="storage_date">Pictures/LogiScam · original + watermarked copy</string>
+    <string name="storage_photo">Opens the measurement screen after capture</string>
+    <string name="session_pill">Shots %1$d</string>
+    <string name="export_pill">PDF·ZIP · %1$d</string>
+    <string name="btn_kakao_share">Kakao share</string>
+    <string name="shutter_desc_date">Take watermarked photo</string>
+    <string name="camera_flip">Switch camera</string>
+    <string name="torch_on">Turn flashlight on</string>
+    <string name="torch_off">Turn flashlight off</string>
+    <string name="torch_unavailable">This device (or camera) has no flashlight.</string>
+    <string name="shutter_desc_photo">Take photo measure shot</string>
+
+    <!-- v0.3.0 capture result / export sheet -->
+    <string name="sheet_title">Capture result</string>
+    <string name="sheet_selected_count">%1$d / %2$d selected</string>
+    <string name="sheet_preview_stamped">Watermarked copy</string>
+    <string name="sheet_preview_original">Original</string>
+    <string name="sheet_pdf">Save PDF</string>
+    <string name="sheet_zip">Save ZIP</string>
+    <string name="sheet_kakao">Kakao share</string>
+    <string name="sheet_close">Close</string>
+    <string name="sheet_select_all">Select all</string>
+    <string name="sheet_select_none">Clear all</string>
+    <string name="sheet_note">Only selected photos are exported. Long-press a thumbnail to remove it. PDF/ZIP files are saved in Downloads/LogiScam.</string>
+    <string name="sheet_nothing_selected">Select at least one photo first.</string>
+    <string name="sheet_no_shot">No photos yet. Take a shot first.</string>
+    <string name="sheet_exported">Saved %1$s · %2$d photos.</string>
+    <string name="sheet_exporting">Saving…</string>
+    <string name="sheet_export_failed">Couldn\'t save. Check free storage.</string>
+    <string name="shot_original_missing">The original wasn\'t kept on this device.</string>
+    <string name="shot_label">%1$02d · %2$s</string>
+    <string name="pdf_generated_at">Generated %1$s · %2$d photos · LOGISCAM</string>
+    <string name="before_after_button">Before/After</string>
+    <string name="before_after_need_two">Select at least two photos to build a before/after image.</string>
+    <string name="before_after_saved">Saved the before/after photo to Pictures/LogiScam.</string>
+    <string name="before_after_save">Save</string>
+
+    <!-- v0.3.0 AR ruler -->
+    <string name="ar_title">AR ruler</string>
+    <string name="ar_status_searching">Looking for a plane. Move the device slowly.</string>
+    <string name="ar_status_ready">Tap to place the first point.</string>
+    <string name="ar_status_point_a">Point A placed. Move to point B to see the live length.</string>
+    <string name="ar_status_locked">Locked at %1$s. Keep going with the next segment.</string>
+    <string name="ar_status_paused">Tracking paused. Move the device slowly.</string>
+    <string name="ar_status_stopped">Could not start AR tracking. Try again.</string>
+    <string name="ar_hint_idle">Tap the screen when the centre dot touches the floor or wall.</string>
+    <string name="ar_hint_no_hit">No plane found. Move slowly toward the floor or wall.</string>
+    <string name="ar_live_title">Live length</string>
+    <string name="ar_btn_undo">Undo</string>
+    <string name="ar_btn_clear">Clear</string>
+    <string name="ar_btn_snapshot">Save measured photo</string>
+    <string name="ar_btn_back">Close</string>
+    <string name="ar_segment_count">%1$d segments</string>
+    <string name="ar_total_label">Total %1$s</string>
+    <string name="ar_unsupported_title">AR ruler isn\'t available on this device</string>
+    <string name="ar_unsupported_body">ARCore (Google Play Services for AR) is missing or this device does not support AR. You can still measure with Photo measure by shooting a reference (waybill, A4, card) beside the item.</string>
+    <string name="ar_to_photo">Switch to Photo measure</string>
+    <string name="ar_unsupported_toast">AR ruler isn\'t available, so Photo measure mode is selected. Shoot the reference together with the item.</string>
+    <string name="ar_permission_needed">AR ruler needs camera permission. Please allow it.</string>
+    <string name="ar_snapshot_saved">Saved the measured photo to Pictures/LogiScam.</string>
+    <string name="ar_snapshot_failed">Couldn\'t save the measured photo. Try again.</string>
+    <string name="ar_snapshot_footer">AR ruler · LOGISCAM</string>
+    <string name="ar_checking">Checking ARCore…</string>
+    <string name="ar_install_declined">ARCore installation was cancelled. You can switch to Photo measure.</string>
+    <string name="ar_session_failed">Couldn\'t open the AR session. You can switch to Photo measure.</string>
+    <string name="ar_camera_unavailable">Couldn\'t open the camera. Check whether another app is using it.</string>
+    <string name="ar_undo_empty">Nothing to undo.</string>
 </resources>

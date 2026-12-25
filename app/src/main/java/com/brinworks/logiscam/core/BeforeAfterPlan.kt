@@ -1,0 +1,40 @@
+package com.brinworks.logiscam.core
+
+import java.time.ZoneId
+
+/**
+ * 작업 전/후 비교 사진 한 장을 만드는 순수 계획입니다.
+ * 선택한 사진이 2장 이상이면 촬영 순서대로 첫 장을 '전', 마지막 장을 '후'로 씁니다.
+ */
+object BeforeAfterPlan {
+
+    data class Pairing(val before: SessionShot, val after: SessionShot)
+
+    fun pick(shots: List<SessionShot>): Pairing? {
+        if (shots.size < 2) return null
+        return Pairing(shots.first(), shots.last())
+    }
+
+    /** 저장 파일 이름입니다. 예: LOGISCAM_BEFORE_AFTER_20261225_143507.jpg */
+    fun fileName(pairing: Pairing, zone: ZoneId = ZoneId.systemDefault()): String =
+        "LOGISCAM_BEFORE_AFTER_${ExportPlan.timestamp(pairing.before.capturedAtMillis, zone)}.jpg"
+
+    fun title(language: AppLanguage): String =
+        if (language == AppLanguage.KOREAN) "로지스캠 전/후 비교" else "LogiScam Before / After"
+
+    fun labels(language: AppLanguage): Pair<String, String> =
+        if (language == AppLanguage.KOREAN) "전" to "후" else "Before" to "After"
+
+    /** 비교 사진 아래에 찍는 설명 줄입니다. 예: 전 14:35:07 (입고검수) → 후 14:36:12 (작업완료) */
+    fun caption(pairing: Pairing, language: AppLanguage): String {
+        val beforeTime = ExportPlan.dateTimeText(pairing.before.capturedAtMillis, pairing.before.zone).substring(11)
+        val afterTime = ExportPlan.dateTimeText(pairing.after.capturedAtMillis, pairing.after.zone).substring(11)
+        val beforeTitle = pairing.before.template.title(language)
+        val afterTitle = pairing.after.template.title(language)
+        return if (language == AppLanguage.KOREAN) {
+            "전 $beforeTime ($beforeTitle) → 후 $afterTime ($afterTitle)"
+        } else {
+            "Before $beforeTime ($beforeTitle) → After $afterTime ($afterTitle)"
+        }
+    }
+}

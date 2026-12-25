@@ -18,4 +18,29 @@
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:fontFamily">sans-serif</item>
     </style>
+
+    <style name="Theme.LogiScam.Dark" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/panel_dark_soft</item>
+        <item name="colorOnPrimaryContainer">@color/text_dark</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSurface">@color/panel_dark</item>
+        <item name="colorOnSurface">@color/text_dark</item>
+        <item name="colorOnSurfaceVariant">@color/muted_dark</item>
+        <item name="colorOutline">@color/line_dark</item>
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:statusBarColor">@color/bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/bg_dark</item>
+        <item name="android:colorBackground">@color/bg_dark</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="Theme.LogiScam.Ar" parent="Theme.LogiScam.Dark">
+        <item name="android:windowBackground">@color/ar_bg</item>
+        <item name="android:statusBarColor">@color/ar_bg</item>
+        <item name="android:navigationBarColor">@color/ar_bg</item>
+    </style>
 </resources>

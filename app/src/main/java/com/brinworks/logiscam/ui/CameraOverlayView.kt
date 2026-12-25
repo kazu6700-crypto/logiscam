@@ -49,6 +49,27 @@ class CameraOverlayView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** 오른쪽 아래 모드 배지의 둘째 줄입니다. */
+    var badgeSubtitle: String = "0.5–1.0 m"
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** 오른쪽 아래 모드 배지를 그릴지 정합니다(날짜 모드에서는 라이브 워터마크와 겹치지 않게 숨깁니다). */
+    var showBadge: Boolean = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** 아래쪽 기준 눈금을 그릴지 정합니다. */
+    var showRuler: Boolean = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()
@@ -88,19 +109,23 @@ class CameraOverlayView @JvmOverloads constructor(
         canvas.drawLine(cx, cy - half, cx, cy + half, tickPaint)
 
         // 아래쪽 기준 눈금
-        val tickStart = 24f * density
-        val tickY = h - 20f * density
-        var i = 0
-        var x = tickStart
-        while (x < w * 0.55f) {
-            val tickHeight = if (i % 4 == 0) 7f * density else 4f * density
-            canvas.drawLine(x, tickY - tickHeight, x, tickY, tickPaint)
-            x += 8f * density
-            i++
+        if (showRuler) {
+            val tickStart = 24f * density
+            val tickY = h - 20f * density
+            var i = 0
+            var x = tickStart
+            while (x < w * 0.55f) {
+                val tickHeight = if (i % 4 == 0) 7f * density else 4f * density
+                canvas.drawLine(x, tickY - tickHeight, x, tickY, tickPaint)
+                x += 8f * density
+                i++
+            }
         }
 
+        if (!showBadge) return
+
         // 오른쪽 아래 모드 표시
-        val badgeText = "MODE ${modeLabel} · 0.5–1.0 m"
+        val badgeText = "MODE ${modeLabel} · ${badgeSubtitle}"
         val textWidth = textPaint.measureText(badgeText)
         val fm = textPaint.fontMetrics
         val padH = 7f * density

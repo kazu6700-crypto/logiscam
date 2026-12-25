@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 카카오톡 공유용 임시 파일(Android 9 이하 저장·공유에 사용) -->
+    <cache-path name="share" path="share/" />
+</paths>

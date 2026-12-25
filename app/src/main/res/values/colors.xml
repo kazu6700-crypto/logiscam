@@ -13,4 +13,14 @@
     <color name="navy_deep">#162233</color>
     <color name="white">#ffffff</color>
     <color name="photo_bg">#10161f</color>
+    <!-- v0.3.0 다크 타임마크 화면 팔레트 -->
+    <color name="bg_dark">#0c1420</color>
+    <color name="panel_dark">#14202f</color>
+    <color name="panel_dark_soft">#1c2c42</color>
+    <color name="line_dark">#2a3a52</color>
+    <color name="text_dark">#f2f6fb</color>
+    <color name="muted_dark">#8ba0ba</color>
+    <color name="accent_light">#93b7e6</color>
+    <color name="kakao">#fee500</color>
+    <color name="ar_bg">#050a12</color>
 </resources>

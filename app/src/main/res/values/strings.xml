@@ -47,4 +47,82 @@
     <string name="export_saved">다운로드/LogiScam 폴더에 저장했습니다.</string>
     <string name="export_failed">저장하지 못했습니다. 저장 공간을 확인해 주십시오.</string>
     <string name="export_no_app">공유할 앱을 찾지 못했습니다.</string>
+
+    <!-- v0.3.0 모드 -->
+    <string name="mode_date">날짜</string>
+    <string name="mode_photo">사진 측정</string>
+    <string name="mode_ar">AR 줄자</string>
+
+    <!-- v0.3.0 타임마크 화면 -->
+    <string name="wm_hint_site">현장명 (선택)</string>
+    <string name="wm_hint_memo">메모 (선택)</string>
+    <string name="helper_date">템플릿과 메모를 고르면 왼쪽 아래 미리보기가 사진에 그대로 찍힙니다. 촬영한 사진은 PDF·ZIP 저장과 카카오톡 공유를 바로 할 수 있습니다.</string>
+    <string name="helper_photo">기준물(운송장·A4·카드)과 잴 물건을 함께 담아 촬영하시면 치수 측정 화면으로 이동합니다.</string>
+    <string name="storage_date">Pictures/LogiScam · 원본 + 워터마크 사본 저장</string>
+    <string name="storage_photo">촬영 후 치수 측정 화면으로 이동합니다</string>
+    <string name="session_pill">사진 %1$d장</string>
+    <string name="export_pill">PDF·ZIP · %1$d장</string>
+    <string name="btn_kakao_share">카톡 공유</string>
+    <string name="shutter_desc_date">워터마크 사진 찍기</string>
+    <string name="camera_flip">전후면 카메라 전환</string>
+    <string name="torch_on">손전등 켜기</string>
+    <string name="torch_off">손전등 끄기</string>
+    <string name="torch_unavailable">이 기기(또는 이 카메라)에는 손전등이 없습니다.</string>
+    <string name="shutter_desc_photo">사진 측정 촬영</string>
+
+    <!-- v0.3.0 촬영 결과·내보내기 시트 -->
+    <string name="sheet_title">촬영 결과</string>
+    <string name="sheet_selected_count">%1$d / %2$d장 선택</string>
+    <string name="sheet_preview_stamped">워터마크 사본</string>
+    <string name="sheet_preview_original">원본</string>
+    <string name="sheet_pdf">PDF 저장</string>
+    <string name="sheet_zip">ZIP 저장</string>
+    <string name="sheet_kakao">카톡 공유</string>
+    <string name="sheet_close">닫기</string>
+    <string name="sheet_select_all">전체 선택</string>
+    <string name="sheet_select_none">전체 해제</string>
+    <string name="sheet_note">선택한 사진만 내보냅니다. 썸네일을 길게 누르면 그 사진을 뺍니다. PDF·ZIP은 다운로드/LogiScam 폴더에 저장합니다.</string>
+    <string name="sheet_nothing_selected">내보낼 사진을 먼저 선택해 주십시오.</string>
+    <string name="sheet_no_shot">아직 찍은 사진이 없습니다. 먼저 촬영해 주십시오.</string>
+    <string name="sheet_exported">%1$s · 사진 %2$d장을 저장했습니다.</string>
+    <string name="sheet_exporting">저장하는 중입니다…</string>
+    <string name="sheet_export_failed">저장하지 못했습니다. 저장 공간을 확인해 주십시오.</string>
+    <string name="shot_original_missing">원본은 이 기기에서 함께 보관하지 않았습니다.</string>
+    <string name="shot_label">%1$02d · %2$s</string>
+    <string name="pdf_generated_at">생성 %1$s · 사진 %2$d장 · LOGISCAM</string>
+    <string name="before_after_button">전/후 비교</string>
+    <string name="before_after_need_two">전/후 비교는 사진을 2장 이상 선택해야 만들 수 있습니다.</string>
+    <string name="before_after_saved">Pictures/LogiScam에 전/후 비교 사진을 저장했습니다.</string>
+    <string name="before_after_save">저장</string>
+
+    <!-- v0.3.0 AR 줄자 -->
+    <string name="ar_title">AR 줄자</string>
+    <string name="ar_status_searching">평면을 찾고 있습니다. 기기를 천천히 움직여 주십시오.</string>
+    <string name="ar_status_ready">탭하여 첫 점을 찍습니다.</string>
+    <string name="ar_status_point_a">A점을 찍었습니다. B점으로 옮기면 실시간 길이가 표시됩니다.</string>
+    <string name="ar_status_locked">%1$s로 고정했습니다. 이어서 다음 구간을 잴 수 있습니다.</string>
+    <string name="ar_status_paused">추적이 잠시 끊겼습니다. 기기를 천천히 움직여 주십시오.</string>
+    <string name="ar_status_stopped">AR 추적을 시작하지 못했습니다. 다시 시도해 주십시오.</string>
+    <string name="ar_hint_idle">화면 중앙의 점이 바닥이나 벽에 닿았을 때 화면을 탭합니다.</string>
+    <string name="ar_hint_no_hit">평면이 잡히지 않았습니다. 바닥이나 벽을 향해 천천히 움직여 주십시오.</string>
+    <string name="ar_live_title">실시간 길이</string>
+    <string name="ar_btn_undo">되돌리기</string>
+    <string name="ar_btn_clear">지우기</string>
+    <string name="ar_btn_snapshot">측정 사진 저장</string>
+    <string name="ar_btn_back">닫기</string>
+    <string name="ar_segment_count">%1$d개 구간</string>
+    <string name="ar_total_label">합계 %1$s</string>
+    <string name="ar_unsupported_title">이 기기에서는 AR 줄자를 쓸 수 없습니다</string>
+    <string name="ar_unsupported_body">ARCore(Google Play 서비스 for AR)가 설치되어 있지 않거나 이 기기가 AR을 지원하지 않습니다. 대신 사진 측정으로 기준물(운송장·A4·카드)과 함께 촬영하면 치수를 잴 수 있습니다.</string>
+    <string name="ar_to_photo">사진 측정으로 전환</string>
+    <string name="ar_unsupported_toast">AR 줄자를 쓸 수 없어 사진 측정 모드로 전환했습니다. 기준물과 잴 물건을 함께 촬영해 주십시오.</string>
+    <string name="ar_permission_needed">AR 줄자에는 카메라 권한이 필요합니다. 권한을 허용해 주십시오.</string>
+    <string name="ar_snapshot_saved">Pictures/LogiScam에 측정 사진을 저장했습니다.</string>
+    <string name="ar_snapshot_failed">측정 사진을 저장하지 못했습니다. 다시 시도해 주십시오.</string>
+    <string name="ar_snapshot_footer">AR 줄자 · LOGISCAM</string>
+    <string name="ar_checking">ARCore를 확인하고 있습니다…</string>
+    <string name="ar_install_declined">ARCore 설치를 취소하셨습니다. 사진 측정으로 전환할 수 있습니다.</string>
+    <string name="ar_session_failed">AR 세션을 열지 못했습니다. 사진 측정으로 전환할 수 있습니다.</string>
+    <string name="ar_camera_unavailable">카메라를 열지 못했습니다. 다른 앱이 카메라를 쓰고 있는지 확인해 주십시오.</string>
+    <string name="ar_undo_empty">되돌릴 구간이 없습니다.</string>
 </resources>

@@ -6,12 +6,14 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import java.io.File
 import java.io.OutputStream
 
 /**
  * 보고서(ZIP·PDF)를 다운로드 폴더에 저장합니다. Android 10 이상에서는 MediaStore를 써서
- * 추가 권한이 필요 없고, 돌려준 Uri는 카카오톡·다른 앱 공유에 바로 쓸 수 있습니다.
- * Android 9 이하에서는 공유용 FileProvider가 아직 없어 null을 돌려줍니다(INTEGRATION.md 참고).
+ * 추가 권한이 필요 없고, Android 9 이하에서는 앱 캐시의 share 폴더에 저장한 뒤 FileProvider 주소를 돌려줍니다.
+ * 돌려준 Uri는 카카오톡·다른 앱 공유에 바로 쓸 수 있습니다. 실패하면 null입니다.
  */
 object ExportStore {
 
@@ -23,7 +25,7 @@ object ExportStore {
         mimeType: String,
         write: (OutputStream) -> Unit
     ): Uri? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return writeShareFile(context, name, write)
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
@@ -44,6 +46,22 @@ object ExportStore {
             uri
         } catch (_: Throwable) {
             try { resolver.delete(uri, null, null) } catch (_: Throwable) { }
+            null
+        }
+    }
+
+    /**
+     * 다운로드 폴더를 거치지 않고 앱 캐시의 share 폴더에 써서 공유용 주소를 만듭니다.
+     * 카카오톡으로 사진을 보낼 때 임시 파일이 다운로드 폴더에 쌓이지 않게 합니다.
+     */
+    fun writeShareFile(context: Context, name: String, write: (OutputStream) -> Unit): Uri? {
+        return try {
+            val dir = File(context.cacheDir, "share")
+            if (!dir.exists() && !dir.mkdirs()) return null
+            val file = File(dir, name)
+            file.outputStream().use(write)
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        } catch (_: Throwable) {
             null
         }
     }

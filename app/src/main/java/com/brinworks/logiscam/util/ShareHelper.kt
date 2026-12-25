@@ -21,10 +21,25 @@ object ShareHelper {
     fun genericSendIntent(uri: Uri, mimeType: String, caption: String?): Intent =
         baseSendIntent(uri, mimeType, caption)
 
+    /** 여러 장을 한 번에 보내는 인텐트입니다(ACTION_SEND_MULTIPLE). */
+    fun kakaoSendMultipleIntent(uris: ArrayList<Uri>, mimeType: String, caption: String?): Intent =
+        baseSendMultipleIntent(uris, mimeType, caption).apply { setPackage(KAKAO_PACKAGE) }
+
+    fun genericSendMultipleIntent(uris: ArrayList<Uri>, mimeType: String, caption: String?): Intent =
+        baseSendMultipleIntent(uris, mimeType, caption)
+
     private fun baseSendIntent(uri: Uri, mimeType: String, caption: String?): Intent =
         Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
+            if (!caption.isNullOrBlank()) putExtra(Intent.EXTRA_TEXT, caption)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+
+    private fun baseSendMultipleIntent(uris: ArrayList<Uri>, mimeType: String, caption: String?): Intent =
+        Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = mimeType
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             if (!caption.isNullOrBlank()) putExtra(Intent.EXTRA_TEXT, caption)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
@@ -47,6 +62,28 @@ object ShareHelper {
             }
         }
         val generic = genericSendIntent(uri, mimeType, caption)
+        if (generic.resolveActivity(context.packageManager) == null) return false
+        val chooser = Intent.createChooser(generic, caption)
+        return startSafely(context, chooser)
+    }
+
+    /** 여러 장을 카카오톡으로 먼저 보내고, 없으면 다른 앱 선택 창을 띄웁니다. */
+    fun shareMultiple(
+        context: Context,
+        uris: ArrayList<Uri>,
+        mimeType: String,
+        caption: String? = null,
+        preferKakao: Boolean = true
+    ): Boolean {
+        if (uris.isEmpty()) return false
+        if (uris.size == 1) return share(context, uris[0], mimeType, caption, preferKakao)
+        if (preferKakao) {
+            val kakao = kakaoSendMultipleIntent(uris, mimeType, caption)
+            if (kakao.resolveActivity(context.packageManager) != null) {
+                return startSafely(context, kakao)
+            }
+        }
+        val generic = genericSendMultipleIntent(uris, mimeType, caption)
         if (generic.resolveActivity(context.packageManager) == null) return false
         val chooser = Intent.createChooser(generic, caption)
         return startSafely(context, chooser)
