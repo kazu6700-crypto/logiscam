@@ -209,8 +209,9 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- 하단 독 -->
+    <!-- 하단 독 (스낵바 앵커: PRO 안내가 셔터 줄을 가리지 않도록 이 위에 띄웁니다) -->
     <LinearLayout
+        android:id="@+id/bottomDock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"

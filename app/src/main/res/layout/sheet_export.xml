@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 촬영 결과 시트 v0.4.0 (ui_benchmark_v1.md §5.6)
-     주 버튼 1개(PDF 저장 52dp) + 보조 2개(ZIP·카톡 48dp) + X 닫기.
-     하단 안내는 1줄(저장 위치)만 두어 측정값 줄이 떠도 잘리지 않습니다. -->
+<!-- 촬영 결과 시트 v0.4.1 (ui_benchmark_v1.md §5.6)
+     구조: 헤더(고정) + 가운데(미리보기·측정값·세그먼트·썸네일: NestedScrollView, 화면이 작을 때만 스크롤) + 하단 액션(고정: PDF 저장 52dp · ZIP 48dp · 카톡 48dp · 저장 위치 1줄).
+     v0.4.1: 시트를 STATE_EXPANDED·skipCollapsed로 열고, 하단 액션을 고정해 처음 열 때 PDF·ZIP·카톡 버튼이 잘리지 않게 했습니다. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/exportSheetRoot"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sheet"
@@ -92,110 +93,126 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- 미리보기: 높이는 코드에서 min(360dp, 화면 46%)로 맞춥니다 -->
-    <FrameLayout
-        android:id="@+id/previewFrame"
+    <!-- 가운데: 미리보기·측정값 줄·세그먼트·썸네일. 남는 공간을 쓰고, 공간이 모자라면 이 부분만 스크롤됩니다. -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/exportSheetScroll"
         android:layout_width="match_parent"
-        android:layout_height="320dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_preview_round"
-        android:clipToOutline="true">
-
-        <ImageView
-            android:id="@+id/ivSheetPreview"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:contentDescription="@string/sheet_preview_stamped"
-            android:scaleType="fitCenter" />
-
-        <TextView
-            android:id="@+id/tvSheetPreviewTag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top|start"
-            android:layout_margin="8dp"
-            android:background="@drawable/bg_tag_pill"
-            android:paddingStart="8dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="4dp"
-            android:text="@string/sheet_preview_stamped"
-            android:textColor="@color/white"
-            android:textSize="11sp" />
-    </FrameLayout>
-
-    <TextView
-        android:id="@+id/tvSheetMeasure"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:ellipsize="end"
-        android:lineSpacingMultiplier="1.15"
-        android:maxLines="2"
-        android:textColor="@color/accent_soft"
-        android:textSize="11sp"
-        android:visibility="gone" />
-
-    <!-- 미리보기 모드 세그먼트 40dp: 워터마크본 | 원본 | 전·후 비교 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_marginTop="8dp"
-        android:background="@drawable/bg_segment_track"
-        android:orientation="horizontal"
-        android:padding="3dp">
-
-        <TextView
-            android:id="@+id/btnPreviewStamped"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:singleLine="true"
-            android:text="@string/sheet_preview_stamped"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/btnPreviewOriginal"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:singleLine="true"
-            android:text="@string/sheet_preview_original"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/btnBeforeAfter"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:singleLine="true"
-            android:text="@string/before_after_button"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
         android:scrollbars="none">
 
         <LinearLayout
-            android:id="@+id/shotStrip"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal" />
-    </HorizontalScrollView>
+            android:orientation="vertical">
 
-    <!-- 주 버튼 1개 -->
+            <!-- 미리보기: 높이는 코드에서 min(340dp, 화면 40%)로 맞춥니다 -->
+            <FrameLayout
+                android:id="@+id/previewFrame"
+                android:layout_width="match_parent"
+                android:layout_height="320dp"
+                android:background="@drawable/bg_preview_round"
+                android:clipToOutline="true">
+
+                <ImageView
+                    android:id="@+id/ivSheetPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/sheet_preview_stamped"
+                    android:scaleType="fitCenter" />
+
+                <TextView
+                    android:id="@+id/tvSheetPreviewTag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|start"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/bg_tag_pill"
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/sheet_preview_stamped"
+                    android:textColor="@color/white"
+                    android:textSize="11sp" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvSheetMeasure"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:ellipsize="end"
+                android:lineSpacingMultiplier="1.15"
+                android:maxLines="2"
+                android:textColor="@color/accent_soft"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
+            <!-- 미리보기 모드 세그먼트 40dp: 워터마크본 | 원본 | 전·후 비교 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_segment_track"
+                android:orientation="horizontal"
+                android:padding="3dp">
+
+                <TextView
+                    android:id="@+id/btnPreviewStamped"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="@string/sheet_preview_stamped"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnPreviewOriginal"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="@string/sheet_preview_original"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnBeforeAfter"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:singleLine="true"
+                    android:text="@string/before_after_button"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/shotStrip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- 하단 액션(고정): 시트를 열면 드래그 없이 바로 보입니다. -->
     <TextView
         android:id="@+id/btnSheetPdf"
         android:layout_width="match_parent"

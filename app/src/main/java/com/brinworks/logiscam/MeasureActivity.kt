@@ -18,6 +18,7 @@ import com.brinworks.logiscam.core.ReferenceType
 import com.brinworks.logiscam.core.Vec2
 import com.brinworks.logiscam.core.calibratePlane
 import com.brinworks.logiscam.core.formatDistance
+import com.brinworks.logiscam.core.splitMeasureValue
 import com.brinworks.logiscam.core.inferLongHorizontal
 import com.brinworks.logiscam.core.orderQuad
 import com.brinworks.logiscam.detect.ReferenceDetector
@@ -75,8 +76,11 @@ class MeasureActivity : AppCompatActivity() {
     private lateinit var btnOrientation: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvWidth: TextView
+    private lateinit var tvWidthUnit: TextView
     private lateinit var tvDepth: TextView
+    private lateinit var tvDepthUnit: TextView
     private lateinit var tvHeight: TextView
+    private lateinit var tvHeightUnit: TextView
     private lateinit var btnMeasureStart: TextView
     private lateinit var btnUndo: TextView
     private lateinit var btnResetRef: TextView
@@ -123,8 +127,11 @@ class MeasureActivity : AppCompatActivity() {
         btnOrientation = findViewById(R.id.btnOrientation)
         tvStatus = findViewById(R.id.tvStatus)
         tvWidth = findViewById(R.id.tvWidth)
+        tvWidthUnit = findViewById(R.id.tvWidthUnit)
         tvDepth = findViewById(R.id.tvDepth)
+        tvDepthUnit = findViewById(R.id.tvDepthUnit)
         tvHeight = findViewById(R.id.tvHeight)
+        tvHeightUnit = findViewById(R.id.tvHeightUnit)
         btnMeasureStart = findViewById(R.id.btnMeasureStart)
         btnUndo = findViewById(R.id.btnUndo)
         btnResetRef = findViewById(R.id.btnResetRef)
@@ -382,15 +389,23 @@ class MeasureActivity : AppCompatActivity() {
             values.add(value)
             labels.add(formatDistance(value))
         }
-        val cells = listOf(tvWidth, tvDepth, tvHeight)
-        cells.forEachIndexed { index, cell ->
-            val value = values[index]
-            if (value != null && value.isFinite() && value >= 0.0) {
-                cell.text = labels[index]
+        // v0.4.1: 숫자(28sp, 자동 축소)와 단위(mm·cm, 12sp)를 따로 그려 `39 mm`의 단위가 줄바꿈으로 잘리지 않게 합니다.
+        val cells = listOf(
+            tvWidth to tvWidthUnit,
+            tvDepth to tvDepthUnit,
+            tvHeight to tvHeightUnit
+        )
+        cells.forEachIndexed { index, (cell, unitView) ->
+            val split = splitMeasureValue(values[index])
+            if (split.hasValue) {
+                cell.text = split.number
                 cell.setTextColor(ContextCompat.getColor(this, R.color.text))
+                unitView.text = split.unit
+                unitView.setTextColor(ContextCompat.getColor(this, R.color.text2))
             } else {
                 cell.setText(getString(R.string.measure_empty_value))
                 cell.setTextColor(ContextCompat.getColor(this, R.color.text3))
+                unitView.text = ""
             }
         }
         measureView.setMeasureLabels(labels)

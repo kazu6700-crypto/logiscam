@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.4.0 시험본 — 새 다크 UI(초안 v1), 사진 위 인쇄형 워터마크, 사진 측정, AR 줄자." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.4.1 시험본 — 새 다크 UI(초안 v1), 사진 위 인쇄형 워터마크, 사진 측정, AR 줄자." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -206,7 +206,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.4.0</span>
+      <span class="badge mono">PROTOTYPE v0.4.1</span>
     </header>
 
     <main>
@@ -221,10 +221,10 @@
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 서버도 없습니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.4.0.apk" download>
-              APK 다운로드 <small>v0.4.0 · 41 MB</small>
+            <a class="btn" href="./logiscam-v0.4.1.apk" download>
+              APK 다운로드 <small>v0.4.1 · 41 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.4.0.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.4.1.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO INTERNET</div>
@@ -233,7 +233,7 @@
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.4.0 UI</span>
+            <span>v0.4.1 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
@@ -267,6 +267,40 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
+          <h2>v0.4.1에 고친 것 — 브린폰 실기기 QA</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="idx mono">1</div>
+            <h3>AR 줄자 진입 크래시 수정</h3>
+            <p>v0.4.0에서 하단 도구 3개가 컨테이너(FrameLayout)로 바뀌었는데 코드가 <code>TextView</code>로 캐스팅해 AR 줄자 탭 시 앱이 종료되던 문제(<code>ClassCastException</code>)를 고쳤습니다. 화면 초기화·세션 시작·프레임 처리에도 방어 처리를 넣어, 실패하면 앱을 죽이지 않고 중앙 상태 카드의 <code>사진 측정으로 전환</code>으로 안내합니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">2</div>
+            <h3>촬영 결과 시트 하단 잘림 수정</h3>
+            <p>시트를 펼친 상태(<code>STATE_EXPANDED</code>·<code>skipCollapsed</code>)로 바로 열고, 가운데 미리보기 영역만 스크롤(<code>NestedScrollView</code>)로 두었습니다. <code>PDF 저장</code>·<code>ZIP 저장</code>·<code>카톡 공유</code>·<code>저장 위치</code>는 아래에 고정돼 드래그 없이 처음부터 보입니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">3</div>
+            <h3>측정값 칸 <code>mm</code> 단위 잘림 수정</h3>
+            <p>값 칸을 숫자(28sp Bold monospace, 자동 축소 14~28sp)와 단위(<code>mm</code>·<code>cm</code>, 12sp) 두 뷰로 나눠 <code>39 mm</code>의 단위가 다음 줄로 넘어가 잘리지 않습니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">4</div>
+            <h3>현장·메모 시트 키보드 가림 수정</h3>
+            <p>시트를 펼친 상태로 열고 키보드(IME) 높이만큼 아래 여백을 줍니다. 키보드가 올라와도 입력칸 2개와 <code>적용</code>·<code>비우기</code> 버튼이 모두 보입니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">5</div>
+            <h3>PRO 안내 스낵바 위치</h3>
+            <p><code>PRO는 준비 중입니다.</code> 안내가 하단 독(셔터 줄)을 가리지 않도록 독 위에 뜹니다.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="num mono">02</span>
           <h2>v0.4.0에 더한 것 — UI 재설계안 v1</h2>
         </div>
         <div class="steps">
@@ -312,7 +346,7 @@
 
       <section class="section">
         <div class="section-head">
-          <span class="num mono">02</span>
+          <span class="num mono">03</span>
           <h2>세 가지 모드</h2>
         </div>
         <div class="modes">
@@ -343,10 +377,15 @@
 
       <section class="section">
         <div class="section-head">
-          <span class="num mono">03</span>
+          <span class="num mono">04</span>
           <h2>이전 시험본</h2>
         </div>
         <div class="steps">
+          <article class="step">
+            <div class="idx mono">v0.4</div>
+            <h3>v0.4.0</h3>
+            <p>UI 재설계안 v1 — 풀블리드 뷰파인더, 박스 없는 인쇄형 워터마크, 스탬프·현장·메모·기준물 시트, 촬영 결과 시트 정리, 측정 화면 다크 통일, AR 줄자 화면 정리, PRO 자리.</p>
+          </article>
           <article class="step">
             <div class="idx mono">v0.3</div>
             <h3>v0.3.2 · v0.3.1 · v0.3.0</h3>
@@ -368,7 +407,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.4.0.apk.sha256">SHA-256 v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.4.1.apk.sha256">SHA-256 v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

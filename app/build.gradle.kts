@@ -11,8 +11,8 @@ android {
         applicationId = "com.brinworks.logiscam"
         minSdk = 26
         targetSdk = 34
-        versionCode = 6
-        versionName = "0.4.0"
+        versionCode = 7
+        versionName = "0.4.1"
 
         ndk {
             // 시험본 배포용으로 실제 휴대폰에서 쓰는 두 ABI만 담습니다.
@@ -51,6 +51,21 @@ android {
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+            all {
+                // Robolectric용 Android 14 프레임워크 jar가 이 환경에 미리 받아져 있으면 그것을 씁니다(없으면 기본 해석).
+                val depsDir = file("/workspace/_work/robolectric-deps")
+                if (depsDir.isDirectory) {
+                    it.systemProperty("robolectric.dependency.dir", depsDir.absolutePath)
+                    it.systemProperty("robolectric.offline", "true")
+                }
+            }
+        }
+    }
 }
 
 dependencies {
@@ -71,4 +86,6 @@ dependencies {
     implementation("com.google.ar:core:1.45.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("androidx.test:core:1.6.1")
 }

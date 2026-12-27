@@ -1,14 +1,25 @@
-# 린캠 (LIN CAM) — 시험본 v0.4.0
+# 린캠 (LIN CAM) — 시험본 v0.4.1
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정, AR 줄자를 한 화면에서 씁니다.
 
 - 설치 페이지: https://kazu6700-crypto.github.io/logiscam/
-- APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.0.apk
-- SHA-256: `3c08f4c6fa6bf449d360aebcf5ce82f36b5bd3fd0ddc9da6df130da5b1a00648` (42,601,795바이트)
+- APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.1.apk
+- SHA-256: `017bd4d49d58d4f3b1702baf8f11c57e45e622875346c6cadb26e0988d238fa3` (42,602,487바이트)
 
 > 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
+
+## v0.4.1에서 달라진 점 — 브린폰 실기기 QA 결함 4건(+사소 1건) 수정
+
+- **[P0] AR 줄자 진입 크래시 수정**: v0.4.0에서 하단 도구 3개(`btnArUndo`·`btnArClear`·`btnArSnapshot`)가 TextView에서 FrameLayout(아이콘+라벨) 컨테이너로 바뀌었는데 `ARMeasureActivity` 필드 타입이 `TextView` 그대로여서 `onCreate`의 `findViewById`에서 `ClassCastException: FrameLayout cannot be cast to TextView`가 나 앱이 종료되던 문제입니다. 필드 타입을 `View`로 고쳤습니다.
+  - 방어 처리 추가: 화면 초기화(`initArScreen`) 실패 시 앱을 죽이지 않고 사진 측정 모드로 전환(`RESULT_SWITCH_TO_PHOTO`), 세션 시작(`onResume`) 실패 시 `arUnsupportedPanel` 안내, 프레임 처리(`onFrameForBackground`)·화면 갱신 실패 시 중앙 `arStateCard`(제목·설명·`사진 측정으로 전환` 48dp) 표시.
+  - 회귀 테스트: Robolectric으로 `ARMeasureActivity` 생성·뷰 바인딩(`ArMeasureActivityLayoutTest`), 레이아웃 계약(`UiLayoutContractTest`), 메인 화면 스모크(`MainActivitySmokeTest`).
+- **[P0/P1] 촬영 결과 시트 하단 잘림 수정**: 시트를 `BottomSheetBehavior.STATE_EXPANDED` + `skipCollapsed = true`로 바로 펼쳐 열고, 가운데(미리보기·측정값 줄·세그먼트·썸네일)를 `NestedScrollView`로 묶었습니다. 하단 액션(`PDF 저장` 52dp · `ZIP 저장`/`카톡 공유` 48dp · `저장 위치` 1줄)은 스크롤 밖에 고정되어 처음 열 때 드래그 없이 바로 보입니다. 미리보기 높이는 `min(340dp, 화면 40%)`(v0.4.0: `min(360dp, 46%)`), 측정값 줄이 뜨면 44dp를 더 줄입니다. 총높이가 화면 가용 높이(상태바·내비게이션 바 제외)를 넘으면 가운데 영역만 줄여 스크롤됩니다(`fitMiddleToScreen`).
+- **[P1] 측정값 칸 `mm` 단위 잘림 수정**: 값 칸을 숫자(`tvWidth`/`tvDepth`/`tvHeight`, 28sp Bold monospace, `maxLines=1`, `autoSizeTextType="uniform"` 14~28sp)와 단위(`tvWidthUnit`/`tvDepthUnit`/`tvHeightUnit`, 12sp `text2`) 두 뷰로 분리했습니다. `39 mm` → `39` + `mm`, `421 mm` → `42.1` + `cm`(`core/MeasureCellText.kt`의 `splitMeasureValue`, `MeasureCellTextTest`). 어떤 값이 들어와도 숫자는 칸에 맞게 줄어들고 단위는 줄바꿈되지 않습니다.
+- **[P1] 현장·메모 시트 키보드 가림 수정**: `sheet_site_memo` 루트를 `NestedScrollView`(`siteMemoScroll`)로 감싸고, 시트를 `STATE_EXPANDED` + `skipCollapsed = true`로 연 뒤 `WindowInsetsCompat.Type.ime()` 하단 패딩을 적용합니다. 키보드가 올라와도 입력칸 2개와 `적용`·`비우기` 버튼이 모두 키보드 위에 보입니다(공간이 더 작으면 스크롤). `SOFT_INPUT_ADJUST_RESIZE`도 그대로 둡니다.
+- **[사소] PRO 스낵바 위치**: 하단 독에 `bottomDock` id를 주고 `Snackbar.setAnchorView(bottomDock)`로 독 위에 띄워, `PRO는 준비 중입니다.` 안내가 셔터 줄을 가리지 않습니다.
+- `versionCode = 7`, `versionName = "0.4.1"`, `applicationId com.brinworks.logiscam`, 같은 서명 키(`CN=Android Debug` SHA-256 `d9eb63cd…52466`) — v0.4.0 위에 덮어쓰기 설치됩니다. 앱 이름·저장 폴더·파일 접두어·INTERNET 권한 없음은 그대로입니다.
 
 ## v0.4.0에서 달라진 점 — UI 재설계안 v1 (`work/lincam/ui_benchmark_v1.md`)
 

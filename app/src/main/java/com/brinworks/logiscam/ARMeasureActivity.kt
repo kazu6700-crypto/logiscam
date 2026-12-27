@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.MotionEvent
 import android.view.Surface
 import android.view.View
@@ -74,6 +75,8 @@ class ARMeasureActivity : AppCompatActivity() {
     companion object {
         /** ARCore를 쓸 수 없어 사진 측정 모드로 전환해 달라는 결과 코드입니다. */
         const val RESULT_SWITCH_TO_PHOTO = RESULT_FIRST_USER + 1
+
+        private const val TAG = "ARMeasureActivity"
     }
 
     private lateinit var glView: GLSurfaceView
@@ -82,9 +85,11 @@ class ARMeasureActivity : AppCompatActivity() {
     private lateinit var tvArLiveSub: TextView
     private lateinit var tvArStatus: TextView
     private lateinit var btnArFallbackPhoto: TextView
-    private lateinit var btnArUndo: TextView
-    private lateinit var btnArClear: TextView
-    private lateinit var btnArSnapshot: TextView
+    // v0.4.0 레이아웃부터 되돌리기·지우기·측정 사진 저장은 TextView가 아니라 FrameLayout(아이콘 + 라벨)입니다.
+    // TextView로 findViewById하면 ClassCastException으로 앱이 죽습니다(v0.4.0 AR 진입 크래시의 원인).
+    private lateinit var btnArUndo: View
+    private lateinit var btnArClear: View
+    private lateinit var btnArSnapshot: View
     private lateinit var btnArBack: View
     private lateinit var btnArHelp: View
     private lateinit var arStateCard: View
@@ -131,6 +136,7 @@ class ARMeasureActivity : AppCompatActivity() {
     @Volatile private var snapshotRequested = false
     @Volatile private var snapshotInFlight = false
     @Volatile private var snapshotClock: ClockReading? = null
+    @Volatile private var frameFailureReported = false
 
     // --- 최신 화면 상태(UI 스레드가 버튼 활성화에 씀) ---
     private var hasPending = false
@@ -171,6 +177,16 @@ class ARMeasureActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 화면을 준비하다 실패해도 앱 프로세스가 죽지 않게, 사진 측정 모드로 돌려보냅니다.
+        try {
+            initArScreen()
+        } catch (error: Throwable) {
+            Log.e(TAG, "AR 화면 초기화 실패 — 사진 측정으로 전환", error)
+            switchToPhotoMeasure()
+        }
+    }
+
+    private fun initArScreen() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_ar_measure)
 
@@ -251,15 +267,21 @@ class ARMeasureActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (unsupportedShown || declinedInstall) return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-            return
-        }
-        if (session != null) {
-            resumeSession()
-        } else {
-            availabilityChecks = 0
-            checkArCoreAvailability()
+        try {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                return
+            }
+            if (session != null) {
+                resumeSession()
+            } else {
+                availabilityChecks = 0
+                checkArCoreAvailability()
+            }
+        } catch (error: Throwable) {
+            // ARCore 확인·세션 시작에서 예기치 못한 예외가 나도 앱이 죽지 않게 사진 측정 전환 안내를 띄웁니다.
+            Log.e(TAG, "AR 세션 시작 실패", error)
+            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_session_failed))
         }
     }
 
@@ -411,7 +433,33 @@ class ARMeasureActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ GL 스레드: 프레임 처리
 
-    private fun onFrameForBackground(): Frame? {
+    /** GL 스레드에서 불립니다. 프레임 처리 중 예외가 나도 앱이 죽지 않게 감싸고, 상태 카드에 안내합니다. */
+    private fun onFrameForBackground(): Frame? = try {
+        frameForBackground()
+    } catch (error: Throwable) {
+        reportFrameFailure(error)
+        null
+    }
+
+    private fun reportFrameFailure(error: Throwable) {
+        if (!frameFailureReported) {
+            frameFailureReported = true
+            Log.e(TAG, "AR 프레임 처리 실패", error)
+        }
+        runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
+            try {
+                // 추적을 이어 갈 수 없을 때: 중앙 상태 카드(사진 측정으로 전환 버튼 포함)를 띄웁니다.
+                tvArStateTitle.setText(R.string.ar_state_stopped_title)
+                tvArStateDesc.setText(R.string.ar_session_failed)
+                arStateCard.visibility = View.VISIBLE
+                tvArStatus.visibility = View.GONE
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun frameForBackground(): Frame? {
         val s = session ?: return null
         if (!sessionResumed) return null
         val w = overlay.width
@@ -581,17 +629,29 @@ class ARMeasureActivity : AppCompatActivity() {
 
         runOnUiThread {
             if (isFinishing || isDestroyed) return@runOnUiThread
-            overlay.update(
-                viewProjection = matrixCopy,
-                segments = segmentWorlds,
-                pendingA = pendingWorld,
-                previewB = previewWorld,
-                hitPoint = hitWorld,
-                dots = dotsCopy,
-                showReticle = tracking == TrackingState.TRACKING,
-                previewLabel = null
-            )
-            applyReadout(tracking, hasHit, pendingWorld != null, segmentWorlds.size, lengths, total, liveMm, lastLength)
+            try {
+                overlay.update(
+                    viewProjection = matrixCopy,
+                    segments = segmentWorlds,
+                    pendingA = pendingWorld,
+                    previewB = previewWorld,
+                    hitPoint = hitWorld,
+                    dots = dotsCopy,
+                    showReticle = tracking == TrackingState.TRACKING,
+                    previewLabel = null
+                )
+                applyReadout(tracking, hasHit, pendingWorld != null, segmentWorlds.size, lengths, total, liveMm, lastLength)
+            } catch (error: Throwable) {
+                // 화면 갱신 중 예외가 나도 앱이 죽지 않게 상태 카드로 안내합니다.
+                Log.e(TAG, "AR 화면 갱신 실패", error)
+                try {
+                    tvArStateTitle.setText(R.string.ar_state_stopped_title)
+                    tvArStateDesc.setText(R.string.ar_session_failed)
+                    arStateCard.visibility = View.VISIBLE
+                    tvArStatus.visibility = View.GONE
+                } catch (_: Throwable) {
+                }
+            }
         }
     }
 

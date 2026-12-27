@@ -44,6 +44,9 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import com.brinworks.logiscam.core.AppLanguage
 import com.brinworks.logiscam.core.BeforeAfterPlan
@@ -81,6 +84,7 @@ import com.brinworks.logiscam.util.ShotQualityAnalyzer
 import com.brinworks.logiscam.util.WatermarkRenderer
 import com.brinworks.logiscam.util.ZipReportWriter
 import com.brinworks.logiscam.util.imageProxyToJpeg
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
@@ -592,9 +596,23 @@ class MainActivity : AppCompatActivity() {
         }
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         dialog.setOnShowListener {
-            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-                ?.setBackgroundColor(Color.TRANSPARENT)
+            val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            sheet?.setBackgroundColor(Color.TRANSPARENT)
             dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            // v0.4.1: 시트를 펼친 상태로 열고(접힘 없음), 키보드(IME) 높이만큼 콘텐츠 아래에 여백을 줍니다.
+            // 그래야 키보드가 올라와도 입력칸 2개와 적용·비우기 버튼이 모두 키보드 위에 보입니다.
+            if (sheet != null) {
+                BottomSheetBehavior.from(sheet).apply {
+                    skipCollapsed = true
+                    state = BottomSheetBehavior.STATE_EXPANDED
+                }
+            }
+            ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+                val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                v.updatePadding(bottom = imeBottom)
+                insets
+            }
+            ViewCompat.requestApplyInsets(view)
             etSite.requestFocus()
             etSite.postDelayed({
                 val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
@@ -675,11 +693,20 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ 시트 공통
 
-    /** 바텀시트 배경(라운드 24 surface)은 각 시트 레이아웃이 그리므로, Material 기본 배경만 투명하게 지웁니다. */
-    private fun showSheet(dialog: BottomSheetDialog) {
+    /**
+     * 바텀시트 배경(라운드 24 surface)은 각 시트 레이아웃이 그리므로, Material 기본 배경만 투명하게 지웁니다.
+     * [expand]가 true면 접힌 상태(skipCollapsed)를 건너뛰고 바로 펼친 상태(STATE_EXPANDED)로 엽니다.
+     */
+    private fun showSheet(dialog: BottomSheetDialog, expand: Boolean = false) {
         dialog.setOnShowListener {
-            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-                ?.setBackgroundColor(Color.TRANSPARENT)
+            val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            sheet?.setBackgroundColor(Color.TRANSPARENT)
+            if (expand && sheet != null) {
+                BottomSheetBehavior.from(sheet).apply {
+                    skipCollapsed = true
+                    state = BottomSheetBehavior.STATE_EXPANDED
+                }
+            }
         }
         dialog.show()
     }
@@ -728,6 +755,8 @@ class MainActivity : AppCompatActivity() {
         bar.setTextColor(ContextCompat.getColor(this, R.color.text))
         // 높이 40dp·라운드 10dp 토큰(§5.8)
         bar.view.setBackgroundResource(R.drawable.bg_snack)
+        // v0.4.1: 스낵바(PRO 안내 등)가 셔터 줄을 가리지 않도록 하단 독 위에 띄웁니다.
+        findViewById<View>(R.id.bottomDock)?.let { bar.setAnchorView(it) }
         bar.show()
     }
 
@@ -1202,6 +1231,7 @@ class MainActivity : AppCompatActivity() {
         val tvSheetCount = view.findViewById<TextView>(R.id.tvSheetCount)
         val btnSelectToggle = view.findViewById<TextView>(R.id.btnSelectToggle)
         val btnSheetClose = view.findViewById<View>(R.id.btnSheetClose)
+        val exportScroll = view.findViewById<View>(R.id.exportSheetScroll)
         val previewFrame = view.findViewById<FrameLayout>(R.id.previewFrame)
         val ivSheetPreview = view.findViewById<ImageView>(R.id.ivSheetPreview)
         val tvSheetPreviewTag = view.findViewById<TextView>(R.id.tvSheetPreviewTag)
@@ -1219,9 +1249,29 @@ class MainActivity : AppCompatActivity() {
         var busy = false
         val density = resources.displayMetrics.density
         val screenHeight = resources.displayMetrics.heightPixels
-        // 미리보기 높이: min(360dp, 화면 46%). 측정값 줄이 뜨면 그만큼 줄여 시트 아래가 잘리지 않게 합니다.
-        val basePreviewHeight = min(360f * density, screenHeight * 0.46f).toInt()
+        // 미리보기 높이(v0.4.1): min(340dp, 화면 40%) — 비율 기반으로 컴팩트하게. 측정값 줄이 뜨면 그만큼 줄입니다.
+        val basePreviewHeight = min(340f * density, screenHeight * 0.40f).toInt()
         val measureLineReserve = (44f * density).toInt()
+
+        // v0.4.1: 시트 총높이가 화면 가용 높이(상태바·내비게이션 바 제외)를 넘으면 가운데(미리보기·세그먼트·썸네일)
+        // 부분만 줄여 스크롤되게 합니다. 하단 액션(PDF·ZIP·카톡·저장 위치)은 고정이라 드래그 없이 바로 보입니다.
+        fun fitMiddleToScreen(attempt: Int = 0) {
+            view.post {
+                if (!dialog.isShowing || attempt > 3) return@post
+                val insets = ViewCompat.getRootWindowInsets(view)
+                val topInset = insets?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                val bottomInset = insets?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+                val available = screenHeight - topInset - bottomInset
+                val total = view.height
+                val scrollHeight = exportScroll.height
+                if (total > available && scrollHeight > 0) {
+                    val newHeight = (scrollHeight - (total - available)).coerceAtLeast((96f * density).toInt())
+                    exportScroll.layoutParams = exportScroll.layoutParams.apply { height = newHeight }
+                    exportScroll.requestLayout()
+                    fitMiddleToScreen(attempt + 1)
+                }
+            }
+        }
 
         fun styleSegment(button: TextView, active: Boolean, enabled: Boolean = true) {
             if (active) {
@@ -1282,6 +1332,7 @@ class MainActivity : AppCompatActivity() {
             val previewHeight = basePreviewHeight - if (measureLine != null) measureLineReserve else 0
             previewFrame.layoutParams = previewFrame.layoutParams.apply { height = previewHeight }
             previewFrame.post { previewFrame.requestLayout() }
+            fitMiddleToScreen()
 
             styleSegment(btnPreviewStamped, active = !showOriginal)
             styleSegment(btnPreviewOriginal, active = showOriginal, enabled = canOriginal)
@@ -1562,7 +1613,8 @@ class MainActivity : AppCompatActivity() {
         btnSheetKakao.setOnClickListener { if (!busy) confirmShareSelection() }
         btnSheetClose.setOnClickListener { dialog.dismiss() }
 
-        showSheet(dialog)
+        // v0.4.0에서는 기본 위치(접힘)로 열려 하단 PDF·ZIP·카톡 버튼이 화면 밖으로 잘렸습니다.
+        showSheet(dialog, expand = true)
         refresh()
     }
 
