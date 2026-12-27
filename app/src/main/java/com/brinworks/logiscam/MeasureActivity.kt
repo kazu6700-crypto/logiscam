@@ -1,5 +1,6 @@
 package com.brinworks.logiscam
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -14,6 +15,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.brinworks.logiscam.core.AppLanguage
 import com.brinworks.logiscam.core.DetectionConfidence
+import com.brinworks.logiscam.core.HandLengthInput
+import com.brinworks.logiscam.core.LinearScaleMeasure
 import com.brinworks.logiscam.core.MeasureFlow
 import com.brinworks.logiscam.core.MeasureFlowError
 import com.brinworks.logiscam.core.MeasureFlowState
@@ -24,7 +27,11 @@ import com.brinworks.logiscam.core.formatDistance
 import com.brinworks.logiscam.core.orderQuad
 import com.brinworks.logiscam.core.splitMeasureValue
 import com.brinworks.logiscam.detect.ReferenceDetector
+import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.MeasureView
+import com.brinworks.logiscam.ui.ReferenceGuideView
+import com.brinworks.logiscam.util.HandReferenceStore
+import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.rotateCapture
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.Dispatchers
@@ -34,17 +41,14 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 사진 측정 화면 v0.4.2 — "어떻게 하라는 건지 모르겠다, 치수가 안 나온다" 피드백을 반영해 3단계 흐름으로 개편했습니다.
+ * 사진 측정 화면 v0.4.3 — 3단계 흐름(기준물 선택 → 2단계 → 물체 재기)에 `내 손(검지 / 한 뼘)` 빠른 측정을 더했습니다.
  *
- * - 상단 고정 3단계 진행 배너: ① 기준물 선택 → ② 네 모서리 찍기 (0/4) → ③ 물체 재기
- * - 1단계: 예시 그림·체크리스트가 있는 안내 카드. 기준물 칩(운송장/A4/신용카드)을 고르고 `다음: 네 모서리 찍기`.
- * - 2단계: 자동 감지가 되면 네 모서리를 보여 주고 `다음: 물체 가로 재기`. 아니면 ① 왼쪽 위 → ② 오른쪽 위 →
- *   ③ 오른쪽 아래 → ④ 왼쪽 아래를 차례로 탭합니다(손가락 돋보기 표시). 잘못 찍으면 크게 `되돌리기`.
- *   4점이 겹치거나 너무 가까우면 쉬운 말 토스트와 함께 0/4로 되돌립니다.
- * - 3단계: 물체의 가로 시작점→끝점 두 번 탭이면 값이 즉시 중앙과 상단 3칸(가로/세로/높이)에 크게 뜹니다.
- *   세로·높이도 같은 2탭 흐름이고 높이는 `높이 건너뛰기`로 건너뛸 수 있습니다. 주 버튼은 `치수 확정 · 저장`.
+ * - 카드/A4/운송장: 기존 4모서리 원근 보정(호모그래피) 흐름을 그대로 보존합니다.
+ * - 내 손(검지/한 뼘): 길이(cm)를 1회 저장해 두고 ① 기준물 선택 → ② 사진 속 손가락 시작점 → 끝점 2탭 →
+ *   (유효하면 바로) ③ 물체 시작점 → 끝점 2탭 → 즉시 `약 24.3 cm` + `추정치 · 비스듬히 찍으면 ±5~10% 오차 가능` 안내.
+ *   계산은 전부 [LinearScaleMeasure] 순수 Kotlin이 담당합니다(단위 테스트로 검증).
  *
- * 상태 전이는 전부 [MeasureFlow] 순수 Kotlin 상태머신이 담당합니다(단위 테스트로 검증).
+ * 상태 전이는 [MeasureFlow] 순수 Kotlin 상태머신이 담당합니다.
  */
 class MeasureActivity : AppCompatActivity() {
 
@@ -69,6 +73,8 @@ class MeasureActivity : AppCompatActivity() {
         const val RESULT_REFERENCE = "result_reference"
         const val RESULT_LONG_HORIZONTAL = "result_long_horizontal"
         const val RESULT_IMAGE_PATH = "result_image_path"
+        /** v0.4.3: 내 손 기준이면 저장해 둔 길이(cm)입니다. */
+        const val RESULT_HAND_CM = "result_hand_cm"
     }
 
     private lateinit var measureView: MeasureView
@@ -80,9 +86,18 @@ class MeasureActivity : AppCompatActivity() {
     private lateinit var tvStepHeadline: TextView
     private lateinit var tvCenterResult: TextView
     private lateinit var stepGuideCard: View
+    private lateinit var tvGuideTitle: TextView
+    private lateinit var tvGuideBody: TextView
+    private lateinit var tvGuideChecklist: TextView
+    private lateinit var tvGuideMissing: TextView
+    private lateinit var guideIllustration: ReferenceGuideView
     private lateinit var btnRefLabel: TextView
     private lateinit var btnRefA4: TextView
     private lateinit var btnRefCard: TextView
+    private lateinit var btnRefFinger: TextView
+    private lateinit var btnRefSpan: TextView
+    private lateinit var btnHandEdit: TextView
+    private lateinit var tvHandInfo: TextView
     private lateinit var btnOrientation: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvWidth: TextView
@@ -95,19 +110,26 @@ class MeasureActivity : AppCompatActivity() {
     private lateinit var btnUndo: TextView
     private lateinit var btnResetRef: TextView
     private lateinit var btnSaveResult: TextView
+    private lateinit var tvDisclaimer: TextView
 
     private var bitmap: Bitmap? = null
     private lateinit var flow: MeasureFlowState
+    private lateinit var handStore: HandReferenceStore
     private var detectJob: Job? = null
     private var saving = false
 
     private val language: AppLanguage
         get() = AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_measure)
+        handStore = HandReferenceStore(getSharedPreferences("logiscam", MODE_PRIVATE))
 
         val path = intent.getStringExtra(EXTRA_PHOTO_PATH)
         val rotation = intent.getIntExtra(EXTRA_PHOTO_ROTATION, 0)
@@ -128,9 +150,18 @@ class MeasureActivity : AppCompatActivity() {
         tvStepHeadline = findViewById(R.id.tvStepHeadline)
         tvCenterResult = findViewById(R.id.tvCenterResult)
         stepGuideCard = findViewById(R.id.stepGuideCard)
+        tvGuideTitle = findViewById(R.id.tvGuideTitle)
+        tvGuideBody = findViewById(R.id.tvGuideBody)
+        tvGuideChecklist = findViewById(R.id.tvGuideChecklist)
+        tvGuideMissing = findViewById(R.id.tvGuideMissing)
+        guideIllustration = findViewById(R.id.guideIllustration)
         btnRefLabel = findViewById(R.id.btnRefLabel)
         btnRefA4 = findViewById(R.id.btnRefA4)
         btnRefCard = findViewById(R.id.btnRefCard)
+        btnRefFinger = findViewById(R.id.btnRefFinger)
+        btnRefSpan = findViewById(R.id.btnRefSpan)
+        btnHandEdit = findViewById(R.id.btnHandEdit)
+        tvHandInfo = findViewById(R.id.tvHandInfo)
         btnOrientation = findViewById(R.id.btnOrientation)
         tvStatus = findViewById(R.id.tvStatus)
         tvWidth = findViewById(R.id.tvWidth)
@@ -143,14 +174,16 @@ class MeasureActivity : AppCompatActivity() {
         btnUndo = findViewById(R.id.btnUndo)
         btnResetRef = findViewById(R.id.btnResetRef)
         btnSaveResult = findViewById(R.id.btnSaveResult)
+        tvDisclaimer = findViewById(R.id.tvDisclaimer)
 
         // 메인 화면에서 고른 기준물과 긴 변 방향을 이어받아 3단계 상태머신을 시작합니다.
+        // 내 손 기준이면 저장해 둔 길이(cm)도 함께 불러옵니다.
         val refType = intent.getStringExtra(EXTRA_REF_TYPE)?.let { name ->
             ReferenceType.entries.firstOrNull { it.name == name }
         } ?: ReferenceType.SHIPPING_LABEL
         val orientationUserSet = intent.hasExtra(EXTRA_LONG_HORIZONTAL)
         val longHorizontal = if (orientationUserSet) intent.getBooleanExtra(EXTRA_LONG_HORIZONTAL, true) else true
-        flow = MeasureFlow.start(refType, longHorizontal, orientationUserSet)
+        flow = MeasureFlow.start(refType, longHorizontal, orientationUserSet, handLengthCm = handStore.lengthCm(refType))
 
         measureView.setPhoto(decoded)
         measureView.onTap = { point -> handleTap(point) }
@@ -161,6 +194,11 @@ class MeasureActivity : AppCompatActivity() {
         btnRefLabel.setOnClickListener { selectReference(ReferenceType.SHIPPING_LABEL) }
         btnRefA4.setOnClickListener { selectReference(ReferenceType.A4) }
         btnRefCard.setOnClickListener { selectReference(ReferenceType.CARD) }
+        btnRefFinger.setOnClickListener { selectReference(ReferenceType.MY_INDEX_FINGER) }
+        btnRefSpan.setOnClickListener { selectReference(ReferenceType.MY_HAND_SPAN) }
+        btnHandEdit.setOnClickListener {
+            if (flow.refType.isHand) showHandLengthSheet(flow.refType)
+        }
         btnOrientation.setOnClickListener {
             flow = MeasureFlow.toggleOrientation(flow)
             render()
@@ -189,24 +227,51 @@ class MeasureActivity : AppCompatActivity() {
 
     private fun selectReference(type: ReferenceType) {
         detectJob?.cancel()
-        flow = MeasureFlow.selectReference(flow, type)
+        if (type.isHand) {
+            val saved = handStore.lengthCm(type)
+            flow = MeasureFlow.setHandLength(MeasureFlow.selectReference(flow, type), saved)
+            if (saved == null) showHandLengthSheet(type)
+        } else {
+            flow = MeasureFlow.selectReference(flow, type)
+        }
         measureView.setReferencePoints(emptyList())
         measureView.setMeasurePoints(emptyList())
         render()
+    }
+
+    /** 내 손 길이(cm) 입력 시트를 엽니다. 저장하면 저장소에 영구 저장하고 흐름에 반영합니다. */
+    private fun showHandLengthSheet(type: ReferenceType) {
+        val hand = type.hand ?: return
+        HandLengthSheet.show(this, type, flow.handLengthCm ?: handStore.lengthCm(type)) { cm ->
+            handStore.save(hand, cm)
+            val current = flow
+            flow = if (current.refType != type) {
+                MeasureFlow.setHandLength(MeasureFlow.selectReference(current, type), cm)
+            } else {
+                MeasureFlow.setHandLength(current, cm)
+            }
+            render()
+        }
     }
 
     /** 주 버튼 1개: 1단계면 2단계로, 2단계(모서리 유효)면 3단계로. */
     private fun onPrimary() {
         when (flow.step) {
             MeasureStep.REFERENCE -> {
+                if (flow.refType.isHand && !HandLengthInput.isValidCm(flow.handLengthCm)) {
+                    showHandLengthSheet(flow.refType)
+                    return
+                }
                 flow = MeasureFlow.confirmReference(flow)
-                startCornerDetection()
+                if (flow.step == MeasureStep.CORNERS) startCornerDetection()
+                render()
             }
             MeasureStep.CORNERS -> {
                 if (!flow.cornersValid) return
                 flow = MeasureFlow.confirmCorners(flow)
                 render()
             }
+            MeasureStep.HAND_REF -> Unit
             MeasureStep.MEASURE -> saveResult()
         }
     }
@@ -216,6 +281,10 @@ class MeasureActivity : AppCompatActivity() {
             MeasureStep.CORNERS -> {
                 detectJob?.cancel()
                 flow = MeasureFlow.undoCorner(flow)
+                render()
+            }
+            MeasureStep.HAND_REF -> {
+                flow = MeasureFlow.undoHandRefPoint(flow)
                 render()
             }
             MeasureStep.MEASURE -> {
@@ -244,7 +313,7 @@ class MeasureActivity : AppCompatActivity() {
                     render()
                 }
             }
-            MeasureStep.REFERENCE -> Unit
+            MeasureStep.REFERENCE, MeasureStep.HAND_REF -> Unit
         }
     }
 
@@ -259,8 +328,18 @@ class MeasureActivity : AppCompatActivity() {
                 }
                 render()
             }
+            MeasureStep.HAND_REF -> {
+                flow = MeasureFlow.addHandRefPoint(flow, point)
+                if (flow.error == MeasureFlowError.HAND_REF_TOO_SHORT) {
+                    Toast.makeText(this, R.string.measure_error_hand_ref_short, Toast.LENGTH_SHORT).show()
+                }
+                render()
+            }
             MeasureStep.MEASURE -> {
                 flow = MeasureFlow.addMeasurePoint(flow, point)
+                if (flow.error == MeasureFlowError.MEASURE_TOO_SHORT) {
+                    Toast.makeText(this, R.string.measure_error_measure_short, Toast.LENGTH_SHORT).show()
+                }
                 render()
             }
         }
@@ -273,16 +352,26 @@ class MeasureActivity : AppCompatActivity() {
                 val points = measureView.referencePoints()
                 flow = if (points.size == 4) MeasureFlow.updateCorners(flow, points) else flow.copy(corners = points)
             }
-            MeasureStep.MEASURE -> flow = MeasureFlow.updateMeasurePoints(flow, measureView.measurementPoints())
+            MeasureStep.HAND_REF -> flow = MeasureFlow.updateHandRefPoints(flow, measureView.referencePoints())
+            MeasureStep.MEASURE -> {
+                flow = if (flow.isHandMode) {
+                    // 내 손 모드에서는 손가락 기준 두 점과 물체 점 모두 끌어 옮길 수 있습니다.
+                    val withRef = MeasureFlow.updateHandRefPoints(flow, measureView.referencePoints())
+                    MeasureFlow.updateMeasurePoints(withRef, measureView.measurementPoints())
+                } else {
+                    MeasureFlow.updateMeasurePoints(flow, measureView.measurementPoints())
+                }
+            }
             MeasureStep.REFERENCE -> Unit
         }
         render()
     }
 
-    // ------------------------------------------------------------------ 모서리 자동 감지
+    // ------------------------------------------------------------------ 모서리 자동 감지 (카드·A4·운송장 전용)
 
     private fun startCornerDetection() {
         detectJob?.cancel()
+        if (flow.isHandMode) return
         val bmp = bitmap ?: return
         val type = flow.refType
         flow = MeasureFlow.setDetecting(flow)
@@ -308,27 +397,34 @@ class MeasureActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ 화면 그리기
 
     private fun render() {
-        // 오버레이는 항상 상태머신의 점 목록과 같게 맞춥니다.
-        measureView.setReferencePoints(flow.corners)
+        // 오버레이는 항상 상태머신의 점 목록과 같게 맞춥니다(내 손 모드면 손가락 두 점).
+        measureView.setReferencePoints(flow.referencePoints)
         measureView.setMeasurePoints(flow.measurePoints)
 
+        applyReferenceCopy()
         styleStepBar()
         styleChips()
         btnOrientation.text = getString(
             if (flow.longHorizontal) R.string.measure_orientation_h else R.string.measure_orientation_v
         )
+        btnOrientation.visibility = if (flow.isHandMode) View.GONE else View.VISIBLE
 
         tvStepHeadline.text = when (flow.step) {
             MeasureStep.REFERENCE -> getString(R.string.measure_step1_headline)
             MeasureStep.CORNERS -> getString(R.string.measure_step2_headline, flow.cornersCount)
+            MeasureStep.HAND_REF -> getString(R.string.measure_step2_headline_hand, flow.handRefPoints.size)
             MeasureStep.MEASURE -> getString(R.string.measure_step3_headline)
         }
         tvStatus.text = statusText()
         stepGuideCard.visibility = if (flow.step == MeasureStep.REFERENCE) View.VISIBLE else View.GONE
+        tvDisclaimer.text = getString(
+            if (flow.isHandMode) R.string.measure_disclaimer_hand else R.string.measure_disclaimer_short
+        )
 
-        // 손가락 돋보기: 수동으로 모서리를 찍는 2단계와 물체 끝점을 찍는 3단계에서 켭니다.
+        // 손가락 돋보기: 수동 모서리(2단계)·손가락 2탭·물체 끝점 2탭에서 켭니다.
         measureView.magnifierEnabled =
             (flow.step == MeasureStep.CORNERS && !flow.cornersAuto && !flow.cornersValid && flow.corners.size < 4) ||
+                (flow.step == MeasureStep.HAND_REF && flow.handRefPoints.size < 2) ||
                 flow.step == MeasureStep.MEASURE
 
         updateMeasurementValues()
@@ -336,8 +432,45 @@ class MeasureActivity : AppCompatActivity() {
         updateButtons()
     }
 
+    /** 1단계 안내 카드·내 손 정보 줄·수정 버튼을 기준물 종류(내 손 / 카드·A4·운송장)에 맞춥니다. */
+    private fun applyReferenceCopy() {
+        val hand = flow.refType.hand
+        if (hand != null) {
+            val cm = flow.handLengthCm
+            val saved = HandLengthInput.isValidCm(cm)
+            tvHandInfo.text = if (saved) {
+                getString(R.string.hand_info_saved, hand.shortName(language), HandLengthInput.formatWithCm(cm!!))
+            } else {
+                getString(R.string.hand_info_missing, hand.shortName(language))
+            }
+            tvHandInfo.visibility = View.VISIBLE
+            btnHandEdit.text = getString(if (saved) R.string.hand_length_edit else R.string.hand_length_enter)
+            btnHandEdit.visibility = View.VISIBLE
+
+            tvGuideTitle.setText(R.string.measure_guide_title_hand)
+            tvGuideBody.setText(R.string.measure_guide_body_hand)
+            tvGuideChecklist.setText(R.string.measure_guide_checklist_hand)
+            tvGuideMissing.setText(R.string.measure_guide_missing_hand)
+            guideIllustration.handMode = true
+            guideIllustration.contentDescription = getString(R.string.measure_guide_illustration_desc_hand)
+        } else {
+            tvHandInfo.visibility = View.GONE
+            btnHandEdit.visibility = View.GONE
+            tvGuideTitle.setText(R.string.measure_guide_title)
+            tvGuideBody.setText(R.string.measure_guide_body)
+            tvGuideChecklist.setText(R.string.measure_guide_checklist)
+            tvGuideMissing.setText(R.string.measure_guide_missing)
+            guideIllustration.handMode = false
+            guideIllustration.contentDescription = getString(R.string.measure_guide_illustration_desc)
+        }
+    }
+
     private fun styleStepBar() {
-        tvStep2.text = getString(R.string.measure_step2_chip, flow.cornersCount)
+        tvStep2.text = if (flow.isHandMode) {
+            getString(R.string.measure_step2_chip_hand, flow.handRefPoints.size)
+        } else {
+            getString(R.string.measure_step2_chip, flow.cornersCount)
+        }
         styleStepChip(tvStep1, 1)
         styleStepChip(tvStep2, 2)
         styleStepChip(tvStep3, 3)
@@ -368,6 +501,8 @@ class MeasureActivity : AppCompatActivity() {
         styleChip(btnRefLabel, flow.refType == ReferenceType.SHIPPING_LABEL)
         styleChip(btnRefA4, flow.refType == ReferenceType.A4)
         styleChip(btnRefCard, flow.refType == ReferenceType.CARD)
+        styleChip(btnRefFinger, flow.refType == ReferenceType.MY_INDEX_FINGER)
+        styleChip(btnRefSpan, flow.refType == ReferenceType.MY_HAND_SPAN)
     }
 
     private fun styleChip(button: TextView, selected: Boolean) {
@@ -383,7 +518,12 @@ class MeasureActivity : AppCompatActivity() {
     }
 
     private fun statusText(): String = when (flow.step) {
-        MeasureStep.REFERENCE -> getString(R.string.measure_status_reference)
+        MeasureStep.REFERENCE -> if (flow.isHandMode) {
+            if (HandLengthInput.isValidCm(flow.handLengthCm)) getString(R.string.measure_status_reference_hand)
+            else getString(R.string.measure_status_reference_hand_missing)
+        } else {
+            getString(R.string.measure_status_reference)
+        }
         MeasureStep.CORNERS -> when {
             flow.cornersDetecting -> getString(R.string.measure_status_detecting)
             flow.error == MeasureFlowError.CORNERS_INVALID -> getString(R.string.measure_error_corners)
@@ -395,7 +535,18 @@ class MeasureActivity : AppCompatActivity() {
             }
             else -> getString(R.string.measure_status_manual_v2)
         }
+        MeasureStep.HAND_REF -> when {
+            flow.error == MeasureFlowError.HAND_REF_TOO_SHORT -> getString(R.string.measure_error_hand_ref_short)
+            flow.handRefPoints.isEmpty() -> getString(
+                R.string.measure_hand_ref_start,
+                flow.hand?.shortName(language) ?: ""
+            )
+            flow.handRefPoints.size == 1 -> getString(R.string.measure_hand_ref_end)
+            else -> getString(R.string.measure_hand_ref_end)
+        }
         MeasureStep.MEASURE -> when {
+            flow.error == MeasureFlowError.MEASURE_TOO_SHORT -> getString(R.string.measure_error_measure_short)
+            flow.error == MeasureFlowError.HAND_REF_TOO_SHORT -> getString(R.string.measure_error_hand_ref_short)
             flow.measurePoints.size >= 6 -> getString(R.string.measure_status_all_done)
             flow.heightSkipped && flow.measurePoints.size >= 4 -> getString(R.string.measure_status_height_skipped_v2)
             else -> {
@@ -408,14 +559,19 @@ class MeasureActivity : AppCompatActivity() {
                         side.label(language)
                     )
                     val previous = flow.values.getOrNull(side.pairIndex - 1)
-                    if (previous != null) formatDistance(previous) + " · " + prompt else prompt
+                    if (previous != null) valueText(previous) + " · " + prompt else prompt
                 }
             }
         }
     }
 
+    /** 화면에 보여 주는 거리 글자: 내 손 추정은 `약 24.3 cm`, 카드/A4는 기존 [formatDistance]. */
+    private fun valueText(mm: Double): String =
+        if (flow.isHandMode) LinearScaleMeasure.formatApproxFromMm(mm, language) else formatDistance(mm)
+
     private fun updateMeasurementValues() {
         // v0.4.1: 숫자(28sp, 자동 축소)와 단위(mm·cm, 12sp)를 따로 그려 단위가 줄바꿈으로 잘리지 않게 합니다.
+        // v0.4.3: 내 손 추정은 숫자에 `약`을 붙이고 단위는 항상 cm입니다.
         val cells = listOf(
             tvWidth to tvWidthUnit,
             tvDepth to tvDepthUnit,
@@ -423,7 +579,7 @@ class MeasureActivity : AppCompatActivity() {
         )
         cells.forEachIndexed { index, (cell, unitView) ->
             val value = flow.values.getOrNull(index)
-            val split = splitMeasureValue(value)
+            val split = if (flow.isHandMode) LinearScaleMeasure.splitApproxCell(value) else splitMeasureValue(value)
             if (split.hasValue) {
                 cell.text = split.number
                 cell.setTextColor(ContextCompat.getColor(this, R.color.text))
@@ -435,15 +591,17 @@ class MeasureActivity : AppCompatActivity() {
                 unitView.text = ""
             }
         }
-        measureView.setMeasureLabels(flow.values.map { formatDistance(it) })
+        measureView.setMeasureLabels(flow.values.map { value ->
+            if (value == null) null else if (flow.isHandMode) LinearScaleMeasure.formatApproxFromMm(value, language) else formatDistance(value)
+        })
     }
 
-    /** 두 점을 찍어 한 변이 끝나면 화면 중앙에 `가로 24.5 cm` 처럼 크게 띄웁니다. */
+    /** 두 점을 찍어 한 변이 끝나면 화면 중앙에 `가로 약 24.3 cm`(또는 `가로 24.5 cm`)처럼 크게 띄웁니다. */
     private fun updateCenterResult() {
         val side = flow.latestCompletedSide
         val value = side?.let { flow.values.getOrNull(it.pairIndex) }
         if (flow.step == MeasureStep.MEASURE && side != null && value != null) {
-            tvCenterResult.text = getString(R.string.measure_center_result, side.label(language), formatDistance(value))
+            tvCenterResult.text = getString(R.string.measure_center_result, side.label(language), valueText(value))
             tvCenterResult.visibility = View.VISIBLE
         } else {
             tvCenterResult.visibility = View.GONE
@@ -452,13 +610,19 @@ class MeasureActivity : AppCompatActivity() {
 
     private fun updateButtons() {
         val step = flow.step
+        val handMissing = flow.refType.isHand && !HandLengthInput.isValidCm(flow.handLengthCm)
 
-        // 주 버튼 1개: 1단계 `다음: 네 모서리 찍기`, 2단계 `다음: 물체 가로 재기`
+        // 주 버튼 1개: 1단계 `다음: 네 모서리 찍기`(내 손은 `다음: 내 손 2탭 찍기`), 2단계 `다음: 물체 가로 재기`
         val showStart = step == MeasureStep.REFERENCE || step == MeasureStep.CORNERS
         btnMeasureStart.visibility = if (showStart) View.VISIBLE else View.GONE
         if (showStart) {
             btnMeasureStart.text = getString(
-                if (step == MeasureStep.REFERENCE) R.string.measure_next_corners else R.string.measure_next_measure
+                when {
+                    step == MeasureStep.REFERENCE && flow.refType.isHand && handMissing -> R.string.measure_enter_hand_length
+                    step == MeasureStep.REFERENCE && flow.refType.isHand -> R.string.measure_next_hand_ref
+                    step == MeasureStep.REFERENCE -> R.string.measure_next_corners
+                    else -> R.string.measure_next_measure
+                }
             )
             val enabled = if (step == MeasureStep.REFERENCE) true else flow.cornersValid
             btnMeasureStart.isEnabled = enabled
@@ -474,10 +638,11 @@ class MeasureActivity : AppCompatActivity() {
             btnSaveResult.alpha = if (enabled) 1f else 0.45f
         }
 
-        // 보조 1: 되돌리기
+        // 보조 1: 되돌리기 (내 손 모드 3단계에서는 물체 점이 없을 때 손가락 2탭으로 돌아갑니다)
         val canUndo = when (step) {
             MeasureStep.CORNERS -> flow.corners.isNotEmpty() && !flow.cornersDetecting
-            MeasureStep.MEASURE -> flow.measurePoints.isNotEmpty()
+            MeasureStep.HAND_REF -> flow.handRefPoints.isNotEmpty()
+            MeasureStep.MEASURE -> flow.measurePoints.isNotEmpty() || flow.isHandMode
             MeasureStep.REFERENCE -> false
         }
         btnUndo.isEnabled = canUndo
@@ -485,7 +650,7 @@ class MeasureActivity : AppCompatActivity() {
 
         // 보조 2: 단계별 라벨
         when (step) {
-            MeasureStep.REFERENCE -> {
+            MeasureStep.REFERENCE, MeasureStep.HAND_REF -> {
                 btnResetRef.visibility = View.GONE
             }
             MeasureStep.CORNERS -> {
@@ -511,6 +676,7 @@ class MeasureActivity : AppCompatActivity() {
     /**
      * 지금 화면의 측정값(가로·세로·높이)과 기준물·고지 오차를 사진 기록으로 저장해
      * MainActivity로 돌려보냅니다. 최소 조건: 가로·세로 두 값(MeasureSavePolicy).
+     * 내 손 기준이면 저장해 둔 길이(cm)도 함께 넘겨 PDF·CSV 라벨(`내 검지 기준 (추정)`)을 만듭니다.
      */
     private fun saveResult() {
         if (saving || flow.step != MeasureStep.MEASURE || !flow.canSave) return
@@ -525,6 +691,7 @@ class MeasureActivity : AppCompatActivity() {
         val specName = flow.refType.name
         val longHorizontalValue = flow.longHorizontal
         val heightSkipped = flow.heightSkipped
+        val handCm = flow.handLengthCm
         val echoCapturedAt = intent.getLongExtra(EXTRA_CAPTURED_AT, System.currentTimeMillis())
         val echoSource = intent.getStringExtra(EXTRA_CLOCK_SOURCE)
         val echoWallChanged = intent.getBooleanExtra(EXTRA_WALL_CHANGED, false)
@@ -554,6 +721,9 @@ class MeasureActivity : AppCompatActivity() {
                 if (!heightSkipped) values[2]?.let { putExtra(RESULT_HEIGHT_MM, it) }
                 putExtra(RESULT_REFERENCE, specName)
                 putExtra(RESULT_LONG_HORIZONTAL, longHorizontalValue)
+                if (flow.isHandMode && HandLengthInput.isValidCm(handCm)) {
+                    handCm?.let { putExtra(RESULT_HAND_CM, it) }
+                }
                 putExtra(EXTRA_CAPTURED_AT, echoCapturedAt)
                 if (echoSource != null) putExtra(EXTRA_CLOCK_SOURCE, echoSource)
                 putExtra(EXTRA_WALL_CHANGED, echoWallChanged)

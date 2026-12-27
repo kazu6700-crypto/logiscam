@@ -1,14 +1,49 @@
-# 린캠 (LIN CAM) — 시험본 v0.4.2
+# 린캠 (LIN CAM) — 시험본 v0.4.3
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정, AR 줄자를 한 화면에서 씁니다.
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/
-- APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.2.apk
-- SHA-256: `c085243e4e47e5ce80ca97622a683995cd1992ec27b951c57b129ee7b92be49a` (44,060,579바이트)
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.2 배포본)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.2.apk
+- SHA-256(배포본): `c085243e4e47e5ce80ca97622a683995cd1992ec27b951c57b129ee7b92be49a` (44,060,579바이트)
+- **v0.4.3은 로컬 빌드·테스트 완료, Git push·Pages 배포 대기** (`app/build/outputs/apk/debug/app-debug.apk`, 44,276,600바이트, SHA-256 `6b7f5cbd82f9b7547e0e3511a80c2c69532947b6a62292fac87d7a4e0cce0aec`)
 
-> 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
+> 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. 내 손(검지/한 뼘) 빠른 측정은 비례 추정이라 비스듬히 찍으면 ±5~10% 오차가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
+
+## v0.4.3에서 달라진 점 — 내 손(검지 / 한 뼘) 빠른 측정, AR 오류 원인 점검
+
+### 1. `내 손 (검지)` · `내 손 (한 뼘)` 빠른 측정 (`core/LinearScaleMeasure.kt`, `MeasureFlow`, `MeasureActivity`, `HandLengthSheet`)
+- 신용카드·A4·운송장이 없어도 **몸에 있는 검지(또는 한 뼘) 길이를 1회 자로 재서 저장**해 두고, `2탭 + 2탭`으로 빠르게 추정합니다.
+  - 기준물 목록(메인 기준물 시트 + 측정 화면 칩)에 `내 손 (검지)` · `내 손 (한 뼘)` 2행 추가. 길이는 `SharedPreferences("logiscam")`의 `hand_len_index_finger` · `hand_len_hand_span`에 로컬 영구 저장합니다.
+  - **입력 검증**: `3.0 ~ 30.0 cm` 범위만 허용, 0.1 cm 단위 반올림, 빈 값·문자·범위 밖을 각각 다른 안내로 거절합니다(`HandLengthInput.parse`). 기본 제안값은 없습니다.
+  - 길이가 없으면 `내 손` 선택 시 **입력 시트가 바로 열립니다**. 입력 안내: `검지 끝~뿌리 길이를 자로 재서 한 번만 입력해 주세요. (cm)` / 한 뼘은 `엄지 끝~새끼손가락 끝`.
+  - 저장돼 있으면 `내 검지 7.8 cm`처럼 표시하고 **`수정` 버튼**으로 언제든 바꿀 수 있습니다(측정 화면 1단계, 기준물 시트 행).
+- **흐름 (카드/A4 4모서리 원근 보정 흐름은 그대로 보존)**:
+  1. `① 기준물 선택` — `내 손 (검지/한 뼘)` 칩을 고르면 안내 카드가 손가락 예시 그림으로 바뀝니다.
+  2. `② 내 손 2탭 (0/2)` — 사진 속 **손가락 시작점 → 끝점 2탭**. 픽셀 거리가 24px 미만이면 두 점을 비우고 `두 점이 너무 가깝습니다. 손가락 시작점과 끝점을 다시 찍어 주세요.`라고 안내합니다. 유효하면 곧바로 3단계로 넘어갑니다.
+  3. `③ 물체 재기` — **물체 시작점 → 끝점 2탭** → 즉시 중앙 큰 결과 칩 **`가로 약 24.3 cm`** + 상단 3칸(가로/세로/높이, `약 24.3` + `cm`) + **`추정치 · 비스듬히 찍으면 ±5~10% 오차 가능`** 1줄 안내. 세로·높이도 같은 2탭, `높이 건너뛰기` 지원. 물체 두 점이 8px 미만이면 그 탭을 무시하고 첫 점을 유지합니다.
+  - 되돌리기: 물체 점이 없을 때 누르면 손가락 2탭 단계로 돌아갑니다. 손가락 기준 점·물체 점 모두 손가락으로 끌어 조정할 수 있습니다.
+  - 저장·PDF·CSV: 기준물 라벨 **`내 검지 기준 (추정) 7.8 cm`**, 오차 **`±5~10%`**, 값 표기 **`가로 약 24.3 cm`**. `PhotoMeasurement`에 `handLengthCm`을 함께 저장합니다.
+- 계산은 순수 Kotlin `LinearScaleMeasure`(비례 계산·0/음수/짧은 픽셀 방어·`약 XX.X cm` 포맷·`MeasureFlow` 확장)로 분리해 단위 테스트로 검증합니다.
+
+### 2. AR 측정 오류 원인 점검·수정 (`ARMeasureActivity`, `core/ArTrackingPolicy.kt`, `activity_ar_measure.xml`)
+- **확정(코드에서 확인)한 원인들**:
+  1. **세션 재개 누락**: `onPause`에서 `glView.onPause()`만 하고, 세션이 살아 있는 채 화면을 벗어났다 돌아오면 `glView.onResume()`을 부르지 않아 GL 스레드가 멈춘 채 프레임이 오지 않던 문제 → `resumeSession()`에서 다시 켭니다.
+  2. **정상 초기화(PAUSED)를 곧바로 오류 카드로 표시**: ARCore는 세션 직후 항상 `TrackingState=PAUSED`로 시작합니다. v0.4.2는 첫 프레임부터 중앙에 `추적이 잠시 끊겼습니다` 카드를 띄워 “AR이 에러난다”고 보였습니다 → **유예 시간**(세션 직후 4초, 추적이 끊긴 뒤 1.5초) 동안은 카드 없이 준비 안내만 보여 주고, 유예가 지난 뒤에만 `TrackingFailureReason`별 안내(어두움·무늬 없는 단색·너무 빠른 움직임·카메라 점유·내부 상태)를 띄웁니다.
+  3. **`Session.update()` 예외를 조용히 삼킴**: 모든 예외를 catch해 `null`을 돌려주어 화면이 아무 안내 없이 멈추던 문제 → 예외를 `reportFrameFailure`로 올려 카드·원인 코드·`다시 시도`로 안내합니다.
+  4. **`setDisplayGeometry` 회전 단위 오류**: `Surface.ROTATION_*`(0~3)을 그대로 넘켜 ARCore가 요구하는 각도(0/90/180/270)와 달라 90° 이상에서 예외가 조용히 무시되고 화면 비율이 어긋나던 문제 → `ArTrackingPolicy.rotationDegrees()`로 변환합니다.
+  5. **ARCore 설치를 취소하고 돌아오면 `ARCore를 확인하고 있습니다…`에서 멈춤**: `requestInstall(this, false)`가 `INSTALL_REQUESTED`만 돌려주고 안내가 없던 문제 → 설치 필요 안내 카드 + `다시 시도`.
+  6. **카메라 점유 경합**(추측·간헐): MainActivity의 CameraX가 카메라를 잡은 채 AR을 열면 `CameraNotAvailableException` 가능 → AR을 열기 전에 CameraX 카메라를 미리 놓고(`unbindAll`), AR은 250ms 간격으로 최대 6번 `resume`을 재시도하며, 돌아오면 카메라를 다시 붙입니다.
+  7. **일시 오류 후 재시도 불가**: 한 번 오류 카드가 뜨면 영구히 재시도가 막히던 문제 → 일시 오류 카드에 **`다시 시도`** 버튼을 둡니다. `UNKNOWN_TIMED_OUT`·`UNKNOWN_ERROR`도 미지원 기기와 구분했습니다.
+  8. `Config` 실패 시 가로 평면(`HORIZONTAL`)만으로 재설정, 매니페스트에 `android:glEsVersion="0x00020000"`(OpenGL ES 2.0) 추가.
+- **원인 코드 표시**: 오류 카드(중앙 상태 카드·미지원 패널) 맨 아래에 작은 기술 코드를 함께 표시합니다. 예: `원인 코드: CameraNotAvailableException · v0.4.3(9)`, `원인 코드: TrackingState=PAUSED · INSUFFICIENT_FEATURES · v0.4.3(9)`. **실기기 캡처 한 장으로 원인과 설치된 앱 버전이 동시에 특정됩니다.**
+- v0.4.1의 `ClassCastException` 수정·방어 처리는 그대로 유지합니다.
+
+### 3. 테스트·버전
+- `./gradlew testDebugUnitTest` **270/270 통과(실패 0)** — 기존 212개 + 신규 58개(`LinearScaleMeasureTest` 14, `MeasureFlowHandTest` 14, `PhotoMeasurementHandTest` 9, `ArTrackingPolicyTest` 8, `HandReferenceStoreTest` 4, `ArMeasureActivityLayoutTest` +3, `MeasureActivitySmokeTest` +2, `UiLayoutContractTest` +4).
+- `versionCode = 9`, `versionName = "0.4.3"`, `applicationId com.brinworks.logiscam`, 같은 서명 키(`CN=Android Debug` SHA-256 `d9eb63cd…52466`) — v0.4.2 위에 덮어쓰기 설치됩니다. 앱 이름·저장 폴더·파일 접두어·`INTERNET` 권한 없음은 그대로입니다.
+- **실기기 미검증**: v0.4.3은 단위·Robolectric 테스트까지만 확인했습니다. ARCore 평면 추적·카메라 영상 렌더링·오류 카드·`다시 시도`, 실제 내 손 길이·실물 오차(±5~10% 체감), 새 측정 화면 여백은 브린폰 실기기 확인이 필요합니다.
 
 ## v0.4.2에서 달라진 점 — 망원·줌 바, 사진 측정 3단계 가이드, 위치 자동 스탬프
 
@@ -247,19 +282,24 @@ export ANDROID_HOME=/path/to/android-sdk
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리와 ARCore 자바 라이브러리가 담깁니다(v0.4.2 debug APK 약 44.1MB).
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리와 ARCore 자바 라이브러리가 담깁니다(v0.4.3 debug APK 약 44.3MB).
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **212개 통과(실패 0)** (v0.4.2, 30개 테스트 클래스).
+`./gradlew testDebugUnitTest` 결과 **270개 통과(실패 0)** (v0.4.3, 35개 테스트 클래스).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
-| `ArMeasureActivityLayoutTest` | 1 | `ARMeasureActivity` 생성·뷰 바인딩(v0.4.1 크래시 회귀, Robolectric) |
+| `LinearScaleMeasureTest` | 14 | v0.4.3 내 손 길이 입력 검증(3.0~30.0·빈 값·문자), 비례 계산, 0/음수/짧은 픽셀 방어, `약 XX.X cm`·칸 분리·한/영 라벨 |
+| `MeasureFlowHandTest` | 14 | v0.4.3 내 손 2탭+2탭 상태머신, 자동 3단계 전이, 너무 짧은 점 거부·재입력, 드래그 재계산, 되돌리기, 카드 4모서리 흐름 보존 |
+| `PhotoMeasurementHandTest` | 9 | 내 손 기준 라벨(`내 검지 기준 (추정) 7.8 cm`), `±5~10%`, `약 24.3 cm` 요약·PDF·CSV·시트 줄 |
+| `ArTrackingPolicyTest` | 8 | v0.4.3 AR 유예 시간(WARMUP/LOST)·추적 실패 사유 매핑·기술 코드·회전 각도 변환 |
+| `HandReferenceStoreTest` | 4 | 내 손 길이 로컬 영구 저장·검증·손상 값 처리(Robolectric) |
+| `ArMeasureActivityLayoutTest` | 4 | `ARMeasureActivity` 생성·뷰 바인딩(v0.4.1 크래시 회귀), 원인 코드·`다시 시도` 계약(Robolectric) |
 | `MainActivitySmokeTest` | 2 | 메인 화면 생성·시트 열기 스모크(Robolectric) |
-| `MeasureActivitySmokeTest` | 1 | 측정 화면이 1단계 안내 카드·주 버튼 1개로 시작(Robolectric) |
-| `UiLayoutContractTest` | 7 | 줌 바·사진 안내 pill, 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입 계약 |
+| `MeasureActivitySmokeTest` | 3 | 측정 화면 1단계 스모크 + 내 손 저장/미저장 표시·수정 버튼·안내 문구(Robolectric) |
+| `UiLayoutContractTest` | 11 | 줌 바·사진 안내 pill, 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입·원인 코드·재시도, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼 |
 | `ZoomControlTest` | 5 | 지원 배율 필터·클램프·표시 포맷 |
 | `MeasureFlowTest` | 14 | 3단계 전이, 자동 감지, 흐트러진 4모서리 정렬, 퇴화 사각형 거부, 2탭 값 계산, 높이 건너뛰기·되돌리기 |
 | `LocationFormatterTest` | 8 | 짧은 주소, 좌표 폴백, 권한/확인 중 문구, 워터마크·PDF·세션 일관성 |
@@ -292,12 +332,12 @@ OpenCV 자동 사각형 검출과 ARCore·카메라·MediaStore·공유는 Andro
 ## 구조
 ```
 app/src/main/java/com/brinworks/logiscam/
-  core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, DateStampFormatter,
+  core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, LinearScaleMeasure, DateStampFormatter,
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
-              WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, TimeTrust, BeforeAfterPlan,
+              WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, ArTrackingPolicy, TimeTrust, BeforeAfterPlan,
               PhotoMeasurement, MemoPolicy, LabelLayout, ShareConfirm (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
-  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), GuideText, HelpCopy
+  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy
   util/       DateStampRenderer, PhotoStore, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,

@@ -41,4 +41,22 @@
         android:src="@drawable/ic_check"
         android:tint="@color/white"
         android:visibility="gone" />
+
+    <!-- v0.4.3: 내 손 기준의 저장된 길이(cm)를 바꾸는 수정 버튼(내 손 행에만 보입니다) -->
+    <TextView
+        android:id="@+id/tvRefEdit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_orientation_toggle"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingStart="10dp"
+        android:paddingTop="5dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="5dp"
+        android:text="@string/hand_length_edit"
+        android:textColor="@color/accent_soft"
+        android:textSize="12sp"
+        android:visibility="gone" />
 </LinearLayout>

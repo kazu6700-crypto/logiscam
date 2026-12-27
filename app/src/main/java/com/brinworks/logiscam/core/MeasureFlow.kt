@@ -5,16 +5,15 @@ import kotlin.math.hypot
 /**
  * 사진 측정 3단계 상태머신(v0.4.2)입니다.
  *
- * 1) [MeasureStep.REFERENCE]  기준물 선택 — 사진에 함께 찍은 기준물(운송장/A4/카드)을 고르고 안내를 봅니다.
+ * 1) [MeasureStep.REFERENCE]  기준물 선택 — 사진에 함께 찍은 기준물(운송장/A4/카드) 또는 내 손(검지/한 뼘)을 고르고 안내를 봅니다.
  * 2) [MeasureStep.CORNERS]    기준물 네 모서리 찍기 — 자동 감지 또는 ① 왼쪽 위 → ② 오른쪽 위 → ③ 오른쪽 아래 → ④ 왼쪽 아래.
+ *    [MeasureStep.HAND_REF]    내 손 빠른 측정(v0.4.3) — 사진 속 손가락(또는 한 뼘) 시작점 → 끝점 두 번 탭. 픽셀 거리만 씁니다.
  * 3) [MeasureStep.MEASURE]    재고 싶은 물체 끝~끝 찍기 — 가로·세로·높이를 두 점씩(높이는 건너뛰기 가능).
  *
- * v0.4.1 까지는 자동 감지 뒤 `측정 시작` 버튼이 없어지거나(수동 지정), 네 모서리를 찍는 즉시 말없이
- * 측정 단계로 넘어가 값이 `—`로 남는 막힘이 있었습니다. 이 상태머신은 단계·모서리 개수·유효성·
- * 측정 점·값을 한 곳에서 관리해 화면이 항상 다음 행동을 큰 버튼 하나로 보여 줄 수 있게 합니다.
- * Android 의존성이 없는 순수 Kotlin이라 단위 테스트로 검증합니다.
+ * 카드/A4/운송장은 네 모서리 호모그래피로 mm를 계산하고, 내 손 기준은 [LinearScaleMeasure]의
+ * 단순 비례(`손가락 cm × 물체 픽셀 ÷ 손가락 픽셀`)로 추정합니다. 기존 카드/A4 흐름은 그대로 보존합니다.
  */
-enum class MeasureStep(val number: Int) { REFERENCE(1), CORNERS(2), MEASURE(3) }
+enum class MeasureStep(val number: Int) { REFERENCE(1), CORNERS(2), HAND_REF(2), MEASURE(3) }
 
 /** 기준물 네 모서리를 찍는 순서입니다. */
 enum class CornerSlot(val number: Int, val ko: String, val en: String) {
@@ -44,13 +43,24 @@ enum class MeasureSide(val pairIndex: Int, val ko: String, val en: String) {
 }
 
 /** 화면에 쉬운 말로 보여 줄 오류입니다. */
-enum class MeasureFlowError { CORNERS_INVALID }
+enum class MeasureFlowError {
+    /** 네 모서리가 너무 가깝거나 겹쳐 사각형이 만들어지지 않았습니다. */
+    CORNERS_INVALID,
+    /** 내 손 기준: 손가락 시작점·끝점이 너무 가까워 픽셀 기준 길이를 만들 수 없습니다. */
+    HAND_REF_TOO_SHORT,
+    /** 물체의 시작점·끝점이 너무 가까워 구간으로 인정하지 않습니다(내 손 모드). */
+    MEASURE_TOO_SHORT
+}
 
 data class MeasureFlowState(
     val step: MeasureStep = MeasureStep.REFERENCE,
     val refType: ReferenceType = ReferenceType.SHIPPING_LABEL,
     val longHorizontal: Boolean = true,
     val orientationUserSet: Boolean = false,
+    /** 내 손 모드에서 저장해 둔 기준 길이(cm)입니다. 카드/A4 모드에서는 null 입니다. */
+    val handLengthCm: Double? = null,
+    /** 내 손 기준 두 점(시작·끝). 2점이면 픽셀 거리([handReferencePx])가 정해집니다. */
+    val handRefPoints: List<Vec2> = emptyList(),
     /** 기준물 모서리 점(0~4개). 수동으로 찍는 중이면 누른 순서 그대로, 4개가 유효하면 시계 방향으로 정렬됩니다. */
     val corners: List<Vec2> = emptyList(),
     /** 자동 감지로 모서리를 채웠는지입니다. true면 사용자는 확인만 하고 다음 단계로 갑니다. */
@@ -64,9 +74,26 @@ data class MeasureFlowState(
     val heightSkipped: Boolean = false,
     val error: MeasureFlowError? = null
 ) {
-    /** 네 모서리로 만든 평면 축척입니다. 모서리가 유효하지 않으면 null. */
+    /** 내 손 빠른 측정 모드인지 여부입니다. */
+    val isHandMode: Boolean get() = refType.isHand
+
+    val hand: HandReference? get() = refType.hand
+
+    /** 손가락 기준 두 점 사이의 픽셀 거리입니다. 두 점이 다 찍히지 않았으면 null. */
+    val handReferencePx: Double?
+        get() = if (handRefPoints.size == 2) LinearScaleMeasure.pixelDistance(handRefPoints[0], handRefPoints[1]) else null
+
+    /** 내 손 기준(두 점 + 최소 픽셀 길이 + 저장된 cm)이 유효한지입니다. */
+    val handReferenceValid: Boolean
+        get() = isHandMode && HandLengthInput.isValidCm(handLengthCm) &&
+            (handReferencePx?.let { LinearScaleMeasure.isReferencePxValid(it) } ?: false)
+
+    /** 오버레이에 그릴 기준 점입니다. 내 손 모드면 손가락 두 점, 아니면 네 모서리. */
+    val referencePoints: List<Vec2> get() = if (isHandMode) handRefPoints else corners
+
+    /** 네 모서리로 만든 평면 축척입니다. 모서리가 유효하지 않거나 내 손 모드면 null. */
     val calibration: PlaneCalibration?
-        get() = if (cornersValid && corners.size == 4) calibratePlane(refType, corners, longHorizontal) else null
+        get() = if (!isHandMode && cornersValid && corners.size == 4) calibratePlane(refType, corners, longHorizontal) else null
 
     val cornersCount: Int get() = corners.size
 
@@ -115,12 +142,14 @@ object MeasureFlow {
     fun start(
         refType: ReferenceType = ReferenceType.SHIPPING_LABEL,
         longHorizontal: Boolean = true,
-        orientationUserSet: Boolean = false
+        orientationUserSet: Boolean = false,
+        handLengthCm: Double? = null
     ): MeasureFlowState = MeasureFlowState(
         step = MeasureStep.REFERENCE,
         refType = refType,
         longHorizontal = longHorizontal,
-        orientationUserSet = orientationUserSet
+        orientationUserSet = orientationUserSet,
+        handLengthCm = if (refType.isHand && HandLengthInput.isValidCm(handLengthCm)) handLengthCm else null
     )
 
     /** 1단계에서 기준물 칩을 고릅니다. 어느 단계에서 눌러도 1단계로 돌아가 처음부터 다시 잡습니다. */
@@ -132,26 +161,101 @@ object MeasureFlow {
             cornersAuto = false,
             cornersValid = false,
             cornersDetecting = false,
+            handLengthCm = null,
+            handRefPoints = emptyList(),
             measurePoints = emptyList(),
             values = listOf(null, null, null),
             heightSkipped = false,
             error = null
         )
 
-    /** 1단계 → 2단계. 모서리 자동 감지를 시작할 준비가 된 상태입니다. */
-    fun confirmReference(state: MeasureFlowState): MeasureFlowState =
-        if (state.step != MeasureStep.REFERENCE) state
-        else state.copy(
+    /**
+     * 내 손 기준의 저장된 길이(cm)를 넣거나 바꿉니다.
+     * 범위(3.0~30.0) 밖이거나 null 이면 길이 없음으로 두고, 3단계에서 바꾸면 값을 다시 계산합니다.
+     */
+    fun setHandLength(state: MeasureFlowState, cm: Double?): MeasureFlowState {
+        if (!state.refType.isHand) return state
+        val valid = if (HandLengthInput.isValidCm(cm)) cm else null
+        val next = state.copy(handLengthCm = valid, error = null)
+        return if (valid != null && next.step == MeasureStep.MEASURE) recomputeValues(next) else next
+    }
+
+    /** 1단계 → 2단계. 내 손 기준은 손가락 2탭(HAND_REF), 카드/A4/운송장은 네 모서리(CORNERS)입니다. */
+    fun confirmReference(state: MeasureFlowState): MeasureFlowState {
+        if (state.step != MeasureStep.REFERENCE) return state
+        if (state.refType.isHand) {
+            // 내 손 길이가 없으면 1단계에 머무릅니다(화면에서 입력 시트를 엽니다).
+            if (!HandLengthInput.isValidCm(state.handLengthCm)) return state
+            return state.copy(
+                step = MeasureStep.HAND_REF,
+                corners = emptyList(),
+                cornersAuto = false,
+                cornersValid = false,
+                cornersDetecting = false,
+                handRefPoints = emptyList(),
+                measurePoints = emptyList(),
+                values = listOf(null, null, null),
+                heightSkipped = false,
+                error = null
+            )
+        }
+        return state.copy(
             step = MeasureStep.CORNERS,
             corners = emptyList(),
             cornersAuto = false,
             cornersValid = false,
             cornersDetecting = false,
+            handRefPoints = emptyList(),
             measurePoints = emptyList(),
             values = listOf(null, null, null),
             heightSkipped = false,
             error = null
         )
+    }
+
+    /**
+     * 내 손 기준(2단계)에서 손가락 시작점 또는 끝점을 한 번 누릅니다.
+     * 두 번째 점까지 찍었을 때 픽셀 거리가 [LinearScaleMeasure.MIN_REFERENCE_PX] 보다 짧으면
+     * 두 점을 비우고 [MeasureFlowError.HAND_REF_TOO_SHORT]로 다시 찍게 안내합니다.
+     * 유효하면 곧바로 3단계(물체 2탭)로 넘어가 `2탭 + 2탭` 흐름이 됩니다.
+     */
+    fun addHandRefPoint(state: MeasureFlowState, point: Vec2): MeasureFlowState {
+        if (!state.isHandMode || state.step != MeasureStep.HAND_REF) return state
+        if (!HandLengthInput.isValidCm(state.handLengthCm)) return state
+        if (state.handRefPoints.size >= 2) return state
+        val next = state.handRefPoints + point
+        if (next.size < 2) return state.copy(handRefPoints = next, error = null)
+        val px = LinearScaleMeasure.pixelDistance(next[0], next[1])
+        if (!LinearScaleMeasure.isReferencePxValid(px)) {
+            return state.copy(handRefPoints = emptyList(), error = MeasureFlowError.HAND_REF_TOO_SHORT)
+        }
+        return state.copy(
+            step = MeasureStep.MEASURE,
+            handRefPoints = next,
+            measurePoints = emptyList(),
+            values = listOf(null, null, null),
+            heightSkipped = false,
+            error = null
+        )
+    }
+
+    /** 내 손 기준(2단계) 되돌리기: 마지막으로 찍은 손가락 점을 지웁니다. */
+    fun undoHandRefPoint(state: MeasureFlowState): MeasureFlowState {
+        if (!state.isHandMode || state.step != MeasureStep.HAND_REF) return state
+        if (state.handRefPoints.isEmpty()) return state.copy(error = null)
+        return state.copy(handRefPoints = state.handRefPoints.dropLast(1), error = null)
+    }
+
+    /** 내 손 기준 두 점을 손가락으로 끌었을 때 다시 계산합니다(2단계·3단계 모두). */    fun updateHandRefPoints(state: MeasureFlowState, points: List<Vec2>): MeasureFlowState {
+        if (!state.isHandMode) return state
+        if (state.step != MeasureStep.HAND_REF && state.step != MeasureStep.MEASURE) return state
+        val taken = points.take(2)
+        val error = if (taken.size == 2 &&
+            !LinearScaleMeasure.isReferencePxValid(LinearScaleMeasure.pixelDistance(taken[0], taken[1]))
+        ) MeasureFlowError.HAND_REF_TOO_SHORT else null
+        val next = state.copy(handRefPoints = taken, error = error)
+        return if (next.step == MeasureStep.MEASURE) recomputeValues(next) else next
+    }
 
     /** 2단계에서 자동 감지를 시작합니다. */
     fun setDetecting(state: MeasureFlowState): MeasureFlowState =
@@ -264,8 +368,9 @@ object MeasureFlow {
         if (state.step != MeasureStep.CORNERS) state
         else state.copy(corners = emptyList(), cornersAuto = false, cornersValid = false, cornersDetecting = false, error = null)
 
-    /** 기준물 긴 변 방향을 뒤집습니다. 모서리가 이미 있으면 축척·값을 다시 계산합니다. */
+    /** 기준물 긴 변 방향을 뒤집습니다. 모서리가 이미 있으면 축척·값을 다시 계산합니다. 내 손 모드에서는 쓰지 않습니다. */
     fun toggleOrientation(state: MeasureFlowState): MeasureFlowState {
+        if (state.isHandMode) return state
         val next = state.copy(longHorizontal = !state.longHorizontal, orientationUserSet = true, error = null)
         return when (state.step) {
             MeasureStep.MEASURE -> recomputeValues(next)
@@ -275,7 +380,7 @@ object MeasureFlow {
                     if (calibration != null) next.copy(cornersValid = true) else next.copy(cornersValid = false)
                 } else next
             }
-            MeasureStep.REFERENCE -> next
+            MeasureStep.REFERENCE, MeasureStep.HAND_REF -> next
         }
     }
 
@@ -291,27 +396,53 @@ object MeasureFlow {
             )
         } else state
 
-    /** 3단계에서 물체의 끝점을 하나 찍습니다. 두 점이 차면 그 변의 값(mm)이 바로 계산됩니다. */
+    /**
+     * 3단계에서 물체의 끝점을 하나 찍습니다. 두 점이 차면 그 변의 값(mm)이 바로 계산됩니다.
+     * 내 손 모드에서는 두 번째 점이 첫 점과 [LinearScaleMeasure.MIN_OBJECT_PX] 보다 가까우면
+     * 그 탭을 무시하고 첫 점을 유지한 채 [MeasureFlowError.MEASURE_TOO_SHORT]로 안내합니다.
+     */
     fun addMeasurePoint(state: MeasureFlowState, point: Vec2): MeasureFlowState {
         if (state.step != MeasureStep.MEASURE) return state
         val max = if (state.heightSkipped) 4 else 6
         if (state.measurePoints.size >= max) return state
-        return recomputeValues(state.copy(measurePoints = state.measurePoints + point))
+        if (state.isHandMode && state.measurePoints.size % 2 == 1) {
+            val first = state.measurePoints.last()
+            val px = first.distanceTo(point)
+            if (!LinearScaleMeasure.isObjectPxValid(px)) {
+                return state.copy(error = MeasureFlowError.MEASURE_TOO_SHORT)
+            }
+        }
+        return recomputeValues(state.copy(measurePoints = state.measurePoints + point, error = null))
     }
 
     /** 3단계에서 점을 손가락으로 옮겼을 때 점 목록·값을 다시 계산합니다. */
     fun updateMeasurePoints(state: MeasureFlowState, points: List<Vec2>): MeasureFlowState {
         if (state.step != MeasureStep.MEASURE) return state
         val max = if (state.heightSkipped) 4 else 6
-        return recomputeValues(state.copy(measurePoints = points.take(max)))
+        return recomputeValues(state.copy(measurePoints = points.take(max), error = null))
     }
 
-    /** 3단계 되돌리기. 높이를 건너뛴 상태에서 네 점 아래로 줄어들면 건너뛰기도 풀립니다. */
+    /**
+     * 3단계 되돌리기. 높이를 건너뛴 상태에서 네 점 아래로 줄어들면 건너뛰기도 풀립니다.
+     * 내 손 모드에서 물체 점이 하나도 없을 때 누르면 손가락 두 점을 다시 찍는 2단계로 돌아갑니다.
+     */
     fun undoMeasure(state: MeasureFlowState): MeasureFlowState {
-        if (state.step != MeasureStep.MEASURE || state.measurePoints.isEmpty()) return state
+        if (state.step != MeasureStep.MEASURE) return state
+        if (state.measurePoints.isEmpty()) {
+            if (state.isHandMode) {
+                return state.copy(
+                    step = MeasureStep.HAND_REF,
+                    handRefPoints = emptyList(),
+                    values = listOf(null, null, null),
+                    heightSkipped = false,
+                    error = null
+                )
+            }
+            return state
+        }
         val nextPoints = state.measurePoints.dropLast(1)
         val skip = state.heightSkipped && nextPoints.size >= 4
-        return recomputeValues(state.copy(measurePoints = nextPoints, heightSkipped = skip))
+        return recomputeValues(state.copy(measurePoints = nextPoints, heightSkipped = skip, error = null))
     }
 
     /** 높이 건너뛰기. 가로·세로가 계산됐을 때만 높이 점(5·6번째)을 버리고 건너뜁니다. */
@@ -319,7 +450,7 @@ object MeasureFlow {
         if (state.step != MeasureStep.MEASURE) return state
         if (!MeasureSavePolicy.canSave(state.values.getOrNull(0), state.values.getOrNull(1))) return state
         val trimmed = if (state.measurePoints.size > 4) state.measurePoints.take(4) else state.measurePoints
-        return recomputeValues(state.copy(measurePoints = trimmed, heightSkipped = true))
+        return recomputeValues(state.copy(measurePoints = trimmed, heightSkipped = true, error = null))
     }
 
     /** 사각형이 너무 작거나 한 변이 짧지 않은지 확인합니다. */
@@ -335,13 +466,25 @@ object MeasureFlow {
     }
 
     private fun recomputeValues(state: MeasureFlowState): MeasureFlowState {
-        val calibration = state.calibration
-        val values = (0 until 3).map { pairIndex ->
-            val first = pairIndex * 2
-            val second = first + 1
-            if (calibration != null && state.measurePoints.size > second) {
-                calibration.distanceMm(state.measurePoints[first], state.measurePoints[second])
-            } else null
+        val values = if (state.isHandMode) {
+            val cm = state.handLengthCm
+            val refPx = state.handReferencePx
+            (0 until 3).map { pairIndex ->
+                val first = pairIndex * 2
+                val second = first + 1
+                if (cm != null && refPx != null && state.measurePoints.size > second) {
+                    LinearScaleMeasure.estimateMm(cm, refPx, state.measurePoints[first].distanceTo(state.measurePoints[second]))
+                } else null
+            }
+        } else {
+            val calibration = state.calibration
+            (0 until 3).map { pairIndex ->
+                val first = pairIndex * 2
+                val second = first + 1
+                if (calibration != null && state.measurePoints.size > second) {
+                    calibration.distanceMm(state.measurePoints[first], state.measurePoints[second])
+                } else null
+            }
         }
         return state.copy(values = values)
     }

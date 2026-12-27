@@ -73,6 +73,7 @@ import com.brinworks.logiscam.core.WatermarkData
 import com.brinworks.logiscam.core.WatermarkTemplate
 import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
+import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.ShutterButton
 import com.brinworks.logiscam.ui.StampSampleView
 import com.brinworks.logiscam.ui.WatermarkPreviewView
@@ -80,6 +81,7 @@ import com.brinworks.logiscam.util.AndroidCaptureClock
 import com.brinworks.logiscam.util.BeforeAfterComposer
 import com.brinworks.logiscam.util.CapturedJpeg
 import com.brinworks.logiscam.util.ExportStore
+import com.brinworks.logiscam.util.HandReferenceStore
 import com.brinworks.logiscam.util.LocationTracker
 import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
@@ -199,6 +201,9 @@ class MainActivity : AppCompatActivity() {
 
     private val prefs by lazy { getSharedPreferences("logiscam", MODE_PRIVATE) }
 
+    /** v0.4.3: 내 손(검지 / 한 뼘) 길이(cm) 로컬 저장소입니다. */
+    private val handStore by lazy { HandReferenceStore(prefs) }
+
     // v0.4.2 핀치 줌: 두 손가락으로 벌리면 배율을 바꿉니다.
     private val scaleDetector by lazy {
         ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
@@ -310,6 +315,10 @@ class MainActivity : AppCompatActivity() {
     private val arLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+        // v0.4.3: AR 화면에 카메라를 넘기려고 미리 풀어 둔 CameraX 카메라를 다시 붙입니다.
+        if (hasCameraPermission()) {
+            try { startCamera() } catch (_: Throwable) { }
+        }
         if (result.resultCode == ARMeasureActivity.RESULT_SWITCH_TO_PHOTO) {
             setMode(Mode.PHOTO)
             showSnack(getString(R.string.ar_unsupported_toast))
@@ -557,9 +566,12 @@ class MainActivity : AppCompatActivity() {
         updateLevelOverlay()
     }
 
-    /** 사진 측정 모드 슬롯의 1줄 안내: 선택한 기준물 이름과 규격(예: 기준물 운송장 100 × 150 mm · 0.5–1.0 m에서 촬영). */
-    private fun photoHintText(): String =
-        getString(R.string.photo_hint, refType.displayName(language) + " " + refType.sizeText)
+    /** 사진 측정 모드 슬롯의 1줄 안내: 선택한 기준물 이름과 규격(예: 기준물 운송장 100 × 150 mm · 0.5–1.0 m에서 촬영).
+     *  v0.4.3: 내 손 기준이면 저장해 둔 길이(cm)를 보여 줍니다. */
+    private fun photoHintText(): String {
+        val size = refType.sizeTextFor(handStore.lengthCm(refType))
+        return getString(R.string.photo_hint, refType.displayName(language) + " " + size)
+    }
 
     private fun styleSegmentButton(button: TextView, selected: Boolean) {
         if (selected) {
@@ -574,6 +586,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openArRuler() {
+        // v0.4.3: ARCore가 카메라를 열기 전에 CameraX가 카메라를 놓아주도록 미리 풀어 둡니다.
+        // 붙잡고 있으면 ARMeasureActivity.onResume의 Session.resume()이 CameraNotAvailableException으로 실패합니다.
+        try {
+            cameraReady = false
+            val future = ProcessCameraProvider.getInstance(this)
+            if (future.isDone) future.get().unbindAll()
+        } catch (_: Throwable) { }
         // ARCore 확인과 세션 생성은 ARMeasureActivity 안에서 합니다. 쓸 수 없으면 결과 코드로 사진 측정 모드를 엽니다.
         styleSegmentButton(btnModeDate, false)
         styleSegmentButton(btnModePhoto, false)
@@ -697,7 +716,8 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    /** 기준물 시트 (§5.2): 3행 + 긴 변 토글. 행을 누르면 즉시 적용·닫힘. */
+    /** 기준물 시트 (§5.2): 3행 + 내 손(검지·한 뼘) 2행 + 긴 변 토글. 행을 누르면 즉시 적용·닫힘.
+     *  v0.4.3: 내 손 행은 저장된 길이(cm)를 보여 주고, 길이가 없으면 입력 시트를 바로 엽니다. */
     private fun openReferenceSheet() {
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.sheet_reference, null)
@@ -707,11 +727,28 @@ class MainActivity : AppCompatActivity() {
         ReferenceType.entries.forEach { type ->
             val row = layoutInflater.inflate(R.layout.item_reference_row, rows, false)
             row.findViewById<TextView>(R.id.tvRefName).text = type.displayName(language)
-            row.findViewById<TextView>(R.id.tvRefSize).text = type.sizeText
+            val savedCm = handStore.lengthCm(type)
+            row.findViewById<TextView>(R.id.tvRefSize).text = type.sizeTextFor(savedCm)
             val selected = refType == type
             row.setBackgroundResource(if (selected) R.drawable.bg_stamp_row_sel else R.drawable.bg_stamp_row)
             row.findViewById<View>(R.id.ivRefCheck).visibility = if (selected) View.VISIBLE else View.GONE
+            val edit = row.findViewById<TextView>(R.id.tvRefEdit)
+            if (type.isHand) {
+                edit.text = getString(if (savedCm != null) R.string.hand_length_edit else R.string.hand_length_enter)
+                edit.visibility = View.VISIBLE
+                edit.setOnClickListener {
+                    dialog.dismiss()
+                    openHandLengthSheet(type)
+                }
+            } else {
+                edit.visibility = View.GONE
+            }
             row.setOnClickListener {
+                if (type.isHand && savedCm == null) {
+                    dialog.dismiss()
+                    openHandLengthSheet(type)
+                    return@setOnClickListener
+                }
                 refType = type
                 prefs.edit().putString("ref_type", type.name).apply()
                 tvPhotoHint.text = photoHintText()
@@ -726,7 +763,18 @@ class MainActivity : AppCompatActivity() {
             sw.isChecked = longHorizontal
             prefs.edit().putBoolean("ref_long_horizontal", longHorizontal).apply()
         }
-        showSheet(dialog)
+        showSheet(dialog, expand = true)
+    }
+
+    /** v0.4.3: 내 손 길이(cm)를 입력·수정하고 저장하면 그 기준물을 선택합니다. */
+    private fun openHandLengthSheet(type: ReferenceType) {
+        val hand = type.hand ?: return
+        HandLengthSheet.show(this, type, handStore.lengthCm(hand)) { cm ->
+            handStore.save(hand, cm)
+            refType = type
+            prefs.edit().putString("ref_type", type.name).apply()
+            tvPhotoHint.text = photoHintText()
+        }
     }
 
     /** 더보기(⋮) 시트 (§5.8): 격자 토글 · 도움말 · 오차 안내 · PRO 진입점 · 저장 위치 · 앱 정보 */
@@ -1315,12 +1363,16 @@ class MainActivity : AppCompatActivity() {
         val reference = ReferenceType.entries.firstOrNull {
             it.name == data.getStringExtra(MeasureActivity.RESULT_REFERENCE)
         } ?: ReferenceType.SHIPPING_LABEL
+        val handLengthCm = if (reference.isHand && data.hasExtra(MeasureActivity.RESULT_HAND_CM)) {
+            data.getDoubleExtra(MeasureActivity.RESULT_HAND_CM, Double.NaN).takeIf { it.isFinite() && it > 0.0 }
+        } else null
         val measurement = PhotoMeasurement(
             widthMm = valueExtra(MeasureActivity.RESULT_WIDTH_MM),
             depthMm = valueExtra(MeasureActivity.RESULT_DEPTH_MM),
             heightMm = valueExtra(MeasureActivity.RESULT_HEIGHT_MM),
             reference = reference,
-            longHorizontal = data.getBooleanExtra(MeasureActivity.RESULT_LONG_HORIZONTAL, true)
+            longHorizontal = data.getBooleanExtra(MeasureActivity.RESULT_LONG_HORIZONTAL, true),
+            handLengthCm = handLengthCm
         )
         if (!measurement.hasAnyValue) return
         val source = ClockSource.entries.firstOrNull {

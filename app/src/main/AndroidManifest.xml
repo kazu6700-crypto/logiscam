@@ -51,6 +51,10 @@
     <uses-feature
         android:name="android.hardware.camera.ar"
         android:required="false" />
+    <!-- v0.4.3: ARCore가 요구하는 OpenGL ES 2.0(ARCore 공식 매니페스트 권장 항목) -->
+    <uses-feature
+        android:glEsVersion="0x00020000"
+        android:required="true" />
 
     <application
         android:allowBackup="false"

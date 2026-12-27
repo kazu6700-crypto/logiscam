@@ -176,7 +176,7 @@
     <string name="ar_status_stopped">AR 추적을 시작하지 못했습니다. 다시 시도해 주십시오.</string>
     <string name="ar_state_paused_title">추적이 잠시 끊겼습니다</string>
     <string name="ar_state_paused_desc">기기를 천천히 움직여 주세요. 계속 끊기면 사진 측정으로 전환하세요.</string>
-    <string name="ar_state_stopped_title">이 기기에서 AR 측정을 열 수 없어요</string>
+    <string name="ar_state_stopped_title">AR 추적이 멈췄어요</string>
     <string name="ar_hint_idle">화면 중앙의 점이 바닥이나 벽에 닿았을 때 화면을 탭합니다.</string>
     <string name="ar_hint_no_hit">평면이 잡히지 않았습니다. 바닥이나 벽을 향해 천천히 움직여 주십시오.</string>
     <string name="ar_live_title">실시간 길이</string>
@@ -199,6 +199,66 @@
     <string name="ar_session_failed">AR 세션을 시작하지 못했습니다. 사진 측정으로 전환해 주세요.</string>
     <string name="ar_camera_unavailable">카메라를 열지 못했습니다. 다른 앱이 카메라를 쓰고 있는지 확인해 주십시오.</string>
     <string name="ar_undo_empty">되돌릴 구간이 없습니다.</string>
+
+    <!-- v0.4.3 AR 진단·재시도 -->
+    <string name="ar_retry">다시 시도</string>
+    <string name="ar_error_code">원인 코드: %1$s · v%2$s(%3$d)</string>
+    <string name="ar_status_warmup">AR을 준비하고 있습니다. 바닥·벽에 카메라를 비추고 기기를 천천히 움직여 주세요.</string>
+    <string name="ar_state_stopped_desc">AR 추적이 멈췄어요. 닫았다가 다시 열거나 사진 측정으로 전환해 주세요.</string>
+    <string name="ar_state_error_title">AR 화면에 오류가 났어요</string>
+    <string name="ar_session_error_title">AR 세션을 시작하지 못했어요</string>
+    <string name="ar_hint_dark_title">주변이 너무 어두워요</string>
+    <string name="ar_hint_dark_desc">밝은 곳으로 옮기거나 손전등을 켜고 바닥·벽을 비춰 주세요.</string>
+    <string name="ar_hint_plain_title">무늬 없는 단색 면이에요</string>
+    <string name="ar_hint_plain_desc">글자·무늬·모서리가 있는 바닥이나 벽을 비추고 기기를 천천히 움직여 주세요.</string>
+    <string name="ar_hint_moving_title">기기를 너무 빨리 움직였어요</string>
+    <string name="ar_hint_moving_desc">기기를 천천히 조금씩 움직이며 평면을 잡아 주세요.</string>
+    <string name="ar_hint_internal_title">ARCore 내부 상태에 문제가 있어요</string>
+    <string name="ar_hint_internal_desc">Google Play에서 \'Google Play 서비스 for AR\'을 업데이트하거나 기기를 다시 시작해 주세요.</string>
+    <string name="ar_hint_unknown_title">평면을 찾지 못하고 있어요</string>
+    <string name="ar_hint_unknown_desc">바닥·벽에 카메라를 비추고 기기를 천천히 움직여 주세요. 계속 안 되면 사진 측정으로 전환하세요.</string>
+    <string name="ar_camera_busy_title">카메라를 열지 못했어요</string>
+    <string name="ar_install_needed_title">ARCore(Google Play 서비스 for AR) 설치가 필요해요</string>
+    <string name="ar_install_needed_body">Google Play 설치 안내에서 설치를 마치면 자동으로 다시 확인합니다. 설치가 안 됐다면 \'다시 시도\'를 눌러 주세요.</string>
+    <string name="ar_install_guide">ARCore 설치 안내로 이동했습니다. 설치를 마치고 돌아와 주세요.</string>
+    <string name="ar_update_needed_title">ARCore 업데이트가 필요해요</string>
+    <string name="ar_update_needed_body">Google Play에서 \'Google Play 서비스 for AR\'을 최신 버전으로 업데이트해 주세요.</string>
+    <string name="ar_check_timeout_title">ARCore 상태를 확인하지 못했어요</string>
+    <string name="ar_check_timeout_body">잠시 후 \'다시 시도\'를 누르거나, 사진 측정으로 전환해 주세요.</string>
+
+    <!-- v0.4.3 내 손(검지 / 한 뼘) 빠른 측정 -->
+    <string name="ref_hand_index">내 손 (검지)</string>
+    <string name="ref_hand_span">내 손 (한 뼘)</string>
+    <string name="hand_length_sheet_title">내 손 길이 입력</string>
+    <string name="hand_index_hint">검지 끝~뿌리 길이를 자로 재서 한 번만 입력해 주세요. (cm)</string>
+    <string name="hand_span_hint">한 뼘(엄지 끝~새끼손가락 끝) 길이를 자로 재서 한 번만 입력해 주세요. (cm)</string>
+    <string name="hand_length_hint">예: 7.8</string>
+    <string name="hand_length_range">3.0 ~ 30.0 cm 사이 숫자만 저장할 수 있습니다.</string>
+    <string name="hand_length_error_empty">길이를 입력해 주세요.</string>
+    <string name="hand_length_error_number">숫자만 입력해 주세요. (예: 7.8)</string>
+    <string name="hand_length_error_range">3.0 ~ 30.0 cm 사이로 입력해 주세요.</string>
+    <string name="hand_length_save">저장</string>
+    <string name="hand_length_edit">수정</string>
+    <string name="hand_length_enter">입력</string>
+    <string name="hand_length_missing">길이 입력 필요</string>
+    <string name="hand_info_saved">내 %1$s %2$s</string>
+    <string name="hand_info_missing">%1$s 길이를 먼저 입력해 주세요.</string>
+    <string name="measure_step2_chip_hand">② 내 손 2탭 (%1$d/2)</string>
+    <string name="measure_step2_headline_hand">2단계 · 사진 속 내 손 시작점 → 끝점 (%1$d/2)</string>
+    <string name="measure_next_hand_ref">다음: 내 손 2탭 찍기</string>
+    <string name="measure_enter_hand_length">내 손 길이 입력</string>
+    <string name="measure_status_reference_hand">사진 속 손가락(또는 한 뼘)을 함께 찍었다면 \'다음: 내 손 2탭 찍기\'를 누르세요.</string>
+    <string name="measure_status_reference_hand_missing">내 손 길이를 먼저 입력해 주세요.</string>
+    <string name="measure_hand_ref_start">사진 속 내 %1$s의 한쪽 끝을 누르세요. (1/2)</string>
+    <string name="measure_hand_ref_end">이제 반대쪽 끝을 누르세요. (2/2)</string>
+    <string name="measure_error_hand_ref_short">두 점이 너무 가깝습니다. 손가락 시작점과 끝점을 다시 찍어 주세요.</string>
+    <string name="measure_error_measure_short">두 점이 너무 가깝습니다. 물체의 시작점과 끝점을 다시 찍어 주세요.</string>
+    <string name="measure_disclaimer_hand">추정치 · 비스듬히 찍으면 ±5~10% 오차 가능</string>
+    <string name="measure_guide_title_hand">사진 속 내 손으로 빠르게 재요</string>
+    <string name="measure_guide_body_hand">잴 물건 옆에 검지(또는 한 뼘)를 나란히 두고 찍어 주세요. 손가락 끝~끝 길이는 처음 한 번만 입력하면 됩니다.</string>
+    <string name="measure_guide_checklist_hand">✓ 손가락 끝과 끝이 모두 사진 안에\n✓ 위에서 비스듬하지 않게\n✓ 물건과 같은 평면에</string>
+    <string name="measure_guide_missing_hand">검지 길이는 자로 한 번 재서 저장해 두면 다음부터는 바로 측정합니다.</string>
+    <string name="measure_guide_illustration_desc_hand">상자 옆에 검지를 나란히 놓은 예시 그림</string>
 
     <!-- v0.4.2 카메라 줌 -->
     <string name="zoom_desc">줌 배율</string>

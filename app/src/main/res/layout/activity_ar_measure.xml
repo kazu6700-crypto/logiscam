@@ -158,6 +158,17 @@
             android:textColor="@color/text2"
             android:textSize="13sp" />
 
+        <!-- v0.4.3: 실기기 캡처 한 장으로 원인이 특정되게 작은 기술 코드를 함께 보여 줍니다. -->
+        <TextView
+            android:id="@+id/tvArStateCode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:fontFamily="monospace"
+            android:textColor="@color/text3"
+            android:textSize="11sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/btnArFallbackPhoto"
             android:layout_width="match_parent"
@@ -171,6 +182,21 @@
             android:textColor="@color/white"
             android:textSize="14sp"
             android:textStyle="bold" />
+
+        <!-- v0.4.3: 프레임 처리 오류(Session.update 예외 등)일 때만 보이는 재시도 버튼 -->
+        <TextView
+            android:id="@+id/btnArStateRetry"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_btn_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/ar_retry"
+            android:textColor="@color/text"
+            android:textSize="14sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- 하단 도구 3개: 원 56dp, 간격 24dp, 라벨 11sp -->
@@ -324,6 +350,17 @@
                 android:textColor="@color/text2"
                 android:textSize="13sp" />
 
+            <!-- v0.4.3: 원인 코드(기술 이름) + 앱 버전. 캡처 한 장으로 원인과 설치 버전을 동시에 확인합니다. -->
+            <TextView
+                android:id="@+id/tvArUnsupportedCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="monospace"
+                android:textColor="@color/text3"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/btnArToPhoto"
                 android:layout_width="match_parent"
@@ -338,18 +375,41 @@
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/btnArUnsupportedClose"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_btn_secondary"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:text="@string/ar_btn_back"
-                android:textColor="@color/text"
-                android:textSize="14sp" />
+                android:orientation="horizontal">
+
+                <!-- 일시 오류(카메라 점유·확인 시간 초과·설치 필요)일 때만 보이는 재시도 버튼 -->
+                <TextView
+                    android:id="@+id/btnArRetry"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/ar_retry"
+                    android:textColor="@color/text"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnArUnsupportedClose"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_secondary"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/ar_btn_back"
+                    android:textColor="@color/text"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

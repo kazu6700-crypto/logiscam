@@ -110,4 +110,35 @@ class UiLayoutContractTest {
             assertTrue("$id must be a FrameLayout container", v is android.widget.FrameLayout)
         }
     }
+
+    @Test
+    fun arErrorCardsHaveTechnicalCodeAndRetryViews() {
+        val view = inflate(R.layout.activity_ar_measure)
+        assertViews(view, R.id.tvArStateCode, R.id.tvArUnsupportedCode, R.id.btnArRetry, R.id.btnArStateRetry)
+    }
+
+    @Test
+    fun measureLayoutHasHandReferenceChipsAndInfoRow() {
+        val view = inflate(R.layout.activity_measure)
+        assertViews(
+            view, R.id.handRefRow, R.id.btnRefFinger, R.id.btnRefSpan,
+            R.id.btnHandEdit, R.id.tvHandInfo
+        )
+    }
+
+    @Test
+    fun handLengthSheetHasInputErrorRangeAndSave() {
+        val view = inflate(R.layout.sheet_hand_length)
+        assertViews(
+            view, R.id.handLengthScroll, R.id.tvHandSheetTitle, R.id.tvHandSheetHint,
+            R.id.etHandLength, R.id.tvHandLengthError, R.id.tvHandLengthRange,
+            R.id.btnHandLengthSave, R.id.btnHandSheetClose
+        )
+    }
+
+    @Test
+    fun referenceRowHasOptionalEditButtonForHandLength() {
+        val view = inflate(R.layout.item_reference_row)
+        assertViews(view, R.id.rowRefRoot, R.id.tvRefName, R.id.tvRefSize, R.id.ivRefCheck, R.id.tvRefEdit)
+    }
 }

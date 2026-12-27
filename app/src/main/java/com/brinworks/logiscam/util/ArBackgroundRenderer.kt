@@ -32,9 +32,12 @@ class ArBackgroundRenderer(
     private var positionAttrib = 0
     private var texCoordAttrib = 0
     private var textureUniform = 0
-    private var textureId = -1
+    @Volatile private var textureId = -1
     private var surfaceTexture: SurfaceTexture? = null
     @Volatile private var frameAvailable = false
+
+    /** GL 스레드에서 만든 카메라 외부 텍스처 번호입니다. 세션을 다시 열 때 같은 번호를 다시 붙입니다. */
+    fun currentTextureId(): Int = textureId
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         GLES20.glClearColor(0.02f, 0.04f, 0.07f, 1.0f)

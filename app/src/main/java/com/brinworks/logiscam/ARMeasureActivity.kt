@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
 import android.view.Surface
@@ -25,7 +26,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.brinworks.logiscam.core.AppLanguage
+import com.brinworks.logiscam.core.ArFailureHint
 import com.brinworks.logiscam.core.ArMeasure
+import com.brinworks.logiscam.core.ArTrackStatus
+import com.brinworks.logiscam.core.ArTrackingPhase
+import com.brinworks.logiscam.core.ArTrackingPolicy
 import com.brinworks.logiscam.core.ClockReading
 import com.brinworks.logiscam.core.ExportPlan
 import com.brinworks.logiscam.core.Vec3
@@ -68,6 +73,16 @@ import kotlin.math.roundToInt
  *   cm/mm 길이를 고정합니다. 여러 구간·되돌리기·지우기·측정 사진 저장(측정선 굽기)을 지원합니다.
  * - 미지원 기기(또는 ARCore 설치를 거절한 경우): 안내를 띄우고 한 번에 `사진 측정` 모드로 돌아갑니다.
  *
+ * v0.4.3 AR 오류 원인 점검에서 고친 것:
+ * 1. 세션이 살아 있는 채로 화면을 벗어났다 돌아오면 `glView.onResume()`이 빠져 프레임이 멈추던 문제
+ * 2. 세션 직후의 정상 초기화(PAUSED)에도 곧바로 `추적이 잠시 끊겼습니다` 카드를 띄우던 문제 →
+ *    유예 시간([ArTrackingPolicy.WARMUP_GRACE_MS] / [ArTrackingPolicy.LOST_GRACE_MS]) + 추적 실패 사유별 안내
+ * 3. `Session.update()` 예외를 조용히 삼키던 문제 → 원인 코드와 함께 카드로 안내
+ * 4. `setDisplayGeometry`에 회전값 0~3을 그대로 넘기던 문제 → 0/90/180/270 각도로 변환
+ * 5. ARCore 설치를 취소하고 돌아오면 "확인 중"에서 멈추던 문제 → 안내 카드 + `다시 시도`
+ * 6. 일시 오류 한 번으로 영구히 재시도가 막히던 문제 → 일시 오류는 `다시 시도` 버튼으로 재시도
+ * 7. 오류 카드에 기술 코드(+앱 버전)를 표시해 캡처 한 장으로 원인이 특정되게 함
+ *
  * ARCore 호출은 GL 스레드에서만 하고, 화면 갱신은 runOnUiThread로 넘깁니다.
  */
 class ARMeasureActivity : AppCompatActivity() {
@@ -77,6 +92,10 @@ class ARMeasureActivity : AppCompatActivity() {
         const val RESULT_SWITCH_TO_PHOTO = RESULT_FIRST_USER + 1
 
         private const val TAG = "ARMeasureActivity"
+
+        /** 카메라를 다른 앱(CameraX)이 놓아줄 때까지 세션 resume을 다시 시도하는 횟수와 간격입니다. */
+        private const val MAX_RESUME_RETRIES = 6
+        private const val RESUME_RETRY_DELAY_MS = 250L
     }
 
     private lateinit var glView: GLSurfaceView
@@ -95,11 +114,15 @@ class ARMeasureActivity : AppCompatActivity() {
     private lateinit var arStateCard: View
     private lateinit var tvArStateTitle: TextView
     private lateinit var tvArStateDesc: TextView
+    private lateinit var tvArStateCode: TextView
+    private lateinit var btnArStateRetry: TextView
     private lateinit var arUnsupportedPanel: View
     private lateinit var tvArUnsupportedTitle: TextView
     private lateinit var tvArUnsupportedBody: TextView
+    private lateinit var tvArUnsupportedCode: TextView
     private lateinit var btnArToPhoto: TextView
     private lateinit var btnArUnsupportedClose: TextView
+    private lateinit var btnArRetry: TextView
 
     private val language: AppLanguage
         get() = AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
@@ -110,12 +133,19 @@ class ARMeasureActivity : AppCompatActivity() {
     private val availabilityHandler = Handler(Looper.getMainLooper())
     private var availabilityChecks = 0
     private var arInstallRequested = false
-    private var declinedInstall = false
+    /** 영구 미지원·거절 등으로 onResume 자동 재시도를 멈춥니다. `다시 시도` 버튼은 이 값을 풉니다. */
+    private var autoRetryBlocked = false
     private var unsupportedShown = false
+    private var resumeRetryAttempts = 0
 
     @Volatile private var sessionResumed = false
     @Volatile private var surfaceWidth = 0
     @Volatile private var surfaceHeight = 0
+
+    // --- 추적 상태 카드 정책(UI 스레드에서만 갱신) ---
+    private var hasTrackedOnce = false
+    private var resumeAtMs = 0L
+    private var lastTrackingAtMs = 0L
 
     // --- 측정 모델(전부 GL 스레드에서만 고칩니다) ---
     private val viewMatrix = FloatArray(16)
@@ -137,6 +167,7 @@ class ARMeasureActivity : AppCompatActivity() {
     @Volatile private var snapshotInFlight = false
     @Volatile private var snapshotClock: ClockReading? = null
     @Volatile private var frameFailureReported = false
+    @Volatile private var frameErrorCode: String? = null
 
     // --- 최신 화면 상태(UI 스레드가 버튼 활성화에 씀) ---
     private var hasPending = false
@@ -147,10 +178,17 @@ class ARMeasureActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
+            autoRetryBlocked = false
+            hideUnsupported()
             checkArCoreAvailability()
         } else {
             tvArStatus.text = getString(R.string.ar_permission_needed)
-            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_permission_needed))
+            showUnsupported(
+                getString(R.string.camera_perm_title),
+                getString(R.string.ar_permission_needed),
+                code = "Permission:CAMERA",
+                transient = true
+            )
         }
     }
 
@@ -204,11 +242,15 @@ class ARMeasureActivity : AppCompatActivity() {
         arStateCard = findViewById(R.id.arStateCard)
         tvArStateTitle = findViewById(R.id.tvArStateTitle)
         tvArStateDesc = findViewById(R.id.tvArStateDesc)
+        tvArStateCode = findViewById(R.id.tvArStateCode)
+        btnArStateRetry = findViewById(R.id.btnArStateRetry)
         arUnsupportedPanel = findViewById(R.id.arUnsupportedPanel)
         tvArUnsupportedTitle = findViewById(R.id.tvArUnsupportedTitle)
         tvArUnsupportedBody = findViewById(R.id.tvArUnsupportedBody)
+        tvArUnsupportedCode = findViewById(R.id.tvArUnsupportedCode)
         btnArToPhoto = findViewById(R.id.btnArToPhoto)
         btnArUnsupportedClose = findViewById(R.id.btnArUnsupportedClose)
+        btnArRetry = findViewById(R.id.btnArRetry)
 
         btnArBack.setOnClickListener { finish() }
         btnArHelp.setOnClickListener { showHelpSheet() }
@@ -237,6 +279,8 @@ class ARMeasureActivity : AppCompatActivity() {
         btnArToPhoto.setOnClickListener { switchToPhotoMeasure() }
         btnArFallbackPhoto.setOnClickListener { switchToPhotoMeasure() }
         btnArUnsupportedClose.setOnClickListener { finish() }
+        btnArRetry.setOnClickListener { retryAr() }
+        btnArStateRetry.setOnClickListener { retryAr() }
 
         overlay.setOnTouchListener(object : View.OnTouchListener {
             private var downX = 0f
@@ -266,12 +310,14 @@ class ARMeasureActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (unsupportedShown || declinedInstall) return
+        if (autoRetryBlocked) return
         try {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                hideUnsupported()
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
                 return
             }
+            hideUnsupported()
             if (session != null) {
                 resumeSession()
             } else {
@@ -279,16 +325,23 @@ class ARMeasureActivity : AppCompatActivity() {
                 checkArCoreAvailability()
             }
         } catch (error: Throwable) {
-            // ARCore 확인·세션 시작에서 예기치 못한 예외가 나도 앱이 죽지 않게 사진 측정 전환 안내를 띄웁니다.
+            // ARCore 확인·세션 시작에서 예기치 못한 예외가 나도 앱이 죽지 않게 안내 카드를 띄웁니다.
             Log.e(TAG, "AR 세션 시작 실패", error)
-            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_session_failed))
+            showUnsupported(
+                getString(R.string.ar_session_error_title),
+                getString(R.string.ar_session_failed),
+                code = ArTrackingPolicy.errorCode(error),
+                transient = true
+            )
         }
     }
 
     override fun onPause() {
         availabilityHandler.removeCallbacksAndMessages(null)
         sessionResumed = false
-        if (::glView.isInitialized && renderer != null) glView.onPause()
+        if (::glView.isInitialized && renderer != null) {
+            try { glView.onPause() } catch (_: Throwable) { }
+        }
         try { session?.pause() } catch (_: Throwable) { }
         super.onPause()
     }
@@ -303,50 +356,102 @@ class ARMeasureActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ ARCore 준비
 
     private fun checkArCoreAvailability() {
-        when (ArCoreApk.getInstance().checkAvailability(this)) {
+        val availability = try {
+            ArCoreApk.getInstance().checkAvailability(this)
+        } catch (error: Throwable) {
+            showUnsupported(
+                getString(R.string.ar_session_error_title),
+                getString(R.string.ar_session_failed),
+                code = "ArCoreApk.checkAvailability:" + ArTrackingPolicy.errorCode(error),
+                transient = true
+            )
+            return
+        }
+        when (availability) {
             ArCoreApk.Availability.SUPPORTED_INSTALLED -> openSession()
             ArCoreApk.Availability.SUPPORTED_NOT_INSTALLED,
-            ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD -> requestArInstall()
+            ArCoreApk.Availability.SUPPORTED_APK_TOO_OLD -> {
+                if (arInstallRequested) {
+                    // 설치 안내 화면(Play 스토어)에 갔다가 설치 없이 돌아온 경우입니다.
+                    // 예전에는 requestInstall(this, false)가 INSTALL_REQUESTED만 돌려주고 "확인 중"에서 멈췄습니다.
+                    showUnsupported(
+                        getString(R.string.ar_install_needed_title),
+                        getString(R.string.ar_install_needed_body),
+                        code = "ArCoreApk:$availability",
+                        transient = true
+                    )
+                } else {
+                    requestArInstall()
+                }
+            }
             ArCoreApk.Availability.UNKNOWN_CHECKING -> {
                 tvArStatus.text = getString(R.string.ar_checking)
                 if (availabilityChecks++ < 12) {
                     availabilityHandler.postDelayed({ checkArCoreAvailability() }, 250)
                 } else {
-                    showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_unsupported_body))
+                    showUnsupported(
+                        getString(R.string.ar_check_timeout_title),
+                        getString(R.string.ar_check_timeout_body),
+                        code = "ArCoreApk:UNKNOWN_CHECKING(timeout)",
+                        transient = true
+                    )
                 }
             }
+            ArCoreApk.Availability.UNKNOWN_TIMED_OUT,
+            ArCoreApk.Availability.UNKNOWN_ERROR -> showUnsupported(
+                getString(R.string.ar_check_timeout_title),
+                getString(R.string.ar_check_timeout_body),
+                code = "ArCoreApk:$availability",
+                transient = true
+            )
             ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE -> showUnsupported(
                 getString(R.string.ar_unsupported_title),
-                getString(R.string.ar_unsupported_body)
+                getString(R.string.ar_unsupported_body),
+                code = "ArCoreApk:UNSUPPORTED_DEVICE_NOT_CAPABLE",
+                transient = false
             )
             else -> showUnsupported(
                 getString(R.string.ar_unsupported_title),
-                getString(R.string.ar_unsupported_body)
+                getString(R.string.ar_unsupported_body),
+                code = "ArCoreApk:$availability",
+                transient = false
             )
         }
     }
 
     private fun requestArInstall() {
         try {
-            when (ArCoreApk.getInstance().requestInstall(this, !arInstallRequested)) {
+            when (ArCoreApk.getInstance().requestInstall(this, true)) {
                 ArCoreApk.InstallStatus.INSTALLED -> {
                     arInstallRequested = true
                     openSession()
                 }
                 ArCoreApk.InstallStatus.INSTALL_REQUESTED -> {
                     arInstallRequested = true
-                    tvArStatus.text = getString(R.string.ar_checking)
+                    tvArStatus.text = getString(R.string.ar_install_guide)
                 }
             }
-        } catch (_: UnavailableUserDeclinedInstallationException) {
-            declinedInstall = true
-            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_install_declined))
-        } catch (_: UnavailableDeviceNotCompatibleException) {
-            declinedInstall = true
-            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_unsupported_body))
-        } catch (_: Throwable) {
-            declinedInstall = true
-            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_unsupported_body))
+        } catch (error: UnavailableUserDeclinedInstallationException) {
+            showUnsupported(
+                getString(R.string.ar_install_needed_title),
+                getString(R.string.ar_install_declined),
+                code = ArTrackingPolicy.errorCode(error),
+                transient = true
+            )
+        } catch (error: UnavailableDeviceNotCompatibleException) {
+            showUnsupported(
+                getString(R.string.ar_unsupported_title),
+                getString(R.string.ar_unsupported_body),
+                code = ArTrackingPolicy.errorCode(error),
+                transient = false
+            )
+        } catch (error: Throwable) {
+            showUnsupported(
+                getString(R.string.ar_install_needed_title),
+                getString(R.string.ar_unsupported_body),
+                code = ArTrackingPolicy.errorCode(error),
+                transient = true
+            )
         }
     }
 
@@ -362,27 +467,45 @@ class ARMeasureActivity : AppCompatActivity() {
             return
         }
         try {
-            val config = Config(created).apply {
+            created.configure(Config(created).apply {
                 planeFindingMode = Config.PlaneFindingMode.HORIZONTAL_AND_VERTICAL
                 focusMode = Config.FocusMode.AUTO
                 lightEstimationMode = Config.LightEstimationMode.AMBIENT_INTENSITY
-            }
-            created.configure(config)
+            })
         } catch (_: Throwable) {
-            // 기본 설정으로도 계속 진행합니다.
+            // 세로 평면(VERTICAL)을 지원하지 않는 기기는 가로 평면만으로 다시 설정합니다.
+            try {
+                created.configure(Config(created).apply {
+                    planeFindingMode = Config.PlaneFindingMode.HORIZONTAL
+                    focusMode = Config.FocusMode.AUTO
+                    lightEstimationMode = Config.LightEstimationMode.AMBIENT_INTENSITY
+                })
+            } catch (_: Throwable) {
+                // 기본 설정으로도 계속 진행합니다.
+            }
         }
         session = created
-        val bg = ArBackgroundRenderer { onFrameForBackground() }
-        bg.onTextureReady = { textureId ->
-            try { session?.setCameraTextureName(textureId) } catch (_: Throwable) { }
+        val existing = renderer
+        if (existing == null) {
+            val bg = ArBackgroundRenderer { onFrameForBackground() }
+            bg.onTextureReady = { textureId ->
+                try { session?.setCameraTextureName(textureId) } catch (_: Throwable) { }
+            }
+            renderer = bg
+            glView.setEGLContextClientVersion(2)
+            glView.setEGLConfigChooser(8, 8, 8, 8, 16, 0)
+            glView.preserveEGLContextOnPause = true
+            glView.setRenderer(bg)
+            glView.renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
+        } else {
+            // `다시 시도`로 세션만 새로 만들면 GLSurfaceView.setRenderer를 다시 부를 수 없어(GLSurfaceView가 예외)
+            // 이미 만든 텍스처 번호를 새 세션에 다시 붙입니다.
+            val textureId = existing.currentTextureId()
+            if (textureId >= 0) {
+                try { created.setCameraTextureName(textureId) } catch (_: Throwable) { }
+            }
         }
-        renderer = bg
-        glView.setEGLContextClientVersion(2)
-        glView.setEGLConfigChooser(8, 8, 8, 8, 16, 0)
-        glView.preserveEGLContextOnPause = true
-        glView.setRenderer(bg)
-        glView.renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
-        glView.onResume()
+        if (::glView.isInitialized) glView.onResume()
         resumeSession()
     }
 
@@ -392,40 +515,161 @@ class ARMeasureActivity : AppCompatActivity() {
             s.resume()
             sessionResumed = true
             availabilityChecks = 0
+            resumeRetryAttempts = 0
+            autoRetryBlocked = false
             unsupportedShown = false
             arUnsupportedPanel.visibility = View.GONE
-            tvArStatus.text = getString(R.string.ar_status_searching)
+            hasTrackedOnce = false
+            resumeAtMs = SystemClock.elapsedRealtime()
+            lastTrackingAtMs = resumeAtMs
+            frameFailureReported = false
+            frameErrorCode = null
+            // v0.4.3: onPause에서 glView.onPause()를 불렀으므로 여기서 반드시 다시 켜야 프레임이 흐릅니다.
+            if (::glView.isInitialized && renderer != null) glView.onResume()
+            tvArStatus.text = getString(R.string.ar_status_warmup)
+            tvArStatus.visibility = View.VISIBLE
         } catch (_: CameraNotAvailableException) {
             sessionResumed = false
-            tvArStatus.text = getString(R.string.ar_camera_unavailable)
-            Toast.makeText(this, R.string.ar_camera_unavailable, Toast.LENGTH_LONG).show()
-            // 카메라를 열지 못해도 막다른 화면이 되지 않게, 이유와 `사진 측정으로 전환` 버튼을 띄웁니다.
-            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_camera_unavailable))
-        } catch (_: Throwable) {
+            // MainActivity의 CameraX가 카메라를 놓아주는 데 잠깐 걸릴 수 있어 조금 기다렸다가 다시 시도합니다.
+            if (resumeRetryAttempts < MAX_RESUME_RETRIES && !isFinishing) {
+                resumeRetryAttempts++
+                tvArStatus.text = getString(R.string.ar_checking)
+                availabilityHandler.postDelayed({
+                    if (!isFinishing && !sessionResumed) resumeSession()
+                }, RESUME_RETRY_DELAY_MS)
+            } else {
+                resumeRetryAttempts = 0
+                showUnsupported(
+                    getString(R.string.ar_camera_busy_title),
+                    getString(R.string.ar_camera_unavailable),
+                    code = "CameraNotAvailableException",
+                    transient = true
+                )
+            }
+        } catch (error: Throwable) {
             sessionResumed = false
-            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_session_failed))
+            Log.e(TAG, "AR 세션 resume 실패", error)
+            showUnsupported(
+                getString(R.string.ar_session_error_title),
+                getString(R.string.ar_session_failed),
+                code = ArTrackingPolicy.errorCode(error),
+                transient = true
+            )
         }
     }
 
     private fun handleSessionFailure(error: Throwable) {
+        Log.e(TAG, "AR 세션 생성 실패", error)
+        val code = ArTrackingPolicy.errorCode(error)
         when (error) {
-            is UnavailableArcoreNotInstalledException,
+            is UnavailableArcoreNotInstalledException -> showUnsupported(
+                getString(R.string.ar_install_needed_title),
+                getString(R.string.ar_install_needed_body),
+                code = code,
+                transient = true
+            )
             is UnavailableApkTooOldException,
-            is UnavailableSdkTooOldException,
+            is UnavailableSdkTooOldException -> showUnsupported(
+                getString(R.string.ar_update_needed_title),
+                getString(R.string.ar_update_needed_body),
+                code = code,
+                transient = true
+            )
             is UnavailableDeviceNotCompatibleException -> showUnsupported(
                 getString(R.string.ar_unsupported_title),
-                getString(R.string.ar_unsupported_body)
+                getString(R.string.ar_unsupported_body),
+                code = code,
+                transient = false
             )
-            else -> showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_session_failed))
+            else -> showUnsupported(
+                getString(R.string.ar_session_error_title),
+                getString(R.string.ar_session_failed),
+                code = code,
+                transient = true
+            )
         }
     }
 
-    private fun showUnsupported(title: String, body: String) {
+    /**
+     * 오류·미지원 안내 카드를 띄웁니다.
+     * - [transient]가 true면 일시 오류로 보고 `다시 시도` 버튼을 함께 보여 줍니다(자동 재시도는 멈춤).
+     * - [code]는 카드 맨 아래 작은 기술 코드로 표시됩니다(앱 버전 포함).
+     */
+    internal fun showUnsupported(title: String, body: String, code: String, transient: Boolean) {
         unsupportedShown = true
         sessionResumed = false
+        // 카드가 떠 있는 동안은 onResume 자동 재시도로 같은 실패를 반복하지 않습니다.
+        // 사용자가 `다시 시도`(btnArRetry)를 누르면 이 값이 풀립니다.
+        autoRetryBlocked = true
         tvArUnsupportedTitle.text = title
         tvArUnsupportedBody.text = body
+        tvArUnsupportedCode.text = errorCodeLine(code)
+        tvArUnsupportedCode.visibility = if (code.isBlank()) View.GONE else View.VISIBLE
+        btnArRetry.visibility = if (transient) View.VISIBLE else View.GONE
         arUnsupportedPanel.visibility = View.VISIBLE
+    }
+
+    private fun hideUnsupported() {
+        unsupportedShown = false
+        if (::arUnsupportedPanel.isInitialized) arUnsupportedPanel.visibility = View.GONE
+    }
+
+    /** `다시 시도` 버튼: 일시 오류 상태를 풀고 처음부터 다시 세션을 준비합니다. */
+    private fun retryAr() {
+        availabilityHandler.removeCallbacksAndMessages(null)
+        autoRetryBlocked = false
+        arInstallRequested = false
+        resumeRetryAttempts = 0
+        unsupportedShown = false
+        frameFailureReported = false
+        frameErrorCode = null
+        hasTrackedOnce = false
+        if (::arUnsupportedPanel.isInitialized) arUnsupportedPanel.visibility = View.GONE
+        if (::arStateCard.isInitialized) {
+            arStateCard.visibility = View.GONE
+            btnArStateRetry.visibility = View.GONE
+        }
+        if (!hasCameraPermission()) {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            return
+        }
+        if (session != null) {
+            if (sessionResumed) {
+                // 프레임 오류로 멈춘 세션은 닫고 새 세션을 엽니다(GLSurfaceView.setRenderer 재호출 금지 → renderer 재사용).
+                sessionResumed = false
+                try { glView.onPause() } catch (_: Throwable) { }
+                try { session?.pause() } catch (_: Throwable) { }
+                try { session?.close() } catch (_: Throwable) { }
+                session = null
+            }
+        }
+        if (session != null) {
+            resumeSession()
+        } else {
+            availabilityChecks = 0
+            checkArCoreAvailability()
+        }
+    }
+
+    private fun hasCameraPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    /** `원인 코드: XxxException · v0.4.3(9)` — 캡처 한 장으로 원인과 설치 버전을 함께 확인합니다. */
+    private fun errorCodeLine(code: String): String {
+        if (code.isBlank()) return ""
+        var versionName = "?"
+        var versionCode = 0L
+        try {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            versionName = info.versionName ?: "?"
+            versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION") info.versionCode.toLong()
+            }
+        } catch (_: Throwable) {
+        }
+        return getString(R.string.ar_error_code, code, versionName, versionCode)
     }
 
     private fun switchToPhotoMeasure() {
@@ -435,7 +679,7 @@ class ARMeasureActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ GL 스레드: 프레임 처리
 
-    /** GL 스레드에서 불립니다. 프레임 처리 중 예외가 나도 앱이 죽지 않게 감싸고, 상태 카드에 안내합니다. */
+    /** GL 스레드에서 불립니다. 프레임 처리 중 예외가 나도 앱이 죽지 않게 감싸고, 원인 코드와 함께 상태 카드에 안내합니다. */
     private fun onFrameForBackground(): Frame? = try {
         frameForBackground()
     } catch (error: Throwable) {
@@ -444,16 +688,20 @@ class ARMeasureActivity : AppCompatActivity() {
     }
 
     private fun reportFrameFailure(error: Throwable) {
-        if (!frameFailureReported) {
-            frameFailureReported = true
-            Log.e(TAG, "AR 프레임 처리 실패", error)
-        }
+        val code = "update():" + ArTrackingPolicy.errorCode(error)
+        if (frameFailureReported && frameErrorCode == code) return
+        frameFailureReported = true
+        frameErrorCode = code
+        Log.e(TAG, "AR 프레임 처리 실패 ($code)", error)
         runOnUiThread {
             if (isFinishing || isDestroyed) return@runOnUiThread
             try {
-                // 추적을 이어 갈 수 없을 때: 중앙 상태 카드(사진 측정으로 전환 버튼 포함)를 띄웁니다.
-                tvArStateTitle.setText(R.string.ar_state_stopped_title)
+                // 추적을 이어 갈 수 없을 때: 중앙 상태 카드(원인 코드 + 사진 측정으로 전환 버튼)를 띄웁니다.
+                tvArStateTitle.setText(R.string.ar_state_error_title)
                 tvArStateDesc.setText(R.string.ar_session_failed)
+                tvArStateCode.text = errorCodeLine(code)
+                tvArStateCode.visibility = View.VISIBLE
+                btnArStateRetry.visibility = View.VISIBLE
                 arStateCard.visibility = View.VISIBLE
                 tvArStatus.visibility = View.GONE
             } catch (_: Throwable) {
@@ -466,21 +714,24 @@ class ARMeasureActivity : AppCompatActivity() {
         if (!sessionResumed) return null
         val w = overlay.width
         val h = overlay.height
-        if (w > 0 && h > 0 && (w != surfaceWidth || h != surfaceHeight)) {
+        // 화면 크기를 알기 전(첫 레이아웃 전)에는 ARCore update()를 부르지 않습니다(display geometry 미설정 예외 방지).
+        if (w <= 0 || h <= 0) return null
+        if (w != surfaceWidth || h != surfaceHeight) {
             surfaceWidth = w
             surfaceHeight = h
-            try { s.setDisplayGeometry(displayRotation(), w, h) } catch (_: Throwable) { }
+            // ARCore setDisplayGeometry는 회전 "각도"(0/90/180/270)를 요구합니다. Surface.ROTATION_*(0~3)을 그대로
+            // 넘기면 90° 이상에서 IllegalArgumentException이 나고(여기서 조용히 무시됨) 화면 비율이 어긋납니다.
+            try { s.setDisplayGeometry(ArTrackingPolicy.rotationDegrees(displayRotation()), w, h) } catch (_: Throwable) { }
         }
-        val frame = try {
-            s.update()
-        } catch (_: Throwable) {
-            return null
-        }
+        // Session.update() 예외(예: CameraNotAvailableException)를 예전에는 조용히 삼켰습니다.
+        // 이제 onFrameForBackground의 catch로 올려 원인 코드와 함께 안내 카드를 띄웁니다.
+        val frame = s.update()
         val camera = frame.camera
         val tracking = camera.trackingState
+        val failureReason = try { camera.trackingFailureReason?.name } catch (_: Throwable) { null }
         if (tracking != TrackingState.TRACKING) {
             centerHitWorld = null
-            publishState(tracking, false)
+            publishState(tracking, false, failureReason)
             return frame
         }
         camera.getViewMatrix(viewMatrix, 0)
@@ -495,7 +746,7 @@ class ARMeasureActivity : AppCompatActivity() {
         processRequests(frame)
         refreshDots(frame)
 
-        publishState(tracking, centerHitWorld != null)
+        publishState(tracking, centerHitWorld != null, failureReason)
         return frame
     }
 
@@ -615,7 +866,7 @@ class ARMeasureActivity : AppCompatActivity() {
         return out
     }
 
-    private fun publishState(tracking: TrackingState, hasHit: Boolean) {
+    private fun publishState(tracking: TrackingState, hasHit: Boolean, failureReason: String?) {
         val matrixCopy = viewProjection.copyOf()
         val segmentWorlds = segmentWorlds()
         val pendingWorld = try { pendingAnchor?.let { poseVec(it.pose) } } catch (_: Throwable) { null }
@@ -642,13 +893,16 @@ class ARMeasureActivity : AppCompatActivity() {
                     showReticle = tracking == TrackingState.TRACKING,
                     previewLabel = null
                 )
-                applyReadout(tracking, hasHit, pendingWorld != null, segmentWorlds.size, lengths, total, liveMm, lastLength)
+                applyReadout(tracking, hasHit, pendingWorld != null, segmentWorlds.size, lengths, total, liveMm, lastLength, failureReason)
             } catch (error: Throwable) {
                 // 화면 갱신 중 예외가 나도 앱이 죽지 않게 상태 카드로 안내합니다.
                 Log.e(TAG, "AR 화면 갱신 실패", error)
                 try {
-                    tvArStateTitle.setText(R.string.ar_state_stopped_title)
+                    tvArStateTitle.setText(R.string.ar_state_error_title)
                     tvArStateDesc.setText(R.string.ar_session_failed)
+                    tvArStateCode.text = errorCodeLine("ui:" + ArTrackingPolicy.errorCode(error))
+                    tvArStateCode.visibility = View.VISIBLE
+                    btnArStateRetry.visibility = View.VISIBLE
                     arStateCard.visibility = View.VISIBLE
                     tvArStatus.visibility = View.GONE
                 } catch (_: Throwable) {
@@ -665,7 +919,8 @@ class ARMeasureActivity : AppCompatActivity() {
         lengths: List<Double>,
         totalMm: Double,
         liveMm: Double?,
-        lastLength: Double?
+        lastLength: Double?,
+        failureReason: String?
     ) {
         hasPending = pending
         segmentCount = count
@@ -685,29 +940,77 @@ class ARMeasureActivity : AppCompatActivity() {
         } else {
             ""
         }
+
+        // v0.4.3: 정상 초기화(PAUSED)를 곧바로 오류 카드로 띄우지 않고, 유예 시간이 지난 뒤에만
+        // 추적 실패 사유별 안내 + 원인 코드를 보여 줍니다.
+        val now = SystemClock.elapsedRealtime()
+        val status = when (tracking) {
+            TrackingState.TRACKING -> ArTrackStatus.TRACKING
+            TrackingState.PAUSED -> ArTrackStatus.PAUSED
+            TrackingState.STOPPED -> ArTrackStatus.STOPPED
+        }
+        if (status == ArTrackStatus.TRACKING) {
+            if (!hasTrackedOnce) hasTrackedOnce = true
+            lastTrackingAtMs = now
+        }
+        if (resumeAtMs == 0L) resumeAtMs = now
+        val phase = ArTrackingPolicy.phase(status, hasTrackedOnce, now - resumeAtMs, now - lastTrackingAtMs)
+
         tvArStatus.text = when {
-            tracking == TrackingState.PAUSED -> getString(R.string.ar_status_paused)
-            tracking != TrackingState.TRACKING -> getString(R.string.ar_status_stopped)
+            phase == ArTrackingPhase.WARMUP && !hasTrackedOnce -> getString(R.string.ar_status_warmup)
+            status == ArTrackStatus.PAUSED -> getString(R.string.ar_status_paused)
+            status != ArTrackStatus.TRACKING -> getString(R.string.ar_status_stopped)
             pending && !hasHit -> getString(R.string.ar_hint_no_hit)
             pending -> getString(R.string.ar_status_point_a)
             count > 0 -> getString(R.string.ar_status_locked, ArMeasure.formatLength(lastLength))
             hasHit -> getString(R.string.ar_status_ready)
             else -> getString(R.string.ar_status_searching)
         }
-        // 추적이 끊겼거나(PAUSED) 시작하지 못했을 때: 중앙 상태 카드(제목 16sp + 설명 13sp + `사진 측정으로 전환` 48dp)를 띄웁니다.
-        // 막다른 화면 금지 — 이 카드는 추적이 아닐 때 항상 사진 측정 전환 버튼을 가집니다.
-        val showFallback = tracking != TrackingState.TRACKING
-        if (showFallback) {
-            val paused = tracking == TrackingState.PAUSED
-            tvArStateTitle.setText(if (paused) R.string.ar_state_paused_title else R.string.ar_state_stopped_title)
-            tvArStateDesc.setText(if (paused) R.string.ar_state_paused_desc else R.string.ar_status_stopped)
-            arStateCard.visibility = View.VISIBLE
-            tvArStatus.visibility = View.GONE
-        } else {
-            arStateCard.visibility = View.GONE
-            tvArStatus.visibility = View.VISIBLE
+
+        when (phase) {
+            ArTrackingPhase.TRACKING, ArTrackingPhase.WARMUP -> {
+                arStateCard.visibility = View.GONE
+                tvArStatus.visibility = View.VISIBLE
+            }
+            ArTrackingPhase.PAUSED_CARD -> {
+                val hint = ArTrackingPolicy.hintFor(failureReason)
+                tvArStateTitle.setText(hintTitleRes(hint))
+                tvArStateDesc.setText(hintDescRes(hint))
+                tvArStateCode.text = errorCodeLine(ArTrackingPolicy.trackingCode(status, failureReason))
+                tvArStateCode.visibility = View.VISIBLE
+                btnArStateRetry.visibility = View.GONE
+                arStateCard.visibility = View.VISIBLE
+                tvArStatus.visibility = View.GONE
+            }
+            ArTrackingPhase.STOPPED_CARD -> {
+                tvArStateTitle.setText(R.string.ar_state_stopped_title)
+                tvArStateDesc.setText(R.string.ar_state_stopped_desc)
+                tvArStateCode.text = errorCodeLine(ArTrackingPolicy.trackingCode(status, failureReason))
+                tvArStateCode.visibility = View.VISIBLE
+                btnArStateRetry.visibility = View.GONE
+                arStateCard.visibility = View.VISIBLE
+                tvArStatus.visibility = View.GONE
+            }
         }
         setButtonsEnabled(pending || count > 0)
+    }
+
+    private fun hintTitleRes(hint: ArFailureHint): Int = when (hint) {
+        ArFailureHint.DARK -> R.string.ar_hint_dark_title
+        ArFailureHint.PLAIN_SURFACE -> R.string.ar_hint_plain_title
+        ArFailureHint.MOVING_FAST -> R.string.ar_hint_moving_title
+        ArFailureHint.CAMERA_BUSY -> R.string.ar_camera_busy_title
+        ArFailureHint.INTERNAL -> R.string.ar_hint_internal_title
+        ArFailureHint.UNKNOWN -> R.string.ar_hint_unknown_title
+    }
+
+    private fun hintDescRes(hint: ArFailureHint): Int = when (hint) {
+        ArFailureHint.DARK -> R.string.ar_hint_dark_desc
+        ArFailureHint.PLAIN_SURFACE -> R.string.ar_hint_plain_desc
+        ArFailureHint.MOVING_FAST -> R.string.ar_hint_moving_desc
+        ArFailureHint.CAMERA_BUSY -> R.string.ar_camera_unavailable
+        ArFailureHint.INTERNAL -> R.string.ar_hint_internal_desc
+        ArFailureHint.UNKNOWN -> R.string.ar_hint_unknown_desc
     }
 
     private fun setButtonsEnabled(enabled: Boolean) {

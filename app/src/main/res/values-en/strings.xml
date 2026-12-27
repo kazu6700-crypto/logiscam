@@ -176,7 +176,7 @@
     <string name="ar_status_stopped">Could not start AR tracking. Try again.</string>
     <string name="ar_state_paused_title">Tracking is paused</string>
     <string name="ar_state_paused_desc">Move the device slowly. If it keeps happening, switch to Photo measure.</string>
-    <string name="ar_state_stopped_title">AR measure can\'t open on this device</string>
+    <string name="ar_state_stopped_title">AR tracking stopped</string>
     <string name="ar_hint_idle">Tap the screen when the centre dot touches the floor or wall.</string>
     <string name="ar_hint_no_hit">No plane found. Move slowly toward the floor or wall.</string>
     <string name="ar_live_title">Live length</string>
@@ -199,6 +199,66 @@
     <string name="ar_session_failed">Couldn\'t start the AR session. Please switch to Photo measure.</string>
     <string name="ar_camera_unavailable">Couldn\'t open the camera. Check whether another app is using it.</string>
     <string name="ar_undo_empty">Nothing to undo.</string>
+
+    <!-- v0.4.3 AR diagnostics and retry -->
+    <string name="ar_retry">Try again</string>
+    <string name="ar_error_code">Cause: %1$s · v%2$s(%3$d)</string>
+    <string name="ar_status_warmup">Getting AR ready. Point the camera at the floor or a wall and move slowly.</string>
+    <string name="ar_state_stopped_desc">AR tracking stopped. Close and reopen, or switch to Photo measure.</string>
+    <string name="ar_state_error_title">The AR view hit an error</string>
+    <string name="ar_session_error_title">Couldn\'t start the AR session</string>
+    <string name="ar_hint_dark_title">Too dark here</string>
+    <string name="ar_hint_dark_desc">Move to a brighter place or turn on the torch and point at the floor or wall.</string>
+    <string name="ar_hint_plain_title">A plain, patternless surface</string>
+    <string name="ar_hint_plain_desc">Point at a floor or wall with text, patterns or edges and move the device slowly.</string>
+    <string name="ar_hint_moving_title">The device moved too fast</string>
+    <string name="ar_hint_moving_desc">Move the device slowly in small steps to pick up a plane.</string>
+    <string name="ar_hint_internal_title">ARCore is in a bad state</string>
+    <string name="ar_hint_internal_desc">Update Google Play Services for AR in Google Play or restart the device.</string>
+    <string name="ar_hint_unknown_title">No plane found yet</string>
+    <string name="ar_hint_unknown_desc">Point the camera at the floor or wall and move slowly. If it keeps failing, switch to Photo measure.</string>
+    <string name="ar_camera_busy_title">Couldn\'t open the camera</string>
+    <string name="ar_install_needed_title">ARCore (Google Play Services for AR) needs to be installed</string>
+    <string name="ar_install_needed_body">After installing from the Google Play prompt, the app checks again automatically. If it is still not installed, tap \'Try again\'.</string>
+    <string name="ar_install_guide">Opened the ARCore install prompt. Come back after installing.</string>
+    <string name="ar_update_needed_title">ARCore needs an update</string>
+    <string name="ar_update_needed_body">Update Google Play Services for AR to the latest version in Google Play.</string>
+    <string name="ar_check_timeout_title">Couldn\'t check ARCore availability</string>
+    <string name="ar_check_timeout_body">Tap \'Try again\' in a moment, or switch to Photo measure.</string>
+
+    <!-- v0.4.3 My hand (index finger / hand span) quick measure -->
+    <string name="ref_hand_index">My hand (index)</string>
+    <string name="ref_hand_span">My hand (span)</string>
+    <string name="hand_length_sheet_title">Enter your hand length</string>
+    <string name="hand_index_hint">Measure your index finger from base to tip once and enter it here. (cm)</string>
+    <string name="hand_span_hint">Measure a hand span (thumb tip to little finger tip) once and enter it here. (cm)</string>
+    <string name="hand_length_hint">e.g. 7.8</string>
+    <string name="hand_length_range">Only numbers from 3.0 to 30.0 cm can be saved.</string>
+    <string name="hand_length_error_empty">Enter a length.</string>
+    <string name="hand_length_error_number">Numbers only. (e.g. 7.8)</string>
+    <string name="hand_length_error_range">Enter a value between 3.0 and 30.0 cm.</string>
+    <string name="hand_length_save">Save</string>
+    <string name="hand_length_edit">Edit</string>
+    <string name="hand_length_enter">Enter</string>
+    <string name="hand_length_missing">Length needed</string>
+    <string name="hand_info_saved">My %1$s %2$s</string>
+    <string name="hand_info_missing">Enter your %1$s length first.</string>
+    <string name="measure_step2_chip_hand">② My hand 2 taps (%1$d/2)</string>
+    <string name="measure_step2_headline_hand">Step 2 · Tap the start and end of your hand (%1$d/2)</string>
+    <string name="measure_next_hand_ref">Next: 2 taps on my hand</string>
+    <string name="measure_enter_hand_length">Enter hand length</string>
+    <string name="measure_status_reference_hand">If your finger (or hand span) is in the photo, tap \'Next: 2 taps on my hand\'.</string>
+    <string name="measure_status_reference_hand_missing">Enter your hand length first.</string>
+    <string name="measure_hand_ref_start">Tap one end of your %1$s in the photo. (1/2)</string>
+    <string name="measure_hand_ref_end">Now tap the opposite end. (2/2)</string>
+    <string name="measure_error_hand_ref_short">The two points are too close. Tap the start and end of the finger again.</string>
+    <string name="measure_error_measure_short">The two points are too close. Tap the start and end of the item again.</string>
+    <string name="measure_disclaimer_hand">Estimate · tilted shots may be off by ±5–10%</string>
+    <string name="measure_guide_title_hand">Quick measure with your own hand</string>
+    <string name="measure_guide_body_hand">Lay your index finger (or a hand span) beside the item and shoot. Your finger length is entered only once.</string>
+    <string name="measure_guide_checklist_hand">✓ Both finger ends inside the photo\n✓ Shoot from above, not at an angle\n✓ On the same plane as the item</string>
+    <string name="measure_guide_missing_hand">Measure your finger once with a ruler; after that, quick measuring works right away.</string>
+    <string name="measure_guide_illustration_desc_hand">Example of an index finger placed beside a box</string>
 
     <!-- v0.4.2 camera zoom -->
     <string name="zoom_desc">Zoom</string>

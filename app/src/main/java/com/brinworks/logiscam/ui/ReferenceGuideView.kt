@@ -68,11 +68,24 @@ class ReferenceGuideView @JvmOverloads constructor(
     }
     private val path = Path()
 
+    /** v0.4.3: true면 카드/A4 네 모서리가 아니라 `상자 + 내 손가락(끝~끝)` 예시를 그립니다. */
+    var handMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
+        if (handMode) {
+            drawHand(canvas, w, h)
+            return
+        }
 
         val floorY = h * 0.80f
         canvas.drawLine(w * 0.04f, floorY, w * 0.96f, floorY, floorPaint)
@@ -125,5 +138,52 @@ class ReferenceGuideView @JvmOverloads constructor(
         path.moveTo(ax1, arrowY)
         path.lineTo(ax2, arrowY)
         canvas.drawPath(path, arrowPaint)
+    }
+
+    /** v0.4.3 내 손 예시: 상자 옆에 검지를 나란히 두고 손가락 양 끝(① 시작 → ② 끝)을 표시합니다. */
+    private fun drawHand(canvas: Canvas, w: Float, h: Float) {
+        val floorY = h * 0.80f
+        canvas.drawLine(w * 0.04f, floorY, w * 0.96f, floorY, floorPaint)
+
+        // 상자(잴 물건)
+        val box = RectF(w * 0.10f, h * 0.26f, w * 0.44f, floorY)
+        canvas.drawRoundRect(box, 4f * density, 4f * density, boxFill)
+        canvas.drawRoundRect(box, 4f * density, 4f * density, boxStroke)
+        val tapeTop = box.top + box.height() * 0.20f
+        canvas.drawLine(box.left, tapeTop, box.right, tapeTop, boxStroke)
+        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.color = 0xFFF5F8FC.toInt()
+        canvas.drawText("상자", box.centerX(), box.centerY() + textPaint.textSize * 0.35f, textPaint)
+
+        // 검지: 둥근 막대 + 양 끝 점
+        val fingerTop = h * 0.30f
+        val fingerBottom = floorY
+        val fingerCx = w * 0.70f
+        val fingerHalf = w * 0.045f
+        val finger = RectF(fingerCx - fingerHalf, fingerTop, fingerCx + fingerHalf, fingerBottom)
+        canvas.drawRoundRect(finger, fingerHalf, fingerHalf, guideFill)
+        canvas.drawRoundRect(finger, fingerHalf, fingerHalf, guideStroke)
+        canvas.drawLine(fingerCx, fingerTop + h * 0.12f, fingerCx, fingerTop + h * 0.16f, guideStroke)
+
+        val start = fingerCx to fingerBottom
+        val end = fingerCx to fingerTop
+        val r = 7f * density
+        listOf(start, end).forEachIndexed { index, (x, y) ->
+            canvas.drawCircle(x, y, r, dotPaint)
+            canvas.drawCircle(x, y, r, dotRingPaint)
+            val fm = numberPaint.fontMetrics
+            val baseline = y - (fm.ascent + fm.descent) / 2f
+            canvas.drawText((index + 1).toString(), x, baseline, numberPaint)
+        }
+        // ① → ② 방향 표시 점선
+        val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = accentSoft
+            strokeWidth = 1.5f * density
+            style = Paint.Style.STROKE
+            pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f * density, 4f * density), 0f)
+        }
+        canvas.drawLine(fingerCx + fingerHalf + 8f * density, fingerBottom, fingerCx + fingerHalf + 8f * density, fingerTop, dash)
+        textPaint.color = 0xFF8CB8FF.toInt()
+        canvas.drawText("내 검지", w * 0.84f, h * 0.50f, textPaint)
     }
 }
