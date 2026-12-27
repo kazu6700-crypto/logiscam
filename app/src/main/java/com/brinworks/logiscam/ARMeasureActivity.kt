@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.brinworks.logiscam.core.AppLanguage
 import com.brinworks.logiscam.core.ArMeasure
 import com.brinworks.logiscam.core.ClockReading
@@ -84,7 +85,11 @@ class ARMeasureActivity : AppCompatActivity() {
     private lateinit var btnArUndo: TextView
     private lateinit var btnArClear: TextView
     private lateinit var btnArSnapshot: TextView
-    private lateinit var btnArBack: TextView
+    private lateinit var btnArBack: View
+    private lateinit var btnArHelp: View
+    private lateinit var arStateCard: View
+    private lateinit var tvArStateTitle: TextView
+    private lateinit var tvArStateDesc: TextView
     private lateinit var arUnsupportedPanel: View
     private lateinit var tvArUnsupportedTitle: TextView
     private lateinit var tvArUnsupportedBody: TextView
@@ -179,6 +184,10 @@ class ARMeasureActivity : AppCompatActivity() {
         btnArClear = findViewById(R.id.btnArClear)
         btnArSnapshot = findViewById(R.id.btnArSnapshot)
         btnArBack = findViewById(R.id.btnArBack)
+        btnArHelp = findViewById(R.id.btnArHelp)
+        arStateCard = findViewById(R.id.arStateCard)
+        tvArStateTitle = findViewById(R.id.tvArStateTitle)
+        tvArStateDesc = findViewById(R.id.tvArStateDesc)
         arUnsupportedPanel = findViewById(R.id.arUnsupportedPanel)
         tvArUnsupportedTitle = findViewById(R.id.tvArUnsupportedTitle)
         tvArUnsupportedBody = findViewById(R.id.tvArUnsupportedBody)
@@ -186,6 +195,7 @@ class ARMeasureActivity : AppCompatActivity() {
         btnArUnsupportedClose = findViewById(R.id.btnArUnsupportedClose)
 
         btnArBack.setOnClickListener { finish() }
+        btnArHelp.setOnClickListener { showHelpSheet() }
         btnArUndo.setOnClickListener {
             if (!hasPending && segmentCount == 0) {
                 Toast.makeText(this, R.string.ar_undo_empty, Toast.LENGTH_SHORT).show()
@@ -599,11 +609,15 @@ class ARMeasureActivity : AppCompatActivity() {
         segmentCount = count
         lastReadoutLength = liveMm ?: lastLength
 
-        tvArLiveLength.text = when {
+        val lengthText = when {
             liveMm != null -> ArMeasure.formatLength(liveMm)
             count > 0 -> ArMeasure.formatLength(lastLength)
-            else -> "—"
+            else -> null
         }
+        tvArLiveLength.text = lengthText ?: getString(R.string.measure_empty_value)
+        tvArLiveLength.setTextColor(
+            if (lengthText != null) 0xFFF5F8FC.toInt() else 0xFF70839B.toInt()
+        )
         tvArLiveSub.text = if (count > 0) {
             getString(R.string.ar_segment_count, count) + " · " + getString(R.string.ar_total_label, ArMeasure.formatTotalLength(totalMm))
         } else {
@@ -618,22 +632,46 @@ class ARMeasureActivity : AppCompatActivity() {
             hasHit -> getString(R.string.ar_status_ready)
             else -> getString(R.string.ar_status_searching)
         }
-        // 추적이 끊겼거나(PAUSED) 시작하지 못했을 때 막다른 화면이 되지 않도록 사진 측정 전환 버튼을 바로 띄웁니다.
+        // 추적이 끊겼거나(PAUSED) 시작하지 못했을 때: 중앙 상태 카드(제목 16sp + 설명 13sp + `사진 측정으로 전환` 48dp)를 띄웁니다.
+        // 막다른 화면 금지 — 이 카드는 추적이 아닐 때 항상 사진 측정 전환 버튼을 가집니다.
         val showFallback = tracking != TrackingState.TRACKING
-        val fallbackVisibility = if (showFallback) View.VISIBLE else View.GONE
-        if (btnArFallbackPhoto.visibility != fallbackVisibility) {
-            btnArFallbackPhoto.visibility = fallbackVisibility
+        if (showFallback) {
+            val paused = tracking == TrackingState.PAUSED
+            tvArStateTitle.setText(if (paused) R.string.ar_state_paused_title else R.string.ar_state_stopped_title)
+            tvArStateDesc.setText(if (paused) R.string.ar_state_paused_desc else R.string.ar_status_stopped)
+            arStateCard.visibility = View.VISIBLE
+            tvArStatus.visibility = View.GONE
+        } else {
+            arStateCard.visibility = View.GONE
+            tvArStatus.visibility = View.VISIBLE
         }
         setButtonsEnabled(pending || count > 0)
     }
 
     private fun setButtonsEnabled(enabled: Boolean) {
+        // 점이 없으면 저장 버튼은 40% 비활성, 되돌리기·지우기도 함께 비활성
+        val alpha = if (enabled) 1f else 0.4f
         btnArUndo.isEnabled = enabled
-        btnArUndo.alpha = if (enabled) 1f else 0.45f
+        btnArUndo.alpha = alpha
         btnArClear.isEnabled = enabled
-        btnArClear.alpha = if (enabled) 1f else 0.45f
+        btnArClear.alpha = alpha
         btnArSnapshot.isEnabled = enabled
-        btnArSnapshot.alpha = if (enabled) 1f else 0.45f
+        btnArSnapshot.alpha = alpha
+    }
+
+    private fun showHelpSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_help, null)
+        dialog.setContentView(view)
+        view.findViewById<TextView>(R.id.tvHelpSheetTitle).setText(R.string.ar_help_title)
+        view.findViewById<TextView>(R.id.tvHelpSheetBody).setText(R.string.ar_help_body)
+        view.findViewById<View>(R.id.btnHelpSheetOk).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.btnHelpSheetClose).setOnClickListener { dialog.dismiss() }
+        dialog.setOnShowListener {
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        }
+        dialog.show()
     }
 
     // ------------------------------------------------------------------ 측정 사진(스냅샷)
@@ -717,7 +755,7 @@ class ARMeasureActivity : AppCompatActivity() {
         val clock = snapshotClock
         val zone = ZoneId.systemDefault()
         val out = ArrayList<String>(3)
-        out += getString(R.string.ar_snapshot_footer)
+        out += getString(R.string.ar_snapshot_footer, getString(R.string.app_name_en))
         val lengths = segments.mapNotNull { safeLength(it) }
         if (lengths.isNotEmpty()) {
             val total = ArMeasure.totalMm(lengths)

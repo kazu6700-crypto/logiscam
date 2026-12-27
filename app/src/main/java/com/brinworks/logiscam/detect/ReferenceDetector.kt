@@ -29,7 +29,10 @@ object ReferenceDetector {
 
     private const val MAX_DETECT_SIDE = 960.0
 
-    fun detect(bitmap: Bitmap, type: ReferenceType): List<Vec2>? {
+    /** 검출 후보와 그 점수입니다. 점수가 [DetectionConfidence.MIN_ACCEPT_SCORE] 이상일 때만 화면에 표시합니다. */
+    data class ReferenceDetection(val corners: List<Vec2>, val score: Double)
+
+    fun detect(bitmap: Bitmap, type: ReferenceType): ReferenceDetection? {
         if (bitmap.width < 32 || bitmap.height < 32) return null
         val initialized = try {
             OpenCVLoader.initLocal()
@@ -112,7 +115,9 @@ object ReferenceDetector {
                     try { approx.release() } catch (_: Throwable) { }
                 }
             }
-            return if (bestScore >= 0.035) best else null
+            // 후보의 점수까지 돌려줍니다. 표시 여부(신뢰도 문턱)는 DetectionConfidence가 정합니다.
+            val bestCorners = best
+            return if (bestCorners != null && bestScore > 0.0) ReferenceDetection(bestCorners, bestScore) else null
         } catch (_: Throwable) {
             return null
         } finally {

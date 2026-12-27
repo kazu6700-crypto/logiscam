@@ -181,8 +181,8 @@ class ShotSessionTest {
         val shots = sessionWithTwo().all()
         assertEquals("입고검수 · 2026-12-25 14:35:07", SessionExportPlan.shareCaption(shots[0], AppLanguage.KOREAN))
         assertEquals("Defect log · 2026-12-25 14:36:12", SessionExportPlan.shareCaption(shots[1], AppLanguage.ENGLISH))
-        assertEquals("린캠 사진 2장 · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.KOREAN))
-        assertEquals("LIN CAM · 2 photos · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.ENGLISH))
+        assertEquals("린캠 사진 2장 · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.KOREAN, "린캠"))
+        assertEquals("LIN CAM · 2 photos · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.ENGLISH, "LIN CAM"))
     }
 
     @Test
@@ -211,8 +211,8 @@ class ShotSessionTest {
 
     @Test
     fun pdfTitle_andUnknownTimeSourceCaption_followLanguage() {
-        assertEquals("린캠 현장 보고서", SessionExportPlan.pdfTitle(AppLanguage.KOREAN))
-        assertEquals("LIN CAM field report", SessionExportPlan.pdfTitle(AppLanguage.ENGLISH))
+        assertEquals("린캠 현장 보고서", SessionExportPlan.pdfTitle(AppLanguage.KOREAN, "린캠"))
+        assertEquals("LIN CAM field report", SessionExportPlan.pdfTitle(AppLanguage.ENGLISH, "LIN CAM"))
         val copyOnly = sessionWithTwo().find(1)!!.copy(hasOriginal = false, siteName = null, memo = null, timeSource = null)
         assertEquals(
             listOf("01 · 입고검수", "촬영 시각 2026-12-25 14:35:07", "시간 기준 미상", "워터마크 사본만 보관"),

@@ -1,102 +1,172 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The app name lives here only; every screen, PDF and share caption reads it. -->
     <string name="app_name">LIN CAM</string>
     <string name="app_name_en">LIN CAM</string>
     <string name="tagline">Dimensions from a single photo.</string>
 
-    <!-- Capture time (Tingrin) -->
+    <!-- Common -->
+    <string name="action_ok">OK</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_clear">Clear</string>
+    <string name="camera_flip">Switch camera</string>
+    <string name="torch_on">Turn flashlight on</string>
+    <string name="torch_off">Turn flashlight off</string>
+    <string name="torch_unavailable">This device (or camera) has no flashlight.</string>
+    <string name="more_desc">More</string>
+    <string name="close_desc">Close</string>
+
+    <!-- Capture time -->
     <string name="time_network_source">Network time (OS)</string>
     <string name="time_offline_source">Offline · device time (unverified)</string>
     <string name="time_unverified_source">Device time (network unavailable)</string>
     <string name="time_clock_changed">Device clock changed</string>
     <string name="time_clock_differs">Differs from device clock</string>
-    <string name="time_date_help">Saves the original photo and a dated copy to Pictures/LogiScam.</string>
-    <string name="time_preview_note">Saved the original and dated copy to Pictures/LogiScam.\n%1$s</string>
     <string name="time_save_failed">Could not save the original and copy. Check free storage and try again.</string>
 
-    <!-- Level guide -->
-    <string name="guide_level_ok">Level looks good.</string>
-    <string name="guide_tilt_left">Tilted to the left. Raise the right side slightly.</string>
-    <string name="guide_tilt_right">Tilted to the right. Raise the left side slightly.</string>
-    <string name="guide_pitch_off">The camera is not square to the surface. Adjust the angle slightly.</string>
-
-    <!-- Shot quality warnings -->
-    <string name="guide_shot_ok">Ready to shoot.</string>
-    <string name="guide_low_light">Too dark, accuracy may drop. Add light or avoid shadows.</string>
-    <string name="guide_overexposed">Too bright. Avoid glare and reflections.</string>
-    <string name="guide_blurry">The image is blurry. Hold steady and refocus.</string>
-    <string name="guide_shaky">The camera is shaking. Hold still for a moment, then shoot.</string>
-
-    <!-- Language switch button -->
-    <string name="language_toggle">한국어</string>
+    <!-- Conditional warning pill (one line, 4 s) -->
+    <string name="warn_dark">Too dark · add more light</string>
+    <string name="warn_tilt">Tilted · level the camera</string>
+    <string name="warn_bright">Too bright · avoid glare</string>
+    <string name="warn_shaky">Shaking · hold still to shoot</string>
 
     <!-- Field watermark -->
     <string name="wm_template_inbound">Inbound check</string>
     <string name="wm_template_work">Work done</string>
     <string name="wm_template_defect">Defect log</string>
-    <string name="wm_option_site">Site name</string>
-    <string name="wm_option_memo">Memo</string>
-    <string name="wm_option_logo">Company logo</string>
-    <string name="wm_option_coordinates">Location (lat, lng)</string>
-    <string name="wm_location_denied">Location isn\'t stamped because location permission is off.</string>
 
-    <!-- Export and share -->
-    <string name="export_pdf">PDF report</string>
-    <string name="export_zip">ZIP bundle</string>
-    <string name="export_share_kakao">Send to KakaoTalk</string>
-    <string name="export_saved">Saved to Downloads/LogiScam.</string>
-    <string name="export_failed">Couldn\'t save. Check free storage.</string>
-    <string name="export_no_app">No app found to share with.</string>
-
-    <!-- v0.3.0 modes -->
+    <!-- Mode segment -->
     <string name="mode_date">Date</string>
     <string name="mode_photo">Photo measure</string>
     <string name="mode_ar">AR ruler</string>
 
-    <!-- v0.3.0 Timemark-style screen -->
-    <string name="wm_hint_site">Site (optional)</string>
-    <string name="wm_hint_memo">Memo (optional)</string>
-    <string name="helper_date">Pick a template and memo; the live preview at the bottom-left is burned into the photo. Shots can be saved as PDF/ZIP or shared to KakaoTalk right away.</string>
-    <string name="helper_photo">Place a reference (waybill, A4, card) beside the item and shoot; the dimension screen opens next.</string>
-    <string name="storage_date">Pictures/LogiScam · original + watermarked copy</string>
-    <string name="storage_photo">Opens the measurement screen after capture</string>
-    <string name="session_pill">Shots %1$d</string>
-    <string name="export_pill">PDF·ZIP · %1$d</string>
-    <string name="btn_kakao_share">Kakao share</string>
+    <!-- First screen -->
     <string name="shutter_desc_date">Take watermarked photo</string>
-    <string name="camera_flip">Switch camera</string>
-    <string name="torch_on">Turn flashlight on</string>
-    <string name="torch_off">Turn flashlight off</string>
-    <string name="torch_unavailable">This device (or camera) has no flashlight.</string>
     <string name="shutter_desc_photo">Take photo measure shot</string>
+    <string name="thumb_desc">Recent photo</string>
+    <string name="stamp_desc">Stamp</string>
+    <string name="ref_desc">Choose reference</string>
+    <string name="count_badge">%1$d</string>
+    <string name="site_memo_placeholder">Site · memo</string>
+    <string name="photo_hint">Reference %1$s · shoot at 0.5–1.0 m</string>
+    <string name="camera_perm_title">Camera permission needed</string>
+    <string name="camera_perm_body">Allow camera access to shoot right away.</string>
+    <string name="camera_perm_grant">Allow</string>
+    <string name="camera_start_failed">Couldn\'t start the camera. Trying again shortly.</string>
+    <string name="capture_failed">Capture failed. You can try again.</string>
+    <string name="storage_permission_needed">Storage permission is needed to save photos.</string>
+    <string name="capture_prepare_failed">Couldn\'t prepare the photo. You can try again.</string>
 
-    <!-- v0.3.0 capture result / export sheet -->
+    <!-- First-run coach -->
+    <string name="coach_title">The time is printed on the photo</string>
+    <string name="coach_body">As shown in the preview, the template, time, site, memo and time reference are stamped at the bottom-left of the photo.</string>
+
+    <!-- Stamp sheet -->
+    <string name="stamp_sheet_title">Stamp</string>
+    <string name="stamp_desc_inbound">Default memo "No issues" · to the second</string>
+    <string name="stamp_desc_work">No memo · to the minute</string>
+    <string name="stamp_desc_defect">Default memo "Damaged or scratched" · to the second</string>
+    <string name="stamp_keep_caption">Switching the template keeps your site and memo.</string>
+
+    <!-- Site · memo sheet -->
+    <string name="site_memo_title">Site · memo</string>
+    <string name="label_site">Site name</string>
+    <string name="label_memo">Memo</string>
+    <string name="hint_site">e.g. Icheon bonded warehouse A</string>
+    <string name="hint_memo">e.g. 3 boxes loaded</string>
+
+    <!-- More sheet -->
+    <string name="more_title">More</string>
+    <string name="more_grid">3×3 grid</string>
+    <string name="more_help">Help · how to use</string>
+    <string name="more_tolerance">Accuracy note</string>
+    <string name="more_pro_title">PRO</string>
+    <string name="more_pro_desc">Remove ads · remove watermark brand · unlimited PDF</string>
+    <string name="pro_coming_soon">PRO is coming soon.</string>
+    <string name="more_storage">Saved to: Pictures/LogiScam · Downloads/LogiScam</string>
+    <string name="more_app_info">App info v%1$s</string>
+
+    <!-- Help sheets -->
+    <string name="help_photo_title">Why a reference is needed</string>
+    <string name="help_photo_body">A photo has no real-world scale, so LIN CAM uses the known size of a waybill, A4 sheet or card to work out scale. Place the reference on the same plane as the item and keep both in frame.\n\nWith a single reference the tolerance is about ±1–2 cm. All three sides are accurate only when they lie on the same plane as the reference.</string>
+    <string name="help_usage_title">How to use</string>
+    <string name="help_usage_body">Date: pick a template, site and memo; shooting prints the watermark at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.\n\nAR ruler: tap two points on a detected plane to lock a length. If tracking drops, switch to Photo measure.</string>
+    <string name="ar_help_title">How to use AR ruler</string>
+    <string name="ar_help_body">Move the device slowly until a floor or wall plane is found, then tap to place point A and tap again for point B to lock the length. Fix segments with Undo and Clear, and save the measured photo with lines and total burned in. If tracking drops or ARCore is unavailable, switch to Photo measure.</string>
+
+    <!-- Capture result sheet -->
     <string name="sheet_title">Capture result</string>
     <string name="sheet_selected_count">%1$d / %2$d selected</string>
-    <string name="sheet_preview_stamped">Watermarked copy</string>
+    <string name="sheet_preview_stamped">Watermarked</string>
     <string name="sheet_preview_original">Original</string>
+    <string name="sheet_preview_measured">Measured</string>
     <string name="sheet_pdf">Save PDF</string>
     <string name="sheet_zip">Save ZIP</string>
     <string name="sheet_kakao">Kakao share</string>
     <string name="sheet_close">Close</string>
     <string name="sheet_select_all">Select all</string>
     <string name="sheet_select_none">Clear all</string>
-    <string name="sheet_note">Only selected photos are exported. Long-press a thumbnail to remove it. PDF/ZIP files are saved in Downloads/LogiScam.</string>
+    <string name="sheet_storage_line">Saved to: Downloads/LogiScam</string>
     <string name="sheet_nothing_selected">Select at least one photo first.</string>
-    <string name="sheet_no_shot">No photos yet. Take a shot first.</string>
     <string name="sheet_exported">Saved %1$s · %2$d photos.</string>
     <string name="sheet_exporting">Saving…</string>
     <string name="sheet_export_failed">Couldn\'t save. Check free storage.</string>
     <string name="shot_original_missing">The original wasn\'t kept on this device.</string>
     <string name="shot_label">%1$02d · %2$s</string>
-    <string name="pdf_generated_at">Generated %1$s · %2$d photos · LIN CAM</string>
-    <string name="sheet_preview_measured">Measured result</string>
-    <string name="before_after_button">Before/After</string>
+    <string name="shot_number">%1$02d</string>
+    <string name="pdf_generated_at">Generated %1$s · %2$d photos · %3$s v%4$s</string>
+    <string name="pdf_footer">%1$s · %2$s · %3$d/%4$d</string>
+    <string name="before_after_button">Before · After</string>
     <string name="before_after_need_two">Select at least two photos to build a before/after image.</string>
     <string name="before_after_saved">Saved the before/after photo to Pictures/LogiScam.</string>
     <string name="before_after_save">Save</string>
+    <string name="empty_title">No photos yet</string>
+    <string name="empty_body">Shoot a photo to save and share it here.</string>
+    <string name="empty_action">Take a photo</string>
 
-    <!-- v0.3.0 AR ruler -->
+    <!-- Export and share -->
+    <string name="export_no_app">No app found to share with.</string>
+
+    <!-- Measure screen -->
+    <string name="sheet_reference_title">Reference</string>
+    <string name="measure_title">Measure size</string>
+    <string name="measure_retake">‹ Retake</string>
+    <string name="measure_help_desc">About the reference</string>
+    <string name="ref_shipping">Waybill</string>
+    <string name="ref_a4">A4 sheet</string>
+    <string name="ref_card">Card</string>
+    <string name="ref_orientation">Long side ↔ short side</string>
+    <string name="measure_orientation_h">Long: horizontal</string>
+    <string name="measure_orientation_v">Long: vertical</string>
+    <string name="measure_disclaimer_short">Single reference · ±1–2 cm tolerance · same plane only</string>
+    <string name="measure_start">Start measuring</string>
+    <string name="measure_save_result">Save result · add to PDF</string>
+    <string name="measure_skip_height">Skip height</string>
+    <string name="measure_undo">Undo</string>
+    <string name="measure_manual">Tap four corners</string>
+    <string name="measure_auto">Auto detect</string>
+    <string name="measure_label_width">Width</string>
+    <string name="measure_label_depth">Depth</string>
+    <string name="measure_label_height">Height</string>
+    <string name="measure_empty_value">—</string>
+    <string name="measure_guide_start">Tap the two points for the width in order.</string>
+    <string name="measure_guide_1">Tap the second point for the width. Drag a point to move it.</string>
+    <string name="measure_guide_2">Width is calculated. Tap the two points for the depth in order.</string>
+    <string name="measure_guide_3">Tap the second point for the depth. Drag a point to move it.</string>
+    <string name="measure_guide_4">Depth is calculated. Tap the two points for the height in order.</string>
+    <string name="measure_guide_5">Tap the second point for the height. Drag a point to move it.</string>
+    <string name="measure_guide_done">All three sides are measured. Drag a point to adjust a value.</string>
+    <string name="measure_guide_skipped">Height skipped. Save the result, or undo to keep measuring the height.</string>
+    <string name="measure_status_detecting">Looking for the reference…</string>
+    <string name="measure_status_auto_found">Reference found. Check the four corners, then tap Start measuring.</string>
+    <string name="measure_status_auto_calib_failed">The reference corners overlap and no scale could be built. Drag a corner or set them again.</string>
+    <string name="measure_status_manual_error">The four corners overlap and make no rectangle. Tap again: top-left → top-right → bottom-right → bottom-left. (0/4)</string>
+    <string name="measure_status_manual">Tap the reference corners: top-left → top-right → bottom-right → bottom-left. (%1$d/4)</string>
+    <string name="measure_no_photo">Couldn\'t load the photo to measure. Returning to the camera.</string>
+    <string name="measure_saved">Saved the measurement result. Export it as PDF, ZIP or share from the capture result sheet.</string>
+    <string name="measure_save_failed">Couldn\'t save the measurement result. Try again.</string>
+
+    <!-- AR ruler -->
     <string name="ar_title">AR ruler</string>
     <string name="ar_status_searching">Looking for a plane. Move the device slowly.</string>
     <string name="ar_status_ready">Tap to place the first point.</string>
@@ -104,6 +174,9 @@
     <string name="ar_status_locked">Locked at %1$s. Keep going with the next segment.</string>
     <string name="ar_status_paused">Tracking paused. Move the device slowly.</string>
     <string name="ar_status_stopped">Could not start AR tracking. Try again.</string>
+    <string name="ar_state_paused_title">Tracking is paused</string>
+    <string name="ar_state_paused_desc">Move the device slowly. If it keeps happening, switch to Photo measure.</string>
+    <string name="ar_state_stopped_title">Could not start AR tracking</string>
     <string name="ar_hint_idle">Tap the screen when the centre dot touches the floor or wall.</string>
     <string name="ar_hint_no_hit">No plane found. Move slowly toward the floor or wall.</string>
     <string name="ar_live_title">Live length</string>
@@ -120,20 +193,10 @@
     <string name="ar_permission_needed">AR ruler needs camera permission. Please allow it.</string>
     <string name="ar_snapshot_saved">Saved the measured photo to Pictures/LogiScam.</string>
     <string name="ar_snapshot_failed">Couldn\'t save the measured photo. Try again.</string>
-    <string name="ar_snapshot_footer">AR ruler · LIN CAM</string>
+    <string name="ar_snapshot_footer">AR ruler · %1$s</string>
     <string name="ar_checking">Checking ARCore…</string>
     <string name="ar_install_declined">ARCore installation was cancelled. You can switch to Photo measure.</string>
     <string name="ar_session_failed">Couldn\'t open the AR session. You can switch to Photo measure.</string>
     <string name="ar_camera_unavailable">Couldn\'t open the camera. Check whether another app is using it.</string>
     <string name="ar_undo_empty">Nothing to undo.</string>
-
-    <!-- v0.3.2 camera state tag -->
-    <string name="live_tag_permission">○ Camera permission needed</string>
-    <string name="live_tag_waiting">○ Starting camera</string>
-    <string name="live_tag_live">● LIVE · AUTO</string>
-
-    <!-- v0.3.2 save measurement result -->
-    <string name="measure_save_result">Save measurement result</string>
-    <string name="measure_saved">Saved the measurement result. Export it as PDF, ZIP or share from the capture result sheet.</string>
-    <string name="measure_save_failed">Couldn\'t save the measurement result. Try again.</string>
 </resources>

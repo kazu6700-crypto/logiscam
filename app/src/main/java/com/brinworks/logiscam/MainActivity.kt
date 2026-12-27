@@ -4,8 +4,10 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.Typeface
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -16,22 +18,20 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Editable
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.TextWatcher
-import android.text.style.ForegroundColorSpan
 import android.util.Size
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -60,15 +60,15 @@ import com.brinworks.logiscam.core.SessionExportPlan
 import com.brinworks.logiscam.core.SessionShot
 import com.brinworks.logiscam.core.ShotAdvice
 import com.brinworks.logiscam.core.ShotQuality
+import com.brinworks.logiscam.core.ShotIssueKind
 import com.brinworks.logiscam.core.ShareConfirm
 import com.brinworks.logiscam.core.ShotSession
-import com.brinworks.logiscam.core.TimeTrust
-import com.brinworks.logiscam.core.WatermarkComposer
 import com.brinworks.logiscam.core.WatermarkData
 import com.brinworks.logiscam.core.WatermarkTemplate
 import com.brinworks.logiscam.ui.CameraOverlayView
-import com.brinworks.logiscam.ui.GuideText
-import com.brinworks.logiscam.ui.HelpCopy
+import com.brinworks.logiscam.ui.ShutterButton
+import com.brinworks.logiscam.ui.StampSampleView
+import com.brinworks.logiscam.ui.WatermarkPreviewView
 import com.brinworks.logiscam.util.AndroidCaptureClock
 import com.brinworks.logiscam.util.BeforeAfterComposer
 import com.brinworks.logiscam.util.CapturedJpeg
@@ -76,13 +76,14 @@ import com.brinworks.logiscam.util.ExportStore
 import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
 import com.brinworks.logiscam.util.PhotoStore
-import com.brinworks.logiscam.util.ShotQualityAnalyzer
 import com.brinworks.logiscam.util.ShareHelper
+import com.brinworks.logiscam.util.ShotQualityAnalyzer
 import com.brinworks.logiscam.util.WatermarkRenderer
 import com.brinworks.logiscam.util.ZipReportWriter
 import com.brinworks.logiscam.util.imageProxyToJpeg
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,14 +91,16 @@ import java.io.File
 import java.time.ZoneId
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import kotlin.math.abs
+import kotlin.math.min
 
 /**
- * 린캠 메인 화면(v0.3.0 타임마크 UI)입니다.
+ * 린캠 메인 화면 v0.4.0 (ui_benchmark_v1.md §5.1~§5.4).
  *
- * - 날짜(워터마크) 모드: 라이브 워터마크 미리보기, 템플릿 3종(입고검수·작업완료·불량기록), 현장명·메모 입력,
- *   촬영 직후 PDF·ZIP 저장 / 카카오톡 공유 / 원본·워터마크 사본 비교.
- * - 사진 측정 모드: 기준물과 잴 물건을 촬영하면 치수 측정 화면(MeasureActivity)으로 이동합니다.
- * - AR 줄자: ARCore 실시간 측정 화면(ARMeasureActivity)을 엽니다.
+ * - 뷰파인더가 화면 끝까지 차지하고, 상단바 56dp(앱 이름 + 아이콘 3개), 하단 독(세그먼트 44 + 슬롯 48 + 셔터 줄 88).
+ * - 상시 안내문 0줄. 경고는 조건부 pill 1개(4초), 장수 배지는 1장 이상일 때만.
+ * - 템플릿(스탬프)·현장/메모는 시트로 옮겼고, ⋮ 시트에 격자 토글·도움말·오차 안내·PRO 진입점이 있습니다.
+ * - 수익화 자리: 레이아웃의 proBadgeSlot·adSlot 은 지금 숨김이며, 결제·광고 SDK·서버 호출은 없습니다.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -110,33 +113,38 @@ class MainActivity : AppCompatActivity() {
         val stampedUri: Uri?
     )
 
+    companion object {
+        /** 경고 pill 표시 시간과 재판정 간격 (§5.1) */
+        private const val WARN_SHOW_MS = 4_000L
+        private const val WARN_EVERY_MS = 8_000L
+    }
+
+    // 상단바
+    private lateinit var btnTorch: View
+    private lateinit var btnTorchIcon: ImageView
+    private lateinit var btnFlip: View
+    private lateinit var btnMore: View
+    // 뷰파인더
     private lateinit var previewView: PreviewView
     private lateinit var cameraOverlay: CameraOverlayView
-    private lateinit var liveTag: TextView
-    private lateinit var tvPermission: TextView
-    private lateinit var btnHelp: TextView
-    private lateinit var btnTorch: TextView
-    private lateinit var btnFlip: TextView
+    private lateinit var watermarkPreview: WatermarkPreviewView
+    private lateinit var tvWarnPill: TextView
+    private lateinit var btnCountBadge: TextView
+    private lateinit var permCard: LinearLayout
+    private lateinit var btnGrantPerm: TextView
+    // 하단 독
     private lateinit var btnModeDate: TextView
     private lateinit var btnModePhoto: TextView
     private lateinit var btnModeAr: TextView
-    private lateinit var datePanel: View
-    private lateinit var btnTplInbound: TextView
-    private lateinit var btnTplWork: TextView
-    private lateinit var btnTplDefect: TextView
-    private lateinit var etSite: EditText
-    private lateinit var etMemo: EditText
-    private lateinit var tvHelper: TextView
-    private lateinit var tvGuide: TextView
-    private lateinit var btnShutter: View
-    private lateinit var tvStorage: TextView
-    private lateinit var btnSessionPill: TextView
-    private lateinit var btnExport: TextView
-    private lateinit var btnKakao: TextView
-    private lateinit var liveWatermarkCard: View
-    private lateinit var tvLiveTemplate: TextView
-    private lateinit var tvLiveClock: TextView
-    private lateinit var tvLiveLines: TextView
+    private lateinit var btnSiteMemo: TextView
+    private lateinit var tvPhotoHint: TextView
+    private lateinit var btnThumb: View
+    private lateinit var ivThumb: ImageView
+    private lateinit var ivThumbEmpty: ImageView
+    private lateinit var tvThumbCount: TextView
+    private lateinit var btnShutter: ShutterButton
+    private lateinit var btnStamp: View
+    private lateinit var ivStampIcon: ImageView
 
     private var imageCapture: ImageCapture? = null
     private var camera: Camera? = null
@@ -145,7 +153,16 @@ class MainActivity : AppCompatActivity() {
     private var torchOn = false
     private var mode = Mode.DATE
     private var isCapturing = false
+
+    // 현장·메모 데이터 (v0.4.0: 입력칸 대신 시트에서 편집)
     private var template: WatermarkTemplate = WatermarkTemplate.INBOUND_CHECK
+    private var siteName: String = ""
+    private var memo: String = ""
+    private var gridOn = false
+
+    // 기준물(사진 측정 모드 시트에서 고름)
+    private var refType: ReferenceType = ReferenceType.SHIPPING_LABEL
+    private var longHorizontal: Boolean = true
 
     /** 이번 실행(세션)에서 찍은 사진 목록과 실제 바이트입니다. 앱을 끄면 사라집니다. */
     private val session = ShotSession()
@@ -155,7 +172,9 @@ class MainActivity : AppCompatActivity() {
     private val language: AppLanguage
         get() = AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
 
-    // 촬영 보조(팰린): 수평 가이드와 저조도·흔들림 경고. 촬영은 막지 않고 안내만 띄웁니다.
+    private val prefs by lazy { getSharedPreferences("logiscam", MODE_PRIVATE) }
+
+    // 촬영 보조(팰린): 수평 가이드와 저조도·흔들림 경고. 촬영은 막지 않고 조건부 pill로만 안내합니다.
     private var sensorManager: SensorManager? = null
     private var smoothedLevel: LevelReading? = null
     private var levelGuide: LevelGuide? = null
@@ -175,6 +194,20 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // 조건부 경고 pill: 8초 간격으로 판정하고, 띄우면 4초 뒤에 숨깁니다.
+    private val warnHandler = Handler(Looper.getMainLooper())
+    private var warnVisible = false
+    private val warnHide = Runnable {
+        tvWarnPill.visibility = View.GONE
+        warnVisible = false
+    }
+    private val warnEvaluator = object : Runnable {
+        override fun run() {
+            evaluateWarning()
+            warnHandler.postDelayed(this, WARN_EVERY_MS)
+        }
+    }
+
     private val levelListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
             val reading = LevelIndicator.fromGravity(
@@ -183,18 +216,10 @@ class MainActivity : AppCompatActivity() {
             val smoothed = LevelIndicator.smooth(smoothedLevel, reading)
             smoothedLevel = smoothed
             levelGuide = LevelIndicator.evaluate(smoothed)
-            refreshGuideText()
+            updateLevelOverlay()
         }
 
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
-    }
-
-    private val languageWatcher = object : TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-        override fun afterTextChanged(s: Editable?) {
-            refreshLiveWatermark()
-        }
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -205,15 +230,11 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            tvPermission.visibility = View.GONE
-            updateLiveTag()
+            permCard.visibility = View.GONE
             startCamera()
         } else {
             cameraReady = false
-            tvPermission.text = "카메라 권한이 필요합니다. 아래 촬영 버튼을 누르면 권한을 다시 요청합니다."
-            tvPermission.visibility = View.VISIBLE
-            updateLiveTag()
-            refreshGuideText()
+            updatePermissionUi()
         }
     }
 
@@ -233,7 +254,7 @@ class MainActivity : AppCompatActivity() {
         if (granted) {
             captureNow()
         } else {
-            Toast.makeText(this, "사진을 저장하려면 저장 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+            showSnack(getString(R.string.storage_permission_needed))
         }
     }
 
@@ -242,7 +263,7 @@ class MainActivity : AppCompatActivity() {
     ) { result ->
         if (result.resultCode == ARMeasureActivity.RESULT_SWITCH_TO_PHOTO) {
             setMode(Mode.PHOTO)
-            Toast.makeText(this, R.string.ar_unsupported_toast, Toast.LENGTH_LONG).show()
+            showSnack(getString(R.string.ar_unsupported_toast))
         } else {
             applyModeStyle()
         }
@@ -255,63 +276,66 @@ class MainActivity : AppCompatActivity() {
 
         previewView = findViewById(R.id.previewView)
         cameraOverlay = findViewById(R.id.cameraOverlay)
-        liveTag = findViewById(R.id.liveTag)
-        tvPermission = findViewById(R.id.tvPermission)
-        btnHelp = findViewById(R.id.btnHelp)
+        watermarkPreview = findViewById(R.id.watermarkPreview)
+        tvWarnPill = findViewById(R.id.tvWarnPill)
+        btnCountBadge = findViewById(R.id.btnCountBadge)
+        permCard = findViewById(R.id.permCard)
+        btnGrantPerm = findViewById(R.id.btnGrantPerm)
         btnTorch = findViewById(R.id.btnTorch)
+        btnTorchIcon = findViewById(R.id.btnTorchIcon)
         btnFlip = findViewById(R.id.btnFlip)
+        btnMore = findViewById(R.id.btnMore)
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModePhoto = findViewById(R.id.btnModePhoto)
         btnModeAr = findViewById(R.id.btnModeAr)
-        datePanel = findViewById(R.id.datePanel)
-        btnTplInbound = findViewById(R.id.btnTplInbound)
-        btnTplWork = findViewById(R.id.btnTplWork)
-        btnTplDefect = findViewById(R.id.btnTplDefect)
-        etSite = findViewById(R.id.etSite)
-        etMemo = findViewById(R.id.etMemo)
-        tvHelper = findViewById(R.id.tvHelper)
-        tvGuide = findViewById(R.id.tvGuide)
+        btnSiteMemo = findViewById(R.id.btnSiteMemo)
+        tvPhotoHint = findViewById(R.id.tvPhotoHint)
+        btnThumb = findViewById(R.id.btnThumb)
+        ivThumb = findViewById(R.id.ivThumb)
+        ivThumbEmpty = findViewById(R.id.ivThumbEmpty)
+        tvThumbCount = findViewById(R.id.tvThumbCount)
         btnShutter = findViewById(R.id.btnShutter)
-        tvStorage = findViewById(R.id.tvStorage)
-        btnSessionPill = findViewById(R.id.btnSessionPill)
-        btnExport = findViewById(R.id.btnExport)
-        btnKakao = findViewById(R.id.btnKakao)
-        liveWatermarkCard = findViewById(R.id.liveWatermarkCard)
-        tvLiveTemplate = findViewById(R.id.tvLiveTemplate)
-        tvLiveClock = findViewById(R.id.tvLiveClock)
-        tvLiveLines = findViewById(R.id.tvLiveLines)
+        btnStamp = findViewById(R.id.btnStamp)
+        ivStampIcon = findViewById(R.id.ivStampIcon)
 
-        updateLiveTag()
-        styleTorchButton()
-
-        val prefs = getSharedPreferences("logiscam", MODE_PRIVATE)
+        // 저장된 설정 복원
         template = WatermarkTemplate.fromId(prefs.getString("wm_template", null))
-        etSite.setText(prefs.getString("wm_site", "") ?: "")
-        etMemo.setText(template.defaultMemo(language))
+        siteName = prefs.getString("wm_site", "") ?: ""
+        memo = if (prefs.contains("wm_memo")) prefs.getString("wm_memo", "") ?: "" else template.defaultMemo(language)
+        gridOn = prefs.getBoolean("grid_on", false)
+        refType = ReferenceType.entries.firstOrNull { it.name == prefs.getString("ref_type", null) }
+            ?: ReferenceType.SHIPPING_LABEL
+        longHorizontal = prefs.getBoolean("ref_long_horizontal", true)
 
-        btnHelp.setOnClickListener { showHelpDialog() }
+        styleTorchButton()
+        updatePermissionUi()
+
         btnTorch.setOnClickListener { toggleTorch() }
         btnFlip.setOnClickListener { flipCamera() }
+        btnMore.setOnClickListener { openMoreSheet() }
+        btnGrantPerm.setOnClickListener { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) }
         btnModeDate.setOnClickListener { setMode(Mode.DATE) }
         btnModePhoto.setOnClickListener { setMode(Mode.PHOTO) }
         btnModeAr.setOnClickListener { openArRuler() }
-        btnTplInbound.setOnClickListener { selectTemplate(WatermarkTemplate.INBOUND_CHECK) }
-        btnTplWork.setOnClickListener { selectTemplate(WatermarkTemplate.WORK_DONE) }
-        btnTplDefect.setOnClickListener { selectTemplate(WatermarkTemplate.DEFECT) }
-        etSite.addTextChangedListener(languageWatcher)
-        etMemo.addTextChangedListener(languageWatcher)
+        btnSiteMemo.setOnClickListener { openSiteMemoSheet() }
+        btnThumb.setOnClickListener { openExportSheet(null) }
+        btnCountBadge.setOnClickListener { openExportSheet(null) }
         btnShutter.setOnClickListener { onShutterClicked() }
-        btnSessionPill.setOnClickListener { openExportSheet(null) }
-        btnExport.setOnClickListener { openExportSheet(null) }
-        btnKakao.setOnClickListener { openExportSheet(session.all().lastOrNull()?.id) }
+        btnStamp.setOnClickListener {
+            if (mode == Mode.DATE) openStampSheet() else openReferenceSheet()
+        }
 
-        applyTemplateStyle()
         updateSessionUi()
         AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
         setMode(Mode.DATE)
 
-        // 첫 실행은 날짜 모드입니다. 기준물 설명은 사진 측정 모드에 처음 들어갈 때 띄웁니다.
-        ensureCameraPermission()
+        // 첫 실행(날짜 모드): 코치마크 시트 1회 → 확인 후 카메라 권한 요청.
+        if (!prefs.getBoolean("coach_date_v1", false)) {
+            prefs.edit().putBoolean("coach_date_v1", true).apply()
+            showCoachSheet { ensureCameraPermission() }
+        } else {
+            ensureCameraPermission()
+        }
     }
 
     override fun onResume() {
@@ -321,17 +345,22 @@ class MainActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             cameraReady = false
         }
-        updateLiveTag()
-        refreshGuideText()
+        updatePermissionUi()
         applyModeStyle()
         if (mode == Mode.DATE) {
             clockHandler.removeCallbacks(clockTicker)
             clockHandler.post(clockTicker)
         }
+        warnHandler.removeCallbacks(warnEvaluator)
+        warnHandler.postDelayed(warnEvaluator, 400L)
     }
 
     override fun onPause() {
         clockHandler.removeCallbacks(clockTicker)
+        warnHandler.removeCallbacks(warnEvaluator)
+        warnHandler.removeCallbacks(warnHide)
+        warnVisible = false
+        tvWarnPill.visibility = View.GONE
         unregisterLevelSensor()
         super.onPause()
     }
@@ -353,33 +382,57 @@ class MainActivity : AppCompatActivity() {
         sensorManager?.unregisterListener(levelListener)
     }
 
-    /** 촬영 상태 경고가 있으면 먼저, 없으면 수평 가이드를 띄웁니다. 둘 다 없거나 카메라가 준비되지 않았으면 숨깁니다. */
-    private fun refreshGuideText() {
-        if (!cameraReady) {
-            tvGuide.visibility = View.GONE
+    // ------------------------------------------------------------------ 조건부 경고 pill · 수평계
+
+    /** 수평계 선: 기울기 > 2° (또는 상하 기울어짐)일 때만, ±1° 안이면 accent 그 외 warn. */
+    private fun updateLevelOverlay() {
+        val reading = smoothedLevel
+        val guide = levelGuide
+        if (reading == null || guide == null || mode != Mode.DATE || !cameraReady) {
+            cameraOverlay.levelVisible = false
             return
         }
-        val advice = shotAdvice
-        val messageRes = when {
-            advice != null && !advice.ok -> GuideText.shotMessageRes(advice)
-            levelGuide != null -> GuideText.levelMessageRes(levelGuide!!)
-            else -> null
-        }
-        if (messageRes == null) {
-            tvGuide.visibility = View.GONE
-        } else {
-            tvGuide.setText(messageRes)
-            tvGuide.visibility = View.VISIBLE
-        }
+        val roll = abs(reading.rollDeg)
+        val pitchOff = !guide.onTarget && guide.direction == null
+        val visible = roll > 2.0 || pitchOff
+        cameraOverlay.levelVisible = visible
+        cameraOverlay.levelAccent = roll <= 1.0
     }
 
-    // ------------------------------------------------------------------ 모드와 템플릿
+    private fun currentWarningText(): String? {
+        val advice = shotAdvice
+        if (advice != null && !advice.ok) {
+            return when (advice.primary?.kind) {
+                ShotIssueKind.LOW_LIGHT -> getString(R.string.warn_dark)
+                ShotIssueKind.OVEREXPOSED -> getString(R.string.warn_bright)
+                ShotIssueKind.BLURRY, ShotIssueKind.SHAKY -> getString(R.string.warn_shaky)
+                null -> null
+            }
+        }
+        val guide = levelGuide
+        if (guide != null && !guide.onTarget) return getString(R.string.warn_tilt)
+        return null
+    }
+
+    private fun evaluateWarning() {
+        if (mode != Mode.DATE || !cameraReady || isFinishing || warnVisible) return
+        val text = currentWarningText() ?: return
+        tvWarnPill.text = text
+        tvWarnPill.visibility = View.VISIBLE
+        warnVisible = true
+        warnHandler.removeCallbacks(warnHide)
+        warnHandler.postDelayed(warnHide, WARN_SHOW_MS)
+    }
+
+    // ------------------------------------------------------------------ 모드
 
     private fun setMode(newMode: Mode) {
         mode = newMode
         shotState.reset()
         shotAdvice = null
-        refreshGuideText()
+        warnHandler.removeCallbacks(warnHide)
+        tvWarnPill.visibility = View.GONE
+        warnVisible = false
         applyModeStyle()
         if (newMode == Mode.DATE) {
             refreshLiveWatermark()
@@ -387,165 +440,338 @@ class MainActivity : AppCompatActivity() {
             clockHandler.post(clockTicker)
         } else {
             clockHandler.removeCallbacks(clockTicker)
+            watermarkPreview.show(null, language)
             // 기준물이 필요한 이유는 사진 측정 모드에 처음 들어갈 때 한 번 보여 줍니다.
-            val prefs = getSharedPreferences("logiscam", MODE_PRIVATE)
             if (!prefs.getBoolean("help_seen_photo_v1", false)) {
                 prefs.edit().putBoolean("help_seen_photo_v1", true).apply()
-                showHelpDialog()
+                showHelpSheet(R.string.help_photo_title, R.string.help_photo_body)
             }
         }
     }
 
-    /** 현재 모드에 맞춰 모드 막대·안내 문구·워터마크 카드 표시를 맞춥니다. */
+    /** 현재 모드에 맞춰 모드 세그먼트·슬롯·버튼 아이콘·뷰파인더 오버레이를 맞춥니다. */
     private fun applyModeStyle() {
         val isDate = mode == Mode.DATE
-        styleModeButton(btnModeDate, isDate)
-        styleModeButton(btnModePhoto, !isDate)
-        btnModeAr.background = null
-        btnModeAr.setTextColor(ContextCompat.getColor(this, R.color.muted_dark))
-        btnModeAr.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL))
+        styleSegmentButton(btnModeDate, isDate)
+        styleSegmentButton(btnModePhoto, !isDate)
+        styleSegmentButton(btnModeAr, false)
 
-        cameraOverlay.modeLabel = if (isDate) "DATE" else "PHOTO"
-        cameraOverlay.badgeSubtitle = if (isDate) "WATERMARK" else "0.5–1.0 m"
-        cameraOverlay.showBadge = !isDate
-        cameraOverlay.showRuler = !isDate
+        cameraOverlay.photoMode = !isDate
+        cameraOverlay.showGrid = isDate && gridOn
+        if (!isDate) cameraOverlay.levelVisible = false
 
-        datePanel.visibility = if (isDate) View.VISIBLE else View.GONE
-        liveWatermarkCard.visibility = if (isDate) View.VISIBLE else View.GONE
+        btnSiteMemo.visibility = if (isDate) View.VISIBLE else View.GONE
+        tvPhotoHint.visibility = if (isDate) View.GONE else View.VISIBLE
+        tvPhotoHint.text = photoHintText()
+
+        ivStampIcon.setImageResource(if (isDate) R.drawable.ic_style else R.drawable.ic_straighten)
+        btnStamp.contentDescription = getString(if (isDate) R.string.stamp_desc else R.string.ref_desc)
+        btnShutter.contentDescription = getString(if (isDate) R.string.shutter_desc_date else R.string.shutter_desc_photo)
+
         if (isDate) {
-            tvHelper.text = getString(R.string.helper_date)
-            tvStorage.text = getString(R.string.storage_date)
-            btnShutter.contentDescription = getString(R.string.shutter_desc_date)
+            updateSiteMemoSummary()
+            refreshLiveWatermark()
         } else {
-            tvHelper.text = getString(R.string.helper_photo)
-            tvStorage.text = getString(R.string.storage_photo)
-            btnShutter.contentDescription = getString(R.string.shutter_desc_photo)
+            watermarkPreview.show(null, language)
         }
+        updatePermissionUi()
+        updateLevelOverlay()
     }
 
-    private fun styleModeButton(button: TextView, selected: Boolean) {
+    /** 사진 측정 모드 슬롯의 1줄 안내: 선택한 기준물 이름과 규격(예: 기준물 운송장 100 × 150 mm · 0.5–1.0 m에서 촬영). */
+    private fun photoHintText(): String =
+        getString(R.string.photo_hint, refType.displayName(language) + " " + refType.sizeText)
+
+    private fun styleSegmentButton(button: TextView, selected: Boolean) {
         if (selected) {
             button.setBackgroundResource(R.drawable.bg_segment_active)
             button.setTextColor(ContextCompat.getColor(this, R.color.white))
-            button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+            button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
         } else {
             button.background = null
-            button.setTextColor(ContextCompat.getColor(this, R.color.muted_dark))
-            button.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL))
+            button.setTextColor(ContextCompat.getColor(this, R.color.text2))
+            button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+        }
+    }
+
+    private fun openArRuler() {
+        // ARCore 확인과 세션 생성은 ARMeasureActivity 안에서 합니다. 쓸 수 없으면 결과 코드로 사진 측정 모드를 엽니다.
+        styleSegmentButton(btnModeDate, false)
+        styleSegmentButton(btnModePhoto, false)
+        styleSegmentButton(btnModeAr, true)
+        arLauncher.launch(Intent(this, ARMeasureActivity::class.java))
+    }
+
+    // ------------------------------------------------------------------ 현장·메모·템플릿 (시트)
+
+    private fun persistWatermarkSettings() {
+        prefs.edit()
+            .putString("wm_template", template.id)
+            .putString("wm_site", siteName)
+            .putString("wm_memo", memo)
+            .apply()
+    }
+
+    private fun updateSiteMemoSummary() {
+        val parts = ArrayList<String>(2)
+        siteName.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
+        memo.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
+        if (parts.isEmpty()) {
+            btnSiteMemo.text = getString(R.string.site_memo_placeholder)
+            btnSiteMemo.setTextColor(ContextCompat.getColor(this, R.color.text3))
+        } else {
+            btnSiteMemo.text = parts.joinToString(" · ")
+            btnSiteMemo.setTextColor(ContextCompat.getColor(this, R.color.text))
         }
     }
 
     private fun selectTemplate(newTemplate: WatermarkTemplate) {
         if (template == newTemplate) return
         // 사용자가 직접 입력·수정한 메모는 보존하고, 비었거나 이전 템플릿 기본값일 때만 새 기본값을 씁니다.
-        val currentMemo = etMemo.text?.toString().orEmpty()
-        val nextMemo = MemoPolicy.afterTemplateSwitch(currentMemo, template, newTemplate, language)
+        val nextMemo = MemoPolicy.afterTemplateSwitch(memo, template, newTemplate, language)
         template = newTemplate
-        if (currentMemo != nextMemo) etMemo.setText(nextMemo)
-        applyTemplateStyle()
-        getSharedPreferences("logiscam", MODE_PRIVATE).edit()
-            .putString("wm_template", newTemplate.id)
-            .apply()
+        memo = nextMemo
+        persistWatermarkSettings()
+        updateSiteMemoSummary()
         refreshLiveWatermark()
     }
 
-    private fun applyTemplateStyle() {
-        styleTemplateChip(btnTplInbound, template == WatermarkTemplate.INBOUND_CHECK)
-        styleTemplateChip(btnTplWork, template == WatermarkTemplate.WORK_DONE)
-        styleTemplateChip(btnTplDefect, template == WatermarkTemplate.DEFECT)
+    private fun stampDescRes(tpl: WatermarkTemplate): Int = when (tpl) {
+        WatermarkTemplate.INBOUND_CHECK -> R.string.stamp_desc_inbound
+        WatermarkTemplate.WORK_DONE -> R.string.stamp_desc_work
+        WatermarkTemplate.DEFECT -> R.string.stamp_desc_defect
     }
 
-    private fun styleTemplateChip(button: TextView, selected: Boolean) {
-        if (selected) {
-            button.setBackgroundResource(R.drawable.bg_chip_active_dark)
-            button.setTextColor(ContextCompat.getColor(this, R.color.white))
-            button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
-        } else {
-            button.setBackgroundResource(R.drawable.bg_chip_dark)
-            button.setTextColor(ContextCompat.getColor(this, R.color.muted_dark))
-            button.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL))
+    /** 스탬프(템플릿) 시트 (§5.3): 행을 누르면 즉시 적용되고 시트가 닫힙니다. */
+    private fun openStampSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_stamp, null)
+        dialog.setContentView(view)
+        view.findViewById<View>(R.id.btnStampClose).setOnClickListener { dialog.dismiss() }
+        val rows = view.findViewById<LinearLayout>(R.id.stampRows)
+        WatermarkTemplate.entries.forEach { tpl ->
+            val row = layoutInflater.inflate(R.layout.item_stamp_row, rows, false)
+            row.findViewById<TextView>(R.id.tvStampTitle).text = tpl.title(language)
+            row.findViewById<TextView>(R.id.tvStampDesc).text = getString(stampDescRes(tpl))
+            row.findViewById<StampSampleView>(R.id.stampSample).sampleTime =
+                if (tpl.showsSeconds) "17:42:14" else "17:42"
+            val selected = template == tpl
+            row.setBackgroundResource(if (selected) R.drawable.bg_stamp_row_sel else R.drawable.bg_stamp_row)
+            row.findViewById<View>(R.id.ivStampCheck).visibility = if (selected) View.VISIBLE else View.GONE
+            row.setOnClickListener {
+                selectTemplate(tpl)
+                dialog.dismiss()
+            }
+            rows.addView(row)
         }
+        showSheet(dialog)
     }
 
-    private fun openArRuler() {
-        // ARCore 확인과 세션 생성은 ARMeasureActivity 안에서 합니다. 쓸 수 없으면 결과 코드로 사진 측정 모드를 엽니다.
-        styleModeButton(btnModeDate, false)
-        styleModeButton(btnModePhoto, false)
-        btnModeAr.setBackgroundResource(R.drawable.bg_segment_active)
-        btnModeAr.setTextColor(ContextCompat.getColor(this, R.color.white))
-        btnModeAr.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
-        arLauncher.launch(Intent(this, ARMeasureActivity::class.java))
+    /** 현장·메모 편집 시트 (§5.4) */
+    private fun openSiteMemoSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_site_memo, null)
+        dialog.setContentView(view)
+        val etSite = view.findViewById<EditText>(R.id.etSiteSheet)
+        val etMemo = view.findViewById<EditText>(R.id.etMemoSheet)
+        etSite.setText(siteName)
+        etMemo.setText(memo)
+        view.findViewById<View>(R.id.btnSiteMemoClose).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.btnApplySiteMemo).setOnClickListener {
+            siteName = etSite.text?.toString()?.trim().orEmpty()
+            memo = etMemo.text?.toString()?.trim().orEmpty()
+            persistWatermarkSettings()
+            updateSiteMemoSummary()
+            refreshLiveWatermark()
+            dialog.dismiss()
+        }
+        view.findViewById<View>(R.id.btnClearSiteMemo).setOnClickListener {
+            etSite.setText("")
+            etMemo.setText("")
+            etSite.requestFocus()
+        }
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.setOnShowListener {
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.setBackgroundColor(Color.TRANSPARENT)
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            etSite.requestFocus()
+            etSite.postDelayed({
+                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.showSoftInput(etSite, InputMethodManager.SHOW_IMPLICIT)
+            }, 120L)
+        }
+        dialog.show()
+    }
+
+    /** 기준물 시트 (§5.2): 3행 + 긴 변 토글. 행을 누르면 즉시 적용·닫힘. */
+    private fun openReferenceSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_reference, null)
+        dialog.setContentView(view)
+        view.findViewById<View>(R.id.btnRefSheetClose).setOnClickListener { dialog.dismiss() }
+        val rows = view.findViewById<LinearLayout>(R.id.refRows)
+        ReferenceType.entries.forEach { type ->
+            val row = layoutInflater.inflate(R.layout.item_reference_row, rows, false)
+            row.findViewById<TextView>(R.id.tvRefName).text = type.displayName(language)
+            row.findViewById<TextView>(R.id.tvRefSize).text = type.sizeText
+            val selected = refType == type
+            row.setBackgroundResource(if (selected) R.drawable.bg_stamp_row_sel else R.drawable.bg_stamp_row)
+            row.findViewById<View>(R.id.ivRefCheck).visibility = if (selected) View.VISIBLE else View.GONE
+            row.setOnClickListener {
+                refType = type
+                prefs.edit().putString("ref_type", type.name).apply()
+                tvPhotoHint.text = photoHintText()
+                dialog.dismiss()
+            }
+            rows.addView(row)
+        }
+        val sw = view.findViewById<SwitchCompat>(R.id.swLongHorizontal)
+        sw.isChecked = longHorizontal
+        view.findViewById<View>(R.id.rowRefOrientation).setOnClickListener {
+            longHorizontal = !longHorizontal
+            sw.isChecked = longHorizontal
+            prefs.edit().putBoolean("ref_long_horizontal", longHorizontal).apply()
+        }
+        showSheet(dialog)
+    }
+
+    /** 더보기(⋮) 시트 (§5.8): 격자 토글 · 도움말 · 오차 안내 · PRO 진입점 · 저장 위치 · 앱 정보 */
+    private fun openMoreSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_more, null)
+        dialog.setContentView(view)
+        view.findViewById<View>(R.id.btnMoreClose).setOnClickListener { dialog.dismiss() }
+
+        val swGrid = view.findViewById<SwitchCompat>(R.id.swGrid)
+        swGrid.isChecked = gridOn
+        view.findViewById<View>(R.id.rowMoreGrid).setOnClickListener {
+            setGridEnabled(!gridOn)
+            swGrid.isChecked = gridOn
+        }
+        view.findViewById<View>(R.id.rowMoreHelp).setOnClickListener {
+            dialog.dismiss()
+            showHelpSheet(R.string.help_usage_title, R.string.help_usage_body)
+        }
+        view.findViewById<View>(R.id.rowMoreTolerance).setOnClickListener {
+            dialog.dismiss()
+            showHelpSheet(R.string.help_photo_title, R.string.help_photo_body)
+        }
+        // 수익화 진입점: v0.4.0에서는 "준비 중" 안내만 합니다(결제·계정·서버 호출 없음).
+        view.findViewById<View>(R.id.rowMorePro).setOnClickListener {
+            dialog.dismiss()
+            showSnack(getString(R.string.pro_coming_soon))
+        }
+        view.findViewById<TextView>(R.id.tvAppInfo).text =
+            getString(R.string.more_app_info, appVersionName())
+        showSheet(dialog)
+    }
+
+    private fun setGridEnabled(on: Boolean) {
+        gridOn = on
+        prefs.edit().putBoolean("grid_on", on).apply()
+        cameraOverlay.showGrid = on && mode == Mode.DATE
+    }
+
+    // ------------------------------------------------------------------ 시트 공통
+
+    /** 바텀시트 배경(라운드 24 surface)은 각 시트 레이아웃이 그리므로, Material 기본 배경만 투명하게 지웁니다. */
+    private fun showSheet(dialog: BottomSheetDialog) {
+        dialog.setOnShowListener {
+            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+                ?.setBackgroundColor(Color.TRANSPARENT)
+        }
+        dialog.show()
+    }
+
+    private fun showHelpSheet(titleRes: Int, bodyRes: Int) {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_help, null)
+        dialog.setContentView(view)
+        view.findViewById<TextView>(R.id.tvHelpSheetTitle).setText(titleRes)
+        view.findViewById<TextView>(R.id.tvHelpSheetBody).setText(bodyRes)
+        view.findViewById<View>(R.id.btnHelpSheetOk).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.btnHelpSheetClose).setOnClickListener { dialog.dismiss() }
+        showSheet(dialog)
+    }
+
+    private fun showCoachSheet(onDismiss: () -> Unit) {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_coach, null)
+        dialog.setContentView(view)
+        var handled = false
+        val done = {
+            if (!handled) {
+                handled = true
+                dialog.dismiss()
+                onDismiss()
+            }
+        }
+        view.findViewById<View>(R.id.btnCoachOk).setOnClickListener { done() }
+        dialog.setOnDismissListener { if (!handled) { handled = true; onDismiss() } }
+        dialog.setCancelable(false)
+        showSheet(dialog)
+    }
+
+    private fun openEmptySheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_empty, null)
+        dialog.setContentView(view)
+        view.findViewById<View>(R.id.btnEmptyAction).setOnClickListener { dialog.dismiss() }
+        showSheet(dialog)
+    }
+
+    private fun showSnack(message: String) {
+        val root = findViewById<View>(R.id.mainRoot)
+        val bar = Snackbar.make(root, message, Snackbar.LENGTH_SHORT)
+        bar.setBackgroundTint(ContextCompat.getColor(this, R.color.surface2))
+        bar.setTextColor(ContextCompat.getColor(this, R.color.text))
+        // 높이 40dp·라운드 10dp 토큰(§5.8)
+        bar.view.setBackgroundResource(R.drawable.bg_snack)
+        bar.show()
+    }
+
+    private fun appVersionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+    } catch (_: Throwable) {
+        ""
     }
 
     // ------------------------------------------------------------------ 라이브 워터마크
 
-    private fun siteText(): String? = etSite.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-
-    private fun memoText(): String? = etMemo.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-
     private fun refreshLiveWatermark() {
-        if (!::tvLiveTemplate.isInitialized) return
+        if (!::watermarkPreview.isInitialized || mode != Mode.DATE) return
         val clock = try {
             AndroidCaptureClock.read(this)
         } catch (_: RuntimeException) {
             null
         } ?: return
-        val zone = ZoneId.systemDefault()
         val data = WatermarkData(
             template = template,
             capturedAtMillis = clock.epochMs,
-            zone = zone,
-            siteName = siteText(),
-            memo = memoText(),
+            zone = ZoneId.systemDefault(),
+            siteName = siteName.trim().takeIf { it.isNotEmpty() },
+            memo = memo.trim().takeIf { it.isNotEmpty() },
             coordinates = null,
             hasLogo = false,
             timeSource = clock.source,
             wallClockChanged = clock.wallClockChanged,
             deviceClockDisagrees = clock.deviceClockDisagrees
         )
-        tvLiveTemplate.text = template.title(language)
-        val lines = WatermarkComposer.lines(data, language)
-        tvLiveClock.text = lines.getOrNull(1) ?: WatermarkComposer.dateTime(clock.epochMs, zone, template.showsSeconds)
-        // 시간 신뢰 등급(네트워크 확인 / 미확인 / 경고)을 색으로 보여 줍니다.
-        val trust = TimeTrust.of(clock.source, clock.wallClockChanged, clock.deviceClockDisagrees)
-        tvLiveClock.setTextColor(
-            when (trust) {
-                TimeTrust.VERIFIED -> 0xFFFFFFFF.toInt()
-                TimeTrust.UNVERIFIED -> 0xFFFFE2A8.toInt()
-                TimeTrust.WARNING -> 0xFFFFB3A6.toInt()
-            }
-        )
-        val sourceColor = when (trust) {
-            TimeTrust.VERIFIED -> 0xFF9FE3B5.toInt()
-            TimeTrust.UNVERIFIED -> 0xFFF2C97D.toInt()
-            TimeTrust.WARNING -> 0xFFFF9B8A.toInt()
-        }
-        val sourcePrefix = if (language == AppLanguage.KOREAN) "시간 기준" else "Time:"
-        val extra = lines.drop(2)
-        val builder = SpannableStringBuilder()
-        extra.forEachIndexed { index, line ->
-            if (index > 0) builder.append("\n")
-            val start = builder.length
-            builder.append(line)
-            if (line.startsWith(sourcePrefix)) {
-                builder.setSpan(ForegroundColorSpan(sourceColor), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            }
-        }
-        tvLiveLines.text = builder
-        tvLiveLines.visibility = if (extra.isEmpty()) View.GONE else View.VISIBLE
+        watermarkPreview.show(data, language)
     }
 
     // ------------------------------------------------------------------ 손전등·전후면 카메라
 
     private fun styleTorchButton() {
-        if (!::btnTorch.isInitialized) return
+        if (!::btnTorchIcon.isInitialized) return
         if (torchOn) {
-            btnTorch.setBackgroundResource(R.drawable.bg_chip_active_dark)
-            btnTorch.setTextColor(ContextCompat.getColor(this, R.color.white))
+            btnTorchIcon.setBackgroundResource(R.drawable.bg_icon_circle_active)
+            btnTorchIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.white))
             btnTorch.contentDescription = getString(R.string.torch_off)
         } else {
-            btnTorch.setBackgroundResource(R.drawable.bg_icon_button_dark)
-            btnTorch.setTextColor(ContextCompat.getColor(this, R.color.accent_light))
+            btnTorchIcon.setBackgroundResource(R.drawable.bg_icon_circle)
+            btnTorchIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.accent_soft))
             btnTorch.contentDescription = getString(R.string.torch_on)
         }
     }
@@ -553,7 +779,7 @@ class MainActivity : AppCompatActivity() {
     private fun toggleTorch() {
         val cam = camera
         if (cam == null || !cam.cameraInfo.hasFlashUnit()) {
-            Toast.makeText(this, R.string.torch_unavailable, Toast.LENGTH_SHORT).show()
+            showSnack(getString(R.string.torch_unavailable))
             return
         }
         torchOn = !torchOn
@@ -578,27 +804,40 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ------------------------------------------------------------------ 카메라
+    // ------------------------------------------------------------------ 카메라 · 권한
 
-    /** 카메라 권한 상태에 맞춰 왼쪽 위 LIVE 배지를 바꿉니다. 권한이 없거나 준비 중이면 LIVE를 띄우지 않습니다. */
-    private fun updateLiveTag() {
-        if (!::liveTag.isInitialized) return
-        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-        liveTag.text = when {
-            !granted -> getString(R.string.live_tag_permission)
-            cameraReady -> getString(R.string.live_tag_live)
-            else -> getString(R.string.live_tag_waiting)
+    private fun hasCameraPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+    /** 권한 카드·셔터 활성·미리보기 표시를 권한/준비 상태에 맞춥니다. 권한이 없으면 배지·경고·워터마크·수평계를 모두 숨깁니다. */
+    private fun updatePermissionUi() {
+        if (!::permCard.isInitialized) return
+        val granted = hasCameraPermission()
+        if (!granted) {
+            cameraReady = false
+            permCard.visibility = View.VISIBLE
+            btnShutter.isEnabled = false
+            btnCountBadge.visibility = View.GONE
+            tvWarnPill.visibility = View.GONE
+            watermarkPreview.visibility = View.INVISIBLE
+            cameraOverlay.visibility = View.INVISIBLE
+            cameraOverlay.levelVisible = false
+        } else {
+            permCard.visibility = View.GONE
+            cameraOverlay.visibility = View.VISIBLE
+            btnShutter.isEnabled = cameraReady && !isCapturing
+            watermarkPreview.visibility = if (mode == Mode.DATE) View.VISIBLE else View.INVISIBLE
+            refreshSessionBadge()
         }
     }
 
     private fun ensureCameraPermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            tvPermission.visibility = View.GONE
-            updateLiveTag()
+        if (hasCameraPermission()) {
+            permCard.visibility = View.GONE
             startCamera()
         } else {
             cameraReady = false
-            updateLiveTag()
+            updatePermissionUi()
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
@@ -647,10 +886,7 @@ class MainActivity : AppCompatActivity() {
                     } finally {
                         image.close()
                     }
-                    runOnUiThread {
-                        shotAdvice = advice
-                        refreshGuideText()
-                    }
+                    runOnUiThread { shotAdvice = advice }
                 }
                 provider.unbindAll()
                 val selectorCamera = CameraSelector.Builder().requireLensFacing(lensFacing).build()
@@ -666,24 +902,30 @@ class MainActivity : AppCompatActivity() {
                 }
                 imageCapture = capture
                 cameraReady = true
-                updateLiveTag()
-                refreshGuideText()
                 if (torchOn) {
                     try { camera?.cameraControl?.enableTorch(true) } catch (_: Throwable) { torchOn = false }
                 }
                 styleTorchButton()
+                updatePermissionUi()
+                updateLevelOverlay()
             } catch (_: Throwable) {
                 cameraReady = false
-                updateLiveTag()
-                tvPermission.text = "카메라를 시작하지 못했습니다. 잠시 뒤 다시 시도합니다."
-                tvPermission.visibility = View.VISIBLE
+                updatePermissionUi()
+                if (hasCameraPermission()) {
+                    // 권한은 있는데 카메라를 열지 못한 경우: 카드에 안내만 남깁니다.
+                    permCard.visibility = View.VISIBLE
+                    val title = permCard.getChildAt(0) as? TextView
+                    val body = permCard.getChildAt(1) as? TextView
+                    title?.text = getString(R.string.camera_start_failed)
+                    body?.text = getString(R.string.camera_perm_body)
+                }
             }
         }, ContextCompat.getMainExecutor(this))
     }
 
     private fun onShutterClicked() {
         if (isCapturing) return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+        if (!hasCameraPermission()) {
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             return
         }
@@ -702,7 +944,7 @@ class MainActivity : AppCompatActivity() {
         val captureMode = mode
         isCapturing = true
         btnShutter.isEnabled = false
-        btnShutter.alpha = 0.55f
+        btnShutter.busy = true
         capture.takePicture(
             ContextCompat.getMainExecutor(this),
             object : ImageCapture.OnImageCapturedCallback() {
@@ -732,24 +974,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun captureFailed() {
-        isCapturing = false
-        btnShutter.isEnabled = true
-        btnShutter.alpha = 1f
-        Toast.makeText(this, "촬영에 실패했습니다. 다시 시도할 수 있습니다.", Toast.LENGTH_SHORT).show()
+        resetShutter()
+        showSnack(getString(R.string.capture_failed))
     }
 
     private fun resetShutter() {
         isCapturing = false
-        btnShutter.isEnabled = true
-        btnShutter.alpha = 1f
+        btnShutter.busy = false
+        btnShutter.isEnabled = cameraReady && hasCameraPermission()
     }
 
     // ------------------------------------------------------------------ 날짜(워터마크) 촬영
 
     private fun handleDateCapture(jpeg: CapturedJpeg, clock: ClockReading) {
         val shotTemplate = template
-        val shotSite = siteText()
-        val shotMemo = memoText()
+        val shotSite = siteName.trim().takeIf { it.isNotEmpty() }
+        val shotMemo = memo.trim().takeIf { it.isNotEmpty() }
         val zone = ZoneId.systemDefault()
         val lang = language
         val data = WatermarkData(
@@ -779,12 +1019,12 @@ class MainActivity : AppCompatActivity() {
             }
             resetShutter()
             if (result == null) {
-                Toast.makeText(this@MainActivity, R.string.time_save_failed, Toast.LENGTH_LONG).show()
+                showSnack(getString(R.string.time_save_failed))
                 return@launch
             }
             val (stampedBytes, saved) = result
             if (saved == null) {
-                Toast.makeText(this@MainActivity, R.string.time_save_failed, Toast.LENGTH_LONG).show()
+                showSnack(getString(R.string.time_save_failed))
             }
             val shot = session.add(
                 template = shotTemplate,
@@ -814,11 +1054,7 @@ class MainActivity : AppCompatActivity() {
             val file = PhotoStore.writeCaptureCache(this@MainActivity, jpeg.bytes)
             resetShutter()
             if (file == null) {
-                Toast.makeText(
-                    this@MainActivity,
-                    "사진을 준비하지 못했습니다. 다시 시도할 수 있습니다.",
-                    Toast.LENGTH_SHORT
-                ).show()
+                showSnack(getString(R.string.capture_prepare_failed))
             } else {
                 val intent = Intent(this@MainActivity, MeasureActivity::class.java)
                     .putExtra(MeasureActivity.EXTRA_PHOTO_PATH, file.absolutePath)
@@ -826,18 +1062,20 @@ class MainActivity : AppCompatActivity() {
                     .putExtra(MeasureActivity.EXTRA_CAPTURED_AT, clock?.epochMs ?: System.currentTimeMillis())
                     .putExtra(MeasureActivity.EXTRA_WALL_CHANGED, clock?.wallClockChanged ?: false)
                     .putExtra(MeasureActivity.EXTRA_DEVICE_DISAGREES, clock?.deviceClockDisagrees ?: false)
+                    .putExtra(MeasureActivity.EXTRA_REF_TYPE, refType.name)
+                    .putExtra(MeasureActivity.EXTRA_LONG_HORIZONTAL, longHorizontal)
                 clock?.source?.let { intent.putExtra(MeasureActivity.EXTRA_CLOCK_SOURCE, it.name) }
                 measureLauncher.launch(intent)
             }
         }
     }
 
-    /** 사진 측정 화면에서 `측정 결과 저장`을 누르면 돌아오는 치수·기준물·결과 사진을 세션에 붙입니다. */
+    /** 사진 측정 화면에서 `결과 저장 · PDF에 추가`를 누르면 돌아오는 치수·기준물·결과 사진을 세션에 붙입니다. */
     private fun handleMeasureResult(data: Intent?) {
         if (data == null) return
         val imagePath = data.getStringExtra(MeasureActivity.RESULT_IMAGE_PATH)
         if (imagePath == null) {
-            Toast.makeText(this, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
+            showSnack(getString(R.string.measure_save_failed))
             return
         }
         fun valueExtra(key: String): Double? =
@@ -870,7 +1108,7 @@ class MainActivity : AppCompatActivity() {
                 read
             }
             if (bytes == null || bytes.isEmpty()) {
-                Toast.makeText(this@MainActivity, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
+                showSnack(getString(R.string.measure_save_failed))
                 return@launch
             }
             val shot = session.addMeasure(
@@ -889,19 +1127,44 @@ class MainActivity : AppCompatActivity() {
                 stampedUri = null
             )
             updateSessionUi()
-            Toast.makeText(this@MainActivity, R.string.measure_saved, Toast.LENGTH_SHORT).show()
+            showSnack(getString(R.string.measure_saved))
             openExportSheet(focusShotId = shot.id)
         }
     }
 
-    // ------------------------------------------------------------------ 세션 목록과 내보내기 시트
+    // ------------------------------------------------------------------ 세션 표시 (장수 배지 · 썸네일)
+
+    /** 뷰파인더 사진 장수 배지(1장 이상일 때만)와 썸네일 표시를 맞춥니다. */
+    private fun refreshSessionBadge() {
+        if (!::btnCountBadge.isInitialized) return
+        if (!hasCameraPermission()) {
+            btnCountBadge.visibility = View.GONE
+            return
+        }
+        if (session.size > 0) {
+            btnCountBadge.text = getString(R.string.count_badge, session.size)
+            btnCountBadge.visibility = View.VISIBLE
+        } else {
+            btnCountBadge.visibility = View.GONE
+        }
+    }
 
     private fun updateSessionUi() {
-        btnSessionPill.text = getString(R.string.session_pill, session.size)
-        btnExport.text = getString(R.string.export_pill, session.size)
-        val hasShots = session.size > 0
-        btnKakao.alpha = if (hasShots) 1f else 0.5f
-        btnSessionPill.alpha = if (hasShots) 1f else 0.7f
+        refreshSessionBadge()
+        val last = session.all().lastOrNull()
+        val bitmap = last?.let { thumbFor(it.id) }
+        if (last == null || bitmap == null) {
+            ivThumb.setImageDrawable(null)
+            ivThumb.visibility = View.GONE
+            ivThumbEmpty.visibility = View.VISIBLE
+            tvThumbCount.visibility = View.GONE
+        } else {
+            ivThumb.setImageBitmap(bitmap)
+            ivThumb.visibility = View.VISIBLE
+            ivThumbEmpty.visibility = View.GONE
+            tvThumbCount.text = session.size.toString()
+            tvThumbCount.visibility = View.VISIBLE
+        }
     }
 
     private fun decodeJpeg(bytes: ByteArray?, maxPx: Int): Bitmap? {
@@ -925,9 +1188,11 @@ class MainActivity : AppCompatActivity() {
         return bitmap
     }
 
+    // ------------------------------------------------------------------ 촬영 결과 시트 (§5.6)
+
     private fun openExportSheet(focusShotId: Int?) {
         if (session.isEmpty) {
-            Toast.makeText(this, R.string.sheet_no_shot, Toast.LENGTH_SHORT).show()
+            openEmptySheet()
             return
         }
         val dialog = BottomSheetDialog(this)
@@ -936,6 +1201,8 @@ class MainActivity : AppCompatActivity() {
 
         val tvSheetCount = view.findViewById<TextView>(R.id.tvSheetCount)
         val btnSelectToggle = view.findViewById<TextView>(R.id.btnSelectToggle)
+        val btnSheetClose = view.findViewById<View>(R.id.btnSheetClose)
+        val previewFrame = view.findViewById<FrameLayout>(R.id.previewFrame)
         val ivSheetPreview = view.findViewById<ImageView>(R.id.ivSheetPreview)
         val tvSheetPreviewTag = view.findViewById<TextView>(R.id.tvSheetPreviewTag)
         val tvSheetMeasure = view.findViewById<TextView>(R.id.tvSheetMeasure)
@@ -946,28 +1213,32 @@ class MainActivity : AppCompatActivity() {
         val btnSheetPdf = view.findViewById<TextView>(R.id.btnSheetPdf)
         val btnSheetZip = view.findViewById<TextView>(R.id.btnSheetZip)
         val btnSheetKakao = view.findViewById<TextView>(R.id.btnSheetKakao)
-        val btnSheetClose = view.findViewById<TextView>(R.id.btnSheetClose)
 
         var previewId = focusShotId ?: session.all().last().id
         var showOriginal = false
         var busy = false
         val density = resources.displayMetrics.density
+        val screenHeight = resources.displayMetrics.heightPixels
+        // 미리보기 높이: min(360dp, 화면 46%). 측정값 줄이 뜨면 그만큼 줄여 시트 아래가 잘리지 않게 합니다.
+        val basePreviewHeight = min(360f * density, screenHeight * 0.46f).toInt()
+        val measureLineReserve = (44f * density).toInt()
 
-        fun shotLabel(shot: SessionShot): String {
-            val time = ExportPlan.dateTimeText(shot.capturedAtMillis, shot.zone).substring(11, 16)
-            return getString(R.string.shot_label, shot.id, time)
-        }
-
-        fun styleToggle(button: TextView, selected: Boolean) {
-            if (selected) {
-                button.setBackgroundResource(R.drawable.bg_chip_active_dark)
+        fun styleSegment(button: TextView, active: Boolean, enabled: Boolean = true) {
+            if (active) {
+                button.setBackgroundResource(R.drawable.bg_segment_active)
                 button.setTextColor(ContextCompat.getColor(this, R.color.white))
-                button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+                button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
             } else {
-                button.setBackgroundResource(R.drawable.bg_chip_dark)
-                button.setTextColor(ContextCompat.getColor(this, R.color.muted_dark))
-                button.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL))
+                button.background = null
+                button.setTextColor(
+                    ContextCompat.getColor(
+                        this,
+                        if (enabled) R.color.text2 else R.color.text3
+                    )
+                )
+                button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
             }
+            button.alpha = if (enabled) 1f else 0.45f
         }
 
         fun refresh() {
@@ -987,6 +1258,13 @@ class MainActivity : AppCompatActivity() {
             if (showOriginal && !canOriginal) showOriginal = false
             val previewBytes = if (showOriginal) shotAssets?.originalBytes else shotAssets?.stampedBytes
             ivSheetPreview.setImageBitmap(decodeJpeg(previewBytes, 1200))
+            ivSheetPreview.contentDescription = getString(
+                when {
+                    showOriginal -> R.string.sheet_preview_original
+                    isMeasurePreview -> R.string.sheet_preview_measured
+                    else -> R.string.sheet_preview_stamped
+                }
+            )
             tvSheetPreviewTag.text = getString(
                 when {
                     showOriginal -> R.string.sheet_preview_original
@@ -997,23 +1275,31 @@ class MainActivity : AppCompatActivity() {
             btnPreviewStamped.text = getString(
                 if (isMeasurePreview) R.string.sheet_preview_measured else R.string.sheet_preview_stamped
             )
+            btnPreviewOriginal.visibility = if (isMeasurePreview) View.GONE else View.VISIBLE
             val measureLine = previewMeasurement?.sheetLine(language)
             tvSheetMeasure.text = measureLine.orEmpty()
             tvSheetMeasure.visibility = if (measureLine != null) View.VISIBLE else View.GONE
-            styleToggle(btnPreviewStamped, !showOriginal)
-            styleToggle(btnPreviewOriginal, showOriginal)
-            btnPreviewOriginal.alpha = if (canOriginal) 1f else 0.45f
+            val previewHeight = basePreviewHeight - if (measureLine != null) measureLineReserve else 0
+            previewFrame.layoutParams = previewFrame.layoutParams.apply { height = previewHeight }
+            previewFrame.post { previewFrame.requestLayout() }
+
+            styleSegment(btnPreviewStamped, active = !showOriginal)
+            styleSegment(btnPreviewOriginal, active = showOriginal, enabled = canOriginal)
+
+            val canCompare = selected.size >= 2 && !busy
+            styleSegment(btnBeforeAfter, active = false, enabled = canCompare)
 
             shotStrip.removeAllViews()
             all.forEach { shot ->
-                val item = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    setPadding((3 * density).toInt(), 0, (3 * density).toInt(), 0)
+                val size = (64 * density).toInt()
+                val badgeSize = (18 * density).toInt()
+                val item = FrameLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                        marginEnd = (8 * density).toInt()
+                    }
                 }
-                val thumbSize = (62 * density).toInt()
                 val image = ImageView(this).apply {
-                    layoutParams = LinearLayout.LayoutParams(thumbSize, thumbSize)
+                    layoutParams = FrameLayout.LayoutParams(size, size)
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     setImageBitmap(thumbFor(shot.id))
                     setBackgroundResource(
@@ -1021,20 +1307,22 @@ class MainActivity : AppCompatActivity() {
                     )
                     clipToOutline = true
                     alpha = if (shot.selected) 1f else 0.4f
+                    contentDescription = getString(R.string.shot_label, shot.id, shot.title(language))
                 }
                 item.addView(image)
-                val label = TextView(this).apply {
-                    text = shotLabel(shot)
-                    textSize = 9f
-                    setTextColor(
-                        ContextCompat.getColor(
-                            this@MainActivity,
-                            if (shot.id == previewId) R.color.accent_light else R.color.muted_dark
-                        )
-                    )
+                val badge = TextView(this).apply {
+                    layoutParams = FrameLayout.LayoutParams(badgeSize, badgeSize, Gravity.END or Gravity.TOP)
                     gravity = Gravity.CENTER
+                    includeFontPadding = false
+                    text = getString(R.string.shot_number, shot.id)
+                    textSize = 10f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.white))
+                    setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
+                    setBackgroundResource(
+                        if (shot.selected) R.drawable.bg_count_circle else R.drawable.bg_icon_circle
+                    )
                 }
-                item.addView(label)
+                item.addView(badge)
                 item.setOnClickListener {
                     previewId = shot.id
                     session.setSelected(shot.id, !shot.selected)
@@ -1058,16 +1346,6 @@ class MainActivity : AppCompatActivity() {
                 it.isEnabled = active
                 it.alpha = if (active) 1f else 0.5f
             }
-            val canCompare = selected.size >= 2 && !busy
-            btnBeforeAfter.isEnabled = canCompare
-            btnBeforeAfter.alpha = if (canCompare) 1f else 0.45f
-            btnBeforeAfter.setBackgroundResource(R.drawable.bg_chip_dark)
-            btnBeforeAfter.setTextColor(
-                ContextCompat.getColor(this, if (canCompare) R.color.accent_light else R.color.muted_dark)
-            )
-            btnBeforeAfter.setTypeface(
-                Typeface.create(if (canCompare) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
-            )
         }
 
         fun setBusy(value: Boolean) {
@@ -1078,25 +1356,24 @@ class MainActivity : AppCompatActivity() {
         fun finishExport(uri: Uri?, label: String, count: Int) {
             setBusy(false)
             if (uri != null) {
-                Toast.makeText(
-                    this,
-                    getString(R.string.sheet_exported, label, count),
-                    Toast.LENGTH_LONG
-                ).show()
+                showSnack(getString(R.string.sheet_exported, label, count))
                 dialog.dismiss()
             } else {
-                Toast.makeText(this, R.string.sheet_export_failed, Toast.LENGTH_LONG).show()
+                showSnack(getString(R.string.sheet_export_failed))
             }
         }
 
         fun exportPdf() {
             val shots = session.selected()
             if (shots.isEmpty()) {
-                Toast.makeText(this, R.string.sheet_nothing_selected, Toast.LENGTH_SHORT).show()
+                showSnack(getString(R.string.sheet_nothing_selected))
                 return
             }
             val zone = ZoneId.systemDefault()
             val lang = language
+            val appName = getString(R.string.app_name)
+            val appNameEn = getString(R.string.app_name_en)
+            val version = appVersionName()
             val name = SessionExportPlan.pdfName(shots, zone) ?: return
             setBusy(true)
             lifecycleScope.launch {
@@ -1110,10 +1387,19 @@ class MainActivity : AppCompatActivity() {
                         val generated = getString(
                             R.string.pdf_generated_at,
                             ExportPlan.dateTimeText(System.currentTimeMillis(), zone),
-                            shots.size
+                            shots.size,
+                            appNameEn,
+                            version
                         )
                         try {
-                            PdfReportWriter.write(out, SessionExportPlan.pdfTitle(lang), generated, pages)
+                            PdfReportWriter.write(
+                                out,
+                                SessionExportPlan.pdfTitle(lang, appName),
+                                generated,
+                                pages
+                            ) { page, total ->
+                                getString(R.string.pdf_footer, appName, appNameEn, page, total)
+                            }
                         } finally {
                             pages.forEach { it.image.recycle() }
                         }
@@ -1140,7 +1426,7 @@ class MainActivity : AppCompatActivity() {
         fun exportZip() {
             val shots = session.selected()
             if (shots.isEmpty()) {
-                Toast.makeText(this, R.string.sheet_nothing_selected, Toast.LENGTH_SHORT).show()
+                showSnack(getString(R.string.sheet_nothing_selected))
                 return
             }
             val zone = ZoneId.systemDefault()
@@ -1159,10 +1445,11 @@ class MainActivity : AppCompatActivity() {
         fun shareSelection() {
             val shots = session.selected()
             if (shots.isEmpty()) {
-                Toast.makeText(this, R.string.sheet_nothing_selected, Toast.LENGTH_SHORT).show()
+                showSnack(getString(R.string.sheet_nothing_selected))
                 return
             }
             val lang = language
+            val appName = getString(R.string.app_name)
             setBusy(true)
             lifecycleScope.launch {
                 val payload = withContext(Dispatchers.IO) { prepareShare(shots) }
@@ -1173,7 +1460,7 @@ class MainActivity : AppCompatActivity() {
                             this@MainActivity,
                             it,
                             "application/zip",
-                            SessionExportPlan.shareBundleCaption(shots, lang),
+                            SessionExportPlan.shareBundleCaption(shots, lang, appName),
                             preferKakao = true
                         )
                     } ?: false
@@ -1182,13 +1469,13 @@ class MainActivity : AppCompatActivity() {
                         payload.uris,
                         "image/jpeg",
                         if (shots.size == 1) SessionExportPlan.shareCaption(shots.first(), lang)
-                        else SessionExportPlan.shareBundleCaption(shots, lang),
+                        else SessionExportPlan.shareBundleCaption(shots, lang, appName),
                         preferKakao = true
                     )
                 }
                 setBusy(false)
                 if (!shared) {
-                    Toast.makeText(this@MainActivity, R.string.export_no_app, Toast.LENGTH_SHORT).show()
+                    showSnack(getString(R.string.export_no_app))
                 }
             }
         }
@@ -1197,7 +1484,7 @@ class MainActivity : AppCompatActivity() {
         fun confirmShareSelection() {
             val shots = session.selected()
             if (shots.isEmpty()) {
-                Toast.makeText(this, R.string.sheet_nothing_selected, Toast.LENGTH_SHORT).show()
+                showSnack(getString(R.string.sheet_nothing_selected))
                 return
             }
             val copy = ShareConfirm.copy(shots.size, watermarked = true, language = language)
@@ -1213,10 +1500,11 @@ class MainActivity : AppCompatActivity() {
             val shots = session.selected()
             val pairing = BeforeAfterPlan.pick(shots)
             if (pairing == null) {
-                Toast.makeText(this, R.string.before_after_need_two, Toast.LENGTH_SHORT).show()
+                showSnack(getString(R.string.before_after_need_two))
                 return
             }
             val lang = language
+            val appName = getString(R.string.app_name)
             setBusy(true)
             lifecycleScope.launch {
                 val composed = withContext(Dispatchers.Default) {
@@ -1228,7 +1516,7 @@ class MainActivity : AppCompatActivity() {
                     try {
                         BeforeAfterComposer.compose(
                             beforeBitmap, afterBitmap,
-                            BeforeAfterPlan.title(lang), beforeLabel, afterLabel,
+                            BeforeAfterPlan.title(lang, appName), beforeLabel, afterLabel,
                             BeforeAfterPlan.caption(pairing, lang)
                         )
                     } finally {
@@ -1238,7 +1526,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 setBusy(false)
                 if (composed == null) {
-                    Toast.makeText(this@MainActivity, R.string.sheet_export_failed, Toast.LENGTH_SHORT).show()
+                    showSnack(getString(R.string.sheet_export_failed))
                 } else {
                     showBeforeAfterDialog(composed, pairing)
                 }
@@ -1251,10 +1539,18 @@ class MainActivity : AppCompatActivity() {
         }
         btnPreviewOriginal.setOnClickListener {
             if (assets[previewId]?.originalBytes == null) {
-                Toast.makeText(this, R.string.shot_original_missing, Toast.LENGTH_SHORT).show()
+                showSnack(getString(R.string.shot_original_missing))
             } else {
                 showOriginal = true
                 refresh()
+            }
+        }
+        btnBeforeAfter.setOnClickListener {
+            if (busy) return@setOnClickListener
+            if (session.selected().size < 2) {
+                showSnack(getString(R.string.before_after_need_two))
+            } else {
+                showBeforeAfter()
             }
         }
         btnSelectToggle.setOnClickListener {
@@ -1264,10 +1560,9 @@ class MainActivity : AppCompatActivity() {
         btnSheetPdf.setOnClickListener { if (!busy) exportPdf() }
         btnSheetZip.setOnClickListener { if (!busy) exportZip() }
         btnSheetKakao.setOnClickListener { if (!busy) confirmShareSelection() }
-        btnBeforeAfter.setOnClickListener { if (!busy) showBeforeAfter() }
         btnSheetClose.setOnClickListener { dialog.dismiss() }
 
-        dialog.show()
+        showSheet(dialog)
         refresh()
     }
 
@@ -1314,7 +1609,7 @@ class MainActivity : AppCompatActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_before_after, null)
         view.findViewById<ImageView>(R.id.ivBeforeAfter).setImageBitmap(composed)
         val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(BeforeAfterPlan.title(language))
+            .setTitle(BeforeAfterPlan.title(language, getString(R.string.app_name)))
             .setView(view)
             .create()
         view.findViewById<TextView>(R.id.btnBeforeAfterClose).setOnClickListener { dialog.dismiss() }
@@ -1328,25 +1623,9 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
                 dialog.dismiss()
-                Toast.makeText(
-                    this@MainActivity,
-                    if (saved) R.string.before_after_saved else R.string.sheet_export_failed,
-                    Toast.LENGTH_LONG
-                ).show()
+                showSnack(getString(if (saved) R.string.before_after_saved else R.string.sheet_export_failed))
             }
         }
-        dialog.show()
-    }
-
-    // ------------------------------------------------------------------ 도움말
-
-    private fun showHelpDialog(onDismiss: (() -> Unit)? = null) {
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(HelpCopy.TITLE)
-            .setMessage(HelpCopy.BODY)
-            .setPositiveButton("확인", null)
-            .create()
-        dialog.setOnDismissListener { onDismiss?.invoke() }
         dialog.show()
     }
 }

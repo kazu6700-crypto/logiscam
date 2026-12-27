@@ -1,46 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.LogiScam" parent="Theme.Material3.Light.NoActionBar">
+    <!-- v0.4.0: 모든 화면을 단일 다크 테마(토큰 §4.1)로 통일합니다. -->
+    <style name="Theme.LogiScam" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/chip_bg</item>
-        <item name="colorOnPrimaryContainer">@color/navy</item>
-        <item name="colorSecondary">@color/navy</item>
+        <item name="colorPrimaryContainer">@color/surface2</item>
+        <item name="colorOnPrimaryContainer">@color/text</item>
+        <item name="colorSecondary">@color/accent</item>
         <item name="colorOnSecondary">@color/white</item>
-        <item name="colorSurface">@color/card</item>
+        <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text</item>
-        <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="colorOnSurfaceVariant">@color/text2</item>
         <item name="colorOutline">@color/line</item>
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:fontFamily">sans-serif</item>
+        <item name="bottomSheetDialogTheme">@style/Theme.LogiScam.BottomSheet</item>
     </style>
 
-    <style name="Theme.LogiScam.Dark" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/accent</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/panel_dark_soft</item>
-        <item name="colorOnPrimaryContainer">@color/text_dark</item>
-        <item name="colorSecondary">@color/accent</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <item name="colorSurface">@color/panel_dark</item>
-        <item name="colorOnSurface">@color/text_dark</item>
-        <item name="colorOnSurfaceVariant">@color/muted_dark</item>
-        <item name="colorOutline">@color/line_dark</item>
-        <item name="android:windowBackground">@color/bg_dark</item>
-        <item name="android:statusBarColor">@color/bg_dark</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:navigationBarColor">@color/bg_dark</item>
-        <item name="android:colorBackground">@color/bg_dark</item>
-        <item name="android:fontFamily">sans-serif</item>
+    <style name="Theme.LogiScam.Dark" parent="Theme.LogiScam" />
+
+    <style name="Theme.LogiScam.Ar" parent="Theme.LogiScam">
+        <item name="android:windowBackground">@color/bg_ar</item>
+        <item name="android:statusBarColor">@color/bg_ar</item>
+        <item name="android:navigationBarColor">@color/bg_ar</item>
     </style>
 
-    <style name="Theme.LogiScam.Ar" parent="Theme.LogiScam.Dark">
-        <item name="android:windowBackground">@color/ar_bg</item>
-        <item name="android:statusBarColor">@color/ar_bg</item>
-        <item name="android:navigationBarColor">@color/ar_bg</item>
+    <!-- 바텀시트: 배경은 각 시트 레이아웃(bg_sheet)이 그립니다. -->
+    <style name="Theme.LogiScam.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 </resources>

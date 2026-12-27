@@ -54,26 +54,28 @@ class MeasureView @JvmOverloads constructor(
     var onGeometryChanged: (() -> Unit)? = null
 
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    // v0.4.0 토큰(§4.1·§5.5): accent #2F6FEB · 선 2dp · 코너점 28dp(채움 18%) · 라벨 칩 #CC0B1220
+    private val ACCENT = 0xFF2F6FEB.toInt()
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(140, 8, 14, 24)
+        color = Color.argb(140, 0, 0, 0)
         style = Paint.Style.STROKE
         strokeWidth = 4.2f * density
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
     private val refLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(159, 194, 236)
+        color = ACCENT
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
     private val refFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(46, 91, 127, 174)
+        color = Color.argb(46, 47, 111, 235) // accent 18% 채움
         style = Paint.Style.FILL
     }
     private val measureLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.WHITE
+        color = ACCENT
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
         strokeCap = Paint.Cap.ROUND
@@ -83,18 +85,18 @@ class MeasureView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
     private val pointRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(91, 127, 174)
+        color = ACCENT
         style = Paint.Style.STROKE
         strokeWidth = 2f * density
     }
     private val activePointPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(91, 127, 174)
+        color = ACCENT
         style = Paint.Style.FILL
     }
     private val refIndexPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(31, 53, 86)
-        textSize = 9f * scaledDensity
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        color = Color.WHITE
+        textSize = 12f * scaledDensity
+        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         textAlign = Paint.Align.CENTER
     }
     private val labelTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -103,16 +105,12 @@ class MeasureView @JvmOverloads constructor(
         typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
     }
     private val labelBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(225, 16, 28, 45)
+        color = 0xCC0B1220.toInt()
         style = Paint.Style.FILL
     }
     private val labelStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(91, 127, 174)
+        color = ACCENT
         style = Paint.Style.STROKE
-        strokeWidth = 1f * density
-    }
-    private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(80, 255, 255, 255)
         strokeWidth = 1f * density
     }
     private val clipPath = Path()
@@ -311,30 +309,17 @@ class MeasureView @JvmOverloads constructor(
 
         val save = canvas.save()
         if (!exportRendering) {
-            val radius = 18f * density
+            val radius = 16f * density // 사진 캔버스 라운드 16dp
             roundRect.set(0f, 0f, w, h)
             clipPath.reset()
             clipPath.addRoundRect(roundRect, radius, radius, Path.Direction.CW)
             canvas.clipPath(clipPath)
         }
 
-        canvas.drawColor(Color.rgb(16, 22, 31))
+        canvas.drawColor(Color.BLACK) // 다크 통일: 캔버스 바탕 #000
         val bmp = photo
         if (bmp != null) {
             canvas.drawBitmap(bmp, imageToView, bitmapPaint)
-        }
-
-        // 아래쪽 눈금 장식(저장용 사진에는 넣지 않습니다)
-        if (!exportRendering) {
-            var x = 16f * density
-            var i = 0
-            val tickY = h - 12f * density
-            while (x < w * 0.4f) {
-                val tickH = if (i % 4 == 0) 6f * density else 3f * density
-                canvas.drawLine(x, tickY - tickH, x, tickY, tickPaint)
-                x += 7f * density
-                i++
-            }
         }
 
         drawReference(canvas)
@@ -364,13 +349,14 @@ class MeasureView @JvmOverloads constructor(
             canvas.drawPath(path, refLinePaint)
         }
 
-        val cornerRadius = 8.5f * density
+        // 기준물 코너점: 지름 28dp 원, accent 18% 채움 + 2dp accent 테두리 + 흰 숫자 12sp Bold
+        val cornerRadius = 14f * density
         for (index in viewPoints.indices) {
             val p = viewPoints[index]
             val px = p.x.toFloat()
             val py = p.y.toFloat()
-            canvas.drawCircle(px, py, cornerRadius, pointFillPaint)
-            canvas.drawCircle(px, py, cornerRadius, pointRingPaint)
+            canvas.drawCircle(px, py, cornerRadius, refFillPaint)
+            canvas.drawCircle(px, py, cornerRadius, refLinePaint)
             val fm = refIndexPaint.fontMetrics
             val baseline = py - (fm.ascent + fm.descent) / 2f
             canvas.drawText((index + 1).toString(), px, baseline, refIndexPaint)
@@ -442,8 +428,8 @@ class MeasureView @JvmOverloads constructor(
         fm: Paint.FontMetrics
     ) {
         val box = RectF(placement.left, placement.top, placement.right, placement.bottom)
-        canvas.drawRoundRect(box, 7f * density, 7f * density, labelBgPaint)
-        canvas.drawRoundRect(box, 7f * density, 7f * density, labelStrokePaint)
+        canvas.drawRoundRect(box, 8f * density, 8f * density, labelBgPaint)
+        canvas.drawRoundRect(box, 8f * density, 8f * density, labelStrokePaint)
         val baseline = box.top + padV - fm.ascent
         canvas.drawText(text, box.left + padH, baseline, labelTextPaint)
     }

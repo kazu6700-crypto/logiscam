@@ -19,8 +19,11 @@ object BeforeAfterPlan {
     fun fileName(pairing: Pairing, zone: ZoneId = ZoneId.systemDefault()): String =
         "LOGISCAM_BEFORE_AFTER_${ExportPlan.timestamp(pairing.before.capturedAtMillis, zone)}.jpg"
 
-    fun title(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) "린캠 전/후 비교" else "LIN CAM Before / After"
+    /**
+     * 전/후 비교 제목입니다. 앱 이름은 화면에서 strings.xml의 app_name을 넘겨받아 씁니다(이름 변경 시 한 곳만 고침).
+     */
+    fun title(language: AppLanguage, appName: String): String =
+        if (language == AppLanguage.KOREAN) "$appName 전/후 비교" else "$appName Before / After"
 
     fun labels(language: AppLanguage): Pair<String, String> =
         if (language == AppLanguage.KOREAN) "전" to "후" else "Before" to "After"

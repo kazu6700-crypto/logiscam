@@ -209,20 +209,23 @@ object SessionExportPlan {
     fun pdfName(shots: List<SessionShot>, zone: ZoneId): String? =
         baseTime(shots)?.let { ExportPlan.pdfName(it, zone) }
 
-    fun pdfTitle(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) "린캠 현장 보고서" else "LIN CAM field report"
+    /**
+     * PDF 보고서 제목입니다. 앱 이름은 화면에서 strings.xml의 app_name을 넘겨받아 씁니다(이름 변경 시 한 곳만 고침).
+     */
+    fun pdfTitle(language: AppLanguage, appName: String): String =
+        if (language == AppLanguage.KOREAN) "$appName 현장 보고서" else "$appName field report"
 
     /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026-12-25 14:35:07 */
     fun shareCaption(shot: SessionShot, language: AppLanguage): String =
         "${shot.title(language)} · ${ExportPlan.dateTimeText(shot.capturedAtMillis, shot.zone)}"
 
-    /** 여러 장을 묶어 보낼 때의 설명입니다. */
-    fun shareBundleCaption(shots: List<SessionShot>, language: AppLanguage): String {
+    /** 여러 장을 묶어 보낼 때의 설명입니다. 앱 이름은 strings.xml의 app_name을 넘겨받아 씁니다. */
+    fun shareBundleCaption(shots: List<SessionShot>, language: AppLanguage, appName: String): String {
         val first = shots.firstOrNull()?.let { ExportPlan.dateTimeText(it.capturedAtMillis, it.zone) }.orEmpty()
         return if (language == AppLanguage.KOREAN) {
-            "린캠 사진 ${shots.size}장 · $first"
+            "$appName 사진 ${shots.size}장 · $first"
         } else {
-            "LIN CAM · ${shots.size} photos · $first"
+            "$appName · ${shots.size} photos · $first"
         }
     }
 }

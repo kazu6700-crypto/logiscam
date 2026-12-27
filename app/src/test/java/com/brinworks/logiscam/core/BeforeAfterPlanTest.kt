@@ -58,8 +58,8 @@ class BeforeAfterPlanTest {
 
     @Test
     fun title_andLabels_followLanguage() {
-        assertEquals("린캠 전/후 비교", BeforeAfterPlan.title(AppLanguage.KOREAN))
-        assertEquals("LIN CAM Before / After", BeforeAfterPlan.title(AppLanguage.ENGLISH))
+        assertEquals("린캠 전/후 비교", BeforeAfterPlan.title(AppLanguage.KOREAN, "린캠"))
+        assertEquals("LIN CAM Before / After", BeforeAfterPlan.title(AppLanguage.ENGLISH, "LIN CAM"))
         assertEquals("전" to "후", BeforeAfterPlan.labels(AppLanguage.KOREAN))
         assertEquals("Before" to "After", BeforeAfterPlan.labels(AppLanguage.ENGLISH))
     }

@@ -2,14 +2,18 @@ package com.brinworks.logiscam.ui
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import kotlin.math.min
 
-/** 카메라 미리보기 위에 얇은 모서리 브래킷·십자선·눈금을 그리는 최소 장식입니다. */
+/**
+ * 뷰파인더 오버레이 (ui_benchmark_v1.md §5.1·§5.2).
+ *
+ * - 날짜 모드: 3×3 격자(옵션, 기본 꺼짐, 1dp #26FFFFFF)와 수평계 선(기울기 > 2°일 때만, 2dp·폭 96dp,
+ *   허용 범위 안이면 accent, 밖이면 warn)만 그립니다. 십자선·모서리 브래킷·눈금·모드 배지는 없앴습니다.
+ * - 사진 측정 모드: 네 모서리 L 브래킷 4개(여백 12%, 선 2dp #E6FFFFFF, 길이 28dp).
+ */
 class CameraOverlayView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
@@ -17,54 +21,47 @@ class CameraOverlayView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val density = resources.displayMetrics.density
-    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(205, 255, 255, 255)
+
+    private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0x26FFFFFF
+        strokeWidth = 1f * density
+    }
+    private val levelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1.6f * density
+        strokeWidth = 2f * density
         strokeCap = Paint.Cap.ROUND
     }
-    private val faintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(34, 255, 255, 255)
+    private val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = 1f * density
-    }
-    private val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(115, 255, 255, 255)
-        style = Paint.Style.STROKE
-        strokeWidth = 1f * density
-    }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(210, 255, 255, 255)
-        textSize = 9f * resources.displayMetrics.scaledDensity
-        typeface = Typeface.MONOSPACE
-    }
-    private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.argb(170, 16, 28, 45)
-        style = Paint.Style.FILL
+        strokeWidth = 2f * density
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        color = 0xE6FFFFFF.toInt()
     }
 
-    var modeLabel: String = "DATE"
+    /** 3×3 격자 (더보기 시트에서 켜고 끔). */
+    var showGrid: Boolean = false
         set(value) {
             field = value
             invalidate()
         }
 
-    /** 오른쪽 아래 모드 배지의 둘째 줄입니다. */
-    var badgeSubtitle: String = "0.5–1.0 m"
+    /** 사진 측정 모드면 네 모서리 브래킷을 그립니다. */
+    var photoMode: Boolean = false
         set(value) {
             field = value
             invalidate()
         }
 
-    /** 오른쪽 아래 모드 배지를 그릴지 정합니다(날짜 모드에서는 라이브 워터마크와 겹치지 않게 숨깁니다). */
-    var showBadge: Boolean = true
+    /** 수평계 선을 그릴지(기울기 > 2°일 때만 true). */
+    var levelVisible: Boolean = false
         set(value) {
             field = value
             invalidate()
         }
 
-    /** 아래쪽 기준 눈금을 그릴지 정합니다. */
-    var showRuler: Boolean = true
+    /** 수평계 선 색: ±1° 안이면 accent(#2F6FEB), 그 밖은 warn(#FFB547). */
+    var levelAccent: Boolean = false
         set(value) {
             field = value
             invalidate()
@@ -76,67 +73,43 @@ class CameraOverlayView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val inset = 18f * density
-        val length = 24f * density
-
-        // 아주 옅은 3분할 안내선
-        for (i in 1..2) {
-            val x = w * i / 3f
-            val y = h * i / 3f
-            canvas.drawLine(x, inset, x, h - inset, faintPaint)
-            canvas.drawLine(inset, y, w - inset, y, faintPaint)
+        if (photoMode) {
+            drawPhotoCorners(canvas, w, h)
+            return
         }
 
-        // 네 모서리 브래킷
+        if (showGrid) {
+            for (i in 1..2) {
+                val x = w * i / 3f
+                val y = h * i / 3f
+                canvas.drawLine(x, 0f, x, h, gridPaint)
+                canvas.drawLine(0f, y, w, y, gridPaint)
+            }
+        }
+
+        if (levelVisible) {
+            levelPaint.color = if (levelAccent) 0xFF2F6FEB.toInt() else 0xFFFFB547.toInt()
+            val half = 48f * density // 폭 96dp
+            val cy = h / 2f
+            canvas.drawLine(w / 2f - half, cy, w / 2f + half, cy, levelPaint)
+        }
+    }
+
+    private fun drawPhotoCorners(canvas: Canvas, w: Float, h: Float) {
+        val inset = min(w, h) * 0.12f
+        val length = 28f * density
         val left = inset
         val top = inset
         val right = w - inset
         val bottom = h - inset
-        canvas.drawLine(left, top, left + length, top, linePaint)
-        canvas.drawLine(left, top, left, top + length, linePaint)
-        canvas.drawLine(right - length, top, right, top, linePaint)
-        canvas.drawLine(right, top, right, top + length, linePaint)
-        canvas.drawLine(left, bottom - length, left, bottom, linePaint)
-        canvas.drawLine(left, bottom, left + length, bottom, linePaint)
-        canvas.drawLine(right - length, bottom, right, bottom, linePaint)
-        canvas.drawLine(right, bottom - length, right, bottom, linePaint)
 
-        // 중앙 십자선
-        val cx = w / 2f
-        val cy = h / 2f
-        val half = 7f * density
-        canvas.drawLine(cx - half, cy, cx + half, cy, tickPaint)
-        canvas.drawLine(cx, cy - half, cx, cy + half, tickPaint)
-
-        // 아래쪽 기준 눈금
-        if (showRuler) {
-            val tickStart = 24f * density
-            val tickY = h - 20f * density
-            var i = 0
-            var x = tickStart
-            while (x < w * 0.55f) {
-                val tickHeight = if (i % 4 == 0) 7f * density else 4f * density
-                canvas.drawLine(x, tickY - tickHeight, x, tickY, tickPaint)
-                x += 8f * density
-                i++
-            }
-        }
-
-        if (!showBadge) return
-
-        // 오른쪽 아래 모드 표시
-        val badgeText = "MODE ${modeLabel} · ${badgeSubtitle}"
-        val textWidth = textPaint.measureText(badgeText)
-        val fm = textPaint.fontMetrics
-        val padH = 7f * density
-        val padV = 4f * density
-        val badge = RectF(
-            w - inset - padH * 2f - textWidth,
-            bottom - padV * 2f - (fm.descent - fm.ascent),
-            w - inset,
-            bottom
-        )
-        canvas.drawRoundRect(badge, 7f * density, 7f * density, badgePaint)
-        canvas.drawText(badgeText, badge.left + padH, badge.top + padV - fm.ascent, textPaint)
+        canvas.drawLine(left, top, left + length, top, cornerPaint)
+        canvas.drawLine(left, top, left, top + length, cornerPaint)
+        canvas.drawLine(right - length, top, right, top, cornerPaint)
+        canvas.drawLine(right, top, right, top + length, cornerPaint)
+        canvas.drawLine(left, bottom - length, left, bottom, cornerPaint)
+        canvas.drawLine(left, bottom, left + length, bottom, cornerPaint)
+        canvas.drawLine(right - length, bottom, right, bottom, cornerPaint)
+        canvas.drawLine(right, bottom, right, bottom - length, cornerPaint)
     }
 }

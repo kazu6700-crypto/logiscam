@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f1f4f9" />
+  <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM)의 v0.3.2 시험본입니다. 타임마크형 워터마크·사진 측정·AR 줄자·측정 결과 저장·보고서 시간 출처." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.4.0 시험본 — 새 다크 UI(초안 v1), 사진 위 인쇄형 워터마크, 사진 측정, AR 줄자." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -15,9 +15,10 @@
       --muted: #6b7a90;
       --line: #dfe6ef;
       --chip-bg: #eef2f8;
-      --accent: #5b7fae;
-      --navy: #1f3556;
-      --deep: #162233;
+      --accent: #2F6FEB;
+      --accent-soft: #8CB8FF;
+      --navy: #0B1220;
+      --deep: #151F2F;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -34,413 +35,155 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
       letter-spacing: 0.06em;
     }
-    .wrap {
-      width: min(1080px, calc(100% - 40px));
-      margin: 0 auto;
-    }
+    .wrap { width: min(1080px, calc(100% - 40px)); margin: 0 auto; }
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 26px 0;
-      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 26px 0; border-bottom: 1px solid var(--line);
     }
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-    }
-    .brand .en {
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .brand .ko {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
+    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand .en { color: var(--accent); font-size: 12px; font-weight: 700; }
+    .brand .ko { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--bg-soft);
-      color: var(--muted);
-      font-size: 11px;
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
+      border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft);
+      color: var(--muted); font-size: 11px;
     }
-    .badge::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
+    .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
     main { padding: 58px 0 40px; }
-    .hero {
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
-      gap: 56px;
-      align-items: center;
-    }
-    .eyebrow {
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr); gap: 56px; align-items: center; }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; margin-bottom: 16px; }
     h1 {
-      margin: 0;
-      color: var(--navy);
-      font-size: clamp(36px, 5vw, 58px);
-      line-height: 1.16;
-      letter-spacing: -0.045em;
-      font-weight: 750;
-      word-break: keep-all;
+      margin: 0; color: var(--navy); font-size: clamp(36px, 5vw, 58px); line-height: 1.16;
+      letter-spacing: -0.045em; font-weight: 750; word-break: keep-all;
     }
-    .lead {
-      margin: 26px 0 0;
-      padding: 0;
-      list-style: none;
-      color: var(--muted);
-      font-size: 16px;
-      line-height: 1.85;
-    }
-    .lead li::before {
-      content: "—";
-      margin-right: 9px;
-      color: var(--accent);
-    }
-    .download {
-      margin-top: 32px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-    }
+    .lead { margin: 26px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 16px; line-height: 1.85; }
+    .lead li::before { content: "—"; margin-right: 9px; color: var(--accent); }
+    .download { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 50px;
-      padding: 0 22px;
-      border-radius: 14px;
-      background: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(91, 127, 174, 0.18);
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      min-height: 50px; padding: 0 22px; border-radius: 12px; background: var(--accent); color: #fff;
+      text-decoration: none; font-size: 15px; font-weight: 700;
       transition: transform 0.15s ease, background 0.15s ease;
     }
-    .btn:hover { background: #4e709d; transform: translateY(-1px); }
+    .btn:hover { background: #2559c4; transform: translateY(-1px); }
     .btn small { font-weight: 500; opacity: 0.82; font-size: 11px; }
     .btn-ghost {
-      min-height: 50px;
-      padding: 0 18px;
-      display: inline-flex;
-      align-items: center;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-      background: var(--bg-soft);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
+      min-height: 50px; padding: 0 18px; display: inline-flex; align-items: center; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--bg-soft); color: var(--text);
+      text-decoration: none; font-size: 13px;
     }
-    .meta {
-      margin-top: 14px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-    /* 계측 도면 느낌의 시각 요소 */
+    .meta { margin-top: 14px; color: var(--muted); font-size: 11px; }
+    /* 계측 도면 느낌의 시각 요소 — v0.4.0 다크 토큰 */
     .instrument {
-      position: relative;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 22px 60px rgba(38, 50, 74, 0.08);
+      position: relative; background: var(--navy); border: 1px solid #2B3B53; border-radius: 24px;
+      padding: 20px; box-shadow: 0 22px 60px rgba(11, 18, 32, 0.22);
     }
-    .instrument-head {
-      display: flex;
-      justify-content: space-between;
-      color: var(--muted);
-      font-size: 9px;
-      padding: 2px 2px 12px;
-    }
+    .instrument-head { display: flex; justify-content: space-between; color: #A9BACF; font-size: 10px; padding: 2px 2px 12px; }
+    .instrument-head b { color: #F5F8FC; font-size: 15px; letter-spacing: 0; }
     .viewport {
-      position: relative;
-      aspect-ratio: 4 / 3;
-      overflow: hidden;
-      border-radius: 16px;
+      position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 0; background: #050A12;
+    }
+    .scene {
+      position: absolute; inset: 0;
       background:
-        linear-gradient(to right, rgba(255,255,255,.055) 1px, transparent 1px) 0 0 / 33.333% 100%,
-        linear-gradient(to bottom, rgba(255,255,255,.055) 1px, transparent 1px) 0 0 / 100% 33.333%,
-        var(--deep);
+        radial-gradient(60% 45% at 30% 35%, #3a4658 0%, transparent 70%),
+        radial-gradient(50% 40% at 75% 60%, #2c3644 0%, transparent 70%),
+        linear-gradient(160deg, #1a2433 0%, #0d1421 100%);
     }
-    .corner {
-      position: absolute;
-      width: 28px;
-      height: 28px;
-      border-color: rgba(255,255,255,.72);
-      border-style: solid;
-      border-width: 0;
-    }
-    .corner.tl { top: 18px; left: 18px; border-top-width: 2px; border-left-width: 2px; }
-    .corner.tr { top: 18px; right: 18px; border-top-width: 2px; border-right-width: 2px; }
-    .corner.bl { bottom: 18px; left: 18px; border-bottom-width: 2px; border-left-width: 2px; }
-    .corner.br { bottom: 18px; right: 18px; border-bottom-width: 2px; border-right-width: 2px; }
-    .cross {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 18px;
-      height: 18px;
-      transform: translate(-50%, -50%);
-      opacity: .45;
-    }
-    .cross::before, .cross::after {
-      content: "";
-      position: absolute;
-      background: #fff;
-    }
-    .cross::before { left: 50%; top: 0; width: 1px; height: 100%; }
-    .cross::after { top: 50%; left: 0; height: 1px; width: 100%; }
     .parcel {
-      position: absolute;
-      left: 23%;
-      top: 28%;
-      width: 46%;
-      height: 43%;
-      border: 2px solid #9fc2ec;
-      background: rgba(91, 127, 174, 0.17);
-      border-radius: 2px;
+      position: absolute; left: 26%; top: 26%; width: 48%; height: 38%;
+      border: 2px solid rgba(140,184,255,.55); background: rgba(47,111,235,.18); border-radius: 2px;
     }
     .parcel::before {
-      content: "";
-      position: absolute;
-      left: 12%;
-      top: 14%;
-      width: 42%;
-      height: 36%;
-      border: 1px solid rgba(255,255,255,.85);
-      background:
-        repeating-linear-gradient(to bottom, rgba(255,255,255,.75) 0 1px, transparent 1px 5px);
-      opacity: .9;
+      content: ""; position: absolute; left: 12%; top: 14%; width: 44%; height: 36%;
+      border: 1px solid rgba(255,255,255,.6);
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,.55) 0 1px, transparent 1px 5px);
     }
-    .measure {
-      position: absolute;
-      left: 23%;
-      top: 77%;
-      width: 46%;
-      height: 1px;
-      background: #fff;
+    .wm {
+      position: absolute; left: 3.5%; bottom: 3.5%; display: flex; gap: 9px; align-items: stretch;
     }
-    .measure::before, .measure::after {
-      content: "";
-      position: absolute;
-      top: -4px;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #fff;
-      border: 2px solid var(--accent);
+    .wm .bar { width: 4px; border-radius: 2px; background: #4D9BFF; }
+    .wm .lines { font-size: 11px; line-height: 1.35; color: #E8EEF7; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+    .wm .tpl { color: #8CB8FF; font-weight: 700; font-size: 11px; }
+    .wm .time { color: #fff; font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: 0; }
+    .wm .time small { font-size: 11px; font-weight: 500; margin-left: 6px; color: #fff; }
+    .wm .trust { color: #3DDC97; font-size: 10px; font-weight: 500; }
+    .badge-count {
+      position: absolute; top: 12px; right: 12px; height: 28px; padding: 0 10px; border-radius: 14px;
+      background: rgba(11,18,32,.6); color: #F5F8FC; font-size: 12px; display: inline-flex; align-items: center;
     }
-    .measure::before { left: -4px; }
-    .measure::after { right: -4px; }
-    .measure-tag {
-      position: absolute;
-      left: 50%;
-      top: calc(77% + 12px);
-      transform: translateX(-50%);
-      padding: 4px 9px;
-      border: 1px solid var(--accent);
-      border-radius: 7px;
-      background: rgba(16, 28, 45, .9);
-      color: #fff;
-      font-size: 10px;
-      white-space: nowrap;
+    .dock { margin-top: 12px; }
+    .seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 44px; padding: 3px;
+      background: #1F2D42; border-radius: 22px; font-size: 13px; color: #A9BACF;
     }
-    .ruler {
-      position: absolute;
-      left: 36px;
-      bottom: 18px;
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-      height: 11px;
-      opacity: .55;
+    .seg span { display: flex; align-items: center; justify-content: center; border-radius: 19px; }
+    .seg .on { background: var(--accent); color: #fff; font-weight: 700; }
+    .field {
+      margin-top: 8px; height: 48px; border-radius: 12px; background: #1F2D42; border: 1px solid #2B3B53;
+      display: flex; align-items: center; padding: 0 14px; color: #F5F8FC; font-size: 13px;
     }
-    .ruler i { display: block; width: 1px; background: #fff; height: 4px; }
-    .ruler i:nth-child(4n+1) { height: 10px; }
-    .instrument-foot {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 14px;
+    .shutter-row { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; height: 88px; }
+    .circ {
+      width: 52px; height: 52px; border-radius: 50%; background: #1F2D42; border: 1px solid #2B3B53;
+      display: flex; align-items: center; justify-content: center; color: #8CB8FF; font-size: 10px;
     }
-    .instrument-foot div {
-      background: var(--bg-soft);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 12px;
+    .shutter {
+      width: 72px; height: 72px; border-radius: 50%; border: 3px solid #fff;
+      display: flex; align-items: center; justify-content: center;
     }
-    .instrument-foot span { display: block; color: var(--muted); font-size: 9px; }
+    .shutter i { display: block; width: 56px; height: 56px; border-radius: 50%; background: #fff; }
+    .instrument-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .instrument-foot div { background: #1F2D42; border-radius: 12px; padding: 10px 12px; }
+    .instrument-foot span { display: block; color: #70839B; font-size: 10px; }
     .instrument-foot strong {
-      display: block;
-      margin-top: 3px;
-      color: var(--navy);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
+      display: block; margin-top: 3px; color: #F5F8FC;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 20px;
     }
-    .section {
-      margin-top: 76px;
-    }
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .section-head .num {
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-    }
-    h2 {
-      margin: 0;
-      color: var(--navy);
-      font-size: 23px;
-      letter-spacing: -0.025em;
-    }
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      counter-reset: step;
-    }
-    .step {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 22px;
-    }
+    .section { margin-top: 76px; }
+    .section-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 22px; }
+    .section-head .num { color: var(--accent); font-size: 11px; font-weight: 700; }
+    h2 { margin: 0; color: var(--navy); font-size: 23px; letter-spacing: -0.025em; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .step { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
     .step .idx {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 1px solid var(--line);
-      background: var(--chip-bg);
-      color: var(--accent);
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 16px;
+      display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+      border-radius: 50%; border: 1px solid var(--line); background: var(--chip-bg);
+      color: var(--accent); font-size: 11px; font-weight: 700; margin-bottom: 16px;
     }
-    .step h3 {
-      margin: 0 0 8px;
-      font-size: 16px;
-      letter-spacing: -0.015em;
-      color: var(--navy);
-    }
+    .step h3 { margin: 0 0 8px; font-size: 16px; letter-spacing: -0.015em; color: var(--navy); }
     .step p { margin: 0; color: var(--muted); font-size: 13.5px; }
-    .modes {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    .wm-tag {
-      position: absolute;
-      left: 18px;
-      bottom: 42px;
-      padding: 8px 11px;
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      background: rgba(22, 34, 51, .82);
-      color: #fff;
-      font-size: 10px;
-      line-height: 1.5;
-    }
-    .wm-tag b {
-      display: inline-block;
-      margin-bottom: 3px;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: var(--accent);
-      font-size: 9px;
-      font-weight: 700;
-    }
-    .mode {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 24px;
-    }
-    .mode .tag {
-      color: var(--accent);
-      font-size: 10px;
-      font-weight: 700;
-    }
-    .mode h3 {
-      margin: 8px 0 10px;
-      color: var(--navy);
-      font-size: 20px;
-      letter-spacing: -0.02em;
-    }
+    .step code { background: var(--chip-bg); border-radius: 5px; padding: 1px 5px; font-size: 12px; }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .mode { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    .mode .tag { color: var(--accent); font-size: 10px; font-weight: 700; }
+    .mode h3 { margin: 8px 0 10px; color: var(--navy); font-size: 20px; letter-spacing: -0.02em; }
     .mode p { margin: 0; color: var(--muted); font-size: 13.5px; }
     .notice {
-      margin-top: 18px;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      padding: 20px 22px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--bg-soft);
+      margin-top: 18px; display: flex; gap: 14px; align-items: flex-start; padding: 20px 22px;
+      border: 1px solid var(--line); border-radius: 16px; background: var(--bg-soft);
     }
     .notice .mark {
-      flex: 0 0 auto;
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 12px;
+      flex: 0 0 auto; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 12px;
     }
-    .notice strong {
-      display: block;
-      color: var(--navy);
-      font-size: 14px;
-      margin-bottom: 3px;
-    }
+    .notice strong { display: block; color: var(--navy); font-size: 14px; margin-bottom: 3px; }
     .notice p { margin: 0; color: var(--muted); font-size: 13px; }
+    .tokens { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+    .token { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+    .token .sw { height: 38px; }
+    .token span { display: block; padding: 6px 10px; font-size: 11px; color: var(--muted); }
     footer {
-      margin-top: 76px;
-      padding: 24px 0 36px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 11.5px;
+      margin-top: 76px; padding: 24px 0 36px; border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11.5px;
     }
     footer a { color: var(--accent); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; gap: 38px; }
       .instrument { max-width: 520px; }
-      .steps { grid-template-columns: 1fr; }
-      .modes { grid-template-columns: 1fr; }
+      .steps, .modes { grid-template-columns: 1fr; }
+      .tokens { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 520px) {
       .wrap { width: min(100% - 28px, 1080px); }
@@ -449,10 +192,9 @@
       main { padding-top: 40px; }
       .badge { font-size: 10px; padding: 5px 9px; }
       .section { margin-top: 54px; }
-      .download .btn { width: 100%; }
-      .download .btn-ghost { width: 100%; justify-content: center; }
+      .download .btn, .download .btn-ghost { width: 100%; justify-content: center; }
       .instrument { padding: 14px; border-radius: 20px; }
-      .instrument-foot strong { font-size: 11px; }
+      .instrument-foot strong { font-size: 16px; }
       .instrument-foot div { padding: 8px; }
     }
   </style>
@@ -464,7 +206,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.3.2</span>
+      <span class="badge mono">PROTOTYPE v0.4.0</span>
     </header>
 
     <main>
@@ -474,13 +216,15 @@
           <h1>사진 한 장으로<br />치수가 나옵니다.</h1>
           <ul class="lead">
             <li>물류센터에서 쓰는 카메라 앱입니다.</li>
-            <li>날짜·워터마크, 사진 측정, AR 줄자를 한 화면에서 씁니다.</li>
+            <li>뷰파인더를 화면 끝까지, 하단에는 셔터·최근 사진·스탬프 세 개만.</li>
+            <li>워터마크는 박스 없이 사진 위에 인쇄된 글자로.</li>
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 서버도 없습니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.3.2.apk" download>
-              APK 다운로드 <small>v0.3.2 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.4.0.apk" download>
+              APK 다운로드 <small>v0.4.0 · 41 MB</small>
             </a>
+            <a class="btn-ghost" href="./logiscam-v0.4.0.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO INTERNET</div>
@@ -488,31 +232,34 @@
 
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
-            <span>● LIVE · AUTO</span>
-            <span>MODE DATE · WATERMARK</span>
+            <b>린캠</b>
+            <span>v0.4.0 UI</span>
           </div>
           <div class="viewport">
-            <span class="corner tl"></span>
-            <span class="corner tr"></span>
-            <span class="corner bl"></span>
-            <span class="corner br"></span>
-            <span class="cross"></span>
+            <div class="scene"></div>
             <div class="parcel"></div>
-            <div class="measure"></div>
-            <div class="measure-tag mono">42.1 cm</div>
-            <div class="wm-tag">
-              <b>입고검수</b><br />
-              <span class="mono">2026-12-25 14:35:07</span><br />
-              시간 기준: 네트워크 기준(OS)
-            </div>
-            <div class="ruler">
-              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <div class="badge-count mono">2장</div>
+            <div class="wm">
+              <span class="bar"></span>
+              <div class="lines">
+                <div class="tpl">입고검수</div>
+                <div class="time mono">17:42:14<small>2026-12-27</small></div>
+                <div>현장 이천 보세창고 A동</div>
+                <div>메모 박스 3개 적재 완료</div>
+                <div class="trust">● 시간 기준 · 네트워크 확인</div>
+              </div>
             </div>
           </div>
-          <div class="instrument-foot">
-            <div><span class="mono">WIDTH</span><strong>42.1 cm</strong></div>
-            <div><span class="mono">DEPTH</span><strong>31.4 cm</strong></div>
-            <div><span class="mono">HEIGHT</span><strong>28.0 cm</strong></div>
+          <div class="dock">
+            <div class="seg">
+              <span class="on">날짜</span><span>사진 측정</span><span>AR 줄자</span>
+            </div>
+            <div class="field">이천 보세창고 A동 · 박스 3개 적재 완료</div>
+            <div class="shutter-row">
+              <div class="circ">최근</div>
+              <div class="shutter"><i></i></div>
+              <div class="circ">스탬프</div>
+            </div>
           </div>
         </div>
       </section>
@@ -520,54 +267,76 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>재는 방법</h2>
+          <h2>v0.4.0에 더한 것 — UI 재설계안 v1</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3>기준물과 물건을 함께 담기</h3>
-            <p>운송장, A4 용지, 신용카드 중 하나를 잴 물건과 같은 화면에 놓고 촬영합니다.</p>
+            <h3>첫 화면: 뷰파인더가 화면 끝까지</h3>
+            <p>상시 도움말·<code>LIVE</code> 배지·템플릿 칩·입력칸·저장경로 줄을 모두 뺐습니다. 상단바는 앱 이름과 아이콘 3개(손전등·전환·더보기), 하단은 세그먼트(날짜·사진 측정·AR 줄자) + 현장·메모 요약 + <code>[최근 사진 52] [셔터 72] [스탬프 52]</code> 세 요소만. 미리보기 높이는 화면의 약 63%로 넓어졌습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3>기준물 네 모서리 지정</h3>
-            <p>자동으로 찾은 네 모서리를 확인하거나, 찾지 못한 경우 직접 네 점을 찍습니다.</p>
+            <h3>워터마크: 박스 없이 사진 위 인쇄 텍스트</h3>
+            <p>남색 박스·테두리·태그 pill을 없애고 시각을 <code>사진 폭 5.2%</code>(1080px 사진에서 56px) Bold로 키웠습니다. 왼쪽 파란 세로바 4px, 텍스트 그림자만. <code>● 시간 기준</code> 줄은 색으로 등급 구분 — 검증 <code>#3DDC97</code> · 미검증 <code>#FFB547</code> · 시계 변경 <code>#FF6B6B</code>. 미리보기는 인쇄 결과와 같은 렌더러(WYSIWYG)입니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3>두 점씩 찍어 치수 보기</h3>
-            <p>가로, 세로, 높이 순서로 두 점을 찍습니다. 점을 끌면 값이 바로 바뀝니다.</p>
+            <h3>결과 시트: 주 버튼 1개 + 보조 2개</h3>
+            <p><code>PDF 저장</code> 52dp 전폭 주 버튼, <code>ZIP 저장</code>·<code>카톡 공유</code> 48dp 보조 두 개, 닫기는 X 하나. 하단 안내는 저장 위치 1줄만 남겨, 측정값 줄이 떠도 시트 아래가 잘리지 않습니다.</p>
           </article>
+          <article class="step">
+            <div class="idx mono">4</div>
+            <h3>측정 화면 다크 통일</h3>
+            <p>측정 화면만 라이트였던 것을 다크로 통일했습니다. 값 3칸 28sp Bold monospace, 주 버튼 52dp, 면책 1줄, 기준물 칩 40dp. 기준물 칩을 한 번 더 누르면 수동 <code>네 모서리 지정</code>, <code>높이 건너뛰기</code>로 가로·세로만 저장할 수 있습니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">5</div>
+            <h3>AR 줄자 화면 정리</h3>
+            <p>상단바 56dp, 실시간 값 블록 28sp, 하단 원형 도구 3개(되돌리기·지우기·측정 사진 저장 56dp). 추적이 끊기면 중앙 상태 카드에 <code>사진 측정으로 전환</code> 버튼이 항상 있습니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">6</div>
+            <h3>QA 잔여 문제 + 수익화 자리</h3>
+            <p>자동 기준물 검출은 신뢰도 문턱(0.035→0.08)을 넘을 때만 표시하고 아니면 수동 지정으로 넘어갑니다. 측정 결과는 가로·세로가 모두 계산돼야 저장됩니다(높이는 선택). 더보기(⋮) 시트에 <code>PRO</code> 진입점(광고 제거·브랜드 워터마크 제거·PDF 무제한 — 지금은 “준비 중”)을 넣고, 첫 화면·결과 시트에 배너·PRO 배지 자리를 숨김으로 비워 뒀습니다.</p>
+          </article>
+        </div>
+        <div class="tokens">
+          <div class="token"><div class="sw" style="background:#0B1220"></div><span>bg #0B1220</span></div>
+          <div class="token"><div class="sw" style="background:#151F2F"></div><span>surface #151F2F</span></div>
+          <div class="token"><div class="sw" style="background:#1F2D42"></div><span>surface2 #1F2D42</span></div>
+          <div class="token"><div class="sw" style="background:#2F6FEB"></div><span>accent #2F6FEB</span></div>
+          <div class="token"><div class="sw" style="background:#F5F8FC"></div><span>text #F5F8FC</span></div>
         </div>
       </section>
 
       <section class="section">
         <div class="section-head">
           <span class="num mono">02</span>
-          <h2>이번 시험본의 세 모드</h2>
+          <h2>세 가지 모드</h2>
         </div>
         <div class="modes">
           <article class="mode">
             <div class="tag mono">MODE DATE</div>
             <h3>날짜·워터마크</h3>
-            <p>미리보기 위 라이브 워터마크에 템플릿(입고검수·작업완료·불량기록), 시각, 현장명, 메모, 시간 기준이 보이고 촬영하면 그대로 찍힙니다. 촬영 직후 PDF·ZIP 저장과 카카오톡 공유를 할 수 있습니다.</p>
+            <p>템플릿(입고검수·작업완료·불량기록)과 현장·메모는 시트에서 편집합니다. 촬영하면 왼쪽 아래 워터마크가 사진에 그대로 찍히고, 결과 시트에서 PDF·ZIP 저장과 카카오톡 공유를 합니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE PHOTO</div>
             <h3>사진 측정</h3>
-            <p>운송장·A4·신용카드 기준물로 축척을 잡고 두 점 사이 거리를 mm·cm로 보여 줍니다. 0.5~1.0m에서 ±1~2cm 정도이며, 측정 결과를 저장해 촬영 결과 시트·PDF·CSV에 치수와 기준물을 함께 남깁니다.</p>
+            <p>운송장·A4·신용카드 기준물로 축척을 잡고 두 점씩(가로·세로·높이) 재어 mm·cm로 보여 줍니다. 0.5~1.0m에서 ±1~2cm 정도이며, 결과를 저장해 촬영 결과 시트·PDF·CSV에 치수와 기준물을 함께 남깁니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE AR</div>
             <h3>AR 줄자</h3>
-            <p>ARCore로 바닥·벽 평면에 A점·B점을 찍어 실시간 cm/mm 길이를 잽니다. 여러 구간, 되돌리기, 측정 사진 저장을 지원하고 ARCore가 없는 기기는 사진 측정으로 한 번에 넘어갑니다.</p>
+            <p>ARCore로 바닥·벽 평면에 A점·B점을 찍어 실시간 cm/mm 길이를 잽니다. 되돌리기·지우기·측정 사진 저장을 지원하고, ARCore가 없는 기기나 추적이 끊긴 상태에서는 사진 측정으로 한 번에 넘어갑니다.</p>
           </article>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
             <strong>아직 시험본이라 오차 ±1~2cm가 날 수 있습니다.</strong>
-            <p>기준물 1개로 추정한 값이며, 기준물과 다른 평면에 있는 변은 오차가 더 커집니다. 정확도를 보장하지 않습니다.</p>
+            <p>기준물 1개로 추정한 값이며, 기준물과 다른 평면에 있는 변은 오차가 더 커집니다. 자동 기준물 검출이 불확실하면 수동 네 모서리 지정으로 넘어갑니다. 정확도를 보장하지 않습니다.</p>
           </div>
         </div>
       </section>
@@ -575,66 +344,23 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">03</span>
-          <h2>v0.3.2에 더한 것</h2>
+          <h2>이전 시험본</h2>
         </div>
         <div class="steps">
           <article class="step">
-            <div class="idx mono">1</div>
-            <h3>측정 결과 저장 → PDF·CSV 연동</h3>
-            <p>사진 측정 화면에 <code>측정 결과 저장</code> 버튼을 넣었습니다. 가로·세로·높이(mm), 기준물, 고지 오차(±1~2cm)를 측정선이 그려진 결과 사진과 함께 저장해 촬영 결과 시트·PDF 현장 보고서·<code>manifest.csv</code>(가로·세로·높이·기준물·오차 칸)에 기록합니다.</p>
+            <div class="idx mono">v0.3</div>
+            <h3>v0.3.2 · v0.3.1 · v0.3.0</h3>
+            <p>측정 결과 저장→PDF·CSV 연동, PDF 번호 줄·원본 보관 줄, AR 폴백 버튼, 치수 칩 겹침 방지, 템플릿 전환 메모 보존, 카톡 공유 1회 확인. 타임마크식 라이브 워터마크, 촬영 직후 PDF·ZIP·카톡 공유, ARCore 실시간 AR 줄자.</p>
           </article>
           <article class="step">
-            <div class="idx mono">2</div>
-            <h3>PDF 번호 줄·원본 보관 줄 복구</h3>
-            <p>PDF 설명 줄 첫 줄에 <code>01 · 입고검수</code> 꼴의 번호 줄을, 마지막 줄에 <code>원본 사진 함께 보관</code>을 되살렸습니다. 측정 사진은 <code>사진 측정</code>으로 표시합니다.</p>
+            <div class="idx mono">v0.2</div>
+            <h3>v0.2.0</h3>
+            <p>신뢰 촬영 시각(네트워크 확인·미확인·시계 변경 경고), 원본 분리 보관, 촬영 보조, 워터마크·보고서 기반.</p>
           </article>
           <article class="step">
-            <div class="idx mono">3</div>
-            <h3>AR 줄자 막다른 화면 해소</h3>
-            <p>AR 추적이 끊겨 <code>추적이 잠시 끊겼습니다</code>가 뜨거나 ARCore를 쓸 수 없을 때 <code>사진 측정으로 전환</code> 버튼을 바로 보여 줍니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">4</div>
-            <h3>UX 정리와 이름 통일</h3>
-            <p>치수 칩 겹침 방지, 템플릿 전환 시 사용자 메모 보존, 권한 거부 시 <code>○ 카메라 권한 필요</code> 표시, 기준물 설명은 사진 측정 모드 첫 진입 때 표시, 카톡 공유 전 사진 수·워터마크 사본 여부를 확인하는 1회 단계를 넣었습니다. 앱 이름은 <code>린캠 / LIN CAM</code>으로 통일했습니다(패키지명·저장 폴더는 기존 그대로).</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <span class="num mono">04</span>
-          <h2>v0.3.1에 더한 것</h2>
-        </div>
-        <div class="steps">
-          <article class="step">
-            <div class="idx mono">1</div>
-            <h3>PDF·CSV에 시간 출처 칸</h3>
-            <p>PDF 사진 아래 설명 줄의 마지막 줄과 ZIP 안 <code>manifest.csv</code>의 촬영시각 뒤에 시간 출처 칸을 넣었습니다. 값은 화면의 신뢰 3색과 같은 <code>네트워크 확인</code> · <code>미확인 기기 시간</code> · <code>기기 시계 변경 경고</code>이고, 출처를 모르면 CSV는 빈 칸, PDF는 <code>시간 기준 미상</code>으로 남습니다.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <span class="num mono">05</span>
-          <h2>v0.3.0에 더한 것</h2>
-        </div>
-        <div class="steps">
-          <article class="step">
-            <div class="idx mono">1</div>
-            <h3>타임마크식 워터마크 화면</h3>
-            <p>1초마다 갱신되는 라이브 워터마크, 템플릿 3종 즉시 전환, 현장명·메모 입력, 네트워크 확인·미확인·경고를 색으로 구분하는 신뢰 시각, 손전등과 전후면 전환을 넣었습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">2</div>
-            <h3>촬영 직후 PDF·ZIP·카톡 공유</h3>
-            <p>촬영 결과 시트에서 원본과 워터마크 사본을 비교하고, 고른 사진만 PDF 보고서나 ZIP(사진+목록 CSV)으로 저장하거나 카카오톡으로 보냅니다. 첫 장과 마지막 장을 좌우로 붙인 전/후 비교 사진도 만듭니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">3</div>
-            <h3>실시간 AR 줄자</h3>
-            <p>ARCore 평면에 A점을 찍고 B점으로 옮기며 실시간 길이를 보고, 다시 탭하면 고정됩니다. 되돌리기·지우기·측정선을 구운 측정 사진 저장이 있고, ARCore가 없는 기기는 안내 뒤 사진 측정으로 전환합니다.</p>
+            <div class="idx mono">v0.1</div>
+            <h3>v0.1.0</h3>
+            <p>첫 시험본 — 날짜 도장 카메라와 기준물 사진 측정.</p>
           </article>
         </div>
       </section>
@@ -642,7 +368,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.3.2.apk.sha256">SHA-256</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.4.0.apk.sha256">SHA-256 v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

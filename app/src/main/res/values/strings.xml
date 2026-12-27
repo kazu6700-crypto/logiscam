@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 앱 이름은 이 한 곳(strings.xml)만 고치면 모든 화면·PDF·공유 문구에 반영됩니다. -->
     <string name="app_name">린캠</string>
     <string name="app_name_en">LIN CAM</string>
     <string name="tagline">사진 한 장으로 치수가 나옵니다.</string>
+
+    <!-- 공통 -->
+    <string name="action_ok">확인</string>
+    <string name="action_apply">적용</string>
+    <string name="action_clear">비우기</string>
+    <string name="camera_flip">전후면 카메라 전환</string>
+    <string name="torch_on">손전등 켜기</string>
+    <string name="torch_off">손전등 끄기</string>
+    <string name="torch_unavailable">이 기기(또는 이 카메라)에는 손전등이 없습니다.</string>
+    <string name="more_desc">더보기</string>
+    <string name="close_desc">닫기</string>
 
     <!-- 촬영 시각(팅린) -->
     <string name="time_network_source">네트워크 기준(OS)</string>
@@ -10,93 +22,151 @@
     <string name="time_unverified_source">기기 시간(네트워크 확인 불가)</string>
     <string name="time_clock_changed">기기 시계 변경 감지</string>
     <string name="time_clock_differs">기기 시계와 차이 있음</string>
-    <string name="time_date_help">사진 원본과 날짜·시간을 넣은 사본을 Pictures/LogiScam에 저장합니다.</string>
-    <string name="time_preview_note">Pictures/LogiScam에 원본과 날짜가 표시된 사본을 저장했습니다.\n%1$s</string>
     <string name="time_save_failed">원본과 사본을 모두 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.</string>
 
-    <!-- 레벨(수평) 가이드 -->
-    <string name="guide_level_ok">수평이 맞습니다.</string>
-    <string name="guide_tilt_left">왼쪽으로 기울었습니다. 오른쪽을 조금 올리면 수평이 맞습니다.</string>
-    <string name="guide_tilt_right">오른쪽으로 기울었습니다. 왼쪽을 조금 올리면 수평이 맞습니다.</string>
-    <string name="guide_pitch_off">카메라가 대상을 비스듬히 봅니다. 각도를 조금 맞춰 주십시오.</string>
-
-    <!-- 촬영 상태 경고 -->
-    <string name="guide_shot_ok">촬영하기 좋은 상태입니다.</string>
-    <string name="guide_low_light">어두워 정확도가 떨어질 수 있습니다. 조명을 밝히거나 그림자를 피해 주십시오.</string>
-    <string name="guide_overexposed">화면이 너무 밝습니다. 반사광을 피해 주십시오.</string>
-    <string name="guide_blurry">사진이 흐립니다. 손을 고정하고 다시 맞춰 주십시오.</string>
-    <string name="guide_shaky">카메라가 흔들립니다. 잠시 멈춘 뒤 촬영해 주십시오.</string>
-
-    <!-- 언어 전환 버튼 -->
-    <string name="language_toggle">English</string>
+    <!-- 조건부 경고 pill (1줄, 4초) -->
+    <string name="warn_dark">어두워요 · 조명을 밝혀 주세요</string>
+    <string name="warn_tilt">기울었어요 · 수평을 맞춰 주세요</string>
+    <string name="warn_bright">너무 밝아요 · 반사광을 피해 주세요</string>
+    <string name="warn_shaky">흔들려요 · 잠시 멈춘 뒤 촬영하세요</string>
 
     <!-- 현장 워터마크 -->
     <string name="wm_template_inbound">입고검수</string>
     <string name="wm_template_work">작업완료</string>
     <string name="wm_template_defect">불량기록</string>
-    <string name="wm_option_site">현장명</string>
-    <string name="wm_option_memo">메모</string>
-    <string name="wm_option_logo">회사 로고</string>
-    <string name="wm_option_coordinates">위치(위도, 경도)</string>
-    <string name="wm_location_denied">위치 권한이 없어 위치는 찍지 않습니다.</string>
 
-    <!-- 내보내기·공유 -->
-    <string name="export_pdf">PDF 보고서</string>
-    <string name="export_zip">ZIP 묶음</string>
-    <string name="export_share_kakao">카카오톡으로 보내기</string>
-    <string name="export_saved">다운로드/LogiScam 폴더에 저장했습니다.</string>
-    <string name="export_failed">저장하지 못했습니다. 저장 공간을 확인해 주십시오.</string>
-    <string name="export_no_app">공유할 앱을 찾지 못했습니다.</string>
-
-    <!-- v0.3.0 모드 -->
+    <!-- 모드 세그먼트 -->
     <string name="mode_date">날짜</string>
     <string name="mode_photo">사진 측정</string>
     <string name="mode_ar">AR 줄자</string>
 
-    <!-- v0.3.0 타임마크 화면 -->
-    <string name="wm_hint_site">현장명 (선택)</string>
-    <string name="wm_hint_memo">메모 (선택)</string>
-    <string name="helper_date">템플릿과 메모를 고르면 왼쪽 아래 미리보기가 사진에 그대로 찍힙니다. 촬영한 사진은 PDF·ZIP 저장과 카카오톡 공유를 바로 할 수 있습니다.</string>
-    <string name="helper_photo">기준물(운송장·A4·카드)과 잴 물건을 함께 담아 촬영하시면 치수 측정 화면으로 이동합니다.</string>
-    <string name="storage_date">Pictures/LogiScam · 원본 + 워터마크 사본 저장</string>
-    <string name="storage_photo">촬영 후 치수 측정 화면으로 이동합니다</string>
-    <string name="session_pill">사진 %1$d장</string>
-    <string name="export_pill">PDF·ZIP · %1$d장</string>
-    <string name="btn_kakao_share">카톡 공유</string>
+    <!-- 첫 화면 -->
     <string name="shutter_desc_date">워터마크 사진 찍기</string>
-    <string name="camera_flip">전후면 카메라 전환</string>
-    <string name="torch_on">손전등 켜기</string>
-    <string name="torch_off">손전등 끄기</string>
-    <string name="torch_unavailable">이 기기(또는 이 카메라)에는 손전등이 없습니다.</string>
     <string name="shutter_desc_photo">사진 측정 촬영</string>
+    <string name="thumb_desc">최근 사진</string>
+    <string name="stamp_desc">스탬프</string>
+    <string name="ref_desc">기준물 선택</string>
+    <string name="count_badge">%1$d장</string>
+    <string name="site_memo_placeholder">현장·메모 입력</string>
+    <string name="photo_hint">기준물 %1$s · 0.5–1.0 m에서 촬영</string>
+    <string name="camera_perm_title">카메라 권한이 필요합니다</string>
+    <string name="camera_perm_body">권한을 허용하면 바로 촬영할 수 있습니다.</string>
+    <string name="camera_perm_grant">권한 허용</string>
+    <string name="camera_start_failed">카메라를 시작하지 못했습니다. 잠시 뒤 다시 시도합니다.</string>
+    <string name="capture_failed">촬영에 실패했습니다. 다시 시도할 수 있습니다.</string>
+    <string name="storage_permission_needed">사진을 저장하려면 저장 권한이 필요합니다.</string>
+    <string name="capture_prepare_failed">사진을 준비하지 못했습니다. 다시 시도할 수 있습니다.</string>
 
-    <!-- v0.3.0 촬영 결과·내보내기 시트 -->
+    <!-- 첫 실행 코치마크 -->
+    <string name="coach_title">사진에 시각이 그대로 찍힙니다</string>
+    <string name="coach_body">아래 미리보기처럼 사진 왼쪽 아래에 템플릿·시각·현장·메모·시간 기준이 함께 찍힙니다.</string>
+
+    <!-- 스탬프 시트 -->
+    <string name="stamp_sheet_title">스탬프</string>
+    <string name="stamp_desc_inbound">기본 메모 "이상 없음" · 초까지</string>
+    <string name="stamp_desc_work">메모 없음 · 분까지</string>
+    <string name="stamp_desc_defect">기본 메모 "파손 흠집 확인" · 초까지</string>
+    <string name="stamp_keep_caption">템플릿을 바꿔도 현장명·메모는 그대로 유지됩니다.</string>
+
+    <!-- 현장·메모 시트 -->
+    <string name="site_memo_title">현장·메모</string>
+    <string name="label_site">현장명</string>
+    <string name="label_memo">메모</string>
+    <string name="hint_site">예: 이천 보세창고 A동</string>
+    <string name="hint_memo">예: 박스 3개 적재 완료</string>
+
+    <!-- 더보기 시트 -->
+    <string name="more_title">더보기</string>
+    <string name="more_grid">3×3 격자</string>
+    <string name="more_help">도움말 · 사용법</string>
+    <string name="more_tolerance">오차 안내</string>
+    <string name="more_pro_title">PRO</string>
+    <string name="more_pro_desc">광고 제거 · 브랜드 워터마크 제거 · PDF 무제한</string>
+    <string name="pro_coming_soon">PRO는 준비 중입니다.</string>
+    <string name="more_storage">저장 위치: Pictures/LogiScam · 다운로드/LogiScam</string>
+    <string name="more_app_info">앱 정보 v%1$s</string>
+
+    <!-- 도움말 시트 -->
+    <string name="help_photo_title">기준물이 필요한 이유</string>
+    <string name="help_photo_body">사진엔 실제 크기가 없어서, 운송장·A4·카드의 비율로 크기를 잡습니다. 기준물과 잴 물건을 같은 평면에 두고 함께 담아야 정확합니다.\n\n기준물 1개로 추정하므로 오차는 ±1~2cm 정도입니다. 세 변이 모두 기준물과 같은 평면에 있을 때 정확합니다.</string>
+    <string name="help_usage_title">사용법</string>
+    <string name="help_usage_body">날짜: 템플릿·현장·메모를 고르고 촬영하면 왼쪽 아래 워터마크가 사진에 찍힙니다. 촬영 직후 결과 시트에서 PDF·ZIP 저장과 카톡 공유를 합니다.\n\n사진 측정: 기준물과 잴 물건을 촬영한 뒤 네 모서리로 축척을 잡고 두 점씩(가로·세로·높이) 재어 저장합니다.\n\nAR 줄자: 평면이 잡히면 두 점을 탭해 길이를 잡습니다. 추적이 끊기면 사진 측정으로 전환합니다.</string>
+    <string name="ar_help_title">AR 줄자 사용법</string>
+    <string name="ar_help_body">기기를 천천히 움직여 바닥·벽 평면이 잡히면 화면을 탭해 A점을 찍고, B점을 탭하면 길이가 고정됩니다. 되돌리기와 지우기로 구간을 고치고, 측정 사진 저장으로 선과 합계를 사진에 구워 보관합니다. 추적이 끊기거나 ARCore를 쓸 수 없으면 사진 측정으로 전환할 수 있습니다.</string>
+
+    <!-- 촬영 결과 시트 -->
     <string name="sheet_title">촬영 결과</string>
     <string name="sheet_selected_count">%1$d / %2$d장 선택</string>
-    <string name="sheet_preview_stamped">워터마크 사본</string>
+    <string name="sheet_preview_stamped">워터마크본</string>
     <string name="sheet_preview_original">원본</string>
+    <string name="sheet_preview_measured">측정 결과</string>
     <string name="sheet_pdf">PDF 저장</string>
     <string name="sheet_zip">ZIP 저장</string>
     <string name="sheet_kakao">카톡 공유</string>
     <string name="sheet_close">닫기</string>
     <string name="sheet_select_all">전체 선택</string>
     <string name="sheet_select_none">전체 해제</string>
-    <string name="sheet_note">선택한 사진만 내보냅니다. 썸네일을 길게 누르면 그 사진을 뺍니다. PDF·ZIP은 다운로드/LogiScam 폴더에 저장합니다.</string>
+    <string name="sheet_storage_line">저장 위치: 다운로드/LogiScam</string>
     <string name="sheet_nothing_selected">내보낼 사진을 먼저 선택해 주십시오.</string>
-    <string name="sheet_no_shot">아직 찍은 사진이 없습니다. 먼저 촬영해 주십시오.</string>
     <string name="sheet_exported">%1$s · 사진 %2$d장을 저장했습니다.</string>
     <string name="sheet_exporting">저장하는 중입니다…</string>
     <string name="sheet_export_failed">저장하지 못했습니다. 저장 공간을 확인해 주십시오.</string>
     <string name="shot_original_missing">원본은 이 기기에서 함께 보관하지 않았습니다.</string>
     <string name="shot_label">%1$02d · %2$s</string>
-    <string name="pdf_generated_at">생성 %1$s · 사진 %2$d장 · LIN CAM</string>
-    <string name="sheet_preview_measured">측정 결과</string>
-    <string name="before_after_button">전/후 비교</string>
+    <string name="shot_number">%1$02d</string>
+    <string name="pdf_generated_at">생성 %1$s · 사진 %2$d장 · %3$s v%4$s</string>
+    <string name="pdf_footer">%1$s · %2$s · %3$d/%4$d</string>
+    <string name="before_after_button">전·후 비교</string>
     <string name="before_after_need_two">전/후 비교는 사진을 2장 이상 선택해야 만들 수 있습니다.</string>
     <string name="before_after_saved">Pictures/LogiScam에 전/후 비교 사진을 저장했습니다.</string>
     <string name="before_after_save">저장</string>
+    <string name="empty_title">찍은 사진이 없습니다</string>
+    <string name="empty_body">촬영하면 이곳에서 저장하고 공유할 수 있습니다.</string>
+    <string name="empty_action">촬영하기</string>
 
-    <!-- v0.3.0 AR 줄자 -->
+    <!-- 내보내기·공유 -->
+    <string name="export_no_app">공유할 앱을 찾지 못했습니다.</string>
+
+    <!-- 사이즈 측정 화면 -->
+    <string name="sheet_reference_title">기준물</string>
+    <string name="measure_title">사이즈 측정</string>
+    <string name="measure_retake">‹ 다시 찍기</string>
+    <string name="measure_help_desc">기준물 설명 보기</string>
+    <string name="ref_shipping">운송장</string>
+    <string name="ref_a4">A4 용지</string>
+    <string name="ref_card">신용카드</string>
+    <string name="ref_orientation">긴 변 가로 ↔ 세로</string>
+    <string name="measure_orientation_h">긴 변: 가로</string>
+    <string name="measure_orientation_v">긴 변: 세로</string>
+    <string name="measure_disclaimer_short">기준물 1개 추정 · 오차 ±1~2cm · 같은 평면 기준</string>
+    <string name="measure_start">측정 시작</string>
+    <string name="measure_save_result">결과 저장 · PDF에 추가</string>
+    <string name="measure_skip_height">높이 건너뛰기</string>
+    <string name="measure_undo">되돌리기</string>
+    <string name="measure_manual">네 모서리 지정</string>
+    <string name="measure_auto">자동으로 찾기</string>
+    <string name="measure_label_width">가로</string>
+    <string name="measure_label_depth">세로</string>
+    <string name="measure_label_height">높이</string>
+    <string name="measure_empty_value">—</string>
+    <string name="measure_guide_start">가로로 잴 두 점을 차례로 누릅니다.</string>
+    <string name="measure_guide_1">가로로 잴 두 번째 점을 누릅니다. 점은 끌어서 옮길 수 있습니다.</string>
+    <string name="measure_guide_2">가로가 계산되었습니다. 세로로 잴 두 점을 차례로 누릅니다.</string>
+    <string name="measure_guide_3">세로로 잴 두 번째 점을 누릅니다. 점은 끌어서 옮길 수 있습니다.</string>
+    <string name="measure_guide_4">세로가 계산되었습니다. 높이로 잴 두 점을 차례로 누릅니다.</string>
+    <string name="measure_guide_5">높이로 잴 두 번째 점을 누릅니다. 점은 끌어서 옮길 수 있습니다.</string>
+    <string name="measure_guide_done">세 변의 측정이 끝났습니다. 점을 끌어 값을 조정할 수 있습니다.</string>
+    <string name="measure_guide_skipped">높이를 건너뛰었습니다. 결과를 저장하거나, 되돌리기로 높이를 이어서 잴 수 있습니다.</string>
+    <string name="measure_status_detecting">기준물을 찾고 있습니다…</string>
+    <string name="measure_status_auto_found">기준물을 찾았습니다. 표시된 네 모서리를 확인한 뒤 측정하기를 누릅니다.</string>
+    <string name="measure_status_auto_calib_failed">기준물 모서리가 겹쳐 축척을 만들지 못했습니다. 모서리를 끌어 옮기거나 다시 지정합니다.</string>
+    <string name="measure_status_manual_error">네 모서리가 겹쳐 사각형이 만들어지지 않았습니다. 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래 순서로 다시 누릅니다. (0/4)</string>
+    <string name="measure_status_manual">기준물의 네 모서리를 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 왼쪽 아래 순서로 누릅니다. (%1$d/4)</string>
+    <string name="measure_no_photo">측정할 사진을 불러오지 못했습니다. 카메라 화면으로 돌아갑니다.</string>
+    <string name="measure_saved">측정 결과를 저장했습니다. 촬영 결과 시트에서 PDF·ZIP·공유로 내보낼 수 있습니다.</string>
+    <string name="measure_save_failed">측정 결과를 저장하지 못했습니다. 다시 시도해 주십시오.</string>
+
+    <!-- AR 줄자 -->
     <string name="ar_title">AR 줄자</string>
     <string name="ar_status_searching">평면을 찾고 있습니다. 기기를 천천히 움직여 주십시오.</string>
     <string name="ar_status_ready">탭하여 첫 점을 찍습니다.</string>
@@ -104,6 +174,9 @@
     <string name="ar_status_locked">%1$s로 고정했습니다. 이어서 다음 구간을 잴 수 있습니다.</string>
     <string name="ar_status_paused">추적이 잠시 끊겼습니다. 기기를 천천히 움직여 주십시오.</string>
     <string name="ar_status_stopped">AR 추적을 시작하지 못했습니다. 다시 시도해 주십시오.</string>
+    <string name="ar_state_paused_title">추적이 잠시 끊겼습니다</string>
+    <string name="ar_state_paused_desc">기기를 천천히 움직여 주세요. 문제가 계속되면 사진 측정으로 전환하세요.</string>
+    <string name="ar_state_stopped_title">AR 추적을 시작하지 못했습니다</string>
     <string name="ar_hint_idle">화면 중앙의 점이 바닥이나 벽에 닿았을 때 화면을 탭합니다.</string>
     <string name="ar_hint_no_hit">평면이 잡히지 않았습니다. 바닥이나 벽을 향해 천천히 움직여 주십시오.</string>
     <string name="ar_live_title">실시간 길이</string>
@@ -120,20 +193,10 @@
     <string name="ar_permission_needed">AR 줄자에는 카메라 권한이 필요합니다. 권한을 허용해 주십시오.</string>
     <string name="ar_snapshot_saved">Pictures/LogiScam에 측정 사진을 저장했습니다.</string>
     <string name="ar_snapshot_failed">측정 사진을 저장하지 못했습니다. 다시 시도해 주십시오.</string>
-    <string name="ar_snapshot_footer">AR 줄자 · LIN CAM</string>
+    <string name="ar_snapshot_footer">AR 줄자 · %1$s</string>
     <string name="ar_checking">ARCore를 확인하고 있습니다…</string>
     <string name="ar_install_declined">ARCore 설치를 취소하셨습니다. 사진 측정으로 전환할 수 있습니다.</string>
     <string name="ar_session_failed">AR 세션을 열지 못했습니다. 사진 측정으로 전환할 수 있습니다.</string>
     <string name="ar_camera_unavailable">카메라를 열지 못했습니다. 다른 앱이 카메라를 쓰고 있는지 확인해 주십시오.</string>
     <string name="ar_undo_empty">되돌릴 구간이 없습니다.</string>
-
-    <!-- v0.3.2 카메라 상태 표기 -->
-    <string name="live_tag_permission">○ 카메라 권한 필요</string>
-    <string name="live_tag_waiting">○ 카메라 준비 중</string>
-    <string name="live_tag_live">● LIVE · AUTO</string>
-
-    <!-- v0.3.2 측정 결과 저장 -->
-    <string name="measure_save_result">측정 결과 저장</string>
-    <string name="measure_saved">측정 결과를 저장했습니다. 촬영 결과 시트에서 PDF·ZIP·공유로 내보낼 수 있습니다.</string>
-    <string name="measure_save_failed">측정 결과를 저장하지 못했습니다. 다시 시도해 주십시오.</string>
 </resources>

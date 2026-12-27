@@ -92,10 +92,59 @@ object WatermarkComposer {
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)
     private val dateTimeWithoutSeconds: DateTimeFormatter =
         DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.ROOT)
+    private val timeWithSeconds: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT)
+    private val timeWithoutSeconds: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
+    private val dateOnlyFormatter: DateTimeFormatter =
+        DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT)
 
     fun dateTime(millis: Long, zone: ZoneId, withSeconds: Boolean): String {
         val local = Instant.ofEpochMilli(millis).atZone(zone)
         return (if (withSeconds) dateTimeWithSeconds else dateTimeWithoutSeconds).format(local)
+    }
+
+    /** 사진 워터마크 v1(§5.9)의 시각 부분만입니다. 입고검수·불량기록은 초까지, 작업완료는 분까지입니다. */
+    fun timeText(millis: Long, zone: ZoneId, withSeconds: Boolean): String {
+        val local = Instant.ofEpochMilli(millis).atZone(zone)
+        return (if (withSeconds) timeWithSeconds else timeWithoutSeconds).format(local)
+    }
+
+    /** 사진 워터마크 v1(§5.9)의 날짜 부분입니다. 예: 2026-12-27 */
+    fun dateText(millis: Long, zone: ZoneId): String =
+        dateOnlyFormatter.format(Instant.ofEpochMilli(millis).atZone(zone))
+
+    /** 워터마크의 현장 줄입니다. 값이 없으면 null입니다. */
+    fun siteLine(data: WatermarkData, language: AppLanguage): String? {
+        val site = data.siteName?.trim().orEmpty()
+        if (site.isEmpty()) return null
+        return (if (language == AppLanguage.KOREAN) "현장 " else "Site ") + site
+    }
+
+    /** 워터마크의 메모 줄입니다. 값이 없으면 null입니다. */
+    fun memoLine(data: WatermarkData, language: AppLanguage): String? {
+        val memo = data.memo?.trim().orEmpty()
+        if (memo.isEmpty()) return null
+        return (if (language == AppLanguage.KOREAN) "메모 " else "Memo ") + memo
+    }
+
+    /** 시간 신뢰 줄(● 시간 기준 · …)과 색 등급입니다. 출처가 없으면 null입니다. */
+    data class TrustLine(val text: String, val trust: TimeTrust)
+
+    /**
+     * 워터마크 아래 `● 시간 기준 · …` 줄입니다. 문구는 신뢰 등급 3단계 그대로이고,
+     * 색은 [TimeTrust]로 정합니다(검증 #3DDC97 / 미검증 #FFB547 / 시계 변경 #FF6B6B).
+     */
+    fun trustLine(data: WatermarkData, language: AppLanguage): TrustLine? {
+        val source = data.timeSource ?: return null
+        val trust = TimeTrust.of(source, data.wallClockChanged, data.deviceClockDisagrees)
+        val ko = language == AppLanguage.KOREAN
+        val text = when (trust) {
+            TimeTrust.VERIFIED -> if (ko) "● 시간 기준 · 네트워크 확인" else "● Time · network verified"
+            TimeTrust.UNVERIFIED -> if (ko) "● 시간 기준 · 기기 시계" else "● Time · device clock"
+            TimeTrust.WARNING -> if (ko) "● 시간 기준 · 시계 변경 감지" else "● Time · clock changed"
+        }
+        return TrustLine(text, trust)
     }
 
     /** 좌표가 없거나 범위를 벗어났거나 (0, 0)이면 null입니다. 순서는 항상 위도 → 경도입니다. */

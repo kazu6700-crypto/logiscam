@@ -1,26 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 출근온 배경 팔레트 -->
-    <color name="bg">#f1f4f9</color>
-    <color name="bg_soft">#f7f9fc</color>
-    <color name="card">#ffffff</color>
-    <color name="text">#26324a</color>
-    <color name="muted">#6b7a90</color>
-    <color name="line">#dfe6ef</color>
-    <color name="chip_bg">#eef2f8</color>
-    <color name="accent">#5b7fae</color>
-    <color name="navy">#1f3556</color>
-    <color name="navy_deep">#162233</color>
-    <color name="white">#ffffff</color>
-    <color name="photo_bg">#10161f</color>
-    <!-- v0.3.0 다크 타임마크 화면 팔레트 -->
-    <color name="bg_dark">#0c1420</color>
-    <color name="panel_dark">#14202f</color>
-    <color name="panel_dark_soft">#1c2c42</color>
-    <color name="line_dark">#2a3a52</color>
-    <color name="text_dark">#f2f6fb</color>
-    <color name="muted_dark">#8ba0ba</color>
-    <color name="accent_light">#93b7e6</color>
-    <color name="kakao">#fee500</color>
-    <color name="ar_bg">#050a12</color>
+    <!-- 린캠 디자인 토큰 v1 (work/lincam/ui_benchmark_v1.md §4.1) -->
+    <color name="bg">#0B1220</color>
+    <color name="bg_ar">#050A12</color>
+    <color name="surface">#151F2F</color>
+    <color name="surface2">#1F2D42</color>
+    <color name="line">#2B3B53</color>
+    <color name="text">#F5F8FC</color>
+    <color name="text2">#A9BACF</color>
+    <color name="text3">#70839B</color>
+    <color name="accent">#2F6FEB</color>
+    <color name="accent_soft">#8CB8FF</color>
+    <color name="ok">#3DDC97</color>
+    <color name="warn">#FFB547</color>
+    <color name="danger">#FF6B6B</color>
+    <color name="kakao">#FEE500</color>
+    <color name="kakao_text">#191600</color>
+    <color name="scrim">#990B1220</color>
+    <color name="grid">#26FFFFFF</color>
+    <color name="white">#FFFFFF</color>
+    <color name="photo_bg">#000000</color>
+
+    <!-- 워터마크 (§5.9) -->
+    <color name="wm_title">#8CB8FF</color>
+    <color name="wm_bar">#4D9BFF</color>
+    <color name="wm_body">#E8EEF7</color>
+
+    <!-- 보조 토큰 -->
+    <color name="handle">#3A4B63</color>
+    <color name="brand_blue">#5B7FAE</color>
 </resources>
