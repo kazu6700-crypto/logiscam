@@ -14,6 +14,8 @@ data class ExportItem(
     val siteName: String? = null,
     val memo: String? = null,
     val coordinates: Coordinates? = null,
+    /** v0.4.2 위치 줄 값(역지오코딩 주소·좌표 패턴·위치 권한 필요). null 이면 위경도 줄을 씁니다. */
+    val locationText: String? = null,
     /** 촬영 시각의 출처입니다. 모르면 null이며 보고서에는 빈 칸으로 남습니다. */
     val timeSource: TimeSource? = null,
     /** 촬영 결과 시트의 `01 · ` 번호와 같은 사진 번호입니다. */
@@ -107,7 +109,15 @@ object ExportPlan {
                 AppLanguage.ENGLISH -> "Memo $memo"
             }
         }
-        WatermarkComposer.coordinatesLine(item.coordinates, language)?.let { lines += it }
+        val location = item.locationText?.trim().orEmpty()
+        if (location.isNotEmpty()) {
+            lines += when (language) {
+                AppLanguage.KOREAN -> "위치 $location"
+                AppLanguage.ENGLISH -> "Location $location"
+            }
+        } else {
+            WatermarkComposer.coordinatesLine(item.coordinates, language)?.let { lines += it }
+        }
         item.measurement?.let { measurement ->
             if (measurement.hasAnyValue) lines += measurement.captionLines(language)
         }

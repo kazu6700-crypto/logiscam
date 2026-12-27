@@ -50,6 +50,40 @@ class MeasureView @JvmOverloads constructor(
     /** 화면 캡처가 아니라 저장용 사진을 그리는 중이면 둥근 모서리·눈금 장식을 생략합니다. */
     private var exportRendering = false
 
+    /** v0.4.2: 손가락으로 점을 찍는 동안 손가락 위에 돋보기(확대경)를 그립니다. */
+    var magnifierEnabled: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                if (!value) touchActive = false
+                invalidate()
+            }
+        }
+
+    private var touchActive = false
+    private var touchX = 0f
+    private var touchY = 0f
+
+    private val loupeBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 2f * density
+        color = ACCENT
+    }
+    private val loupeCrossPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * density
+        color = Color.WHITE
+    }
+    private val loupeDotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        style = Paint.Style.FILL
+    }
+    private val loupeDotRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = ACCENT
+        style = Paint.Style.STROKE
+        strokeWidth = 1.5f * density
+    }
+
     var onTap: ((Vec2) -> Unit)? = null
     var onGeometryChanged: (() -> Unit)? = null
 
@@ -135,6 +169,12 @@ class MeasureView @JvmOverloads constructor(
     }
 
     fun referencePoints(): List<Vec2> = refPoints.toList()
+
+    fun setMeasurePoints(points: List<Vec2>) {
+        measurePoints.clear()
+        measurePoints.addAll(points.take(6))
+        invalidate()
+    }
 
     fun addMeasurePoint(point: Vec2) {
         if (measurePoints.size < 6) {
@@ -250,6 +290,10 @@ class MeasureView @JvmOverloads constructor(
         if (photo == null) return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                touchActive = true
+                touchX = event.x
+                touchY = event.y
+                if (magnifierEnabled) invalidate()
                 val handle = findNearestHandle(event.x, event.y)
                 if (handle != null) {
                     dragHandle = handle
@@ -262,6 +306,9 @@ class MeasureView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                touchX = event.x
+                touchY = event.y
+                if (magnifierEnabled) invalidate()
                 val handle = dragHandle
                 if (handle != null) {
                     val point = viewToImageClamped(event.x, event.y) ?: return true
@@ -276,6 +323,8 @@ class MeasureView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_UP -> {
+                touchActive = false
+                if (magnifierEnabled) invalidate()
                 val handle = dragHandle
                 dragHandle = null
                 if (handle != null) {
@@ -292,6 +341,8 @@ class MeasureView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
+                touchActive = false
+                if (magnifierEnabled) invalidate()
                 dragHandle = null
                 tapDownPoint = null
                 parent?.requestDisallowInterceptTouchEvent(false)
@@ -324,8 +375,54 @@ class MeasureView @JvmOverloads constructor(
 
         drawReference(canvas)
         drawMeasurements(canvas)
+        if (magnifierEnabled && touchActive && !exportRendering) {
+            drawMagnifier(canvas, w, h)
+        }
 
         canvas.restoreToCount(save)
+    }
+
+    /**
+     * v0.4.2 손가락 확대경(돋보기): 지금 누른 자리 주변을 2.6배로 키워 손가락 위에 보여 줍니다.
+     * 십자선 가운데가 실제로 찍히는 점이고, 이미 찍은 점도 함께 확대해 보여 줍니다.
+     */
+    private fun drawMagnifier(canvas: Canvas, w: Float, h: Float) {
+        val bmp = photo ?: return
+        val radius = 46f * density
+        val zoom = 2.6f
+        val cx = touchX.coerceIn(radius, (w - radius).coerceAtLeast(radius))
+        var cy = touchY - 92f * density
+        if (cy - radius < 0f) cy = touchY + 92f * density
+        cy = cy.coerceIn(radius, (h - radius).coerceAtLeast(radius))
+
+        val zoomMatrix = Matrix()
+        zoomMatrix.setTranslate(-touchX, -touchY)
+        zoomMatrix.postScale(zoom, zoom)
+        zoomMatrix.postTranslate(cx, cy)
+        zoomMatrix.postConcat(imageToView)
+
+        val save = canvas.save()
+        val clip = Path().apply { addCircle(cx, cy, radius, Path.Direction.CW) }
+        canvas.clipPath(clip)
+        canvas.drawColor(Color.BLACK)
+        canvas.drawBitmap(bmp, zoomMatrix, bitmapPaint)
+        // 확대된 화면 안의 이미 찍은 점들
+        val dotRadius = 4f * density
+        for (p in refPoints + measurePoints) {
+            val v = imageToViewPoint(p)
+            val lx = cx + (v.x.toFloat() - touchX) * zoom
+            val ly = cy + (v.y.toFloat() - touchY) * zoom
+            if (hypot((lx - cx).toDouble(), (ly - cy).toDouble()) <= radius - dotRadius) {
+                canvas.drawCircle(lx, ly, dotRadius, loupeDotPaint)
+                canvas.drawCircle(lx, ly, dotRadius, loupeDotRingPaint)
+            }
+        }
+        canvas.restoreToCount(save)
+
+        canvas.drawCircle(cx, cy, radius, loupeBorderPaint)
+        val half = 12f * density
+        canvas.drawLine(cx - half, cy, cx + half, cy, loupeCrossPaint)
+        canvas.drawLine(cx, cy - half, cx, cy + half, loupeCrossPaint)
     }
 
     private fun drawReference(canvas: Canvas) {

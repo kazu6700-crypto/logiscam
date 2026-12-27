@@ -43,6 +43,25 @@ class UiLayoutContractTest {
     }
 
     @Test
+    fun mainLayoutHasZoomBarAndPhotoGuidePill() {
+        val view = inflate(R.layout.activity_main)
+        assertViews(
+            view, R.id.zoomBar, R.id.tvZoomReadout, R.id.btnZoom06, R.id.btnZoom1,
+            R.id.btnZoom2, R.id.btnZoom3, R.id.tvPhotoGuidePill
+        )
+    }
+
+    @Test
+    fun measureLayoutHasThreeStepBannerGuideCardAndCenterResult() {
+        val view = inflate(R.layout.activity_measure)
+        assertViews(
+            view, R.id.stepBar, R.id.tvStep1, R.id.tvStep2, R.id.tvStep3,
+            R.id.tvStepHeadline, R.id.stepGuideCard, R.id.tvGuideTitle, R.id.guideIllustration,
+            R.id.tvCenterResult, R.id.tvStatus, R.id.btnMeasureStart
+        )
+    }
+
+    @Test
     fun exportSheetKeepsActionsPinnedOutsideScrollArea() {
         val view = inflate(R.layout.sheet_export)
         assertViews(

@@ -399,6 +399,8 @@ class ARMeasureActivity : AppCompatActivity() {
             sessionResumed = false
             tvArStatus.text = getString(R.string.ar_camera_unavailable)
             Toast.makeText(this, R.string.ar_camera_unavailable, Toast.LENGTH_LONG).show()
+            // 카메라를 열지 못해도 막다른 화면이 되지 않게, 이유와 `사진 측정으로 전환` 버튼을 띄웁니다.
+            showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_camera_unavailable))
         } catch (_: Throwable) {
             sessionResumed = false
             showUnsupported(getString(R.string.ar_unsupported_title), getString(R.string.ar_session_failed))

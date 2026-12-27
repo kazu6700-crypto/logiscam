@@ -175,8 +175,8 @@
     <string name="ar_status_paused">추적이 잠시 끊겼습니다. 기기를 천천히 움직여 주십시오.</string>
     <string name="ar_status_stopped">AR 추적을 시작하지 못했습니다. 다시 시도해 주십시오.</string>
     <string name="ar_state_paused_title">추적이 잠시 끊겼습니다</string>
-    <string name="ar_state_paused_desc">기기를 천천히 움직여 주세요. 문제가 계속되면 사진 측정으로 전환하세요.</string>
-    <string name="ar_state_stopped_title">AR 추적을 시작하지 못했습니다</string>
+    <string name="ar_state_paused_desc">기기를 천천히 움직여 주세요. 계속 끊기면 사진 측정으로 전환하세요.</string>
+    <string name="ar_state_stopped_title">이 기기에서 AR 측정을 열 수 없어요</string>
     <string name="ar_hint_idle">화면 중앙의 점이 바닥이나 벽에 닿았을 때 화면을 탭합니다.</string>
     <string name="ar_hint_no_hit">평면이 잡히지 않았습니다. 바닥이나 벽을 향해 천천히 움직여 주십시오.</string>
     <string name="ar_live_title">실시간 길이</string>
@@ -186,8 +186,8 @@
     <string name="ar_btn_back">닫기</string>
     <string name="ar_segment_count">%1$d개 구간</string>
     <string name="ar_total_label">합계 %1$s</string>
-    <string name="ar_unsupported_title">이 기기에서는 AR 줄자를 쓸 수 없습니다</string>
-    <string name="ar_unsupported_body">ARCore(Google Play 서비스 for AR)가 설치되어 있지 않거나 이 기기가 AR을 지원하지 않습니다. 대신 사진 측정으로 기준물(운송장·A4·카드)과 함께 촬영하면 치수를 잴 수 있습니다.</string>
+    <string name="ar_unsupported_title">이 기기에서 AR 측정을 열 수 없어요</string>
+    <string name="ar_unsupported_body">ARCore(Google Play 서비스 for AR)가 설치되어 있지 않거나 이 기기가 AR을 지원하지 않습니다.</string>
     <string name="ar_to_photo">사진 측정으로 전환</string>
     <string name="ar_unsupported_toast">사진 측정 모드로 전환했습니다. 기준물과 잴 물건을 함께 촬영해 주십시오.</string>
     <string name="ar_permission_needed">AR 줄자에는 카메라 권한이 필요합니다. 권한을 허용해 주십시오.</string>
@@ -196,7 +196,39 @@
     <string name="ar_snapshot_footer">AR 줄자 · %1$s</string>
     <string name="ar_checking">ARCore를 확인하고 있습니다…</string>
     <string name="ar_install_declined">ARCore 설치를 취소하셨습니다. 사진 측정으로 전환할 수 있습니다.</string>
-    <string name="ar_session_failed">AR 세션을 열지 못했습니다. 사진 측정으로 전환할 수 있습니다.</string>
+    <string name="ar_session_failed">AR 세션을 시작하지 못했습니다. 사진 측정으로 전환해 주세요.</string>
     <string name="ar_camera_unavailable">카메라를 열지 못했습니다. 다른 앱이 카메라를 쓰고 있는지 확인해 주십시오.</string>
     <string name="ar_undo_empty">되돌릴 구간이 없습니다.</string>
+
+    <!-- v0.4.2 카메라 줌 -->
+    <string name="zoom_desc">줌 배율</string>
+    <string name="photo_guide_pill">① 상자 옆에 카드/A4를 놓고 촬영하세요</string>
+
+    <!-- v0.4.2 사진 측정 3단계 -->
+    <string name="measure_step1_chip">① 기준물 선택</string>
+    <string name="measure_step2_chip">② 네 모서리 (%1$d/4)</string>
+    <string name="measure_step3_chip">③ 물체 재기</string>
+    <string name="measure_step1_headline">1단계 · 기준물 선택</string>
+    <string name="measure_step2_headline">2단계 · 기준물 네 모서리 찍기 (%1$d/4)</string>
+    <string name="measure_step3_headline">3단계 · 재고 싶은 물체 끝~끝 찍기</string>
+    <string name="measure_guide_title">사진 속 기준물을 골라 주세요</string>
+    <string name="measure_guide_body">상자 옆 바닥에 신용카드(또는 A4·운송장)를 나란히 놓고 수직으로 찍어 주세요.</string>
+    <string name="measure_guide_checklist">✓ 기준물과 잴 물건이 같은 평면\n✓ 위에서 비스듬하지 않게\n✓ 네 모서리가 모두 사진 안에</string>
+    <string name="measure_guide_missing">사진에 기준물이 없나요? 왼쪽 위 \'‹ 다시 찍기\'로 다시 촬영하세요.</string>
+    <string name="measure_guide_illustration_desc">상자 옆에 기준물을 나란히 놓은 예시 그림</string>
+    <string name="measure_status_reference">기준물을 고른 뒤 \'다음: 네 모서리 찍기\'를 누르세요.</string>
+    <string name="measure_next_corners">다음: 네 모서리 찍기</string>
+    <string name="measure_next_measure">다음: 물체 가로 재기</string>
+    <string name="measure_confirm_save">치수 확정 · 저장</string>
+    <string name="measure_corner_prompt">%1$s %2$s 모서리를 누르세요  (%3$d/4)</string>
+    <string name="measure_error_corners">네 모서리가 너무 가깝거나 겹쳤어요. 다시 찍어 주세요.</string>
+    <string name="measure_status_manual_v2">네 모서리를 차례로 찍으세요. 손가락으로 누르면 돋보기로 크게 보입니다.</string>
+    <string name="measure_status_auto_found_v2">기준물 네 모서리를 찾았어요. 확인한 뒤 \'다음: 물체 가로 재기\'를 누르세요.</string>
+    <string name="measure_prompt_start">%1$s: 시작점을 누르세요.</string>
+    <string name="measure_prompt_end">%1$s: 끝점을 누르세요.</string>
+    <string name="measure_status_all_done">세 변의 측정이 끝났습니다. \'치수 확정 · 저장\'을 누르세요.</string>
+    <string name="measure_status_height_skipped_v2">높이를 건너뛰었습니다. \'치수 확정 · 저장\'을 누르세요.</string>
+    <string name="measure_center_result">%1$s %2$s</string>
+    <string name="measure_status_reference_selected">기준물 %1$s · %2$s — 다음을 누르세요.</string>
+    <string name="measure_status_corners_ready">네 모서리를 확인했어요. \'다음: 물체 가로 재기\'를 누르세요.</string>
 </resources>

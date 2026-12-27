@@ -79,6 +79,12 @@ data class WatermarkData(
     val siteName: String? = null,
     val memo: String? = null,
     val coordinates: Coordinates? = null,
+    /**
+     * v0.4.2 위치 줄 값(접두어 제외)입니다. 역지오코딩 주소("경기 이천시 백사면"),
+     * 좌표 폴백("37.27, 127.49"), "위치 확인 중", "위치 권한 필요" 중 하나입니다.
+     * null 이면 기존처럼 [coordinates] 로 `위도 … 경도 …` 줄을 만듭니다.
+     */
+    val locationText: String? = null,
     val hasLogo: Boolean = false,
     val timeSource: ClockSource? = null,
     val wallClockChanged: Boolean = false,
@@ -157,6 +163,20 @@ object WatermarkComposer {
         }
     }
 
+    /**
+     * v0.4.2 스탬프 기본 위치 줄입니다. [WatermarkData.locationText] 가 있으면 `위치 경기 이천시 백사면`
+     * (영문 `Location …`) 꼴로 쓰고, 없으면 기존 위경도 줄로 대신합니다.
+     */
+    fun locationLine(data: WatermarkData, language: AppLanguage): String? {
+        val text = data.locationText?.trim().orEmpty()
+        if (text.isNotEmpty()) {
+            // 이미 "위치 권한 필요"·"위치 확인 중" 처럼 접두어가 붙은 상태 문구는 그대로 둡니다.
+            if (text.startsWith("위치 ") || text.startsWith("Location ")) return text
+            return (if (language == AppLanguage.KOREAN) "위치 " else "Location ") + text
+        }
+        return coordinatesLine(data.coordinates, language)
+    }
+
     /** 시간 출처와 시계 경고 줄입니다. [WatermarkData.timeSource]가 없으면 null입니다. */
     fun timeSourceLine(data: WatermarkData, language: AppLanguage): String? {
         val source = data.timeSource ?: return null
@@ -193,7 +213,15 @@ object WatermarkComposer {
                 WatermarkField.MEMO -> data.memo?.trim()?.takeIf { it.isNotEmpty() }?.let {
                     out += (if (ko) "메모: " else "Memo: ") + it
                 }
-                WatermarkField.COORDINATES -> coordinatesLine(data.coordinates, language)?.let { out += it }
+                WatermarkField.COORDINATES -> {
+                    val text = data.locationText?.trim().orEmpty()
+                    if (text.isNotEmpty()) {
+                        val prefixed = text.startsWith("위치 ") || text.startsWith("Location ")
+                        out += if (prefixed) text else (if (ko) "위치: " else "Location: ") + text
+                    } else {
+                        coordinatesLine(data.coordinates, language)?.let { out += it }
+                    }
+                }
                 WatermarkField.TIME_SOURCE -> timeSourceLine(data, language)?.let { out += it }
             }
         }

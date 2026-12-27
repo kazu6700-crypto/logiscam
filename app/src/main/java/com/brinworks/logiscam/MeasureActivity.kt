@@ -12,15 +12,17 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.brinworks.logiscam.core.AppLanguage
 import com.brinworks.logiscam.core.DetectionConfidence
-import com.brinworks.logiscam.core.MeasureSavePolicy
+import com.brinworks.logiscam.core.MeasureFlow
+import com.brinworks.logiscam.core.MeasureFlowError
+import com.brinworks.logiscam.core.MeasureFlowState
+import com.brinworks.logiscam.core.MeasureStep
 import com.brinworks.logiscam.core.ReferenceType
 import com.brinworks.logiscam.core.Vec2
-import com.brinworks.logiscam.core.calibratePlane
 import com.brinworks.logiscam.core.formatDistance
-import com.brinworks.logiscam.core.splitMeasureValue
-import com.brinworks.logiscam.core.inferLongHorizontal
 import com.brinworks.logiscam.core.orderQuad
+import com.brinworks.logiscam.core.splitMeasureValue
 import com.brinworks.logiscam.detect.ReferenceDetector
 import com.brinworks.logiscam.ui.MeasureView
 import com.brinworks.logiscam.util.rotateCapture
@@ -32,13 +34,17 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * 사진 측정 화면 v0.4.0 (ui_benchmark_v1.md §5.5) — 다크 테마로 통일.
+ * 사진 측정 화면 v0.4.2 — "어떻게 하라는 건지 모르겠다, 치수가 안 나온다" 피드백을 반영해 3단계 흐름으로 개편했습니다.
  *
- * - 상단바: ‹ 다시 찍기 · 사이즈 측정 · ?(도움말)
- * - 사진 캔버스(라운드 16) + 하단 카드(기준물 칩 40dp · 상태 14sp · 값 3칸 28sp · 면책 1줄 · 주 버튼 52dp · 보조 2개 48dp)
- * - 자동 기준물 검출은 [DetectionConfidence] 문턱을 넘을 때만 "찾았습니다"로 표시하고, 아니면 바로 수동 네 모서리 지정으로 갑니다.
- * - 기준물 칩을 한 번 더 누르면 수동 `네 모서리 지정`, 수동 상태에서 다시 누르면 자동 검출로 돌아갑니다.
- * - 저장 최소 조건: 가로·세로 두 값(MeasureSavePolicy). 높이는 `높이 건너뛰기`로 건너뛸 수 있습니다.
+ * - 상단 고정 3단계 진행 배너: ① 기준물 선택 → ② 네 모서리 찍기 (0/4) → ③ 물체 재기
+ * - 1단계: 예시 그림·체크리스트가 있는 안내 카드. 기준물 칩(운송장/A4/신용카드)을 고르고 `다음: 네 모서리 찍기`.
+ * - 2단계: 자동 감지가 되면 네 모서리를 보여 주고 `다음: 물체 가로 재기`. 아니면 ① 왼쪽 위 → ② 오른쪽 위 →
+ *   ③ 오른쪽 아래 → ④ 왼쪽 아래를 차례로 탭합니다(손가락 돋보기 표시). 잘못 찍으면 크게 `되돌리기`.
+ *   4점이 겹치거나 너무 가까우면 쉬운 말 토스트와 함께 0/4로 되돌립니다.
+ * - 3단계: 물체의 가로 시작점→끝점 두 번 탭이면 값이 즉시 중앙과 상단 3칸(가로/세로/높이)에 크게 뜹니다.
+ *   세로·높이도 같은 2탭 흐름이고 높이는 `높이 건너뛰기`로 건너뛸 수 있습니다. 주 버튼은 `치수 확정 · 저장`.
+ *
+ * 상태 전이는 전부 [MeasureFlow] 순수 Kotlin 상태머신이 담당합니다(단위 테스트로 검증).
  */
 class MeasureActivity : AppCompatActivity() {
 
@@ -65,11 +71,15 @@ class MeasureActivity : AppCompatActivity() {
         const val RESULT_IMAGE_PATH = "result_image_path"
     }
 
-    private enum class Phase { DETECTING, REF_AUTO, REF_MANUAL, MEASURE }
-
     private lateinit var measureView: MeasureView
     private lateinit var btnRetakeTop: TextView
     private lateinit var btnMeasureHelp: View
+    private lateinit var tvStep1: TextView
+    private lateinit var tvStep2: TextView
+    private lateinit var tvStep3: TextView
+    private lateinit var tvStepHeadline: TextView
+    private lateinit var tvCenterResult: TextView
+    private lateinit var stepGuideCard: View
     private lateinit var btnRefLabel: TextView
     private lateinit var btnRefA4: TextView
     private lateinit var btnRefCard: TextView
@@ -87,21 +97,12 @@ class MeasureActivity : AppCompatActivity() {
     private lateinit var btnSaveResult: TextView
 
     private var bitmap: Bitmap? = null
-    private var spec: ReferenceType = ReferenceType.SHIPPING_LABEL
-    private var phase: Phase = Phase.DETECTING
-    private var longHorizontal: Boolean = true
-    private var orientationUserSet = false
-    private var calibration: com.brinworks.logiscam.core.PlaneCalibration? = null
-    private var manualRef = ArrayList<Vec2>()
-    private var manualError = false
+    private lateinit var flow: MeasureFlowState
     private var detectJob: Job? = null
     private var saving = false
 
-    /** 사용자가 `높이 건너뛰기`를 눌러 높이 측정(5·6번째 점)을 건너뛴 상태입니다. */
-    private var skipHeight = false
-
-    /** 마지막으로 계산한 가로·세로·높이(mm)입니다. 계산되지 않은 칸은 null입니다. */
-    private var lastValues: List<Double?> = listOf(null, null, null)
+    private val language: AppLanguage
+        get() = AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,6 +122,12 @@ class MeasureActivity : AppCompatActivity() {
         measureView = findViewById(R.id.measureView)
         btnRetakeTop = findViewById(R.id.btnRetakeTop)
         btnMeasureHelp = findViewById(R.id.btnMeasureHelp)
+        tvStep1 = findViewById(R.id.tvStep1)
+        tvStep2 = findViewById(R.id.tvStep2)
+        tvStep3 = findViewById(R.id.tvStep3)
+        tvStepHeadline = findViewById(R.id.tvStepHeadline)
+        tvCenterResult = findViewById(R.id.tvCenterResult)
+        stepGuideCard = findViewById(R.id.stepGuideCard)
         btnRefLabel = findViewById(R.id.btnRefLabel)
         btnRefA4 = findViewById(R.id.btnRefA4)
         btnRefCard = findViewById(R.id.btnRefCard)
@@ -137,43 +144,33 @@ class MeasureActivity : AppCompatActivity() {
         btnResetRef = findViewById(R.id.btnResetRef)
         btnSaveResult = findViewById(R.id.btnSaveResult)
 
+        // 메인 화면에서 고른 기준물과 긴 변 방향을 이어받아 3단계 상태머신을 시작합니다.
+        val refType = intent.getStringExtra(EXTRA_REF_TYPE)?.let { name ->
+            ReferenceType.entries.firstOrNull { it.name == name }
+        } ?: ReferenceType.SHIPPING_LABEL
+        val orientationUserSet = intent.hasExtra(EXTRA_LONG_HORIZONTAL)
+        val longHorizontal = if (orientationUserSet) intent.getBooleanExtra(EXTRA_LONG_HORIZONTAL, true) else true
+        flow = MeasureFlow.start(refType, longHorizontal, orientationUserSet)
+
         measureView.setPhoto(decoded)
         measureView.onTap = { point -> handleTap(point) }
-        measureView.onGeometryChanged = { refresh() }
+        measureView.onGeometryChanged = { syncFromView() }
 
         btnRetakeTop.setOnClickListener { finish() }
         btnMeasureHelp.setOnClickListener { showHelpSheet() }
-
-        // 메인 화면에서 고른 기준물과 긴 변 방향을 이어받습니다.
-        intent.getStringExtra(EXTRA_REF_TYPE)?.let { name ->
-            ReferenceType.entries.firstOrNull { it.name == name }?.let { spec = it }
-        }
-        if (intent.hasExtra(EXTRA_LONG_HORIZONTAL)) {
-            longHorizontal = intent.getBooleanExtra(EXTRA_LONG_HORIZONTAL, true)
-            orientationUserSet = true
-        }
-
         btnRefLabel.setOnClickListener { selectReference(ReferenceType.SHIPPING_LABEL) }
         btnRefA4.setOnClickListener { selectReference(ReferenceType.A4) }
         btnRefCard.setOnClickListener { selectReference(ReferenceType.CARD) }
-
         btnOrientation.setOnClickListener {
-            longHorizontal = !longHorizontal
-            orientationUserSet = true
-            refresh()
+            flow = MeasureFlow.toggleOrientation(flow)
+            render()
         }
-        btnMeasureStart.setOnClickListener {
-            if (phase == Phase.REF_AUTO && calibration != null) {
-                phase = Phase.MEASURE
-                refresh()
-            }
-        }
-        btnUndo.setOnClickListener { undo() }
-        btnResetRef.setOnClickListener { onSecondaryAction() }
+        btnMeasureStart.setOnClickListener { onPrimary() }
         btnSaveResult.setOnClickListener { saveResult() }
+        btnUndo.setOnClickListener { onUndo() }
+        btnResetRef.setOnClickListener { onSecondary() }
 
-        updateRefChips()
-        runAutoDetect()
+        render()
     }
 
     override fun onDestroy() {
@@ -188,30 +185,189 @@ class MeasureActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    // ------------------------------------------------------------------ 기준물 칩
+    // ------------------------------------------------------------------ 단계 조작
 
-    /**
-     * 기준물 칩을 누르면 그 기준물로 4점을 초기화하고 자동 검출을 다시 합니다.
-     * 이미 선택된 칩을 한 번 더 누르면 수동 `네 모서리 지정`으로 전환합니다(수동 상태에서는 자동 검출로 복귀).
-     */
     private fun selectReference(type: ReferenceType) {
-        if (spec == type) {
-            when (phase) {
-                Phase.REF_MANUAL -> runAutoDetect()
-                Phase.MEASURE -> startManualReference()
-                else -> startManualReference()
-            }
-            return
-        }
-        spec = type
-        updateRefChips()
-        runAutoDetect()
+        detectJob?.cancel()
+        flow = MeasureFlow.selectReference(flow, type)
+        measureView.setReferencePoints(emptyList())
+        measureView.setMeasurePoints(emptyList())
+        render()
     }
 
-    private fun updateRefChips() {
-        styleChip(btnRefLabel, spec == ReferenceType.SHIPPING_LABEL)
-        styleChip(btnRefA4, spec == ReferenceType.A4)
-        styleChip(btnRefCard, spec == ReferenceType.CARD)
+    /** 주 버튼 1개: 1단계면 2단계로, 2단계(모서리 유효)면 3단계로. */
+    private fun onPrimary() {
+        when (flow.step) {
+            MeasureStep.REFERENCE -> {
+                flow = MeasureFlow.confirmReference(flow)
+                startCornerDetection()
+            }
+            MeasureStep.CORNERS -> {
+                if (!flow.cornersValid) return
+                flow = MeasureFlow.confirmCorners(flow)
+                render()
+            }
+            MeasureStep.MEASURE -> saveResult()
+        }
+    }
+
+    private fun onUndo() {
+        when (flow.step) {
+            MeasureStep.CORNERS -> {
+                detectJob?.cancel()
+                flow = MeasureFlow.undoCorner(flow)
+                render()
+            }
+            MeasureStep.MEASURE -> {
+                flow = MeasureFlow.undoMeasure(flow)
+                render()
+            }
+            MeasureStep.REFERENCE -> Unit
+        }
+    }
+
+    /** 보조 버튼: 2단계 = 자동으로 찾기 ↔ 직접 찍기, 3단계 = 높이 건너뛰기. */
+    private fun onSecondary() {
+        when (flow.step) {
+            MeasureStep.CORNERS -> {
+                detectJob?.cancel()
+                if (flow.cornersDetecting || flow.cornersAuto) {
+                    flow = MeasureFlow.resetCorners(flow)
+                    render()
+                } else {
+                    startCornerDetection()
+                }
+            }
+            MeasureStep.MEASURE -> {
+                if (flow.canSkipHeight) {
+                    flow = MeasureFlow.skipHeight(flow)
+                    render()
+                }
+            }
+            MeasureStep.REFERENCE -> Unit
+        }
+    }
+
+    private fun handleTap(point: Vec2) {
+        when (flow.step) {
+            MeasureStep.REFERENCE -> Unit
+            MeasureStep.CORNERS -> {
+                if (flow.cornersAuto || flow.cornersValid || flow.corners.size >= 4) return
+                flow = MeasureFlow.addManualCorner(flow, point)
+                if (flow.error == MeasureFlowError.CORNERS_INVALID) {
+                    Toast.makeText(this, R.string.measure_error_corners, Toast.LENGTH_SHORT).show()
+                }
+                render()
+            }
+            MeasureStep.MEASURE -> {
+                flow = MeasureFlow.addMeasurePoint(flow, point)
+                render()
+            }
+        }
+    }
+
+    /** 사진 위의 점을 손가락으로 끌었을 때 MeasureView의 점 목록을 상태머신에 다시 반영합니다. */
+    private fun syncFromView() {
+        when (flow.step) {
+            MeasureStep.CORNERS -> {
+                val points = measureView.referencePoints()
+                flow = if (points.size == 4) MeasureFlow.updateCorners(flow, points) else flow.copy(corners = points)
+            }
+            MeasureStep.MEASURE -> flow = MeasureFlow.updateMeasurePoints(flow, measureView.measurementPoints())
+            MeasureStep.REFERENCE -> Unit
+        }
+        render()
+    }
+
+    // ------------------------------------------------------------------ 모서리 자동 감지
+
+    private fun startCornerDetection() {
+        detectJob?.cancel()
+        val bmp = bitmap ?: return
+        val type = flow.refType
+        flow = MeasureFlow.setDetecting(flow)
+        measureView.setReferencePoints(emptyList())
+        measureView.setMeasurePoints(emptyList())
+        render()
+
+        detectJob = lifecycleScope.launch {
+            val detection = withContext(Dispatchers.Default) {
+                ReferenceDetector.detect(bmp, type)
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (flow.step != MeasureStep.CORNERS || flow.refType != type) return@launch
+            // 확실한 후보(DetectionConfidence 문턱 이상)일 때만 자동으로 잡습니다.
+            val ordered: List<Vec2>? = if (DetectionConfidence.accept(detection?.score)) {
+                detection?.corners?.let { orderQuad(it) }
+            } else null
+            flow = MeasureFlow.onAutoDetected(flow, ordered)
+            render()
+        }
+    }
+
+    // ------------------------------------------------------------------ 화면 그리기
+
+    private fun render() {
+        // 오버레이는 항상 상태머신의 점 목록과 같게 맞춥니다.
+        measureView.setReferencePoints(flow.corners)
+        measureView.setMeasurePoints(flow.measurePoints)
+
+        styleStepBar()
+        styleChips()
+        btnOrientation.text = getString(
+            if (flow.longHorizontal) R.string.measure_orientation_h else R.string.measure_orientation_v
+        )
+
+        tvStepHeadline.text = when (flow.step) {
+            MeasureStep.REFERENCE -> getString(R.string.measure_step1_headline)
+            MeasureStep.CORNERS -> getString(R.string.measure_step2_headline, flow.cornersCount)
+            MeasureStep.MEASURE -> getString(R.string.measure_step3_headline)
+        }
+        tvStatus.text = statusText()
+        stepGuideCard.visibility = if (flow.step == MeasureStep.REFERENCE) View.VISIBLE else View.GONE
+
+        // 손가락 돋보기: 수동으로 모서리를 찍는 2단계와 물체 끝점을 찍는 3단계에서 켭니다.
+        measureView.magnifierEnabled =
+            (flow.step == MeasureStep.CORNERS && !flow.cornersAuto && !flow.cornersValid && flow.corners.size < 4) ||
+                flow.step == MeasureStep.MEASURE
+
+        updateMeasurementValues()
+        updateCenterResult()
+        updateButtons()
+    }
+
+    private fun styleStepBar() {
+        tvStep2.text = getString(R.string.measure_step2_chip, flow.cornersCount)
+        styleStepChip(tvStep1, 1)
+        styleStepChip(tvStep2, 2)
+        styleStepChip(tvStep3, 3)
+    }
+
+    private fun styleStepChip(view: TextView, index: Int) {
+        val current = flow.step.number
+        when {
+            index == current -> {
+                view.setBackgroundResource(R.drawable.bg_step_active)
+                view.setTextColor(ContextCompat.getColor(this, R.color.white))
+                view.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
+            }
+            index < current -> {
+                view.setBackgroundResource(R.drawable.bg_step_done)
+                view.setTextColor(ContextCompat.getColor(this, R.color.accent_soft))
+                view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+            }
+            else -> {
+                view.setBackgroundResource(R.drawable.bg_step_pending)
+                view.setTextColor(ContextCompat.getColor(this, R.color.text2))
+                view.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+            }
+        }
+    }
+
+    private fun styleChips() {
+        styleChip(btnRefLabel, flow.refType == ReferenceType.SHIPPING_LABEL)
+        styleChip(btnRefA4, flow.refType == ReferenceType.A4)
+        styleChip(btnRefCard, flow.refType == ReferenceType.CARD)
     }
 
     private fun styleChip(button: TextView, selected: Boolean) {
@@ -226,177 +382,48 @@ class MeasureActivity : AppCompatActivity() {
         }
     }
 
-    // ------------------------------------------------------------------ 자동 검출·수동 지정
-
-    private fun runAutoDetect() {
-        detectJob?.cancel()
-        val bmp = bitmap ?: return
-        // 사용자가 고른 긴 변 방향(또는 기준물 시트 설정)이 있으면 자동 검출이 이를 덮어쓰지 않습니다.
-        val keepOrientation = orientationUserSet
-        val keepLongHorizontal = longHorizontal
-        phase = Phase.DETECTING
-        manualError = false
-        skipHeight = false
-        manualRef.clear()
-        measureView.setReferencePoints(emptyList())
-        measureView.clearMeasurePoints()
-        refresh()
-
-        detectJob = lifecycleScope.launch {
-            val detection = withContext(Dispatchers.Default) {
-                ReferenceDetector.detect(bmp, spec)
+    private fun statusText(): String = when (flow.step) {
+        MeasureStep.REFERENCE -> getString(R.string.measure_status_reference)
+        MeasureStep.CORNERS -> when {
+            flow.cornersDetecting -> getString(R.string.measure_status_detecting)
+            flow.error == MeasureFlowError.CORNERS_INVALID -> getString(R.string.measure_error_corners)
+            flow.cornersAuto && flow.cornersValid -> getString(R.string.measure_status_auto_found_v2)
+            flow.cornersValid -> getString(R.string.measure_status_corners_ready)
+            flow.nextCorner != null -> {
+                val slot = flow.nextCorner!!
+                getString(R.string.measure_corner_prompt, slot.marker(), slot.label(language), flow.cornersCount)
             }
-            if (isFinishing || isDestroyed) return@launch
-            // 확실한 후보(DetectionConfidence 문턱 이상)일 때만 자동으로 잡습니다.
-            // 그 아래 점수는 어두운 면 빛 번짐 같은 오검출이므로 버리고 수동 지정으로 넘어갑니다.
-            val ordered = if (DetectionConfidence.accept(detection?.score)) {
-                detection?.corners?.let { orderQuad(it) }
-            } else null
-            if (ordered != null) {
-                phase = Phase.REF_AUTO
-                longHorizontal = if (keepOrientation) keepLongHorizontal else inferLongHorizontal(ordered)
-                orientationUserSet = keepOrientation
-                measureView.setReferencePoints(ordered)
-            } else {
-                phase = Phase.REF_MANUAL
-                orientationUserSet = keepOrientation
-                longHorizontal = keepLongHorizontal
-                manualRef.clear()
-                measureView.setReferencePoints(emptyList())
-            }
-            refresh()
+            else -> getString(R.string.measure_status_manual_v2)
         }
-    }
-
-    private fun startManualReference() {
-        detectJob?.cancel()
-        phase = Phase.REF_MANUAL
-        manualError = false
-        skipHeight = false
-        manualRef.clear()
-        measureView.setReferencePoints(emptyList())
-        measureView.clearMeasurePoints()
-        refresh()
-    }
-
-    /** 보조 버튼 2번째 자리의 동작: 단계마다 라벨과 동작이 다릅니다. */
-    private fun onSecondaryAction() {
-        when (phase) {
-            Phase.MEASURE -> {
-                val width = lastValues.getOrNull(0)
-                val depth = lastValues.getOrNull(1)
-                if (!skipHeight && MeasureSavePolicy.canSkipHeight(width, depth)) {
-                    skipHeight = true
-                    refresh()
-                }
-            }
-            Phase.REF_MANUAL -> runAutoDetect()
-            Phase.DETECTING, Phase.REF_AUTO -> startManualReference()
-        }
-    }
-
-    private fun handleTap(point: Vec2) {
-        when (phase) {
-            Phase.DETECTING, Phase.REF_AUTO -> Unit
-            Phase.REF_MANUAL -> {
-                if (manualRef.size >= 4) return
-                manualError = false
-                manualRef.add(point)
-                measureView.setReferencePoints(manualRef.toList())
-                if (manualRef.size == 4) {
-                    val ordered = orderQuad(manualRef)
-                    if (ordered != null) {
-                        val inferred = if (orientationUserSet) longHorizontal else inferLongHorizontal(ordered)
-                        val test = calibratePlane(spec, ordered, inferred)
-                        if (test != null) {
-                            longHorizontal = inferred
-                            measureView.setReferencePoints(ordered)
-                            phase = Phase.MEASURE
-                        } else {
-                            manualError = true
-                            manualRef.clear()
-                            measureView.setReferencePoints(emptyList())
-                        }
-                    } else {
-                        manualError = true
-                        manualRef.clear()
-                        measureView.setReferencePoints(emptyList())
-                    }
-                }
-                refresh()
-            }
-            Phase.MEASURE -> {
-                val count = measureView.measurementPoints().size
-                // 높이를 건너뛰었으면 4점(가로·세로)에서 더 찍지 않습니다.
-                if (skipHeight && count >= 4) return
-                if (count < 6) {
-                    measureView.addMeasurePoint(point)
-                    refresh()
+        MeasureStep.MEASURE -> when {
+            flow.measurePoints.size >= 6 -> getString(R.string.measure_status_all_done)
+            flow.heightSkipped && flow.measurePoints.size >= 4 -> getString(R.string.measure_status_height_skipped_v2)
+            else -> {
+                val side = flow.activeSide
+                if (side == null) {
+                    getString(R.string.measure_status_all_done)
+                } else {
+                    val prompt = getString(
+                        if (flow.waitingForFirstPoint) R.string.measure_prompt_start else R.string.measure_prompt_end,
+                        side.label(language)
+                    )
+                    val previous = flow.values.getOrNull(side.pairIndex - 1)
+                    if (previous != null) formatDistance(previous) + " · " + prompt else prompt
                 }
             }
         }
-    }
-
-    private fun undo() {
-        when (phase) {
-            Phase.REF_MANUAL -> {
-                if (manualRef.isNotEmpty()) {
-                    manualRef.removeAt(manualRef.lastIndex)
-                    manualError = false
-                    measureView.setReferencePoints(manualRef.toList())
-                    refresh()
-                }
-            }
-            Phase.MEASURE -> {
-                measureView.removeLastMeasurePoint()
-                if (skipHeight && measureView.measurementPoints().size < 4) skipHeight = false
-                refresh()
-            }
-            else -> Unit
-        }
-    }
-
-    private fun refresh() {
-        val corners = measureView.referencePoints()
-        calibration = if (corners.size == 4) {
-            calibratePlane(spec, corners, longHorizontal)
-        } else {
-            null
-        }
-        updateMeasurementValues()
-        updateMeta()
-        updateStatusAndButtons()
-    }
-
-    private fun updateMeta() {
-        btnOrientation.text = getString(
-            if (longHorizontal) R.string.measure_orientation_h else R.string.measure_orientation_v
-        )
     }
 
     private fun updateMeasurementValues() {
-        val points = measureView.measurementPoints()
-        val values = ArrayList<Double?>(3)
-        val labels = ArrayList<String?>(3)
-        for (pairIndex in 0 until 3) {
-            val first = pairIndex * 2
-            val second = first + 1
-            val value = if (calibration != null && points.size > second) {
-                calibration?.distanceMm(points[first], points[second])
-            } else {
-                null
-            }
-            values.add(value)
-            labels.add(formatDistance(value))
-        }
-        // v0.4.1: 숫자(28sp, 자동 축소)와 단위(mm·cm, 12sp)를 따로 그려 `39 mm`의 단위가 줄바꿈으로 잘리지 않게 합니다.
+        // v0.4.1: 숫자(28sp, 자동 축소)와 단위(mm·cm, 12sp)를 따로 그려 단위가 줄바꿈으로 잘리지 않게 합니다.
         val cells = listOf(
             tvWidth to tvWidthUnit,
             tvDepth to tvDepthUnit,
             tvHeight to tvHeightUnit
         )
         cells.forEachIndexed { index, (cell, unitView) ->
-            val split = splitMeasureValue(values[index])
+            val value = flow.values.getOrNull(index)
+            val split = splitMeasureValue(value)
             if (split.hasValue) {
                 cell.text = split.number
                 cell.setTextColor(ContextCompat.getColor(this, R.color.text))
@@ -408,30 +435,96 @@ class MeasureActivity : AppCompatActivity() {
                 unitView.text = ""
             }
         }
-        measureView.setMeasureLabels(labels)
-        lastValues = values
+        measureView.setMeasureLabels(flow.values.map { formatDistance(it) })
+    }
+
+    /** 두 점을 찍어 한 변이 끝나면 화면 중앙에 `가로 24.5 cm` 처럼 크게 띄웁니다. */
+    private fun updateCenterResult() {
+        val side = flow.latestCompletedSide
+        val value = side?.let { flow.values.getOrNull(it.pairIndex) }
+        if (flow.step == MeasureStep.MEASURE && side != null && value != null) {
+            tvCenterResult.text = getString(R.string.measure_center_result, side.label(language), formatDistance(value))
+            tvCenterResult.visibility = View.VISIBLE
+        } else {
+            tvCenterResult.visibility = View.GONE
+        }
+    }
+
+    private fun updateButtons() {
+        val step = flow.step
+
+        // 주 버튼 1개: 1단계 `다음: 네 모서리 찍기`, 2단계 `다음: 물체 가로 재기`
+        val showStart = step == MeasureStep.REFERENCE || step == MeasureStep.CORNERS
+        btnMeasureStart.visibility = if (showStart) View.VISIBLE else View.GONE
+        if (showStart) {
+            btnMeasureStart.text = getString(
+                if (step == MeasureStep.REFERENCE) R.string.measure_next_corners else R.string.measure_next_measure
+            )
+            val enabled = if (step == MeasureStep.REFERENCE) true else flow.cornersValid
+            btnMeasureStart.isEnabled = enabled
+            btnMeasureStart.alpha = if (enabled) 1f else 0.45f
+        }
+
+        // 3단계 주 버튼: `치수 확정 · 저장` (가로·세로가 계산되면 활성)
+        val showSave = step == MeasureStep.MEASURE
+        btnSaveResult.visibility = if (showSave) View.VISIBLE else View.GONE
+        if (showSave) {
+            val enabled = flow.canSave && !saving
+            btnSaveResult.isEnabled = enabled
+            btnSaveResult.alpha = if (enabled) 1f else 0.45f
+        }
+
+        // 보조 1: 되돌리기
+        val canUndo = when (step) {
+            MeasureStep.CORNERS -> flow.corners.isNotEmpty() && !flow.cornersDetecting
+            MeasureStep.MEASURE -> flow.measurePoints.isNotEmpty()
+            MeasureStep.REFERENCE -> false
+        }
+        btnUndo.isEnabled = canUndo
+        btnUndo.alpha = if (canUndo) 1f else 0.45f
+
+        // 보조 2: 단계별 라벨
+        when (step) {
+            MeasureStep.REFERENCE -> {
+                btnResetRef.visibility = View.GONE
+            }
+            MeasureStep.CORNERS -> {
+                btnResetRef.visibility = View.VISIBLE
+                btnResetRef.text = getString(
+                    if (flow.cornersDetecting || flow.cornersAuto) R.string.measure_manual else R.string.measure_auto
+                )
+                btnResetRef.isEnabled = true
+                btnResetRef.alpha = 1f
+            }
+            MeasureStep.MEASURE -> {
+                btnResetRef.visibility = View.VISIBLE
+                btnResetRef.text = getString(R.string.measure_skip_height)
+                val enabled = flow.canSkipHeight && !saving
+                btnResetRef.isEnabled = enabled
+                btnResetRef.alpha = if (enabled) 1f else 0.45f
+            }
+        }
     }
 
     // ------------------------------------------------------------------ 저장
 
     /**
      * 지금 화면의 측정값(가로·세로·높이)과 기준물·고지 오차를 사진 기록으로 저장해
-     * MainActivity로 돌려보냅니다. 저장되면 촬영 결과 시트→PDF·ZIP·manifest.csv에 이어집니다.
-     * 최소 조건: 가로·세로 두 값(MeasureSavePolicy). 높이는 `높이 건너뛰기`면 비어 있어도 저장합니다.
+     * MainActivity로 돌려보냅니다. 최소 조건: 가로·세로 두 값(MeasureSavePolicy).
      */
     private fun saveResult() {
-        if (saving || phase != Phase.MEASURE || !canSaveNow()) return
-        val bitmap = measureView.renderResultBitmap()
-        if (bitmap == null) {
+        if (saving || flow.step != MeasureStep.MEASURE || !flow.canSave) return
+        val resultBitmap = measureView.renderResultBitmap()
+        if (resultBitmap == null) {
             Toast.makeText(this, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
             return
         }
         saving = true
-        btnSaveResult.isEnabled = false
-        btnSaveResult.alpha = 0.55f
-        val values = lastValues
-        val specName = spec.name
-        val longHorizontalValue = longHorizontal
+        updateButtons()
+        val values = flow.values
+        val specName = flow.refType.name
+        val longHorizontalValue = flow.longHorizontal
+        val heightSkipped = flow.heightSkipped
         val echoCapturedAt = intent.getLongExtra(EXTRA_CAPTURED_AT, System.currentTimeMillis())
         val echoSource = intent.getStringExtra(EXTRA_CLOCK_SOURCE)
         val echoWallChanged = intent.getBooleanExtra(EXTRA_WALL_CHANGED, false)
@@ -441,16 +534,16 @@ class MeasureActivity : AppCompatActivity() {
             val file = withContext(Dispatchers.IO) {
                 try {
                     val out = File.createTempFile("measure_result_", ".jpg", cacheDir)
-                    val ok = out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+                    val ok = out.outputStream().use { resultBitmap.compress(Bitmap.CompressFormat.JPEG, 92, it) }
                     if (ok) out else { out.delete(); null }
                 } catch (_: Throwable) {
                     null
                 }
             }
-            bitmap.recycle()
+            resultBitmap.recycle()
             if (file == null) {
                 saving = false
-                refresh()
+                render()
                 Toast.makeText(this@MeasureActivity, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
                 return@launch
             }
@@ -458,7 +551,7 @@ class MeasureActivity : AppCompatActivity() {
                 putExtra(RESULT_IMAGE_PATH, file.absolutePath)
                 values[0]?.let { putExtra(RESULT_WIDTH_MM, it) }
                 values[1]?.let { putExtra(RESULT_DEPTH_MM, it) }
-                if (!skipHeight) values[2]?.let { putExtra(RESULT_HEIGHT_MM, it) }
+                if (!heightSkipped) values[2]?.let { putExtra(RESULT_HEIGHT_MM, it) }
                 putExtra(RESULT_REFERENCE, specName)
                 putExtra(RESULT_LONG_HORIZONTAL, longHorizontalValue)
                 putExtra(EXTRA_CAPTURED_AT, echoCapturedAt)
@@ -469,81 +562,6 @@ class MeasureActivity : AppCompatActivity() {
             setResult(RESULT_OK, data)
             finish()
         }
-    }
-
-    private fun canSaveNow(): Boolean =
-        MeasureSavePolicy.canSave(lastValues.getOrNull(0), lastValues.getOrNull(1))
-
-    // ------------------------------------------------------------------ 상태 문구·버튼
-
-    private fun statusText(): String = when (phase) {
-        Phase.DETECTING -> getString(R.string.measure_status_detecting)
-        Phase.REF_AUTO -> if (calibration == null) {
-            getString(R.string.measure_status_auto_calib_failed)
-        } else {
-            getString(R.string.measure_status_auto_found)
-        }
-        Phase.REF_MANUAL -> if (manualError) {
-            getString(R.string.measure_status_manual_error)
-        } else {
-            getString(R.string.measure_status_manual, manualRef.size)
-        }
-        Phase.MEASURE -> {
-            val count = measureView.measurementPoints().size
-            when {
-                count == 6 -> getString(R.string.measure_guide_done)
-                skipHeight && count >= 4 -> getString(R.string.measure_guide_skipped)
-                else -> when (count) {
-                    0 -> getString(R.string.measure_guide_start)
-                    1 -> getString(R.string.measure_guide_1)
-                    2 -> getString(R.string.measure_guide_2)
-                    3 -> getString(R.string.measure_guide_3)
-                    4 -> getString(R.string.measure_guide_4)
-                    else -> getString(R.string.measure_guide_5)
-                }
-            }
-        }
-    }
-
-    private fun updateStatusAndButtons() {
-        tvStatus.text = statusText()
-
-        // 주 버튼 1개: 자동 검출 확인 단계면 `측정 시작`, 측정이 끝났으면 `결과 저장 · PDF에 추가`
-        val showStart = phase == Phase.REF_AUTO
-        val startEnabled = showStart && calibration != null
-        btnMeasureStart.visibility = if (showStart) View.VISIBLE else View.GONE
-        btnMeasureStart.isEnabled = startEnabled
-        btnMeasureStart.alpha = if (startEnabled) 1f else 0.45f
-
-        val showSave = phase == Phase.MEASURE && canSaveNow()
-        btnSaveResult.visibility = if (showSave) View.VISIBLE else View.GONE
-        val saveEnabled = showSave && !saving
-        btnSaveResult.isEnabled = saveEnabled
-        btnSaveResult.alpha = if (saveEnabled) 1f else 0.55f
-
-        // 보조 버튼 1: 되돌리기
-        val canUndo = when (phase) {
-            Phase.REF_MANUAL -> manualRef.isNotEmpty()
-            Phase.MEASURE -> measureView.measurementPoints().isNotEmpty()
-            else -> false
-        }
-        btnUndo.isEnabled = canUndo
-        btnUndo.alpha = if (canUndo) 1f else 0.45f
-
-        // 보조 버튼 2: 단계별 라벨 — 높이 건너뛰기 / 네 모서리 지정 / 자동으로 찾기
-        val width = lastValues.getOrNull(0)
-        val depth = lastValues.getOrNull(1)
-        val second = when (phase) {
-            Phase.MEASURE -> Pair(
-                getString(R.string.measure_skip_height),
-                !skipHeight && MeasureSavePolicy.canSkipHeight(width, depth) && !saving
-            )
-            Phase.REF_MANUAL -> Pair(getString(R.string.measure_auto), true)
-            Phase.DETECTING, Phase.REF_AUTO -> Pair(getString(R.string.measure_manual), true)
-        }
-        btnResetRef.text = second.first
-        btnResetRef.isEnabled = second.second
-        btnResetRef.alpha = if (second.second) 1f else 0.45f
     }
 
     // ------------------------------------------------------------------ 도움말 시트

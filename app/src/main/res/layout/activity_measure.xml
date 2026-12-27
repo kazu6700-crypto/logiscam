@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 사이즈 측정 화면 v0.4.0 (§5.5) — 다크 통일.
-     상단바 56dp + 사진 캔버스(남는 높이, 라운드 16) + 하단 카드(기준물 칩 40 · 상태 14sp · 값 3칸 28sp · 면책 1줄 · 주 버튼 52 · 보조 2개 48). -->
+<!-- 사진 측정 화면 v0.4.2 — 3단계 진행 배너(상단 고정) + 사진 캔버스 + 단계별 하단 카드.
+     1단계 기준물 선택(예시 그림 카드) → 2단계 기준물 네 모서리 찍기(0/4, 돋보기) → 3단계 물체 끝~끝 찍기(가로/세로/높이). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -61,6 +61,54 @@
         </FrameLayout>
     </FrameLayout>
 
+    <!-- v0.4.2 3단계 진행 배너 (상단 고정) -->
+    <LinearLayout
+        android:id="@+id/stepBar"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="13dp"
+        android:paddingEnd="13dp">
+
+        <TextView
+            android:id="@+id/tvStep1"
+            android:layout_width="0dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@string/measure_step1_chip"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvStep2"
+            android:layout_width="0dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@string/measure_step2_chip"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tvStep3"
+            android:layout_width="0dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@string/measure_step3_chip"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+    </LinearLayout>
+
     <!-- 사진 캔버스: 좌우 16dp, 라운드 16, 1dp 테두리, 남는 공간 전부 -->
     <FrameLayout
         android:layout_width="match_parent"
@@ -75,7 +123,83 @@
             android:id="@+id/measureView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:minHeight="160dp" />
+            android:minHeight="140dp" />
+
+        <!-- v0.4.2 3단계: 두 점을 찍으면 화면 중앙에 현재 치수가 크게 뜹니다. -->
+        <TextView
+            android:id="@+id/tvCenterResult"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_center_result"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="18dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="18dp"
+            android:paddingBottom="10dp"
+            android:textColor="@color/white"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- v0.4.2 1단계: 기준물 안내 카드 (예시 그림 + 체크리스트) -->
+        <LinearLayout
+            android:id="@+id/stepGuideCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_margin="14dp"
+            android:background="@drawable/bg_guide_card"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView
+                android:id="@+id/tvGuideTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/measure_guide_title"
+                android:textColor="@color/text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <com.brinworks.logiscam.ui.ReferenceGuideView
+                android:id="@+id/guideIllustration"
+                android:layout_width="match_parent"
+                android:layout_height="88dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="@string/measure_guide_illustration_desc" />
+
+            <TextView
+                android:id="@+id/tvGuideBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.2"
+                android:text="@string/measure_guide_body"
+                android:textColor="@color/text"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvGuideChecklist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.25"
+                android:text="@string/measure_guide_checklist"
+                android:textColor="@color/text2"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvGuideMissing"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/measure_guide_missing"
+                android:textColor="@color/text3"
+                android:textSize="11sp" />
+        </LinearLayout>
     </FrameLayout>
 
     <!-- 하단 카드 -->
@@ -83,12 +207,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="14dp"
         android:background="@drawable/bg_card"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="14dp">
 
         <!-- 기준물 칩 40dp + 긴 변 토글 40dp -->
         <LinearLayout
@@ -157,22 +281,32 @@
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- 상태 문구 14sp Medium -->
+        <!-- 단계 머리글 + 현재 해야 할 일 -->
+        <TextView
+            android:id="@+id/tvStepHeadline"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:maxLines="1"
+            android:textColor="@color/text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="4dp"
             android:lineSpacingMultiplier="1.2"
             android:maxLines="2"
-            android:textColor="@color/text"
-            android:textSize="14sp" />
+            android:textColor="@color/text2"
+            android:textSize="13sp" />
 
-        <!-- 값 3칸 64dp: 라벨 11sp text3 · 값 28sp Bold monospace(자동 축소) + 단위 12sp -->
+        <!-- 값 3칸 64dp -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="64dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
@@ -193,7 +327,6 @@
                     android:textColor="@color/text3"
                     android:textSize="11sp" />
 
-                <!-- v0.4.1: 숫자(28sp 자동 축소)와 단위(mm·cm, 12sp)를 같은 줄에 분리해 단위가 잘리지 않게 합니다. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -247,7 +380,6 @@
                     android:textColor="@color/text3"
                     android:textSize="11sp" />
 
-                <!-- v0.4.1: 숫자(28sp 자동 축소)와 단위(mm·cm, 12sp)를 같은 줄에 분리해 단위가 잘리지 않게 합니다. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -301,7 +433,6 @@
                     android:textColor="@color/text3"
                     android:textSize="11sp" />
 
-                <!-- v0.4.1: 숫자(28sp 자동 축소)와 단위(mm·cm, 12sp)를 같은 줄에 분리해 단위가 잘리지 않게 합니다. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -343,45 +474,45 @@
             android:id="@+id/tvDisclaimer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/measure_disclaimer_short"
             android:textColor="@color/text3"
             android:textSize="11sp" />
 
-        <!-- 주 버튼 52dp: 측정 시작 / 결과 저장 · PDF에 추가 -->
+        <!-- 주 버튼 1개 52dp: 1단계 `다음: 네 모서리 찍기` → 2단계 `다음: 물체 가로 재기` -->
         <TextView
             android:id="@+id/btnMeasureStart"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_btn_primary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="@string/measure_start"
+            android:text="@string/measure_next_corners"
             android:textColor="@color/white"
             android:textSize="15sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:textStyle="bold" />
 
+        <!-- 3단계 주 버튼: `치수 확정 · 저장` -->
         <TextView
             android:id="@+id/btnSaveResult"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_btn_primary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:text="@string/measure_save_result"
+            android:text="@string/measure_confirm_save"
             android:textColor="@color/white"
             android:textSize="15sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <!-- 보조 버튼 2개 48dp: 되돌리기 · (높이 건너뛰기 / 네 모서리 지정 / 자동으로 찾기) -->
+        <!-- 보조 버튼 2개 48dp: 되돌리기 · (단계별 보조) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -413,7 +544,7 @@
                 android:focusable="true"
                 android:gravity="center"
                 android:maxLines="1"
-                android:text="@string/measure_manual"
+                android:text="@string/measure_auto"
                 android:textColor="@color/text"
                 android:textSize="14sp" />
         </LinearLayout>

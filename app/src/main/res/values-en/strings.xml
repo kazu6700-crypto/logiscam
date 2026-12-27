@@ -176,7 +176,7 @@
     <string name="ar_status_stopped">Could not start AR tracking. Try again.</string>
     <string name="ar_state_paused_title">Tracking is paused</string>
     <string name="ar_state_paused_desc">Move the device slowly. If it keeps happening, switch to Photo measure.</string>
-    <string name="ar_state_stopped_title">Could not start AR tracking</string>
+    <string name="ar_state_stopped_title">AR measure can\'t open on this device</string>
     <string name="ar_hint_idle">Tap the screen when the centre dot touches the floor or wall.</string>
     <string name="ar_hint_no_hit">No plane found. Move slowly toward the floor or wall.</string>
     <string name="ar_live_title">Live length</string>
@@ -186,8 +186,8 @@
     <string name="ar_btn_back">Close</string>
     <string name="ar_segment_count">%1$d segments</string>
     <string name="ar_total_label">Total %1$s</string>
-    <string name="ar_unsupported_title">AR ruler isn\'t available on this device</string>
-    <string name="ar_unsupported_body">ARCore (Google Play Services for AR) is missing or this device does not support AR. You can still measure with Photo measure by shooting a reference (waybill, A4, card) beside the item.</string>
+    <string name="ar_unsupported_title">AR measure can\'t open on this device</string>
+    <string name="ar_unsupported_body">ARCore (Google Play Services for AR) isn\'t installed, or this device doesn\'t support AR.</string>
     <string name="ar_to_photo">Switch to Photo measure</string>
     <string name="ar_unsupported_toast">Switched to Photo measure mode. Shoot the reference together with the item.</string>
     <string name="ar_permission_needed">AR ruler needs camera permission. Please allow it.</string>
@@ -196,7 +196,39 @@
     <string name="ar_snapshot_footer">AR ruler · %1$s</string>
     <string name="ar_checking">Checking ARCore…</string>
     <string name="ar_install_declined">ARCore installation was cancelled. You can switch to Photo measure.</string>
-    <string name="ar_session_failed">Couldn\'t open the AR session. You can switch to Photo measure.</string>
+    <string name="ar_session_failed">Couldn\'t start the AR session. Please switch to Photo measure.</string>
     <string name="ar_camera_unavailable">Couldn\'t open the camera. Check whether another app is using it.</string>
     <string name="ar_undo_empty">Nothing to undo.</string>
+
+    <!-- v0.4.2 camera zoom -->
+    <string name="zoom_desc">Zoom</string>
+    <string name="photo_guide_pill">① Place a card or A4 beside the box, then shoot</string>
+
+    <!-- v0.4.2 photo measure steps -->
+    <string name="measure_step1_chip">① Reference</string>
+    <string name="measure_step2_chip">② Corners (%1$d/4)</string>
+    <string name="measure_step3_chip">③ Measure item</string>
+    <string name="measure_step1_headline">Step 1 · Choose the reference</string>
+    <string name="measure_step2_headline">Step 2 · Tap the reference corners (%1$d/4)</string>
+    <string name="measure_step3_headline">Step 3 · Tap the item end to end</string>
+    <string name="measure_guide_title">Pick the reference in the photo</string>
+    <string name="measure_guide_body">Lay a card (or A4 or waybill) beside the box on the floor and shoot straight down.</string>
+    <string name="measure_guide_checklist">✓ Reference and item on the same plane\n✓ Shoot from above, not at an angle\n✓ All four corners inside the photo</string>
+    <string name="measure_guide_missing">No reference in the photo? Tap \'‹ Retake\' at the top-left and shoot again.</string>
+    <string name="measure_guide_illustration_desc">Example of a reference placed beside a box</string>
+    <string name="measure_status_reference">Choose the reference, then tap \'Next: tap corners\'.</string>
+    <string name="measure_next_corners">Next: tap corners</string>
+    <string name="measure_next_measure">Next: measure width</string>
+    <string name="measure_confirm_save">Confirm · Save</string>
+    <string name="measure_corner_prompt">%1$s %2$s corner  (%3$d/4)</string>
+    <string name="measure_error_corners">The four corners are too close or overlap. Please tap them again.</string>
+    <string name="measure_status_manual_v2">Tap the four corners in order. Hold your finger down to see the magnifier.</string>
+    <string name="measure_status_auto_found_v2">Found the four reference corners. Check them, then tap \'Next: measure width\'.</string>
+    <string name="measure_prompt_start">%1$s: tap the start point.</string>
+    <string name="measure_prompt_end">%1$s: tap the end point.</string>
+    <string name="measure_status_all_done">All three sides are measured. Tap \'Confirm · Save\'.</string>
+    <string name="measure_status_height_skipped_v2">Height skipped. Tap \'Confirm · Save\'.</string>
+    <string name="measure_center_result">%1$s %2$s</string>
+    <string name="measure_status_reference_selected">Reference %1$s · %2$s — tap Next.</string>
+    <string name="measure_status_corners_ready">Four corners ready. Tap \'Next: measure width\'.</string>
 </resources>

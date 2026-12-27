@@ -20,6 +20,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Size
 import android.view.Gravity
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -39,6 +41,7 @@ import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.ZoomState
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -68,6 +71,7 @@ import com.brinworks.logiscam.core.ShareConfirm
 import com.brinworks.logiscam.core.ShotSession
 import com.brinworks.logiscam.core.WatermarkData
 import com.brinworks.logiscam.core.WatermarkTemplate
+import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.ShutterButton
 import com.brinworks.logiscam.ui.StampSampleView
@@ -76,6 +80,7 @@ import com.brinworks.logiscam.util.AndroidCaptureClock
 import com.brinworks.logiscam.util.BeforeAfterComposer
 import com.brinworks.logiscam.util.CapturedJpeg
 import com.brinworks.logiscam.util.ExportStore
+import com.brinworks.logiscam.util.LocationTracker
 import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
 import com.brinworks.logiscam.util.PhotoStore
@@ -149,6 +154,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnShutter: ShutterButton
     private lateinit var btnStamp: View
     private lateinit var ivStampIcon: ImageView
+    // v0.4.2: 뷰파인더 하단 줌 배율 선택 바 · 사진 측정 모드 1줄 안내 pill
+    private lateinit var zoomBar: LinearLayout
+    private lateinit var tvZoomReadout: TextView
+    private lateinit var btnZoom06: TextView
+    private lateinit var btnZoom1: TextView
+    private lateinit var btnZoom2: TextView
+    private lateinit var btnZoom3: TextView
+    private lateinit var tvPhotoGuidePill: TextView
 
     private var imageCapture: ImageCapture? = null
     private var camera: Camera? = null
@@ -157,6 +170,14 @@ class MainActivity : AppCompatActivity() {
     private var torchOn = false
     private var mode = Mode.DATE
     private var isCapturing = false
+
+    // v0.4.2 줌: 기기 ZoomState 범위에서 골라낸 배율만 버튼으로 보여 줍니다.
+    private var supportedZoomRatios: List<Float> = emptyList()
+    private var currentZoomRatio: Float = ZoomControl.DEFAULT_RATIO
+    private var pendingResetZoom = false
+
+    // v0.4.2 위치: 스탬프 기본값(날짜·시간·현재 위치)의 GPS·역지오코딩을 담당합니다.
+    private lateinit var locationTracker: LocationTracker
 
     // 현장·메모 데이터 (v0.4.0: 입력칸 대신 시트에서 편집)
     private var template: WatermarkTemplate = WatermarkTemplate.INBOUND_CHECK
@@ -177,6 +198,19 @@ class MainActivity : AppCompatActivity() {
         get() = AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
 
     private val prefs by lazy { getSharedPreferences("logiscam", MODE_PRIVATE) }
+
+    // v0.4.2 핀치 줌: 두 손가락으로 벌리면 배율을 바꿉니다.
+    private val scaleDetector by lazy {
+        ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(detector: ScaleGestureDetector): Boolean {
+                if (!cameraReady || !hasCameraPermission()) return false
+                val state = camera?.cameraInfo?.zoomState?.value ?: return false
+                val next = currentZoomRatio * detector.scaleFactor
+                applyZoomRatio(ZoomControl.clamp(next, state.minZoomRatio, state.maxZoomRatio))
+                return true
+            }
+        })
+    }
 
     // 촬영 보조(팰린): 수평 가이드와 저조도·흔들림 경고. 촬영은 막지 않고 조건부 pill로만 안내합니다.
     private var sensorManager: SensorManager? = null
@@ -236,9 +270,20 @@ class MainActivity : AppCompatActivity() {
         if (granted) {
             permCard.visibility = View.GONE
             startCamera()
+            ensureLocationPermissionOnce()
         } else {
             cameraReady = false
             updatePermissionUi()
+        }
+    }
+
+    // v0.4.2: 위치 권한은 한 번만 자동으로 묻습니다. 거부되어도 앱·촬영은 그대로 동작합니다.
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { _ ->
+        if (::locationTracker.isInitialized) {
+            locationTracker.start()
+            refreshLiveWatermark()
         }
     }
 
@@ -301,6 +346,18 @@ class MainActivity : AppCompatActivity() {
         btnShutter = findViewById(R.id.btnShutter)
         btnStamp = findViewById(R.id.btnStamp)
         ivStampIcon = findViewById(R.id.ivStampIcon)
+        zoomBar = findViewById(R.id.zoomBar)
+        tvZoomReadout = findViewById(R.id.tvZoomReadout)
+        btnZoom06 = findViewById(R.id.btnZoom06)
+        btnZoom1 = findViewById(R.id.btnZoom1)
+        btnZoom2 = findViewById(R.id.btnZoom2)
+        btnZoom3 = findViewById(R.id.btnZoom3)
+        tvPhotoGuidePill = findViewById(R.id.tvPhotoGuidePill)
+
+        // v0.4.2 위치 추적기: 위치가 바뀌면 라이브 워터마크를 다시 그립니다.
+        locationTracker = LocationTracker(this) {
+            if (!isFinishing && !isDestroyed) refreshLiveWatermark()
+        }
 
         // 저장된 설정 복원
         template = WatermarkTemplate.fromId(prefs.getString("wm_template", null))
@@ -328,6 +385,11 @@ class MainActivity : AppCompatActivity() {
         btnStamp.setOnClickListener {
             if (mode == Mode.DATE) openStampSheet() else openReferenceSheet()
         }
+        // v0.4.2 줌 버튼: 눌린 즉시 CameraControl.setZoomRatio로 적용합니다.
+        btnZoom06.setOnClickListener { applyZoomRatio(0.6f) }
+        btnZoom1.setOnClickListener { applyZoomRatio(1f) }
+        btnZoom2.setOnClickListener { applyZoomRatio(2f) }
+        btnZoom3.setOnClickListener { applyZoomRatio(3f) }
 
         updateSessionUi()
         AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
@@ -357,9 +419,12 @@ class MainActivity : AppCompatActivity() {
         }
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.postDelayed(warnEvaluator, 400L)
+        // v0.4.2: 위치 권한이 있으면 GPS 갱신을 시작합니다(없으면 아무것도 하지 않음).
+        if (::locationTracker.isInitialized) locationTracker.start()
     }
 
     override fun onPause() {
+        if (::locationTracker.isInitialized) locationTracker.stop()
         clockHandler.removeCallbacks(clockTicker)
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.removeCallbacks(warnHide)
@@ -370,8 +435,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (::locationTracker.isInitialized) locationTracker.shutdown()
         analysisExecutor.shutdown()
         super.onDestroy()
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // v0.4.2 핀치 줌: 카메라가 준비됐을 때만 두 손가락 제스처를 배율에 반영합니다.
+        if (cameraReady && hasCameraPermission()) {
+            try { scaleDetector.onTouchEvent(ev) } catch (_: Throwable) { }
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     private fun registerLevelSensor() {
@@ -467,6 +541,7 @@ class MainActivity : AppCompatActivity() {
         btnSiteMemo.visibility = if (isDate) View.VISIBLE else View.GONE
         tvPhotoHint.visibility = if (isDate) View.GONE else View.VISIBLE
         tvPhotoHint.text = photoHintText()
+        updatePhotoGuidePill()
 
         ivStampIcon.setImageResource(if (isDate) R.drawable.ic_style else R.drawable.ic_straighten)
         btnStamp.contentDescription = getString(if (isDate) R.string.stamp_desc else R.string.ref_desc)
@@ -781,7 +856,8 @@ class MainActivity : AppCompatActivity() {
             zone = ZoneId.systemDefault(),
             siteName = siteName.trim().takeIf { it.isNotEmpty() },
             memo = memo.trim().takeIf { it.isNotEmpty() },
-            coordinates = null,
+            coordinates = locationTracker.currentCoordinates(),
+            locationText = locationTracker.currentLocationText(language),
             hasLogo = false,
             timeSource = clock.source,
             wallClockChanged = clock.wallClockChanged,
@@ -827,6 +903,10 @@ class MainActivity : AppCompatActivity() {
             CameraSelector.LENS_FACING_BACK
         }
         torchOn = false
+        pendingResetZoom = true
+        currentZoomRatio = ZoomControl.DEFAULT_RATIO
+        supportedZoomRatios = emptyList()
+        updateZoomUi()
         styleTorchButton()
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             startCamera()
@@ -858,16 +938,44 @@ class MainActivity : AppCompatActivity() {
             watermarkPreview.visibility = if (mode == Mode.DATE) View.VISIBLE else View.INVISIBLE
             refreshSessionBadge()
         }
+        updateZoomUi()
+        updatePhotoGuidePill()
+    }
+
+    /** 사진 측정 모드 1줄 안내 pill은 카메라가 준비됐을 때만 뷰파인더 위에 띄웁니다. */
+    private fun updatePhotoGuidePill() {
+        if (!::tvPhotoGuidePill.isInitialized) return
+        val show = mode == Mode.PHOTO && hasCameraPermission() && cameraReady
+        tvPhotoGuidePill.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun ensureCameraPermission() {
         if (hasCameraPermission()) {
             permCard.visibility = View.GONE
             startCamera()
+            ensureLocationPermissionOnce()
         } else {
             cameraReady = false
             updatePermissionUi()
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    /** v0.4.2: 위치 권한이 없으면 처음 한 번만 묻습니다. 거부해도 촬영은 정상 동작하고 위치 줄만 "위치 권한 필요"가 됩니다. */
+    private fun ensureLocationPermissionOnce() {
+        if (!::locationTracker.isInitialized) return
+        if (locationTracker.hasPermission()) {
+            locationTracker.start()
+            return
+        }
+        if (prefs.getBoolean("loc_asked_v1", false)) return
+        prefs.edit().putBoolean("loc_asked_v1", true).apply()
+        try {
+            locationPermissionLauncher.launch(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            )
+        } catch (_: Throwable) {
+            // 요청을 띄우지 못해도 앱은 그대로 동작합니다.
         }
     }
 
@@ -934,11 +1042,14 @@ class MainActivity : AppCompatActivity() {
                 if (torchOn) {
                     try { camera?.cameraControl?.enableTorch(true) } catch (_: Throwable) { torchOn = false }
                 }
+                // v0.4.2: 이 카메라의 실제 줌 범위(minZoomRatio~maxZoomRatio)로 줌 바를 구성하고 배율을 맞춥니다.
+                camera?.let { bindZoom(it) }
                 styleTorchButton()
                 updatePermissionUi()
                 updateLevelOverlay()
             } catch (_: Throwable) {
                 cameraReady = false
+                supportedZoomRatios = emptyList()
                 updatePermissionUi()
                 if (hasCameraPermission()) {
                     // 권한은 있는데 카메라를 열지 못한 경우: 카드에 안내만 남깁니다.
@@ -950,6 +1061,91 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    // ------------------------------------------------------------------ 줌(광각·기본·망원) · 핀치 줌 (v0.4.2)
+
+    /**
+     * 카메라가 붙은 뒤 한 번 부릅니다. CameraX ZoomState 를 관찰해 실제 지원하는 배율만 버튼으로 보여 주고,
+     * 카메라를 바꾸면 1x 로 되돌립니다.
+     */
+    private fun bindZoom(cam: Camera) {
+        try {
+            cam.cameraInfo.zoomState.observe(this) { state: ZoomState? ->
+                if (state == null) return@observe
+                val presets = ZoomControl.supportedRatios(state.minZoomRatio, state.maxZoomRatio)
+                if (presets != supportedZoomRatios) {
+                    supportedZoomRatios = presets
+                    styleZoomButtons()
+                }
+                if (pendingResetZoom) {
+                    pendingResetZoom = false
+                    val reset = ZoomControl.clamp(ZoomControl.DEFAULT_RATIO, state.minZoomRatio, state.maxZoomRatio)
+                    currentZoomRatio = reset
+                    try { cam.cameraControl.setZoomRatio(reset) } catch (_: Throwable) { }
+                } else {
+                    currentZoomRatio = state.zoomRatio
+                }
+                updateZoomUi()
+            }
+        } catch (_: Throwable) {
+            supportedZoomRatios = emptyList()
+            updateZoomUi()
+        }
+    }
+
+    /** 지금 배율을 CameraControl.setZoomRatio 로 즉시 적용합니다. */
+    private fun applyZoomRatio(target: Float) {
+        val cam = camera ?: return
+        val state = try { cam.cameraInfo.zoomState.value } catch (_: Throwable) { null } ?: return
+        if (!ZoomControl.isValidRange(state.minZoomRatio, state.maxZoomRatio)) return
+        val clamped = ZoomControl.clamp(target, state.minZoomRatio, state.maxZoomRatio)
+        try {
+            cam.cameraControl.setZoomRatio(clamped)
+            currentZoomRatio = clamped
+            updateZoomUi()
+        } catch (_: Throwable) {
+            // 이 기기에서 배율을 받지 않으면 버튼 상태만 유지합니다.
+        }
+    }
+
+    /** 지원 범위에 들어온 배율 버튼만 보여 주고 글자를 맞춥니다. */
+    private fun styleZoomButtons() {
+        if (!::btnZoom06.isInitialized) return
+        val buttons = listOf(btnZoom06 to 0.6f, btnZoom1 to 1f, btnZoom2 to 2f, btnZoom3 to 3f)
+        for ((button, preset) in buttons) {
+            button.text = ZoomControl.format(preset)
+            button.visibility = if (ZoomControl.matchingPreset(preset, supportedZoomRatios) != null) View.VISIBLE else View.GONE
+        }
+    }
+
+    /** 현재 배율에 맞춰 선택된 버튼 강조·핀치 중간 배율 라벨·권한 거부 시 숨김을 반영합니다. */
+    private fun updateZoomUi() {
+        if (!::zoomBar.isInitialized) return
+        val show = hasCameraPermission() && cameraReady && supportedZoomRatios.isNotEmpty()
+        zoomBar.visibility = if (show) View.VISIBLE else View.GONE
+        if (!show) return
+        styleZoomButtons()
+        val selected = ZoomControl.matchingPreset(currentZoomRatio, supportedZoomRatios)
+        val buttons = listOf(btnZoom06 to 0.6f, btnZoom1 to 1f, btnZoom2 to 2f, btnZoom3 to 3f)
+        for ((button, preset) in buttons) {
+            val isSelected = selected != null && kotlin.math.abs(selected - preset) < 0.01f
+            if (isSelected) {
+                button.setBackgroundResource(R.drawable.bg_zoom_chip_active)
+                button.setTextColor(ContextCompat.getColor(this, R.color.white))
+                button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
+            } else {
+                button.background = null
+                button.setTextColor(0xE6FFFFFF.toInt())
+                button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+            }
+        }
+        if (selected == null) {
+            tvZoomReadout.text = ZoomControl.format(currentZoomRatio)
+            tvZoomReadout.visibility = View.VISIBLE
+        } else {
+            tvZoomReadout.visibility = View.GONE
+        }
     }
 
     private fun onShutterClicked() {
@@ -1021,13 +1217,17 @@ class MainActivity : AppCompatActivity() {
         val shotMemo = memo.trim().takeIf { it.isNotEmpty() }
         val zone = ZoneId.systemDefault()
         val lang = language
+        // v0.4.2: 촬영 순간의 GPS 좌표와 짧은 주소(또는 위치 권한 필요/위치 확인 중)를 미리보기와 똑같이 박습니다.
+        val shotCoordinates = locationTracker.currentCoordinates()
+        val shotLocationText = locationTracker.currentLocationText(lang)
         val data = WatermarkData(
             template = shotTemplate,
             capturedAtMillis = clock.epochMs,
             zone = zone,
             siteName = shotSite,
             memo = shotMemo,
-            coordinates = null,
+            coordinates = shotCoordinates,
+            locationText = shotLocationText,
             hasLogo = false,
             timeSource = clock.source,
             wallClockChanged = clock.wallClockChanged,
@@ -1061,11 +1261,12 @@ class MainActivity : AppCompatActivity() {
                 zone = zone,
                 siteName = shotSite,
                 memo = shotMemo,
-                coordinates = null,
+                coordinates = shotCoordinates,
                 timeSource = clock.source,
                 wallClockChanged = clock.wallClockChanged,
                 deviceClockDisagrees = clock.deviceClockDisagrees,
-                hasOriginal = true
+                hasOriginal = true,
+                locationText = shotLocationText
             )
             assets[shot.id] = ShotAssets(
                 originalBytes = jpeg.bytes,

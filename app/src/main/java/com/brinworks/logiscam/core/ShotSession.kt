@@ -17,6 +17,8 @@ data class SessionShot(
     val siteName: String? = null,
     val memo: String? = null,
     val coordinates: Coordinates? = null,
+    /** v0.4.2 스탬프의 위치 줄 값(주소·좌표·위치 권한 필요·위치 확인 중). */
+    val locationText: String? = null,
     val timeSource: ClockSource? = null,
     val wallClockChanged: Boolean = false,
     val deviceClockDisagrees: Boolean = false,
@@ -42,6 +44,7 @@ data class SessionShot(
         siteName = siteName,
         memo = memo,
         coordinates = coordinates,
+        locationText = locationText,
         hasLogo = false,
         timeSource = timeSource,
         wallClockChanged = wallClockChanged,
@@ -69,6 +72,7 @@ data class SessionShot(
         siteName = siteName,
         memo = memo,
         coordinates = coordinates,
+        locationText = locationText,
         timeSource = TimeTrust.reportSource(timeSource, wallClockChanged, deviceClockDisagrees),
         number = id,
         measurement = measurement,
@@ -103,7 +107,8 @@ class ShotSession {
         wallClockChanged: Boolean = false,
         deviceClockDisagrees: Boolean = false,
         hasOriginal: Boolean = true,
-        measurement: PhotoMeasurement? = null
+        measurement: PhotoMeasurement? = null,
+        locationText: String? = null
     ): SessionShot {
         val shot = SessionShot(
             id = nextId++,
@@ -113,6 +118,7 @@ class ShotSession {
             siteName = siteName,
             memo = memo,
             coordinates = coordinates,
+            locationText = locationText,
             timeSource = timeSource,
             wallClockChanged = wallClockChanged,
             deviceClockDisagrees = deviceClockDisagrees,

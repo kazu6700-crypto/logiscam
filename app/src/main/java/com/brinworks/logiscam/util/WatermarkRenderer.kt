@@ -99,7 +99,8 @@ object WatermarkRenderer {
         val dateText = WatermarkComposer.dateText(data.capturedAtMillis, data.zone)
         val siteLine = WatermarkComposer.siteLine(data, language)
         val memoLine = WatermarkComposer.memoLine(data, language)
-        val coordsLine = WatermarkComposer.coordinatesLine(data.coordinates, language)
+        // v0.4.2: 위치 줄은 짧은 주소(경기 이천시 백사면) 우선, 없으면 좌표 → 위치 권한 필요/확인 중 순서입니다.
+        val locationLine = WatermarkComposer.locationLine(data, language)
         val trustLine = WatermarkComposer.trustLine(data, language)
 
         // 글자 줄 간격(줄 높이 = 글자 높이 × 1.22)
@@ -119,7 +120,7 @@ object WatermarkRenderer {
         val bodyLines = ArrayList<String>()
         siteLine?.let { bodyLines += it }
         memoLine?.let { bodyLines += it }
-        coordsLine?.let { bodyLines += it }
+        locationLine?.let { bodyLines += it }
         val blockHeight =
             titleH + timeH + bodyH * bodyLines.size + (if (trustLine != null) trustH else 0f)
         val top = bottom - blockHeight
