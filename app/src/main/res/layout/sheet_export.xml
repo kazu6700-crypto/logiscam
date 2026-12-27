@@ -85,6 +85,16 @@
             android:textSize="10sp" />
     </FrameLayout>
 
+    <TextView
+        android:id="@+id/tvSheetMeasure"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingMultiplier="1.15"
+        android:textColor="@color/accent_light"
+        android:textSize="11.5sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="36dp"

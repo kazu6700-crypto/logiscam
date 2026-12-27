@@ -1,14 +1,38 @@
-# 로지스캠 (LOGISCAM) — 시험본 v0.3.1
+# 린캠 (LIN CAM) — 시험본 v0.3.2
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정, AR 줄자를 한 화면에서 씁니다.
 
 - 설치 페이지: https://kazu6700-crypto.github.io/logiscam/
-- APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.3.1.apk
-- SHA-256: `652c9841dcfdb9a4aa75f891b52f1e22328f9fa74e99db54fa113016bf8857a9` (43,803,210바이트)
+- APK: https://kazu6700-crypto.github.io/logiscam/logiscam-v0.3.2.apk
+- SHA-256: `ea2cff1364db1ad1dd22770b79568e6008330137fd57d1fcf3b77126471842f5` (43,840,486바이트)
 
 > 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
+
+## v0.3.2에서 달라진 점
+
+### 1. 측정 결과 저장 + PDF/CSV 연동
+- 사진 측정 화면에 **`측정 결과 저장`** 버튼을 넣었습니다. 지금 화면의 기준물 사각형·측정선·치수 칩을 그대로 담은 결과 사진과 함께 **가로·세로·높이(mm), 기준물, 고지 오차(±1~2cm)** 를 사진 기록(`SessionShot.measurement`)으로 저장합니다.
+- 저장하면 자동으로 **촬영 결과 시트**가 열리고, 그 측정 사진이 세션에 추가됩니다. 시트 미리보기 아래에 `가로 47 mm · 세로 59 mm · 높이 74 mm · 기준물 운송장 100 × 150 mm · 오차 ±1~2cm` 줄이 표시되고, 원본 대신 `측정 결과`로 표시됩니다.
+- **PDF 현장 보고서**: 측정 사진은 `03 · 사진 측정`으로 제목이 붙고 `측정 가로 … · 세로 … · 높이 …`, `측정 기준물 … · 오차 …` 줄이 들어갑니다. 날짜 모드 사진은 `01 · 입고검수` 꼴의 **번호 줄**로 시작하고, 마지막 줄에 **`원본 사진 함께 보관`**(원본이 없으면 `워터마크 사본만 보관` / 측정 사진은 `측정 결과 이미지만 보관`)이 들어갑니다.
+- **manifest.csv**: `가로(mm),세로(mm),높이(mm),기준물,오차`(영문 `Width (mm),Depth (mm),Height (mm),Reference,Tolerance`) 열을 추가했습니다. 측정값이 없는 사진은 빈 칸으로 남습니다.
+- 측정 화면에서 세 값 아래에 같은 내용을 되풀이하던 요약 줄을 없앴습니다(가로·세로·높이 세 칸만 표시).
+
+### 2. AR 줄자 막다른 화면 해소
+- AR 추적이 끊겨 `추적이 잠시 끊겼습니다. 기기를 천천히 움직여 주십시오.`가 뜨는 상태(PAUSED/STOPPED)에 **`사진 측정으로 전환`** 버튼을 바로 띄웁니다. ARCore 미지원 안내 카드의 같은 버튼은 그대로 있습니다.
+
+### 3. UI·UX 수정
+- **치수 칩 겹침 방지**: 측정선 위 `47 mm` 같은 칩이 서로 가까우면 위→아래→위·아래 한 칸씩 비켜 배치해 겹치지 않게 했습니다(`core/LabelLayout.kt`).
+- **템플릿 전환 시 메모 보존**: 사용자가 직접 입력·수정한 메모는 템플릿을 바꿔도 그대로 둡니다. 비어 있거나 이전 템플릿 기본값 그대로일 때만 새 기본값을 넣습니다(`core/MemoPolicy.kt`).
+- **권한 거부 상태 표기**: 카메라 권한이 없으면 `● LIVE · AUTO` 대신 `○ 카메라 권한 필요`, 시작 중이면 `○ 카메라 준비 중`을 보여 주고, 이때는 촬영 상태 안내 문구를 숨깁니다.
+- **기준물 설명 순서**: 첫 실행의 날짜 모드에서는 `기준물이 필요한 이유` 대화상자를 띄우지 않고, **`사진 측정` 모드에 처음 들어갈 때** 한 번 보여 줍니다. `?` 버튼은 언제나 엽니다.
+- **카톡 공유 1회 확인**: 공유 버튼을 누르면 카카오톡으로 넘어가기 전에 `선택한 사진 N장(워터마크 사본)을 카카오톡으로 보냅니다. 최근 업무방이 아닌지 …` 확인 창을 한 번 띄웁니다(`core/ShareConfirm.kt`).
+
+### 4. 브랜드 표기 통일 — 린캠 / LIN CAM
+- 앱 런처 이름(`린캠` / `LIN CAM`), 메인 상단 헤더(`LIN CAM` / `린캠`), PDF 제목(`린캠 현장 보고서` / `LIN CAM field report`), PDF 생성 줄·공유 문구·전/후 비교 제목·AR 측정 사진 푸터·기준물 설명·설치 페이지를 모두 **`린캠 / LIN CAM`**으로 통일했습니다.
+- **바꾸지 않고 유지한 것**: 패키지명 `com.brinworks.logiscam`, 서명 키(`debug.keystore`, `CN=Android Debug`), 저장 폴더 `Pictures/LogiScam` · `Downloads/LogiScam`, 갤러리 파일 접두어 `LOGISCAM_`, SharedPreferences 이름 `logiscam`, 저장소 이름 `logiscam` · APK 파일 이름 `logiscam-v0.3.x.apk`. 기존 사진·설정·덮어쓰기 업데이트가 깨지지 않게 하려는 것입니다.
+- `versionCode = 5`, `versionName = "0.3.2"`. v0.3.1 위에 그대로 덮어 설치됩니다(서명 지문 동일).
 
 ## v0.3.1에서 달라진 점
 
@@ -83,18 +107,19 @@
 2. OpenCV로 가장 그럴듯한 사각형을 기준물 후보로 제시하고, 못 찾으면 네 모서리를 직접 찍습니다.
 3. 기준물은 `운송장 100×150mm`, `A4 용지 210×297mm`, `신용카드 85.6×53.98mm`이며 기본값은 운송장입니다.
 4. 호모그래피로 같은 평면의 두 점 거리를 mm·cm로 보여 줍니다. 가로 → 세로 → 높이 세 쌍까지, 점을 끌면 값이 바로 바뀝니다.
-5. `되돌리기`, `기준물 다시 지정`, `다시 찍기`가 있고 결과 카드에 `기준물 1개로 추정한 값입니다. 오차 ±1~2cm 정도입니다.` 문구를 표시합니다. 측정값은 저장하지 않습니다.
+5. `되돌리기`, `기준물 다시 지정`, `다시 찍기`가 있고 결과 카드에 `기준물 1개로 추정한 값입니다. 오차 ±1~2cm 정도입니다.` 문구를 표시합니다.
+6. 값이 하나 이상 계산되면 **`측정 결과 저장`** 버튼이 나타나고, 누르면 측정선·치수 칩이 그려진 결과 사진과 치수·기준물·고지 오차를 세션에 저장해 촬영 결과 시트 → PDF·ZIP·`manifest.csv`로 내보낼 수 있습니다.
 
 ### 3. AR 줄자 모드
 - 위 v0.3.0 설명 참고. 거리 표시는 사진 측정과 같은 규칙(10cm 미만 mm, 그 이상 cm, 합계는 1m 이상 m)을 씁니다.
 
 ### 보정 설명
-첫 실행 때와 화면의 `?` 버튼에서 `기준물이 필요한 이유`를 짧게 보여 줍니다. 안내 문장은 `~습니다/~입니다` 체로 통일했습니다.
+`사진 측정` 모드에 처음 들어갈 때와 화면의 `?` 버튼에서 `기준물이 필요한 이유`를 짧게 보여 줍니다. 안내 문장은 `~습니다/~입니다` 체로 통일했습니다.
 
 ## 화면과 디자인
 - 메인 화면은 어두운 팔레트(`#0c1420 / #14202f / #1c2c42 / #2a3a52 / #f2f6fb / #8ba0ba / #93b7e6`)에 기존 강조색 `#5b7fae`를 씁니다. 사진 측정 화면은 기존 밝은 팔레트 그대로입니다.
 - 워터마크 색은 앱 팔레트(`#26324a` 바탕, `#5b7fae` 강조선)만 씁니다.
-- 앱 이름은 `로지스캠`, 영문 표기는 `LOGISCAM`입니다. 한국어·영어 문자열을 모두 둡니다.
+- 앱 이름은 `린캠`, 영문 표기는 `LIN CAM`입니다. 패키지명(`com.brinworks.logiscam`)과 저장 폴더(`Pictures/LogiScam`, `Downloads/LogiScam`)는 기존 사진·업데이트 호환을 위해 그대로 둡니다. 한국어·영어 문자열을 모두 둡니다.
 
 ## 정확도와 한계 (시험본)
 - **사진 측정은 단일 평면 가정입니다.** 기준물의 네 모서리로 만든 호모그래피는 기준물과 같은 평면 위의 두 점 거리만 일관되게 계산합니다. 다른 면(옆면·윗면)에 있는 변은 오차가 커집니다.
@@ -120,23 +145,23 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.3.1 배포분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.3.2 배포분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리와 ARCore 자바 라이브러리가 담깁니다(v0.3.1 debug APK 약 43.8MB).
-- v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1은 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리와 ARCore 자바 라이브러리가 담깁니다(v0.3.2 debug APK 약 43.8MB).
+- v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **125개 통과(실패 0)**.
+`./gradlew testDebugUnitTest` 결과 **156개 통과(실패 0)**.
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
 | `GeometryTest` | 5 | 네 모서리 시계 방향 정렬, 다각형 넓이, 볼록 사각형 판정, 변 길이 평균 |
 | `HomographyTest` | 5 | 알려진 사영 변환의 역변환 복원, 퇴화 입력 거부, 운송장·A4·카드 축척과 거리 계산, 뒤섞인 모서리 순서 |
-| `ReferenceSpecTest` | 5 | 기준물 규격·긴 변 방향, mm/cm 표시, 세 변 요약 문자열 |
+| `ReferenceSpecTest` | 6 | 기준물 규격·긴 변 방향, 한/영 기준물 이름, mm/cm 표시, 세 변 요약 문자열 |
 | `DateStampFormatterTest` | 2 | 고정 날짜 서식과 0 채움 |
 | `CaptureClockTest` | 11 | 네트워크 우선/오프셋, 오프라인·확인 불가 경로, 시계 변경 감지, 2초 경계 |
 | `SizingEvidenceGateTest` | 9 | 거리 0.5~1.0m 경계, 기준물 미확정·다른 상자, 같은 평면만 허용, 시점 부족·가림·깊이 실패 |
@@ -144,11 +169,15 @@ export ANDROID_HOME=/path/to/android-sdk
 | `ShotQualityTest` | 10 | 평균 밝기·어두운/과노출 비율·라플라시안 분산(흐림)·프레임 차이(흔들림) 경고 단계 |
 | `AppLanguageTest` | 5 | 언어 태그 해석, 저장 언어 우선, 시스템 언어 폴백, 한↔영 전환 |
 | `WatermarkTemplateTest` | 10 | 템플릿 3종 제목·기본 메모·초 표시, 줄 순서, 위경도 순서·(0,0) 미표기, 시간 출처 경고 |
-| `ExportPlanTest` | 12 | PDF·ZIP 파일명, ZIP 항목명, CSV BOM·따옴표 처리·시간 출처 열, 시간 출처 라벨, PDF 설명 줄 |
-| `ShotSessionTest` | 15 | 세션 번호·선택·토글·삭제, 내보내기 항목·시간 출처 매핑·ZIP 이름·CSV, 파일명 기준 시각, 공유 문구, PDF 설명 줄 |
+| `ExportPlanTest` | 16 | PDF·ZIP 파일명, ZIP 항목명(측정 사진 포함), CSV BOM·따옴표·시간 출처·측정 칸, PDF 번호 줄·원본 보관 줄·측정 줄 |
+| `ShotSessionTest` | 17 | 세션 번호·선택·토글·삭제, 측정 사진 추가·제목·내보내기 매핑, ZIP 이름·CSV, 공유 문구, PDF 설명 줄 |
+| `PhotoMeasurementTest` | 8 | 측정값 요약, 기준물·오차 문구(한/영), PDF 설명 줄, 시트 한 줄, CSV 칸, 고지 문장 |
+| `MemoPolicyTest` | 6 | 템플릿 전환 시 사용자 메모 보존·기본값 대체 규칙 |
+| `LabelLayoutTest` | 5 | 치수 칩 겹침 방지 배치, 화면 밖 클램프, 기준점 정렬 |
+| `ShareConfirmTest` | 4 | 카톡 공유 전 사진 수·워터마크 사본 여부 확인 문구(한/영) |
 | `ArMeasureTest` | 13 | 3D 거리(m→mm), 유효 구간 경계, 길이·합계 표시, 중간점, view-projection 투영과 화면 밖·카메라 뒤 처리 |
 | `TimeTrustTest` | 7 | 시각 신뢰 등급(네트워크 확인·미확인·경고) 판정, 보고서용 `TimeSource` 매핑 |
-| `BeforeAfterPlanTest` | 6 | 전/후 사진 고르기, 파일명, 라벨·제목·설명 줄 한/영 |
+| `BeforeAfterPlanTest` | 7 | 전/후 사진 고르기, 파일명, 라벨·제목·설명 줄 한/영, 측정 사진 제목 |
 
 OpenCV 자동 사각형 검출과 ARCore·카메라·MediaStore·공유는 Android 기기 기능이라 JVM 단위 테스트에서 실행하지 못했습니다. 실기기에서 검증할 항목입니다.
 
@@ -157,7 +186,8 @@ OpenCV 자동 사각형 검출과 ARCore·카메라·MediaStore·공유는 Andro
 app/src/main/java/com/brinworks/logiscam/
   core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, DateStampFormatter,
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
-              WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, TimeTrust, BeforeAfterPlan (순수 Kotlin)
+              WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, TimeTrust, BeforeAfterPlan,
+              PhotoMeasurement, MemoPolicy, LabelLayout, ShareConfirm (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
   ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), GuideText, HelpCopy
   util/       DateStampRenderer, PhotoStore, CameraBitmap, AndroidCaptureClock,

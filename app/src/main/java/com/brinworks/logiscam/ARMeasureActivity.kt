@@ -80,6 +80,7 @@ class ARMeasureActivity : AppCompatActivity() {
     private lateinit var tvArLiveLength: TextView
     private lateinit var tvArLiveSub: TextView
     private lateinit var tvArStatus: TextView
+    private lateinit var btnArFallbackPhoto: TextView
     private lateinit var btnArUndo: TextView
     private lateinit var btnArClear: TextView
     private lateinit var btnArSnapshot: TextView
@@ -173,6 +174,7 @@ class ARMeasureActivity : AppCompatActivity() {
         tvArLiveLength = findViewById(R.id.tvArLiveLength)
         tvArLiveSub = findViewById(R.id.tvArLiveSub)
         tvArStatus = findViewById(R.id.tvArStatus)
+        btnArFallbackPhoto = findViewById(R.id.btnArFallbackPhoto)
         btnArUndo = findViewById(R.id.btnArUndo)
         btnArClear = findViewById(R.id.btnArClear)
         btnArSnapshot = findViewById(R.id.btnArSnapshot)
@@ -207,6 +209,7 @@ class ARMeasureActivity : AppCompatActivity() {
             requestSnapshot()
         }
         btnArToPhoto.setOnClickListener { switchToPhotoMeasure() }
+        btnArFallbackPhoto.setOnClickListener { switchToPhotoMeasure() }
         btnArUnsupportedClose.setOnClickListener { finish() }
 
         overlay.setOnTouchListener(object : View.OnTouchListener {
@@ -614,6 +617,12 @@ class ARMeasureActivity : AppCompatActivity() {
             count > 0 -> getString(R.string.ar_status_locked, ArMeasure.formatLength(lastLength))
             hasHit -> getString(R.string.ar_status_ready)
             else -> getString(R.string.ar_status_searching)
+        }
+        // 추적이 끊겼거나(PAUSED) 시작하지 못했을 때 막다른 화면이 되지 않도록 사진 측정 전환 버튼을 바로 띄웁니다.
+        val showFallback = tracking != TrackingState.TRACKING
+        val fallbackVisibility = if (showFallback) View.VISIBLE else View.GONE
+        if (btnArFallbackPhoto.visibility != fallbackVisibility) {
+            btnArFallbackPhoto.visibility = fallbackVisibility
         }
         setButtonsEnabled(pending || count > 0)
     }

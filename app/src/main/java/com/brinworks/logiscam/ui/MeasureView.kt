@@ -12,6 +12,9 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import com.brinworks.logiscam.core.LabelLayout
+import com.brinworks.logiscam.core.LabelPlacement
+import com.brinworks.logiscam.core.LabelRequest
 import com.brinworks.logiscam.core.Vec2
 import kotlin.math.hypot
 import kotlin.math.max
@@ -43,6 +46,9 @@ class MeasureView @JvmOverloads constructor(
     private var tapDownPoint: Vec2? = null
     private var tapDownX = 0f
     private var tapDownY = 0f
+
+    /** 화면 캡처가 아니라 저장용 사진을 그리는 중이면 둥근 모서리·눈금 장식을 생략합니다. */
+    private var exportRendering = false
 
     var onTap: ((Vec2) -> Unit)? = null
     var onGeometryChanged: (() -> Unit)? = null
@@ -157,6 +163,26 @@ class MeasureView @JvmOverloads constructor(
     fun setMeasureLabels(labels: List<String?>) {
         measureLabels = labels
         invalidate()
+    }
+
+    /**
+     * 지금 화면에 보이는 사진과 기준물 사각형·측정선·치수 칩을 그대로 담은 저장용 비트맵을 만듭니다.
+     * 화면 크기 그대로 만들고, UI 스레드에서 호출합니다.
+     */
+    fun renderResultBitmap(): Bitmap? {
+        if (photo == null || width <= 0 || height <= 0) return null
+        val output = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+        exportRendering = true
+        try {
+            draw(canvas)
+        } catch (_: Throwable) {
+            output.recycle()
+            return null
+        } finally {
+            exportRendering = false
+        }
+        return output
     }
 
     private fun updateMatrices() {
@@ -283,12 +309,14 @@ class MeasureView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        val radius = 18f * density
-        roundRect.set(0f, 0f, w, h)
-        clipPath.reset()
-        clipPath.addRoundRect(roundRect, radius, radius, Path.Direction.CW)
         val save = canvas.save()
-        canvas.clipPath(clipPath)
+        if (!exportRendering) {
+            val radius = 18f * density
+            roundRect.set(0f, 0f, w, h)
+            clipPath.reset()
+            clipPath.addRoundRect(roundRect, radius, radius, Path.Direction.CW)
+            canvas.clipPath(clipPath)
+        }
 
         canvas.drawColor(Color.rgb(16, 22, 31))
         val bmp = photo
@@ -296,15 +324,17 @@ class MeasureView @JvmOverloads constructor(
             canvas.drawBitmap(bmp, imageToView, bitmapPaint)
         }
 
-        // 아래쪽 눈금 장식
-        var x = 16f * density
-        var i = 0
-        val tickY = h - 12f * density
-        while (x < w * 0.4f) {
-            val tickH = if (i % 4 == 0) 6f * density else 3f * density
-            canvas.drawLine(x, tickY - tickH, x, tickY, tickPaint)
-            x += 7f * density
-            i++
+        // 아래쪽 눈금 장식(저장용 사진에는 넣지 않습니다)
+        if (!exportRendering) {
+            var x = 16f * density
+            var i = 0
+            val tickY = h - 12f * density
+            while (x < w * 0.4f) {
+                val tickH = if (i % 4 == 0) 6f * density else 3f * density
+                canvas.drawLine(x, tickY - tickH, x, tickY, tickPaint)
+                x += 7f * density
+                i++
+            }
         }
 
         drawReference(canvas)
@@ -348,6 +378,7 @@ class MeasureView @JvmOverloads constructor(
     }
 
     private fun drawMeasurements(canvas: Canvas) {
+        val pendingLabels = ArrayList<Triple<String, Float, Float>>(3)
         for (i in measurePoints.indices step 2) {
             val a = imageToViewPoint(measurePoints[i])
             if (i + 1 >= measurePoints.size) {
@@ -373,24 +404,44 @@ class MeasureView @JvmOverloads constructor(
             val pairIndex = i / 2
             val label = measureLabels.getOrNull(pairIndex)
             if (!label.isNullOrBlank()) {
-                drawLabel(canvas, label, (ax + bx) / 2f, (ay + by) / 2f)
+                pendingLabels += Triple(label, (ax + bx) / 2f, (ay + by) / 2f)
             }
+        }
+        drawLabels(canvas, pendingLabels)
+    }
+
+    /** 치수 칩이 서로 겹치지 않도록 [LabelLayout]으로 자리를 잡은 뒤 그립니다. */
+    private fun drawLabels(canvas: Canvas, labels: List<Triple<String, Float, Float>>) {
+        if (labels.isEmpty()) return
+        val fm = labelTextPaint.fontMetrics
+        val padH = 8f * density
+        val padV = 5f * density
+        val boxH = (fm.descent - fm.ascent) + padV * 2f
+        val requests = labels.map { (text, midX, midY) ->
+            LabelRequest(text, midX, midY, labelTextPaint.measureText(text) + padH * 2f, boxH)
+        }
+        val placements = LabelLayout.place(
+            requests = requests,
+            boundsWidth = width.toFloat(),
+            boundsHeight = height.toFloat(),
+            margin = 8f * density,
+            gap = 6f * density
+        )
+        labels.forEachIndexed { index, (text, _, _) ->
+            val placement = placements.getOrNull(index) ?: return@forEachIndexed
+            drawLabelBox(canvas, text, placement, padH, padV, fm)
         }
     }
 
-    private fun drawLabel(canvas: Canvas, text: String, midX: Float, midY: Float) {
-        val fm = labelTextPaint.fontMetrics
-        val textWidth = labelTextPaint.measureText(text)
-        val padH = 8f * density
-        val padV = 5f * density
-        val boxW = textWidth + padH * 2f
-        val boxH = (fm.descent - fm.ascent) + padV * 2f
-        val margin = 8f * density
-        val left = (midX - boxW / 2f).coerceIn(margin, max(margin, width - margin - boxW))
-        var top = midY - boxH - 12f * density
-        if (top < margin) top = midY + 12f * density
-        top = top.coerceIn(margin, max(margin, height - margin - boxH))
-        val box = RectF(left, top, left + boxW, top + boxH)
+    private fun drawLabelBox(
+        canvas: Canvas,
+        text: String,
+        placement: LabelPlacement,
+        padH: Float,
+        padV: Float,
+        fm: Paint.FontMetrics
+    ) {
+        val box = RectF(placement.left, placement.top, placement.right, placement.bottom)
         canvas.drawRoundRect(box, 7f * density, 7f * density, labelBgPaint)
         canvas.drawRoundRect(box, 7f * density, 7f * density, labelStrokePaint)
         val baseline = box.top + padV - fm.ascent

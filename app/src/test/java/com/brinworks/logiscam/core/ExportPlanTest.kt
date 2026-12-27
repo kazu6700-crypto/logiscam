@@ -13,11 +13,14 @@ class ExportPlanTest {
 
     private fun item(
         fileName: String = "LOGISCAM_20261224_174305.jpg",
-        template: WatermarkTemplate = WatermarkTemplate.INBOUND_CHECK,
+        template: WatermarkTemplate? = WatermarkTemplate.INBOUND_CHECK,
         siteName: String? = "3센터",
         memo: String? = "이상 없음",
         coordinates: Coordinates? = Coordinates(37.5665, 126.978),
-        timeSource: TimeSource? = TimeSource.NETWORK_VERIFIED
+        timeSource: TimeSource? = TimeSource.NETWORK_VERIFIED,
+        number: Int = 1,
+        measurement: PhotoMeasurement? = null,
+        hasOriginal: Boolean = true
     ) = ExportItem(
         fileName = fileName,
         template = template,
@@ -25,7 +28,10 @@ class ExportPlanTest {
         siteName = siteName,
         memo = memo,
         coordinates = coordinates,
-        timeSource = timeSource
+        timeSource = timeSource,
+        number = number,
+        measurement = measurement,
+        hasOriginal = hasOriginal
     )
 
     @Test
@@ -77,11 +83,15 @@ class ExportPlanTest {
             zone,
             AppLanguage.KOREAN
         )
-        assertTrue(csv.startsWith("\uFEFF번호,템플릿,촬영시각,시간 출처,현장명,메모,위도,경도\r\n"))
+        assertTrue(
+            csv.startsWith(
+                "\uFEFF번호,템플릿,촬영시각,시간 출처,현장명,메모,위도,경도,가로(mm),세로(mm),높이(mm),기준물,오차\r\n"
+            )
+        )
         val rows = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(3, rows.size)
-        assertEquals("1,입고검수,2026-12-24 17:43:05,네트워크 확인,3센터,이상 없음,37.56650,126.97800", rows[1])
-        assertEquals("2,불량기록,2026-12-24 17:43:05,미확인 기기 시간,3센터,\"파손, 흠집\",,", rows[2])
+        assertEquals("1,입고검수,2026-12-24 17:43:05,네트워크 확인,3센터,이상 없음,37.56650,126.97800,,,,,", rows[1])
+        assertEquals("2,불량기록,2026-12-24 17:43:05,미확인 기기 시간,3센터,\"파손, 흠집\",,,,,,,", rows[2])
     }
 
     @Test
@@ -89,7 +99,9 @@ class ExportPlanTest {
         val csv = ExportPlan.manifestCsv(emptyList(), zone, AppLanguage.ENGLISH)
         assertTrue(
             csv.removePrefix("\uFEFF")
-                .startsWith("No,Template,Captured at,Time source,Site,Memo,Latitude,Longitude\r\n")
+                .startsWith(
+                    "No,Template,Captured at,Time source,Site,Memo,Latitude,Longitude,Width (mm),Depth (mm),Height (mm),Reference,Tolerance\r\n"
+                )
         )
     }
 
@@ -97,7 +109,7 @@ class ExportPlanTest {
     fun manifestCsv_unknownTimeSourceLeavesBlankCell() {
         val csv = ExportPlan.manifestCsv(listOf(item(timeSource = null)), zone, AppLanguage.KOREAN)
         val row = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")[1]
-        assertEquals("1,입고검수,2026-12-24 17:43:05,,3센터,이상 없음,37.56650,126.97800", row)
+        assertEquals("1,입고검수,2026-12-24 17:43:05,,3센터,이상 없음,37.56650,126.97800,,,,,", row)
     }
 
     @Test
@@ -108,7 +120,7 @@ class ExportPlanTest {
             AppLanguage.KOREAN
         )
         val row = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")[1]
-        assertEquals("1,입고검수,2026-12-24 17:43:05,네트워크 확인,3센터,이상 없음,,", row)
+        assertEquals("1,입고검수,2026-12-24 17:43:05,네트워크 확인,3센터,이상 없음,,,,,,,", row)
     }
 
     @Test
@@ -120,16 +132,17 @@ class ExportPlanTest {
     }
 
     @Test
-    fun captionLines_koreanIncludeTimeSourceLast() {
+    fun captionLines_koreanStartWithNumberLineAndEndWithOriginalNote() {
         val lines = ExportPlan.captionLines(item(), zone, AppLanguage.KOREAN)
         assertEquals(
             listOf(
-                "입고검수",
+                "01 · 입고검수",
                 "촬영 시각 2026-12-24 17:43:05",
                 "현장 3센터",
                 "메모 이상 없음",
                 "위도 37.56650, 경도 126.97800",
-                "시간 기준 네트워크 확인"
+                "시간 기준 네트워크 확인",
+                "원본 사진 함께 보관"
             ),
             lines
         )
@@ -144,12 +157,82 @@ class ExportPlanTest {
         )
         assertEquals(
             listOf(
-                "Inbound check",
+                "01 · Inbound check",
                 "Captured at 2026-12-24 17:43:05",
-                "Time source: Device clock changed warning"
+                "Time source: Device clock changed warning",
+                "Original photo kept"
             ),
             lines
         )
+    }
+
+    @Test
+    fun captionLines_includeMeasurementValuesReferenceAndTolerance() {
+        val measurement = PhotoMeasurement(
+            widthMm = 470.0,
+            depthMm = 314.0,
+            heightMm = 280.0,
+            reference = ReferenceType.A4
+        )
+        val lines = ExportPlan.captionLines(
+            item(number = 3, measurement = measurement, hasOriginal = false, coordinates = null, memo = null),
+            zone,
+            AppLanguage.KOREAN
+        )
+        assertEquals("03 · 사진 측정", lines.first())
+        assertTrue(lines.contains("측정 가로 47.0 cm · 세로 31.4 cm · 높이 28.0 cm"))
+        assertTrue(lines.contains("측정 기준물 A4 용지 210 × 297 mm · 오차 ±1~2cm"))
+        assertEquals("시간 기준 네트워크 확인", lines[lines.size - 2])
+        assertEquals("측정 결과 이미지만 보관", lines.last())
+
+        val en = ExportPlan.captionLines(
+            item(number = 3, measurement = measurement, hasOriginal = false, coordinates = null, memo = null),
+            zone,
+            AppLanguage.ENGLISH
+        )
+        assertEquals("03 · Photo measure", en.first())
+        assertTrue(en.contains("Measure W 47.0 cm · D 31.4 cm · H 28.0 cm"))
+        assertTrue(en.contains("Reference A4 sheet 210 × 297 mm · tolerance ±1–2 cm"))
+        assertEquals("Measured image only", en.last())
+    }
+
+    @Test
+    fun manifestCsv_appendsMeasurementColumnsWhenPresent() {
+        val measurement = PhotoMeasurement(
+            widthMm = 47.0,
+            depthMm = 59.0,
+            heightMm = 74.0,
+            reference = ReferenceType.SHIPPING_LABEL
+        )
+        val csv = ExportPlan.manifestCsv(
+            listOf(item(template = null, measurement = measurement, memo = null, coordinates = null)),
+            zone,
+            AppLanguage.KOREAN
+        )
+        val row = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")[1]
+        assertEquals(
+            "1,사진 측정,2026-12-24 17:43:05,네트워크 확인,3센터,,,,47,59,74,운송장 100 × 150 mm,±1~2cm",
+            row
+        )
+    }
+
+    @Test
+    fun entryName_usesPhotoMeasureKindForMeasurementShots() {
+        val measurement = PhotoMeasurement(widthMm = 47.0)
+        assertEquals(
+            "01_photo_measure_20261224_174305.jpg",
+            ExportPlan.entryName(1, item(template = null, measurement = measurement), zone)
+        )
+    }
+
+    @Test
+    fun originalLine_followsOriginalFlagAndShotKind() {
+        assertEquals("원본 사진 함께 보관", ExportPlan.originalLine(true, false, AppLanguage.KOREAN))
+        assertEquals("워터마크 사본만 보관", ExportPlan.originalLine(false, false, AppLanguage.KOREAN))
+        assertEquals("측정 결과 이미지만 보관", ExportPlan.originalLine(false, true, AppLanguage.KOREAN))
+        assertEquals("Original photo kept", ExportPlan.originalLine(true, false, AppLanguage.ENGLISH))
+        assertEquals("Watermarked copy only", ExportPlan.originalLine(false, false, AppLanguage.ENGLISH))
+        assertEquals("Measured image only", ExportPlan.originalLine(false, true, AppLanguage.ENGLISH))
     }
 
     @Test

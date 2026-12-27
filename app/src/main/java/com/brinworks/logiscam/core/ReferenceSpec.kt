@@ -5,11 +5,16 @@ package com.brinworks.logiscam.core
 enum class ReferenceType(
     val label: String,
     val shortMm: Double,
-    val longMm: Double
+    val longMm: Double,
+    val labelEn: String
 ) {
-    SHIPPING_LABEL("운송장", 100.0, 150.0),
-    A4("A4 용지", 210.0, 297.0),
-    CARD("신용카드", 53.98, 85.6);
+    SHIPPING_LABEL("운송장", 100.0, 150.0, "Waybill"),
+    A4("A4 용지", 210.0, 297.0, "A4 sheet"),
+    CARD("신용카드", 53.98, 85.6, "Card");
+
+    /** 보고서·CSV에 쓰는 언어별 기준물 이름입니다. */
+    fun displayName(language: AppLanguage): String =
+        if (language == AppLanguage.KOREAN) label else labelEn
 
     val sizeText: String
         get() = if (this == CARD) "85.6 × 53.98 mm" else "${shortMm.toInt()} × ${longMm.toInt()} mm"

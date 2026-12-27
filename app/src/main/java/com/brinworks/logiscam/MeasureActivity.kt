@@ -1,5 +1,6 @@
 package com.brinworks.logiscam
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
@@ -15,7 +16,6 @@ import com.brinworks.logiscam.core.ReferenceType
 import com.brinworks.logiscam.core.Vec2
 import com.brinworks.logiscam.core.calibratePlane
 import com.brinworks.logiscam.core.formatDistance
-import com.brinworks.logiscam.core.formatSummary
 import com.brinworks.logiscam.core.inferLongHorizontal
 import com.brinworks.logiscam.core.orderQuad
 import com.brinworks.logiscam.detect.ReferenceDetector
@@ -34,6 +34,20 @@ class MeasureActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_PHOTO_PATH = "photo_path"
         const val EXTRA_PHOTO_ROTATION = "photo_rotation"
+
+        // MainActivity가 촬영 순간에 읽은 시각·시간 출처를 함께 넘겨받아, 저장할 때 그대로 돌려줍니다.
+        const val EXTRA_CAPTURED_AT = "captured_at"
+        const val EXTRA_CLOCK_SOURCE = "clock_source"
+        const val EXTRA_WALL_CHANGED = "wall_changed"
+        const val EXTRA_DEVICE_DISAGREES = "device_disagrees"
+
+        // 측정 결과 저장(RESULT_OK) 때 MainActivity로 돌려주는 값입니다.
+        const val RESULT_WIDTH_MM = "result_width_mm"
+        const val RESULT_DEPTH_MM = "result_depth_mm"
+        const val RESULT_HEIGHT_MM = "result_height_mm"
+        const val RESULT_REFERENCE = "result_reference"
+        const val RESULT_LONG_HORIZONTAL = "result_long_horizontal"
+        const val RESULT_IMAGE_PATH = "result_image_path"
     }
 
     private enum class Phase { DETECTING, REF_AUTO, REF_MANUAL, MEASURE }
@@ -50,11 +64,11 @@ class MeasureActivity : AppCompatActivity() {
     private lateinit var tvWidth: TextView
     private lateinit var tvDepth: TextView
     private lateinit var tvHeight: TextView
-    private lateinit var tvSummary: TextView
     private lateinit var btnMeasureStart: TextView
     private lateinit var btnUndo: TextView
     private lateinit var btnResetRef: TextView
     private lateinit var btnRetake: TextView
+    private lateinit var btnSaveResult: TextView
 
     private var bitmap: Bitmap? = null
     private var spec: ReferenceType = ReferenceType.SHIPPING_LABEL
@@ -65,6 +79,9 @@ class MeasureActivity : AppCompatActivity() {
     private var manualRef = ArrayList<Vec2>()
     private var manualError = false
     private var detectJob: Job? = null
+    private var saving = false
+    /** 마지막으로 계산한 가로·세로·높이(mm)입니다. 계산되지 않은 칸은 null입니다. */
+    private var lastValues: List<Double?> = listOf(null, null, null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -93,11 +110,11 @@ class MeasureActivity : AppCompatActivity() {
         tvWidth = findViewById(R.id.tvWidth)
         tvDepth = findViewById(R.id.tvDepth)
         tvHeight = findViewById(R.id.tvHeight)
-        tvSummary = findViewById(R.id.tvSummary)
         btnMeasureStart = findViewById(R.id.btnMeasureStart)
         btnUndo = findViewById(R.id.btnUndo)
         btnResetRef = findViewById(R.id.btnResetRef)
         btnRetake = findViewById(R.id.btnRetake)
+        btnSaveResult = findViewById(R.id.btnSaveResult)
 
         measureView.setPhoto(decoded)
         measureView.onTap = { point -> handleTap(point) }
@@ -124,6 +141,7 @@ class MeasureActivity : AppCompatActivity() {
         }
         btnUndo.setOnClickListener { undo() }
         btnResetRef.setOnClickListener { handleResetReference() }
+        btnSaveResult.setOnClickListener { saveResult() }
 
         updateRefChips()
         runAutoDetect()
@@ -307,13 +325,64 @@ class MeasureActivity : AppCompatActivity() {
         tvDepth.text = labels[1]
         tvHeight.text = labels[2]
         measureView.setMeasureLabels(labels)
+        lastValues = values
+    }
 
-        val summary = formatSummary(values[0], values[1], values[2])
-        if (summary != null) {
-            tvSummary.text = summary
-            tvSummary.visibility = View.VISIBLE
-        } else {
-            tvSummary.visibility = View.GONE
+    private fun hasAnyValue(): Boolean = lastValues.any { it != null && it.isFinite() && it >= 0.0 }
+
+    /**
+     * 지금 화면의 측정값(가로·세로·높이)과 기준물·고지 오차를 사진 기록으로 저장해
+     * MainActivity로 돌려보냅니다. 저장되면 촬영 결과 시트→PDF·ZIP·manifest.csv에 이어집니다.
+     */
+    private fun saveResult() {
+        if (saving || phase != Phase.MEASURE || !hasAnyValue()) return
+        val bitmap = measureView.renderResultBitmap()
+        if (bitmap == null) {
+            Toast.makeText(this, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        saving = true
+        btnSaveResult.isEnabled = false
+        btnSaveResult.alpha = 0.55f
+        val values = lastValues
+        val specName = spec.name
+        val longHorizontalValue = longHorizontal
+        val echoCapturedAt = intent.getLongExtra(EXTRA_CAPTURED_AT, System.currentTimeMillis())
+        val echoSource = intent.getStringExtra(EXTRA_CLOCK_SOURCE)
+        val echoWallChanged = intent.getBooleanExtra(EXTRA_WALL_CHANGED, false)
+        val echoDisagrees = intent.getBooleanExtra(EXTRA_DEVICE_DISAGREES, false)
+
+        lifecycleScope.launch {
+            val file = withContext(Dispatchers.IO) {
+                try {
+                    val out = File.createTempFile("measure_result_", ".jpg", cacheDir)
+                    val ok = out.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it) }
+                    if (ok) out else { out.delete(); null }
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+            bitmap.recycle()
+            if (file == null) {
+                saving = false
+                refresh()
+                Toast.makeText(this@MeasureActivity, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val data = Intent().apply {
+                putExtra(RESULT_IMAGE_PATH, file.absolutePath)
+                values[0]?.let { putExtra(RESULT_WIDTH_MM, it) }
+                values[1]?.let { putExtra(RESULT_DEPTH_MM, it) }
+                values[2]?.let { putExtra(RESULT_HEIGHT_MM, it) }
+                putExtra(RESULT_REFERENCE, specName)
+                putExtra(RESULT_LONG_HORIZONTAL, longHorizontalValue)
+                putExtra(EXTRA_CAPTURED_AT, echoCapturedAt)
+                if (echoSource != null) putExtra(EXTRA_CLOCK_SOURCE, echoSource)
+                putExtra(EXTRA_WALL_CHANGED, echoWallChanged)
+                putExtra(EXTRA_DEVICE_DISAGREES, echoDisagrees)
+            }
+            setResult(RESULT_OK, data)
+            finish()
         }
     }
 
@@ -349,6 +418,12 @@ class MeasureActivity : AppCompatActivity() {
         val startEnabled = showStart && calibration != null
         btnMeasureStart.isEnabled = startEnabled
         btnMeasureStart.alpha = if (startEnabled) 1f else 0.45f
+
+        val showSave = phase == Phase.MEASURE && hasAnyValue()
+        btnSaveResult.visibility = if (showSave) View.VISIBLE else View.GONE
+        val saveEnabled = showSave && !saving
+        btnSaveResult.isEnabled = saveEnabled
+        btnSaveResult.alpha = if (saveEnabled) 1f else 0.55f
 
         val canUndo = when (phase) {
             Phase.REF_MANUAL -> manualRef.isNotEmpty()

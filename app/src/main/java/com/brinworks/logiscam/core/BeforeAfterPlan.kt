@@ -20,7 +20,7 @@ object BeforeAfterPlan {
         "LOGISCAM_BEFORE_AFTER_${ExportPlan.timestamp(pairing.before.capturedAtMillis, zone)}.jpg"
 
     fun title(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) "로지스캠 전/후 비교" else "LogiScam Before / After"
+        if (language == AppLanguage.KOREAN) "린캠 전/후 비교" else "LIN CAM Before / After"
 
     fun labels(language: AppLanguage): Pair<String, String> =
         if (language == AppLanguage.KOREAN) "전" to "후" else "Before" to "After"
@@ -29,8 +29,8 @@ object BeforeAfterPlan {
     fun caption(pairing: Pairing, language: AppLanguage): String {
         val beforeTime = ExportPlan.dateTimeText(pairing.before.capturedAtMillis, pairing.before.zone).substring(11)
         val afterTime = ExportPlan.dateTimeText(pairing.after.capturedAtMillis, pairing.after.zone).substring(11)
-        val beforeTitle = pairing.before.template.title(language)
-        val afterTitle = pairing.after.template.title(language)
+        val beforeTitle = pairing.before.title(language)
+        val afterTitle = pairing.after.title(language)
         return if (language == AppLanguage.KOREAN) {
             "전 $beforeTime ($beforeTitle) → 후 $afterTime ($afterTitle)"
         } else {

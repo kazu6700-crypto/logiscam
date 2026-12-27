@@ -58,10 +58,30 @@ class BeforeAfterPlanTest {
 
     @Test
     fun title_andLabels_followLanguage() {
-        assertEquals("로지스캠 전/후 비교", BeforeAfterPlan.title(AppLanguage.KOREAN))
-        assertEquals("LogiScam Before / After", BeforeAfterPlan.title(AppLanguage.ENGLISH))
+        assertEquals("린캠 전/후 비교", BeforeAfterPlan.title(AppLanguage.KOREAN))
+        assertEquals("LIN CAM Before / After", BeforeAfterPlan.title(AppLanguage.ENGLISH))
         assertEquals("전" to "후", BeforeAfterPlan.labels(AppLanguage.KOREAN))
         assertEquals("Before" to "After", BeforeAfterPlan.labels(AppLanguage.ENGLISH))
+    }
+
+    @Test
+    fun caption_usesPhotoMeasureTitleForMeasurementShots() {
+        val millis = ZonedDateTime.of(2026, 12, 27, 17, 45, 0, 0, zone).toInstant().toEpochMilli()
+        val measure = SessionShot(
+            id = 2,
+            template = null,
+            capturedAtMillis = millis,
+            zone = zone,
+            hasOriginal = false,
+            measurement = PhotoMeasurement(widthMm = 47.0)
+        )
+        val pairing = BeforeAfterPlan.pick(
+            listOf(shot(1, WatermarkTemplate.INBOUND_CHECK, 14, 35, 7), measure)
+        )!!
+        assertEquals(
+            "전 14:35:07 (입고검수) → 후 17:45:00 (사진 측정)",
+            BeforeAfterPlan.caption(pairing, AppLanguage.KOREAN)
+        )
     }
 
     @Test

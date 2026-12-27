@@ -107,6 +107,23 @@
             android:text="@string/ar_checking"
             android:textColor="@color/muted_dark"
             android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnArFallbackPhoto"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_ar_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/ar_to_photo"
+            android:textColor="@color/accent_light"
+            android:textSize="12.5sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- 하단 조작 -->

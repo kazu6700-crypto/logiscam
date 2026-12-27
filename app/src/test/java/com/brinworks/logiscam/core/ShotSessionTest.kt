@@ -142,7 +142,7 @@ class ShotSessionTest {
         val csv = SessionExportPlan.manifestCsv(session.selected(), zone, AppLanguage.KOREAN)
         val rows = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(2, rows.size)
-        assertEquals("1,불량기록,2026-12-25 14:36:12,기기 시계 변경 경고,3센터,\"파손, 흠집\",,", rows[1])
+        assertEquals("1,불량기록,2026-12-25 14:36:12,기기 시계 변경 경고,3센터,\"파손, 흠집\",,,,,,,", rows[1])
     }
 
     @Test
@@ -181,40 +181,98 @@ class ShotSessionTest {
         val shots = sessionWithTwo().all()
         assertEquals("입고검수 · 2026-12-25 14:35:07", SessionExportPlan.shareCaption(shots[0], AppLanguage.KOREAN))
         assertEquals("Defect log · 2026-12-25 14:36:12", SessionExportPlan.shareCaption(shots[1], AppLanguage.ENGLISH))
-        assertEquals("로지스캠 사진 2장 · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.KOREAN))
-        assertEquals("LogiScam · 2 photos · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.ENGLISH))
+        assertEquals("린캠 사진 2장 · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.KOREAN))
+        assertEquals("LIN CAM · 2 photos · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.ENGLISH))
     }
 
     @Test
-    fun exportCaptionLines_includeTemplateMemoSiteAndTimeSourceLast() {
+    fun exportCaptionLines_includeNumberLineMemoSiteTimeSourceAndOriginalNote() {
         val shot = sessionWithTwo().find(2)!!
         assertEquals(
             listOf(
-                "불량기록",
+                "02 · 불량기록",
                 "촬영 시각 2026-12-25 14:36:12",
                 "현장 3센터",
                 "메모 파손, 흠집",
-                "시간 기준 기기 시계 변경 경고"
+                "시간 기준 기기 시계 변경 경고",
+                "원본 사진 함께 보관"
             ),
             ExportPlan.captionLines(shot.exportItem(), zone, AppLanguage.KOREAN)
         )
 
         val en = ExportPlan.captionLines(shot.exportItem(), zone, AppLanguage.ENGLISH)
-        assertEquals("Defect log", en.first())
+        assertEquals("02 · Defect log", en.first())
         assertTrue(en.contains("Captured at 2026-12-25 14:36:12"))
         assertTrue(en.contains("Site 3센터"))
         assertTrue(en.contains("Memo 파손, 흠집"))
-        assertEquals("Time source: Device clock changed warning", en.last())
+        assertTrue(en.contains("Time source: Device clock changed warning"))
+        assertEquals("Original photo kept", en.last())
     }
 
     @Test
     fun pdfTitle_andUnknownTimeSourceCaption_followLanguage() {
-        assertEquals("로지스캠 현장 보고서", SessionExportPlan.pdfTitle(AppLanguage.KOREAN))
-        assertEquals("LogiScam field report", SessionExportPlan.pdfTitle(AppLanguage.ENGLISH))
+        assertEquals("린캠 현장 보고서", SessionExportPlan.pdfTitle(AppLanguage.KOREAN))
+        assertEquals("LIN CAM field report", SessionExportPlan.pdfTitle(AppLanguage.ENGLISH))
         val copyOnly = sessionWithTwo().find(1)!!.copy(hasOriginal = false, siteName = null, memo = null, timeSource = null)
         assertEquals(
-            listOf("입고검수", "촬영 시각 2026-12-25 14:35:07", "시간 기준 미상"),
+            listOf("01 · 입고검수", "촬영 시각 2026-12-25 14:35:07", "시간 기준 미상", "워터마크 사본만 보관"),
             ExportPlan.captionLines(copyOnly.exportItem(), zone, AppLanguage.KOREAN)
+        )
+    }
+
+    @Test
+    fun addMeasure_createsMeasurementShotWithTitleAndExportMetadata() {
+        val session = ShotSession()
+        val measurement = PhotoMeasurement(
+            widthMm = 47.0,
+            depthMm = 59.0,
+            heightMm = 74.0,
+            reference = ReferenceType.SHIPPING_LABEL
+        )
+        val shot = session.addMeasure(
+            capturedAtMillis = millis(27, 17, 45, 0),
+            zone = zone,
+            measurement = measurement,
+            timeSource = ClockSource.ANDROID_NETWORK
+        )
+        assertEquals(1, shot.id)
+        assertEquals(null, shot.template)
+        assertTrue(shot.isMeasureShot)
+        assertFalse(shot.hasOriginal)
+        assertEquals("사진 측정", shot.title(AppLanguage.KOREAN))
+        assertEquals("Photo measure", shot.title(AppLanguage.ENGLISH))
+        assertEquals("LINCAM_0001_measure.jpg", shot.stampedName())
+        assertEquals("사진 측정 · 2026-12-27 17:45:00", SessionExportPlan.shareCaption(shot, AppLanguage.KOREAN))
+
+        val item = shot.exportItem()
+        assertEquals(measurement, item.measurement)
+        assertEquals(TimeSource.NETWORK_VERIFIED, item.timeSource)
+        assertEquals(1, item.number)
+        assertEquals(false, item.hasOriginal)
+        assertEquals("01_photo_measure_20261227_174500.jpg", SessionExportPlan.zipPhotoNames(listOf(shot), zone).first())
+        val lines = ExportPlan.captionLines(item, zone, AppLanguage.KOREAN)
+        assertEquals("01 · 사진 측정", lines.first())
+        assertTrue(lines.contains("측정 가로 47 mm · 세로 59 mm · 높이 74 mm"))
+        assertTrue(lines.contains("측정 기준물 운송장 100 × 150 mm · 오차 ±1~2cm"))
+        assertEquals("측정 결과 이미지만 보관", lines.last())
+    }
+
+    @Test
+    fun manifestCsv_writesMeasurementColumnsForMeasureShotAndBlanksForWatermarkShot() {
+        val session = sessionWithTwo()
+        session.addMeasure(
+            capturedAtMillis = millis(27, 17, 45, 0),
+            zone = zone,
+            measurement = PhotoMeasurement(widthMm = 47.0, depthMm = 59.0, heightMm = 74.0, reference = ReferenceType.CARD),
+            timeSource = ClockSource.ANDROID_NETWORK
+        )
+        val rows = SessionExportPlan.manifestCsv(session.all(), zone, AppLanguage.KOREAN)
+            .removePrefix("\uFEFF").trimEnd().split("\r\n")
+        assertEquals(4, rows.size)
+        assertTrue(rows[1].endsWith("3센터,이상 없음,,,,,,,"))
+        assertEquals(
+            "3,사진 측정,2026-12-27 17:45:00,네트워크 확인,,,,,47,59,74,신용카드 85.6 × 53.98 mm,±1~2cm",
+            rows[3]
         )
     }
 }

@@ -48,14 +48,19 @@ import androidx.lifecycle.lifecycleScope
 import com.brinworks.logiscam.core.AppLanguage
 import com.brinworks.logiscam.core.BeforeAfterPlan
 import com.brinworks.logiscam.core.ClockReading
+import com.brinworks.logiscam.core.ClockSource
 import com.brinworks.logiscam.core.ExportPlan
 import com.brinworks.logiscam.core.LevelGuide
 import com.brinworks.logiscam.core.LevelIndicator
 import com.brinworks.logiscam.core.LevelReading
+import com.brinworks.logiscam.core.MemoPolicy
+import com.brinworks.logiscam.core.PhotoMeasurement
+import com.brinworks.logiscam.core.ReferenceType
 import com.brinworks.logiscam.core.SessionExportPlan
 import com.brinworks.logiscam.core.SessionShot
 import com.brinworks.logiscam.core.ShotAdvice
 import com.brinworks.logiscam.core.ShotQuality
+import com.brinworks.logiscam.core.ShareConfirm
 import com.brinworks.logiscam.core.ShotSession
 import com.brinworks.logiscam.core.TimeTrust
 import com.brinworks.logiscam.core.WatermarkComposer
@@ -81,12 +86,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.time.ZoneId
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * 로지스캠 메인 화면(v0.3.0 타임마크 UI)입니다.
+ * 린캠 메인 화면(v0.3.0 타임마크 UI)입니다.
  *
  * - 날짜(워터마크) 모드: 라이브 워터마크 미리보기, 템플릿 3종(입고검수·작업완료·불량기록), 현장명·메모 입력,
  *   촬영 직후 PDF·ZIP 저장 / 카카오톡 공유 / 원본·워터마크 사본 비교.
@@ -98,7 +104,7 @@ class MainActivity : AppCompatActivity() {
     private enum class Mode { DATE, PHOTO }
 
     private data class ShotAssets(
-        val originalBytes: ByteArray,
+        val originalBytes: ByteArray?,
         val stampedBytes: ByteArray,
         val originalUri: Uri?,
         val stampedUri: Uri?
@@ -134,6 +140,7 @@ class MainActivity : AppCompatActivity() {
 
     private var imageCapture: ImageCapture? = null
     private var camera: Camera? = null
+    private var cameraReady = false
     private var lensFacing = CameraSelector.LENS_FACING_BACK
     private var torchOn = false
     private var mode = Mode.DATE
@@ -199,10 +206,24 @@ class MainActivity : AppCompatActivity() {
     ) { granted ->
         if (granted) {
             tvPermission.visibility = View.GONE
+            updateLiveTag()
             startCamera()
         } else {
+            cameraReady = false
             tvPermission.text = "카메라 권한이 필요합니다. 아래 촬영 버튼을 누르면 권한을 다시 요청합니다."
             tvPermission.visibility = View.VISIBLE
+            updateLiveTag()
+            refreshGuideText()
+        }
+    }
+
+    private val measureLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            handleMeasureResult(result.data)
+        } else {
+            resetShutter()
         }
     }
 
@@ -260,7 +281,7 @@ class MainActivity : AppCompatActivity() {
         tvLiveClock = findViewById(R.id.tvLiveClock)
         tvLiveLines = findViewById(R.id.tvLiveLines)
 
-        liveTag.text = "● LIVE · AUTO"
+        updateLiveTag()
         styleTorchButton()
 
         val prefs = getSharedPreferences("logiscam", MODE_PRIVATE)
@@ -284,24 +305,24 @@ class MainActivity : AppCompatActivity() {
         btnExport.setOnClickListener { openExportSheet(null) }
         btnKakao.setOnClickListener { openExportSheet(session.all().lastOrNull()?.id) }
 
-        val firstLaunch = !prefs.getBoolean("help_seen_v1", false)
-        if (firstLaunch) {
-            prefs.edit().putBoolean("help_seen_v1", true).apply()
-            showHelpDialog(onDismiss = { ensureCameraPermission() })
-        }
-
         applyTemplateStyle()
         updateSessionUi()
         AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
         setMode(Mode.DATE)
 
-        if (!firstLaunch) ensureCameraPermission()
+        // 첫 실행은 날짜 모드입니다. 기준물 설명은 사진 측정 모드에 처음 들어갈 때 띄웁니다.
+        ensureCameraPermission()
     }
 
     override fun onResume() {
         super.onResume()
         shotState.reset()
         registerLevelSensor()
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            cameraReady = false
+        }
+        updateLiveTag()
+        refreshGuideText()
         applyModeStyle()
         if (mode == Mode.DATE) {
             clockHandler.removeCallbacks(clockTicker)
@@ -332,8 +353,12 @@ class MainActivity : AppCompatActivity() {
         sensorManager?.unregisterListener(levelListener)
     }
 
-    /** 촬영 상태 경고가 있으면 먼저, 없으면 수평 가이드를 띄웁니다. 둘 다 없으면 숨깁니다. */
+    /** 촬영 상태 경고가 있으면 먼저, 없으면 수평 가이드를 띄웁니다. 둘 다 없거나 카메라가 준비되지 않았으면 숨깁니다. */
     private fun refreshGuideText() {
+        if (!cameraReady) {
+            tvGuide.visibility = View.GONE
+            return
+        }
         val advice = shotAdvice
         val messageRes = when {
             advice != null && !advice.ok -> GuideText.shotMessageRes(advice)
@@ -362,6 +387,12 @@ class MainActivity : AppCompatActivity() {
             clockHandler.post(clockTicker)
         } else {
             clockHandler.removeCallbacks(clockTicker)
+            // 기준물이 필요한 이유는 사진 측정 모드에 처음 들어갈 때 한 번 보여 줍니다.
+            val prefs = getSharedPreferences("logiscam", MODE_PRIVATE)
+            if (!prefs.getBoolean("help_seen_photo_v1", false)) {
+                prefs.edit().putBoolean("help_seen_photo_v1", true).apply()
+                showHelpDialog()
+            }
         }
     }
 
@@ -406,8 +437,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun selectTemplate(newTemplate: WatermarkTemplate) {
         if (template == newTemplate) return
+        // 사용자가 직접 입력·수정한 메모는 보존하고, 비었거나 이전 템플릿 기본값일 때만 새 기본값을 씁니다.
+        val currentMemo = etMemo.text?.toString().orEmpty()
+        val nextMemo = MemoPolicy.afterTemplateSwitch(currentMemo, template, newTemplate, language)
         template = newTemplate
-        etMemo.setText(newTemplate.defaultMemo(language))
+        if (currentMemo != nextMemo) etMemo.setText(nextMemo)
         applyTemplateStyle()
         getSharedPreferences("logiscam", MODE_PRIVATE).edit()
             .putString("wm_template", newTemplate.id)
@@ -546,11 +580,25 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ 카메라
 
+    /** 카메라 권한 상태에 맞춰 왼쪽 위 LIVE 배지를 바꿉니다. 권한이 없거나 준비 중이면 LIVE를 띄우지 않습니다. */
+    private fun updateLiveTag() {
+        if (!::liveTag.isInitialized) return
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        liveTag.text = when {
+            !granted -> getString(R.string.live_tag_permission)
+            cameraReady -> getString(R.string.live_tag_live)
+            else -> getString(R.string.live_tag_waiting)
+        }
+    }
+
     private fun ensureCameraPermission() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             tvPermission.visibility = View.GONE
+            updateLiveTag()
             startCamera()
         } else {
+            cameraReady = false
+            updateLiveTag()
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
@@ -617,11 +665,16 @@ class MainActivity : AppCompatActivity() {
                     camera = provider.bindToLifecycle(this, selectorCamera, preview, capture)
                 }
                 imageCapture = capture
+                cameraReady = true
+                updateLiveTag()
+                refreshGuideText()
                 if (torchOn) {
                     try { camera?.cameraControl?.enableTorch(true) } catch (_: Throwable) { torchOn = false }
                 }
                 styleTorchButton()
             } catch (_: Throwable) {
+                cameraReady = false
+                updateLiveTag()
                 tvPermission.text = "카메라를 시작하지 못했습니다. 잠시 뒤 다시 시도합니다."
                 tvPermission.visibility = View.VISIBLE
             }
@@ -655,7 +708,7 @@ class MainActivity : AppCompatActivity() {
             object : ImageCapture.OnImageCapturedCallback() {
                 override fun onCaptureSuccess(image: ImageProxy) {
                     val time = try {
-                        if (captureMode == Mode.DATE) AndroidCaptureClock.read(this@MainActivity) else null
+                        AndroidCaptureClock.read(this@MainActivity)
                     } catch (_: RuntimeException) {
                         null
                     }
@@ -667,7 +720,7 @@ class MainActivity : AppCompatActivity() {
                     if (captureMode == Mode.DATE) {
                         if (time == null) captureFailed() else handleDateCapture(jpeg, time)
                     } else {
-                        handlePhotoMeasureCapture(jpeg)
+                        handlePhotoMeasureCapture(jpeg, time)
                     }
                 }
 
@@ -756,7 +809,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun handlePhotoMeasureCapture(jpeg: CapturedJpeg) {
+    private fun handlePhotoMeasureCapture(jpeg: CapturedJpeg, clock: ClockReading?) {
         lifecycleScope.launch {
             val file = PhotoStore.writeCaptureCache(this@MainActivity, jpeg.bytes)
             resetShutter()
@@ -767,12 +820,77 @@ class MainActivity : AppCompatActivity() {
                     Toast.LENGTH_SHORT
                 ).show()
             } else {
-                startActivity(
-                    Intent(this@MainActivity, MeasureActivity::class.java)
-                        .putExtra(MeasureActivity.EXTRA_PHOTO_PATH, file.absolutePath)
-                        .putExtra(MeasureActivity.EXTRA_PHOTO_ROTATION, jpeg.rotationDegrees)
-                )
+                val intent = Intent(this@MainActivity, MeasureActivity::class.java)
+                    .putExtra(MeasureActivity.EXTRA_PHOTO_PATH, file.absolutePath)
+                    .putExtra(MeasureActivity.EXTRA_PHOTO_ROTATION, jpeg.rotationDegrees)
+                    .putExtra(MeasureActivity.EXTRA_CAPTURED_AT, clock?.epochMs ?: System.currentTimeMillis())
+                    .putExtra(MeasureActivity.EXTRA_WALL_CHANGED, clock?.wallClockChanged ?: false)
+                    .putExtra(MeasureActivity.EXTRA_DEVICE_DISAGREES, clock?.deviceClockDisagrees ?: false)
+                clock?.source?.let { intent.putExtra(MeasureActivity.EXTRA_CLOCK_SOURCE, it.name) }
+                measureLauncher.launch(intent)
             }
+        }
+    }
+
+    /** 사진 측정 화면에서 `측정 결과 저장`을 누르면 돌아오는 치수·기준물·결과 사진을 세션에 붙입니다. */
+    private fun handleMeasureResult(data: Intent?) {
+        if (data == null) return
+        val imagePath = data.getStringExtra(MeasureActivity.RESULT_IMAGE_PATH)
+        if (imagePath == null) {
+            Toast.makeText(this, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        fun valueExtra(key: String): Double? =
+            if (data.hasExtra(key)) {
+                data.getDoubleExtra(key, Double.NaN).takeIf { it.isFinite() && it >= 0.0 }
+            } else null
+        val reference = ReferenceType.entries.firstOrNull {
+            it.name == data.getStringExtra(MeasureActivity.RESULT_REFERENCE)
+        } ?: ReferenceType.SHIPPING_LABEL
+        val measurement = PhotoMeasurement(
+            widthMm = valueExtra(MeasureActivity.RESULT_WIDTH_MM),
+            depthMm = valueExtra(MeasureActivity.RESULT_DEPTH_MM),
+            heightMm = valueExtra(MeasureActivity.RESULT_HEIGHT_MM),
+            reference = reference,
+            longHorizontal = data.getBooleanExtra(MeasureActivity.RESULT_LONG_HORIZONTAL, true)
+        )
+        if (!measurement.hasAnyValue) return
+        val source = ClockSource.entries.firstOrNull {
+            it.name == data.getStringExtra(MeasureActivity.EXTRA_CLOCK_SOURCE)
+        }
+        val capturedAt = data.getLongExtra(MeasureActivity.EXTRA_CAPTURED_AT, System.currentTimeMillis())
+        val wallChanged = data.getBooleanExtra(MeasureActivity.EXTRA_WALL_CHANGED, false)
+        val disagrees = data.getBooleanExtra(MeasureActivity.EXTRA_DEVICE_DISAGREES, false)
+        val zone = ZoneId.systemDefault()
+        lifecycleScope.launch {
+            val bytes = withContext(Dispatchers.IO) {
+                val resultFile = File(imagePath)
+                val read = try { resultFile.readBytes() } catch (_: Throwable) { null }
+                runCatching { resultFile.delete() }
+                read
+            }
+            if (bytes == null || bytes.isEmpty()) {
+                Toast.makeText(this@MainActivity, R.string.measure_save_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            val shot = session.addMeasure(
+                capturedAtMillis = capturedAt,
+                zone = zone,
+                measurement = measurement,
+                timeSource = source,
+                wallClockChanged = wallChanged,
+                deviceClockDisagrees = disagrees,
+                hasOriginal = false
+            )
+            assets[shot.id] = ShotAssets(
+                originalBytes = null,
+                stampedBytes = bytes,
+                originalUri = null,
+                stampedUri = null
+            )
+            updateSessionUi()
+            Toast.makeText(this@MainActivity, R.string.measure_saved, Toast.LENGTH_SHORT).show()
+            openExportSheet(focusShotId = shot.id)
         }
     }
 
@@ -820,6 +938,7 @@ class MainActivity : AppCompatActivity() {
         val btnSelectToggle = view.findViewById<TextView>(R.id.btnSelectToggle)
         val ivSheetPreview = view.findViewById<ImageView>(R.id.ivSheetPreview)
         val tvSheetPreviewTag = view.findViewById<TextView>(R.id.tvSheetPreviewTag)
+        val tvSheetMeasure = view.findViewById<TextView>(R.id.tvSheetMeasure)
         val btnPreviewStamped = view.findViewById<TextView>(R.id.btnPreviewStamped)
         val btnPreviewOriginal = view.findViewById<TextView>(R.id.btnPreviewOriginal)
         val btnBeforeAfter = view.findViewById<TextView>(R.id.btnBeforeAfter)
@@ -860,14 +979,27 @@ class MainActivity : AppCompatActivity() {
                 if (session.allSelected) R.string.sheet_select_none else R.string.sheet_select_all
             )
 
+            val previewShot = session.find(previewId)
+            val previewMeasurement = previewShot?.measurement
+            val isMeasurePreview = previewMeasurement != null
             val shotAssets = assets[previewId]
             val canOriginal = shotAssets?.originalBytes != null
             if (showOriginal && !canOriginal) showOriginal = false
             val previewBytes = if (showOriginal) shotAssets?.originalBytes else shotAssets?.stampedBytes
             ivSheetPreview.setImageBitmap(decodeJpeg(previewBytes, 1200))
             tvSheetPreviewTag.text = getString(
-                if (showOriginal) R.string.sheet_preview_original else R.string.sheet_preview_stamped
+                when {
+                    showOriginal -> R.string.sheet_preview_original
+                    isMeasurePreview -> R.string.sheet_preview_measured
+                    else -> R.string.sheet_preview_stamped
+                }
             )
+            btnPreviewStamped.text = getString(
+                if (isMeasurePreview) R.string.sheet_preview_measured else R.string.sheet_preview_stamped
+            )
+            val measureLine = previewMeasurement?.sheetLine(language)
+            tvSheetMeasure.text = measureLine.orEmpty()
+            tvSheetMeasure.visibility = if (measureLine != null) View.VISIBLE else View.GONE
             styleToggle(btnPreviewStamped, !showOriginal)
             styleToggle(btnPreviewOriginal, showOriginal)
             btnPreviewOriginal.alpha = if (canOriginal) 1f else 0.45f
@@ -1061,6 +1193,22 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** 카카오톡이 바로 최근 대화 목록을 띄우므로, 잘못 보내지 않도록 사진 수·워터마크 여부를 보여 주고 한 번 묻습니다. */
+        fun confirmShareSelection() {
+            val shots = session.selected()
+            if (shots.isEmpty()) {
+                Toast.makeText(this, R.string.sheet_nothing_selected, Toast.LENGTH_SHORT).show()
+                return
+            }
+            val copy = ShareConfirm.copy(shots.size, watermarked = true, language = language)
+            MaterialAlertDialogBuilder(this)
+                .setTitle(copy.title)
+                .setMessage(copy.message)
+                .setNegativeButton(copy.cancel, null)
+                .setPositiveButton(copy.confirm) { _, _ -> if (!busy) shareSelection() }
+                .show()
+        }
+
         fun showBeforeAfter() {
             val shots = session.selected()
             val pairing = BeforeAfterPlan.pick(shots)
@@ -1115,7 +1263,7 @@ class MainActivity : AppCompatActivity() {
         }
         btnSheetPdf.setOnClickListener { if (!busy) exportPdf() }
         btnSheetZip.setOnClickListener { if (!busy) exportZip() }
-        btnSheetKakao.setOnClickListener { if (!busy) shareSelection() }
+        btnSheetKakao.setOnClickListener { if (!busy) confirmShareSelection() }
         btnBeforeAfter.setOnClickListener { if (!busy) showBeforeAfter() }
         btnSheetClose.setOnClickListener { dialog.dismiss() }
 

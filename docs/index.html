@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#f1f4f9" />
-  <title>로지스캠 시험본 — LOGISCAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 로지스캠의 v0.3.1 시험본입니다. 타임마크형 워터마크·사진 측정·AR 줄자·보고서 시간 출처." />
+  <title>린캠 시험본 — LIN CAM</title>
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM)의 v0.3.2 시험본입니다. 타임마크형 워터마크·사진 측정·AR 줄자·측정 결과 저장·보고서 시간 출처." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -461,10 +461,10 @@
   <div class="wrap">
     <header>
       <div class="brand">
-        <span class="en mono">LOGISCAM</span>
-        <span class="ko">로지스캠</span>
+        <span class="en mono">LIN CAM</span>
+        <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.3.1</span>
+      <span class="badge mono">PROTOTYPE v0.3.2</span>
     </header>
 
     <main>
@@ -478,8 +478,8 @@
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 서버도 없습니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.3.1.apk" download>
-              APK 다운로드 <small>v0.3.1 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.3.2.apk" download>
+              APK 다운로드 <small>v0.3.2 · 42 MB</small>
             </a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
@@ -555,7 +555,7 @@
           <article class="mode">
             <div class="tag mono">MODE PHOTO</div>
             <h3>사진 측정</h3>
-            <p>운송장·A4·신용카드 기준물로 축척을 잡고 두 점 사이 거리를 mm·cm로 보여 줍니다. 0.5~1.0m에서 ±1~2cm 정도이며 측정값은 저장하지 않습니다.</p>
+            <p>운송장·A4·신용카드 기준물로 축척을 잡고 두 점 사이 거리를 mm·cm로 보여 줍니다. 0.5~1.0m에서 ±1~2cm 정도이며, 측정 결과를 저장해 촬영 결과 시트·PDF·CSV에 치수와 기준물을 함께 남깁니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE AR</div>
@@ -575,6 +575,35 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">03</span>
+          <h2>v0.3.2에 더한 것</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="idx mono">1</div>
+            <h3>측정 결과 저장 → PDF·CSV 연동</h3>
+            <p>사진 측정 화면에 <code>측정 결과 저장</code> 버튼을 넣었습니다. 가로·세로·높이(mm), 기준물, 고지 오차(±1~2cm)를 측정선이 그려진 결과 사진과 함께 저장해 촬영 결과 시트·PDF 현장 보고서·<code>manifest.csv</code>(가로·세로·높이·기준물·오차 칸)에 기록합니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">2</div>
+            <h3>PDF 번호 줄·원본 보관 줄 복구</h3>
+            <p>PDF 설명 줄 첫 줄에 <code>01 · 입고검수</code> 꼴의 번호 줄을, 마지막 줄에 <code>원본 사진 함께 보관</code>을 되살렸습니다. 측정 사진은 <code>사진 측정</code>으로 표시합니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">3</div>
+            <h3>AR 줄자 막다른 화면 해소</h3>
+            <p>AR 추적이 끊겨 <code>추적이 잠시 끊겼습니다</code>가 뜨거나 ARCore를 쓸 수 없을 때 <code>사진 측정으로 전환</code> 버튼을 바로 보여 줍니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">4</div>
+            <h3>UX 정리와 이름 통일</h3>
+            <p>치수 칩 겹침 방지, 템플릿 전환 시 사용자 메모 보존, 권한 거부 시 <code>○ 카메라 권한 필요</code> 표시, 기준물 설명은 사진 측정 모드 첫 진입 때 표시, 카톡 공유 전 사진 수·워터마크 사본 여부를 확인하는 1회 단계를 넣었습니다. 앱 이름은 <code>린캠 / LIN CAM</code>으로 통일했습니다(패키지명·저장 폴더는 기존 그대로).</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="num mono">04</span>
           <h2>v0.3.1에 더한 것</h2>
         </div>
         <div class="steps">
@@ -588,7 +617,7 @@
 
       <section class="section">
         <div class="section-head">
-          <span class="num mono">04</span>
+          <span class="num mono">05</span>
           <h2>v0.3.0에 더한 것</h2>
         </div>
         <div class="steps">
@@ -612,8 +641,8 @@
     </main>
 
     <footer>
-      <span>© 2026 BRINWORKS · 로지스캠 시험본</span>
-      <span><a href="./logiscam-v0.3.1.apk.sha256">SHA-256</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span>© 2026 BRINWORKS · 린캠 시험본</span>
+      <span><a href="./logiscam-v0.3.2.apk.sha256">SHA-256</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

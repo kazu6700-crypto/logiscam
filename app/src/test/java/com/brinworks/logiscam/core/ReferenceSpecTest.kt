@@ -25,6 +25,15 @@ class ReferenceSpecTest {
     }
 
     @Test
+    fun displayName_followsLanguage() {
+        assertEquals("운송장", ReferenceType.SHIPPING_LABEL.displayName(AppLanguage.KOREAN))
+        assertEquals("Waybill", ReferenceType.SHIPPING_LABEL.displayName(AppLanguage.ENGLISH))
+        assertEquals("A4 sheet", ReferenceType.A4.displayName(AppLanguage.ENGLISH))
+        assertEquals("Card", ReferenceType.CARD.displayName(AppLanguage.ENGLISH))
+        assertEquals("신용카드", ReferenceType.CARD.displayName(AppLanguage.KOREAN))
+    }
+
+    @Test
     fun aspect_isLongDividedByShort() {
         assertEquals(1.5, ReferenceType.SHIPPING_LABEL.aspect, 1e-9)
         assertEquals(297.0 / 210.0, ReferenceType.A4.aspect, 1e-9)

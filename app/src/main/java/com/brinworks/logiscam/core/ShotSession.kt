@@ -4,12 +4,14 @@ import java.time.ZoneId
 import java.util.Locale
 
 /**
- * 날짜(워터마크) 모드에서 한 번 찍은 사진의 기록입니다.
- * 촬영 순간의 템플릿·메모·현장명·시간 기준을 그대로 붙잡아 두고, 세션 동안만 앱 메모리에 보관합니다.
+ * 한 번 찍은 사진의 기록입니다.
+ * 워터마크 사진이면 촬영 순간의 템플릿·메모·현장명·시간 기준을, 사진 측정 결과 사진이면
+ * 치수·기준물·고지 오차([measurement])를 그대로 붙잡아 두고 세션 동안만 앱 메모리에 보관합니다.
  */
 data class SessionShot(
     val id: Int,
-    val template: WatermarkTemplate,
+    /** 워터마크 사진이면 템플릿, 사진 측정 결과 사진이면 null입니다. */
+    val template: WatermarkTemplate?,
     val capturedAtMillis: Long,
     val zone: ZoneId = ZoneId.systemDefault(),
     val siteName: String? = null,
@@ -19,12 +21,22 @@ data class SessionShot(
     val wallClockChanged: Boolean = false,
     val deviceClockDisagrees: Boolean = false,
     val hasOriginal: Boolean = true,
+    /** 사진 측정 결과가 있으면 치수·기준물·고지 오차입니다. */
+    val measurement: PhotoMeasurement? = null,
     val selected: Boolean = true
 ) {
 
+    val isMeasureShot: Boolean get() = measurement != null
+
+    /** 시트·보고서에 쓰는 사진 종류 제목입니다. 측정 사진은 `사진 측정`입니다. */
+    fun title(language: AppLanguage): String = when {
+        measurement != null -> PhotoMeasurement.measureTitle(language)
+        else -> template?.title(language) ?: ""
+    }
+
     /** 사진에 찍은 워터마크 값입니다. [WatermarkRenderer]·[WatermarkComposer]와 같은 값을 씁니다. */
     fun watermarkData(): WatermarkData = WatermarkData(
-        template = template,
+        template = template ?: WatermarkTemplate.INBOUND_CHECK,
         capturedAtMillis = capturedAtMillis,
         zone = zone,
         siteName = siteName,
@@ -36,8 +48,12 @@ data class SessionShot(
         deviceClockDisagrees = deviceClockDisagrees
     )
 
-    /** 워터마크 사본 파일 이름입니다. 예: LOGISCAM_0001_stamp.jpg */
-    fun stampedName(): String = String.format(Locale.ROOT, "LOGISCAM_%04d_stamp.jpg", id)
+    /** 워터마크 사본 파일 이름입니다. 예: LOGISCAM_0001_stamp.jpg (측정 결과는 LINCAM_0002_measure.jpg) */
+    fun stampedName(): String = if (isMeasureShot) {
+        String.format(Locale.ROOT, "LINCAM_%04d_measure.jpg", id)
+    } else {
+        String.format(Locale.ROOT, "LOGISCAM_%04d_stamp.jpg", id)
+    }
 
     /** 원본 파일 이름입니다. 예: LOGISCAM_0001_original.jpg */
     fun originalName(): String = String.format(Locale.ROOT, "LOGISCAM_%04d_original.jpg", id)
@@ -53,7 +69,10 @@ data class SessionShot(
         siteName = siteName,
         memo = memo,
         coordinates = coordinates,
-        timeSource = TimeTrust.reportSource(timeSource, wallClockChanged, deviceClockDisagrees)
+        timeSource = TimeTrust.reportSource(timeSource, wallClockChanged, deviceClockDisagrees),
+        number = id,
+        measurement = measurement,
+        hasOriginal = hasOriginal
     )
 
     fun withSelected(value: Boolean): SessionShot = copy(selected = value)
@@ -74,7 +93,7 @@ class ShotSession {
     val allSelected: Boolean get() = items.isNotEmpty() && items.all { it.selected }
 
     fun add(
-        template: WatermarkTemplate,
+        template: WatermarkTemplate?,
         capturedAtMillis: Long,
         zone: ZoneId = ZoneId.systemDefault(),
         siteName: String? = null,
@@ -83,7 +102,8 @@ class ShotSession {
         timeSource: ClockSource? = null,
         wallClockChanged: Boolean = false,
         deviceClockDisagrees: Boolean = false,
-        hasOriginal: Boolean = true
+        hasOriginal: Boolean = true,
+        measurement: PhotoMeasurement? = null
     ): SessionShot {
         val shot = SessionShot(
             id = nextId++,
@@ -97,11 +117,37 @@ class ShotSession {
             wallClockChanged = wallClockChanged,
             deviceClockDisagrees = deviceClockDisagrees,
             hasOriginal = hasOriginal,
+            measurement = measurement,
             selected = true
         )
         items += shot
         return shot
     }
+
+    /** 사진 측정 화면에서 저장한 치수·기준물·고지 오차를 사진 기록으로 추가합니다. */
+    fun addMeasure(
+        capturedAtMillis: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+        measurement: PhotoMeasurement,
+        siteName: String? = null,
+        memo: String? = null,
+        timeSource: ClockSource? = null,
+        wallClockChanged: Boolean = false,
+        deviceClockDisagrees: Boolean = false,
+        hasOriginal: Boolean = false
+    ): SessionShot = add(
+        template = null,
+        capturedAtMillis = capturedAtMillis,
+        zone = zone,
+        siteName = siteName,
+        memo = memo,
+        coordinates = null,
+        timeSource = timeSource,
+        wallClockChanged = wallClockChanged,
+        deviceClockDisagrees = deviceClockDisagrees,
+        hasOriginal = hasOriginal,
+        measurement = measurement
+    )
 
     /** 촬영 순서대로 전체 목록을 돌려줍니다. */
     fun all(): List<SessionShot> = items.toList()
@@ -164,19 +210,19 @@ object SessionExportPlan {
         baseTime(shots)?.let { ExportPlan.pdfName(it, zone) }
 
     fun pdfTitle(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) "로지스캠 현장 보고서" else "LogiScam field report"
+        if (language == AppLanguage.KOREAN) "린캠 현장 보고서" else "LIN CAM field report"
 
     /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026-12-25 14:35:07 */
     fun shareCaption(shot: SessionShot, language: AppLanguage): String =
-        "${shot.template.title(language)} · ${ExportPlan.dateTimeText(shot.capturedAtMillis, shot.zone)}"
+        "${shot.title(language)} · ${ExportPlan.dateTimeText(shot.capturedAtMillis, shot.zone)}"
 
     /** 여러 장을 묶어 보낼 때의 설명입니다. */
     fun shareBundleCaption(shots: List<SessionShot>, language: AppLanguage): String {
         val first = shots.firstOrNull()?.let { ExportPlan.dateTimeText(it.capturedAtMillis, it.zone) }.orEmpty()
         return if (language == AppLanguage.KOREAN) {
-            "로지스캠 사진 ${shots.size}장 · $first"
+            "린캠 사진 ${shots.size}장 · $first"
         } else {
-            "LogiScam · ${shots.size} photos · $first"
+            "LIN CAM · ${shots.size} photos · $first"
         }
     }
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LogiScam</string>
-    <string name="app_name_en">LOGISCAM</string>
+    <string name="app_name">LIN CAM</string>
+    <string name="app_name_en">LIN CAM</string>
     <string name="tagline">Dimensions from a single photo.</string>
 
     <!-- Capture time (Tingrin) -->
@@ -89,7 +89,8 @@
     <string name="sheet_export_failed">Couldn\'t save. Check free storage.</string>
     <string name="shot_original_missing">The original wasn\'t kept on this device.</string>
     <string name="shot_label">%1$02d · %2$s</string>
-    <string name="pdf_generated_at">Generated %1$s · %2$d photos · LOGISCAM</string>
+    <string name="pdf_generated_at">Generated %1$s · %2$d photos · LIN CAM</string>
+    <string name="sheet_preview_measured">Measured result</string>
     <string name="before_after_button">Before/After</string>
     <string name="before_after_need_two">Select at least two photos to build a before/after image.</string>
     <string name="before_after_saved">Saved the before/after photo to Pictures/LogiScam.</string>
@@ -115,14 +116,24 @@
     <string name="ar_unsupported_title">AR ruler isn\'t available on this device</string>
     <string name="ar_unsupported_body">ARCore (Google Play Services for AR) is missing or this device does not support AR. You can still measure with Photo measure by shooting a reference (waybill, A4, card) beside the item.</string>
     <string name="ar_to_photo">Switch to Photo measure</string>
-    <string name="ar_unsupported_toast">AR ruler isn\'t available, so Photo measure mode is selected. Shoot the reference together with the item.</string>
+    <string name="ar_unsupported_toast">Switched to Photo measure mode. Shoot the reference together with the item.</string>
     <string name="ar_permission_needed">AR ruler needs camera permission. Please allow it.</string>
     <string name="ar_snapshot_saved">Saved the measured photo to Pictures/LogiScam.</string>
     <string name="ar_snapshot_failed">Couldn\'t save the measured photo. Try again.</string>
-    <string name="ar_snapshot_footer">AR ruler · LOGISCAM</string>
+    <string name="ar_snapshot_footer">AR ruler · LIN CAM</string>
     <string name="ar_checking">Checking ARCore…</string>
     <string name="ar_install_declined">ARCore installation was cancelled. You can switch to Photo measure.</string>
     <string name="ar_session_failed">Couldn\'t open the AR session. You can switch to Photo measure.</string>
     <string name="ar_camera_unavailable">Couldn\'t open the camera. Check whether another app is using it.</string>
     <string name="ar_undo_empty">Nothing to undo.</string>
+
+    <!-- v0.3.2 camera state tag -->
+    <string name="live_tag_permission">○ Camera permission needed</string>
+    <string name="live_tag_waiting">○ Starting camera</string>
+    <string name="live_tag_live">● LIVE · AUTO</string>
+
+    <!-- v0.3.2 save measurement result -->
+    <string name="measure_save_result">Save measurement result</string>
+    <string name="measure_saved">Saved the measurement result. Export it as PDF, ZIP or share from the capture result sheet.</string>
+    <string name="measure_save_failed">Couldn\'t save the measurement result. Try again.</string>
 </resources>
