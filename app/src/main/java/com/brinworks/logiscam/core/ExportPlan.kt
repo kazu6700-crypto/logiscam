@@ -5,7 +5,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.Locale
 
-/** 보고서에 넣을 사진 한 장의 정보입니다. */
+/** 보고서에 넣을 사진 한 장의 정보입니다. (v0.4.4: GPS 위치 항목 제거) */
 data class ExportItem(
     val fileName: String,
     /** 워터마크 사진이면 템플릿, 사진 측정 결과 사진이면 null입니다. */
@@ -13,9 +13,6 @@ data class ExportItem(
     val capturedAtMillis: Long,
     val siteName: String? = null,
     val memo: String? = null,
-    val coordinates: Coordinates? = null,
-    /** v0.4.2 위치 줄 값(역지오코딩 주소·좌표 패턴·위치 권한 필요). null 이면 위경도 줄을 씁니다. */
-    val locationText: String? = null,
     /** 촬영 시각의 출처입니다. 모르면 null이며 보고서에는 빈 칸으로 남습니다. */
     val timeSource: TimeSource? = null,
     /** 촬영 결과 시트의 `01 · ` 번호와 같은 사진 번호입니다. */
@@ -34,7 +31,7 @@ object ExportPlan {
 
     private const val BOM = "\uFEFF"
 
-    /** "20261224_174312" 형식입니다. */
+    /** "20261224_174312" 형식입니다. (파일 이름용, 기계 형식) */
     fun timestamp(millis: Long, zone: ZoneId): String {
         val moment = Instant.ofEpochMilli(millis).atZone(zone)
         return String.format(
@@ -44,7 +41,7 @@ object ExportPlan {
         )
     }
 
-    /** "2026-12-24 17:43:12" 형식입니다. */
+    /** 기계용 ISO 형식입니다. 예: "2026-12-24 17:43:12" */
     fun dateTimeText(millis: Long, zone: ZoneId): String {
         val moment: ZonedDateTime = Instant.ofEpochMilli(millis).atZone(zone)
         return String.format(
@@ -53,6 +50,13 @@ object ExportPlan {
             moment.hour, moment.minute, moment.second
         )
     }
+
+    /**
+     * 화면·PDF·CSV에 쓰는 스탬프와 같은 날짜·시간·요일 문구입니다.
+     * 예: `2026.12.28 (월) 10:28` / `2026.12.28 (Mon) 10:28` (초 없음, 요일 포함)
+     */
+    fun displayDateTime(millis: Long, zone: ZoneId, language: AppLanguage): String =
+        WatermarkComposer.dateTimeText(millis, zone, language)
 
     fun zipName(millis: Long, zone: ZoneId): String = "LINCAM_${timestamp(millis, zone)}.zip"
 
@@ -85,15 +89,16 @@ object ExportPlan {
 
     /**
      * PDF 페이지에 사진 아래로 넣는 설명 줄입니다.
-     * 첫 줄은 `01 · 입고검수` 꼴의 번호 줄이고, 이어서 촬영 시각·현장·메모·위치·측정값·시간 출처를 적은 뒤
-     * 마지막에 원본 사진 보관 여부를 남깁니다.
+     * 첫 줄은 `01 · 입고검수` 꼴의 번호 줄이고, 이어서 촬영 시각(요일 포함)·현장·메모·측정값·시간 출처를 적은 뒤
+     * 마지막에 원본 사진 보관 여부를 남깁니다. (v0.4.4: 위치 줄 제거, 촬영 시각은 스탬프와 같은 형식)
      */
     fun captionLines(item: ExportItem, zone: ZoneId, language: AppLanguage): List<String> {
-        val lines = ArrayList<String>(10)
+        val lines = ArrayList<String>(9)
         lines += String.format(Locale.ROOT, "%02d · %s", item.number, displayTitle(item, language))
+        val whenText = displayDateTime(item.capturedAtMillis, zone, language)
         lines += when (language) {
-            AppLanguage.KOREAN -> "촬영 시각 ${dateTimeText(item.capturedAtMillis, zone)}"
-            AppLanguage.ENGLISH -> "Captured at ${dateTimeText(item.capturedAtMillis, zone)}"
+            AppLanguage.KOREAN -> "촬영 시각 $whenText"
+            AppLanguage.ENGLISH -> "Captured at $whenText"
         }
         val site = item.siteName?.trim().orEmpty()
         if (site.isNotEmpty()) {
@@ -108,15 +113,6 @@ object ExportPlan {
                 AppLanguage.KOREAN -> "메모 $memo"
                 AppLanguage.ENGLISH -> "Memo $memo"
             }
-        }
-        val location = item.locationText?.trim().orEmpty()
-        if (location.isNotEmpty()) {
-            lines += when (language) {
-                AppLanguage.KOREAN -> "위치 $location"
-                AppLanguage.ENGLISH -> "Location $location"
-            }
-        } else {
-            WatermarkComposer.coordinatesLine(item.coordinates, language)?.let { lines += it }
         }
         item.measurement?.let { measurement ->
             if (measurement.hasAnyValue) lines += measurement.captionLines(language)
@@ -147,29 +143,25 @@ object ExportPlan {
 
     /**
      * 목록 CSV입니다. 엑셀에서 한글이 깨지지 않게 BOM을 앞에 붙입니다.
-     * 행 순서는 넘겨받은 [items] 순서 그대로입니다.
+     * 행 순서는 넘겨받은 [items] 순서 그대로입니다. (v0.4.4: 위도·경도 열 제거, 촬영시각은 스탬프와 같은 형식)
      */
     fun manifestCsv(items: List<ExportItem>, zone: ZoneId, language: AppLanguage): String {
         val builder = StringBuilder(BOM)
         builder.append(
             when (language) {
-                AppLanguage.KOREAN -> "번호,템플릿,촬영시각,시간 출처,현장명,메모,위도,경도,가로(mm),세로(mm),높이(mm),기준물,오차"
-                AppLanguage.ENGLISH -> "No,Template,Captured at,Time source,Site,Memo,Latitude,Longitude,Width (mm),Depth (mm),Height (mm),Reference,Tolerance"
+                AppLanguage.KOREAN -> "번호,템플릿,촬영시각,시간 출처,현장명,메모,가로(mm),세로(mm),높이(mm),기준물,오차"
+                AppLanguage.ENGLISH -> "No,Template,Captured at,Time source,Site,Memo,Width (mm),Depth (mm),Height (mm),Reference,Tolerance"
             }
         )
         builder.append("\r\n")
         items.forEachIndexed { index, item ->
-            val coords = item.coordinates
-            val hasCoords = coords != null && coords.isValid && !coords.isNullIsland
             val cells = listOf(
                 (index + 1).toString(),
                 displayTitle(item, language),
-                dateTimeText(item.capturedAtMillis, zone),
+                displayDateTime(item.capturedAtMillis, zone, language),
                 item.timeSource?.label(language).orEmpty(),
                 item.siteName.orEmpty().trim(),
-                item.memo.orEmpty().trim(),
-                if (hasCoords) String.format(Locale.ROOT, "%.5f", coords!!.latitude) else "",
-                if (hasCoords) String.format(Locale.ROOT, "%.5f", coords!!.longitude) else ""
+                item.memo.orEmpty().trim()
             ) + (item.measurement?.takeIf { it.hasAnyValue }?.csvCells(language) ?: List(5) { "" })
             builder.append(cells.joinToString(",") { csvCell(it) })
             builder.append("\r\n")

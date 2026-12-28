@@ -47,7 +47,6 @@
     <string name="stamp_desc">스탬프</string>
     <string name="ref_desc">기준물 선택</string>
     <string name="count_badge">%1$d장</string>
-    <string name="site_memo_placeholder">현장·메모 입력</string>
     <string name="photo_hint">기준물 %1$s · 0.5–1.0 m에서 촬영</string>
     <string name="camera_perm_title">카메라 권한이 필요합니다</string>
     <string name="camera_perm_body">권한을 허용하면 바로 촬영할 수 있습니다.</string>
@@ -59,21 +58,27 @@
 
     <!-- 첫 실행 코치마크 -->
     <string name="coach_title">사진에 시각이 그대로 찍힙니다</string>
-    <string name="coach_body">아래 미리보기처럼 사진 왼쪽 아래에 템플릿·시각·현장·메모·시간 기준이 함께 찍힙니다.</string>
+    <string name="coach_body">아래 미리보기처럼 사진 왼쪽 아래에 메모와 날짜·시간·요일, 현장, 시간 기준이 함께 찍힙니다.</string>
 
     <!-- 스탬프 시트 -->
     <string name="stamp_sheet_title">스탬프</string>
-    <string name="stamp_desc_inbound">기본 메모 "이상 없음" · 초까지</string>
-    <string name="stamp_desc_work">메모 없음 · 분까지</string>
-    <string name="stamp_desc_defect">기본 메모 "파손 흠집 확인" · 초까지</string>
-    <string name="stamp_keep_caption">템플릿을 바꿔도 현장명·메모는 그대로 유지됩니다.</string>
+    <string name="stamp_keep_caption">기록 종류를 바꿔도 메모·현장명은 그대로 유지됩니다.</string>
+    <string name="stamp_editor_preview">미리보기</string>
+    <string name="stamp_template_label">기록 종류</string>
+    <string name="stamp_template_caption">기록 종류는 PDF 첫 줄과 ZIP 파일 이름에 쓰입니다.</string>
+    <string name="stamp_size_label">글자 크기</string>
+    <string name="stamp_memo_caption">비우면 메모 줄이 사진에 찍히지 않습니다.</string>
+    <string name="stamp_site_optional">현장명 (선택)</string>
+    <string name="dock_thumb_label">사진</string>
+    <string name="dock_stamp_label">스탬프</string>
+    <string name="quick_grid_desc">격자 켜기/끄기</string>
+    <string name="quick_edit_desc">스탬프 편집</string>
 
     <!-- 현장·메모 시트 -->
-    <string name="site_memo_title">현장·메모</string>
     <string name="label_site">현장명</string>
     <string name="label_memo">메모</string>
     <string name="hint_site">예: 이천 보세창고 A동</string>
-    <string name="hint_memo">예: 박스 3개 적재 완료</string>
+    <string name="hint_memo">예: 입구 검수 완료</string>
 
     <!-- 더보기 시트 -->
     <string name="more_title">더보기</string>
@@ -90,7 +95,7 @@
     <string name="help_photo_title">기준물이 필요한 이유</string>
     <string name="help_photo_body">사진엔 실제 크기가 없어서, 운송장·A4·카드의 비율로 크기를 잡습니다. 기준물과 잴 물건을 같은 평면에 두고 함께 담아야 정확합니다.\n\n기준물 1개로 추정하므로 오차는 ±1~2cm 정도입니다. 세 변이 모두 기준물과 같은 평면에 있을 때 정확합니다.</string>
     <string name="help_usage_title">사용법</string>
-    <string name="help_usage_body">날짜: 템플릿·현장·메모를 고르고 촬영하면 왼쪽 아래 워터마크가 사진에 찍힙니다. 촬영 직후 결과 시트에서 PDF·ZIP 저장과 카톡 공유를 합니다.\n\n사진 측정: 기준물과 잴 물건을 촬영한 뒤 네 모서리로 축척을 잡고 두 점씩(가로·세로·높이) 재어 저장합니다.\n\nAR 줄자: 평면이 잡히면 두 점을 탭해 길이를 잡습니다. 추적이 끊기면 사진 측정으로 전환합니다.</string>
+    <string name="help_usage_body">날짜: 스탬프에서 메모와 글자 크기를 고르고 촬영하면 왼쪽 아래에 메모와 큰 시계·날짜·요일이 찍힙니다. 촬영 직후 결과 시트에서 PDF·ZIP 저장과 카톡 공유를 합니다.\n\n사진 측정: 기준물과 잴 물건을 촬영한 뒤 네 모서리로 축척을 잡고 두 점씩(가로·세로·높이) 재어 저장합니다.\n\nAR 줄자: 평면이 잡히면 두 점을 탭해 길이를 잡습니다. 추적이 끊기면 사진 측정으로 전환합니다.</string>
     <string name="ar_help_title">AR 줄자 사용법</string>
     <string name="ar_help_body">기기를 천천히 움직여 바닥·벽 평면이 잡히면 화면을 탭해 A점을 찍고, B점을 탭하면 길이가 고정됩니다. 되돌리기와 지우기로 구간을 고치고, 측정 사진 저장으로 선과 합계를 사진에 구워 보관합니다. 추적이 끊기거나 ARCore를 쓸 수 없으면 사진 측정으로 전환할 수 있습니다.</string>
 

@@ -79,7 +79,7 @@ class BeforeAfterPlanTest {
             listOf(shot(1, WatermarkTemplate.INBOUND_CHECK, 14, 35, 7), measure)
         )!!
         assertEquals(
-            "전 14:35:07 (입고검수) → 후 17:45:00 (사진 측정)",
+            "전 14:35 (입고검수) → 후 17:45 (사진 측정)",
             BeforeAfterPlan.caption(pairing, AppLanguage.KOREAN)
         )
     }
@@ -93,11 +93,11 @@ class BeforeAfterPlanTest {
             )
         )!!
         assertEquals(
-            "전 14:35:07 (입고검수) → 후 14:36:12 (작업완료)",
+            "전 14:35 (입고검수) → 후 14:36 (작업완료)",
             BeforeAfterPlan.caption(pairing, AppLanguage.KOREAN)
         )
         assertEquals(
-            "Before 14:35:07 (Inbound check) → After 14:36:12 (Work done)",
+            "Before 14:35 (Inbound check) → After 14:36 (Work done)",
             BeforeAfterPlan.caption(pairing, AppLanguage.ENGLISH)
         )
     }

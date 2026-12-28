@@ -28,10 +28,10 @@ object BeforeAfterPlan {
     fun labels(language: AppLanguage): Pair<String, String> =
         if (language == AppLanguage.KOREAN) "전" to "후" else "Before" to "After"
 
-    /** 비교 사진 아래에 찍는 설명 줄입니다. 예: 전 14:35:07 (입고검수) → 후 14:36:12 (작업완료) */
+    /** 비교 사진 아래에 찍는 설명 줄입니다. 예: 전 14:35 (입고검수) → 후 14:36 (작업완료). v0.4.4부터 초 없음. */
     fun caption(pairing: Pairing, language: AppLanguage): String {
-        val beforeTime = ExportPlan.dateTimeText(pairing.before.capturedAtMillis, pairing.before.zone).substring(11)
-        val afterTime = ExportPlan.dateTimeText(pairing.after.capturedAtMillis, pairing.after.zone).substring(11)
+        val beforeTime = WatermarkComposer.timeText(pairing.before.capturedAtMillis, pairing.before.zone)
+        val afterTime = WatermarkComposer.timeText(pairing.after.capturedAtMillis, pairing.after.zone)
         val beforeTitle = pairing.before.title(language)
         val afterTitle = pairing.after.title(language)
         return if (language == AppLanguage.KOREAN) {

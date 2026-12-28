@@ -16,9 +16,8 @@ data class SessionShot(
     val zone: ZoneId = ZoneId.systemDefault(),
     val siteName: String? = null,
     val memo: String? = null,
-    val coordinates: Coordinates? = null,
-    /** v0.4.2 스탬프의 위치 줄 값(주소·좌표·위치 권한 필요·위치 확인 중). */
-    val locationText: String? = null,
+    /** 찍을 때 고른 스탬프 글자 크기 단계입니다. (v0.4.4) */
+    val stampSize: StampSize = StampSize.DEFAULT,
     val timeSource: ClockSource? = null,
     val wallClockChanged: Boolean = false,
     val deviceClockDisagrees: Boolean = false,
@@ -43,12 +42,11 @@ data class SessionShot(
         zone = zone,
         siteName = siteName,
         memo = memo,
-        coordinates = coordinates,
-        locationText = locationText,
         hasLogo = false,
         timeSource = timeSource,
         wallClockChanged = wallClockChanged,
-        deviceClockDisagrees = deviceClockDisagrees
+        deviceClockDisagrees = deviceClockDisagrees,
+        stampSize = stampSize
     )
 
     /** 워터마크 사본 파일 이름입니다. 예: LOGISCAM_0001_stamp.jpg (측정 결과는 LINCAM_0002_measure.jpg) */
@@ -71,8 +69,6 @@ data class SessionShot(
         capturedAtMillis = capturedAtMillis,
         siteName = siteName,
         memo = memo,
-        coordinates = coordinates,
-        locationText = locationText,
         timeSource = TimeTrust.reportSource(timeSource, wallClockChanged, deviceClockDisagrees),
         number = id,
         measurement = measurement,
@@ -102,13 +98,12 @@ class ShotSession {
         zone: ZoneId = ZoneId.systemDefault(),
         siteName: String? = null,
         memo: String? = null,
-        coordinates: Coordinates? = null,
+        stampSize: StampSize = StampSize.DEFAULT,
         timeSource: ClockSource? = null,
         wallClockChanged: Boolean = false,
         deviceClockDisagrees: Boolean = false,
         hasOriginal: Boolean = true,
-        measurement: PhotoMeasurement? = null,
-        locationText: String? = null
+        measurement: PhotoMeasurement? = null
     ): SessionShot {
         val shot = SessionShot(
             id = nextId++,
@@ -117,8 +112,7 @@ class ShotSession {
             zone = zone,
             siteName = siteName,
             memo = memo,
-            coordinates = coordinates,
-            locationText = locationText,
+            stampSize = stampSize,
             timeSource = timeSource,
             wallClockChanged = wallClockChanged,
             deviceClockDisagrees = deviceClockDisagrees,
@@ -147,7 +141,6 @@ class ShotSession {
         zone = zone,
         siteName = siteName,
         memo = memo,
-        coordinates = null,
         timeSource = timeSource,
         wallClockChanged = wallClockChanged,
         deviceClockDisagrees = deviceClockDisagrees,
@@ -221,13 +214,15 @@ object SessionExportPlan {
     fun pdfTitle(language: AppLanguage, appName: String): String =
         if (language == AppLanguage.KOREAN) "$appName 현장 보고서" else "$appName field report"
 
-    /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026-12-25 14:35:07 */
+    /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026.12.25 (금) 14:35 */
     fun shareCaption(shot: SessionShot, language: AppLanguage): String =
-        "${shot.title(language)} · ${ExportPlan.dateTimeText(shot.capturedAtMillis, shot.zone)}"
+        "${shot.title(language)} · ${ExportPlan.displayDateTime(shot.capturedAtMillis, shot.zone, language)}"
 
     /** 여러 장을 묶어 보낼 때의 설명입니다. 앱 이름은 strings.xml의 app_name을 넘겨받아 씁니다. */
     fun shareBundleCaption(shots: List<SessionShot>, language: AppLanguage, appName: String): String {
-        val first = shots.firstOrNull()?.let { ExportPlan.dateTimeText(it.capturedAtMillis, it.zone) }.orEmpty()
+        val first = shots.firstOrNull()?.let {
+            ExportPlan.displayDateTime(it.capturedAtMillis, it.zone, language)
+        }.orEmpty()
         return if (language == AppLanguage.KOREAN) {
             "$appName 사진 ${shots.size}장 · $first"
         } else {

@@ -47,7 +47,6 @@
     <string name="stamp_desc">Stamp</string>
     <string name="ref_desc">Choose reference</string>
     <string name="count_badge">%1$d</string>
-    <string name="site_memo_placeholder">Site · memo</string>
     <string name="photo_hint">Reference %1$s · shoot at 0.5–1.0 m</string>
     <string name="camera_perm_title">Camera permission needed</string>
     <string name="camera_perm_body">Allow camera access to shoot right away.</string>
@@ -59,21 +58,27 @@
 
     <!-- First-run coach -->
     <string name="coach_title">The time is printed on the photo</string>
-    <string name="coach_body">As shown in the preview, the template, time, site, memo and time reference are stamped at the bottom-left of the photo.</string>
+    <string name="coach_body">As shown in the preview, the memo, date, time, weekday, site and time reference are stamped at the bottom-left of the photo.</string>
 
     <!-- Stamp sheet -->
     <string name="stamp_sheet_title">Stamp</string>
-    <string name="stamp_desc_inbound">Default memo "No issues" · to the second</string>
-    <string name="stamp_desc_work">No memo · to the minute</string>
-    <string name="stamp_desc_defect">Default memo "Damaged or scratched" · to the second</string>
-    <string name="stamp_keep_caption">Switching the template keeps your site and memo.</string>
+    <string name="stamp_keep_caption">Switching the record type keeps your memo and site.</string>
+    <string name="stamp_editor_preview">Preview</string>
+    <string name="stamp_template_label">Record type</string>
+    <string name="stamp_template_caption">The record type is used for the first line of the PDF and the ZIP file name.</string>
+    <string name="stamp_size_label">Text size</string>
+    <string name="stamp_memo_caption">Leave it blank to hide the memo line on the photo.</string>
+    <string name="stamp_site_optional">Site name (optional)</string>
+    <string name="dock_thumb_label">Photos</string>
+    <string name="dock_stamp_label">Stamps</string>
+    <string name="quick_grid_desc">Toggle grid</string>
+    <string name="quick_edit_desc">Edit stamp</string>
 
     <!-- Site · memo sheet -->
-    <string name="site_memo_title">Site · memo</string>
     <string name="label_site">Site name</string>
     <string name="label_memo">Memo</string>
     <string name="hint_site">e.g. Icheon bonded warehouse A</string>
-    <string name="hint_memo">e.g. 3 boxes loaded</string>
+    <string name="hint_memo">e.g. Inbound check done</string>
 
     <!-- More sheet -->
     <string name="more_title">More</string>
@@ -90,7 +95,7 @@
     <string name="help_photo_title">Why a reference is needed</string>
     <string name="help_photo_body">A photo has no real-world scale, so LIN CAM uses the known size of a waybill, A4 sheet or card to work out scale. Place the reference on the same plane as the item and keep both in frame.\n\nWith a single reference the tolerance is about ±1–2 cm. All three sides are accurate only when they lie on the same plane as the reference.</string>
     <string name="help_usage_title">How to use</string>
-    <string name="help_usage_body">Date: pick a template, site and memo; shooting prints the watermark at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.\n\nAR ruler: tap two points on a detected plane to lock a length. If tracking drops, switch to Photo measure.</string>
+    <string name="help_usage_body">Date: pick a memo and text size in Stamp; shooting prints the memo above the big time, date and weekday at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.\n\nAR ruler: tap two points on a detected plane to lock a length. If tracking drops, switch to Photo measure.</string>
     <string name="ar_help_title">How to use AR ruler</string>
     <string name="ar_help_body">Move the device slowly until a floor or wall plane is found, then tap to place point A and tap again for point B to lock the length. Fix segments with Undo and Clear, and save the measured photo with lines and total burned in. If tracking drops or ARCore is unavailable, switch to Photo measure.</string>
 

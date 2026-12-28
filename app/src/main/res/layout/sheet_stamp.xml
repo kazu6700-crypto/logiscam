@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 스탬프(템플릿) 시트 (§5.3): 행을 누르면 바로 적용되고 시트가 닫힙니다(저장 버튼 없음). -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- v0.4.4 스탬프 편집 시트(스탬프 레이어): 미리보기 + 기록 종류 + 메모 + 현장명 + 글자 크기 5단계.
+     Timemark의 Edit Stamp처럼 행을 누르면/입력하면 즉시 반영되고 저장 버튼은 없습니다.
+     루트를 NestedScrollView로 감싸 키보드가 올라와도 모든 항목에 닿을 수 있게 합니다. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stampSheetScroll"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_sheet"
+    android:clipToPadding="false"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingStart="20dp"
     android:paddingTop="12dp"
@@ -53,18 +63,244 @@
         </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/stampRows"
-        android:layout_width="match_parent"
+    <!-- 미리보기: 사진에 구워지는 것과 같은 렌더러(WYSIWYG) -->
+    <TextView
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:orientation="vertical" />
+        android:text="@string/stamp_editor_preview"
+        android:textColor="@color/text3"
+        android:textSize="11sp" />
+
+    <FrameLayout
+        android:id="@+id/stampPreviewBox"
+        android:layout_width="match_parent"
+        android:layout_height="132dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_stamp_preview"
+        android:clipToOutline="true">
+
+        <com.brinworks.logiscam.ui.WatermarkPreviewView
+            android:id="@+id/stampPreviewView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <!-- 기록 종류 (PDF 첫 줄·ZIP 파일 이름에 쓰임) -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/stamp_template_label"
+        android:textColor="@color/text2"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/stampTemplateRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnTplInbound"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/wm_template_inbound"
+            android:textColor="@color/text2"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btnTplWork"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/wm_template_work"
+            android:textColor="@color/text2"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/btnTplDefect"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:text="@string/wm_template_defect"
+            android:textColor="@color/text2"
+            android:textSize="13sp" />
+    </LinearLayout>
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/stamp_template_caption"
+        android:textColor="@color/text3"
+        android:textSize="11sp" />
+
+    <!-- 메모 (맨 위에 찍히는 문구, 비우면 줄이 사라짐) -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/label_memo"
+        android:textColor="@color/text2"
+        android:textSize="12sp" />
+
+    <EditText
+        android:id="@+id/etStampMemo"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_field"
+        android:hint="@string/hint_memo"
+        android:imeOptions="actionNext"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLength="40"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:singleLine="true"
+        android:textColor="@color/text"
+        android:textColorHint="@color/text3"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/stamp_memo_caption"
+        android:textColor="@color/text3"
+        android:textSize="11sp" />
+
+    <!-- 현장명 (선택) -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
+        android:text="@string/stamp_site_optional"
+        android:textColor="@color/text2"
+        android:textSize="12sp" />
+
+    <EditText
+        android:id="@+id/etStampSite"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_field"
+        android:hint="@string/hint_site"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLength="24"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:singleLine="true"
+        android:textColor="@color/text"
+        android:textColorHint="@color/text3"
+        android:textSize="14sp" />
+
+    <!-- 글자 크기 5단계 (아주 작게 ~ 아주 크게, 기본 보통) -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/stamp_size_label"
+        android:textColor="@color/text2"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/stampSizeRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btnSize0"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnSize1"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnSize2"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnSize3"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/btnSize4"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_chip"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:textColor="@color/text2"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         android:text="@string/stamp_keep_caption"
         android:textColor="@color/text3"
         android:textSize="11sp" />
 </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -5,6 +5,7 @@ import android.view.View
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -37,9 +38,26 @@ class UiLayoutContractTest {
     fun mainLayoutHasBottomDockSnackbarAnchor() {
         val view = inflate(R.layout.activity_main)
         assertViews(
-            view, R.id.mainRoot, R.id.bottomDock, R.id.btnShutter, R.id.btnShutter, R.id.btnModeAr,
-            R.id.btnSiteMemo, R.id.btnMore
+            view, R.id.mainRoot, R.id.bottomDock, R.id.btnShutter, R.id.btnModeDate, R.id.btnModePhoto,
+            R.id.btnModeAr, R.id.btnStamp, R.id.btnMore, R.id.rightStack, R.id.btnQuickGrid, R.id.btnQuickStamp
         )
+    }
+
+    @Test
+    fun zoomStackIsAVerticalGlassStackOnTheRightEdge() {
+        val view = inflate(R.layout.activity_main)
+        val stack = view.findViewById<View>(R.id.rightStack)
+        val lp = stack.layoutParams as android.widget.FrameLayout.LayoutParams
+        assertTrue((lp.gravity and android.view.Gravity.END) == android.view.Gravity.END)
+        val zoomBar = view.findViewById<View>(R.id.zoomBar)
+        assertTrue(zoomBar is android.widget.LinearLayout)
+        assertTrue((zoomBar as android.widget.LinearLayout).orientation == android.widget.LinearLayout.VERTICAL)
+        // 세로 순서: 3x → 2x → 1x → 0.6x (위로 갈수록 큰 배율)
+        val order = (0 until zoomBar.childCount).map { zoomBar.getChildAt(it).id }
+        val zoomIds = listOf(R.id.btnZoom3, R.id.btnZoom2, R.id.btnZoom1, R.id.btnZoom06)
+        val positions = zoomIds.map { order.indexOf(it) }
+        assertTrue(positions.all { it >= 0 })
+        assertEquals(positions.sorted(), positions)
     }
 
     @Test
@@ -83,12 +101,14 @@ class UiLayoutContractTest {
     }
 
     @Test
-    fun siteMemoSheetHasScrollableRootThatReceivesImeInsets() {
-        val view = inflate(R.layout.sheet_site_memo)
+    fun stampSheetHasPreviewMemoSizeTemplateAndSiteControls() {
+        val view = inflate(R.layout.sheet_stamp)
         assertTrue(view is NestedScrollView)
         assertViews(
-            view, R.id.siteMemoScroll, R.id.etSiteSheet, R.id.etMemoSheet,
-            R.id.btnApplySiteMemo, R.id.btnClearSiteMemo
+            view, R.id.stampSheetScroll, R.id.btnStampClose, R.id.stampPreviewBox, R.id.stampPreviewView,
+            R.id.stampTemplateRow, R.id.btnTplInbound, R.id.btnTplWork, R.id.btnTplDefect,
+            R.id.etStampMemo, R.id.etStampSite, R.id.stampSizeRow,
+            R.id.btnSize0, R.id.btnSize1, R.id.btnSize2, R.id.btnSize3, R.id.btnSize4
         )
     }
 

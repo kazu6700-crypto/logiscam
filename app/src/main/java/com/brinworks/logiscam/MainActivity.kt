@@ -24,7 +24,6 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.WindowManager
-import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -50,6 +49,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.brinworks.logiscam.core.AppLanguage
 import com.brinworks.logiscam.core.BeforeAfterPlan
@@ -59,7 +59,6 @@ import com.brinworks.logiscam.core.ExportPlan
 import com.brinworks.logiscam.core.LevelGuide
 import com.brinworks.logiscam.core.LevelIndicator
 import com.brinworks.logiscam.core.LevelReading
-import com.brinworks.logiscam.core.MemoPolicy
 import com.brinworks.logiscam.core.PhotoMeasurement
 import com.brinworks.logiscam.core.ReferenceType
 import com.brinworks.logiscam.core.SessionExportPlan
@@ -69,20 +68,20 @@ import com.brinworks.logiscam.core.ShotQuality
 import com.brinworks.logiscam.core.ShotIssueKind
 import com.brinworks.logiscam.core.ShareConfirm
 import com.brinworks.logiscam.core.ShotSession
+import com.brinworks.logiscam.core.StampSize
+import com.brinworks.logiscam.core.WatermarkComposer
 import com.brinworks.logiscam.core.WatermarkData
 import com.brinworks.logiscam.core.WatermarkTemplate
 import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.ShutterButton
-import com.brinworks.logiscam.ui.StampSampleView
 import com.brinworks.logiscam.ui.WatermarkPreviewView
 import com.brinworks.logiscam.util.AndroidCaptureClock
 import com.brinworks.logiscam.util.BeforeAfterComposer
 import com.brinworks.logiscam.util.CapturedJpeg
 import com.brinworks.logiscam.util.ExportStore
 import com.brinworks.logiscam.util.HandReferenceStore
-import com.brinworks.logiscam.util.LocationTracker
 import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
 import com.brinworks.logiscam.util.PhotoStore
@@ -147,7 +146,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnModeDate: TextView
     private lateinit var btnModePhoto: TextView
     private lateinit var btnModeAr: TextView
-    private lateinit var btnSiteMemo: TextView
     private lateinit var tvPhotoHint: TextView
     private lateinit var btnThumb: View
     private lateinit var ivThumb: ImageView
@@ -178,8 +176,13 @@ class MainActivity : AppCompatActivity() {
     private var currentZoomRatio: Float = ZoomControl.DEFAULT_RATIO
     private var pendingResetZoom = false
 
-    // v0.4.2 위치: 스탬프 기본값(날짜·시간·현재 위치)의 GPS·역지오코딩을 담당합니다.
-    private lateinit var locationTracker: LocationTracker
+    // v0.4.4: 뷰파인더 오른쪽 투명 스택(격자·스탬프 편집)·하단 독·스탬프 글자 크기
+    private lateinit var bottomDock: View
+    private lateinit var rightStack: View
+    private lateinit var btnQuickGrid: View
+    private lateinit var ivQuickGrid: ImageView
+    private lateinit var btnQuickStamp: View
+    private var stampSize: StampSize = StampSize.DEFAULT
 
     // 현장·메모 데이터 (v0.4.0: 입력칸 대신 시트에서 편집)
     private var template: WatermarkTemplate = WatermarkTemplate.INBOUND_CHECK
@@ -275,20 +278,9 @@ class MainActivity : AppCompatActivity() {
         if (granted) {
             permCard.visibility = View.GONE
             startCamera()
-            ensureLocationPermissionOnce()
         } else {
             cameraReady = false
             updatePermissionUi()
-        }
-    }
-
-    // v0.4.2: 위치 권한은 한 번만 자동으로 묻습니다. 거부되어도 앱·촬영은 그대로 동작합니다.
-    private val locationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ ->
-        if (::locationTracker.isInitialized) {
-            locationTracker.start()
-            refreshLiveWatermark()
         }
     }
 
@@ -346,7 +338,6 @@ class MainActivity : AppCompatActivity() {
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModePhoto = findViewById(R.id.btnModePhoto)
         btnModeAr = findViewById(R.id.btnModeAr)
-        btnSiteMemo = findViewById(R.id.btnSiteMemo)
         tvPhotoHint = findViewById(R.id.tvPhotoHint)
         btnThumb = findViewById(R.id.btnThumb)
         ivThumb = findViewById(R.id.ivThumb)
@@ -362,16 +353,22 @@ class MainActivity : AppCompatActivity() {
         btnZoom2 = findViewById(R.id.btnZoom2)
         btnZoom3 = findViewById(R.id.btnZoom3)
         tvPhotoGuidePill = findViewById(R.id.tvPhotoGuidePill)
+        bottomDock = findViewById(R.id.bottomDock)
+        rightStack = findViewById(R.id.rightStack)
+        btnQuickGrid = findViewById(R.id.btnQuickGrid)
+        ivQuickGrid = findViewById(R.id.ivQuickGrid)
+        btnQuickStamp = findViewById(R.id.btnQuickStamp)
 
-        // v0.4.2 위치 추적기: 위치가 바뀌면 라이브 워터마크를 다시 그립니다.
-        locationTracker = LocationTracker(this) {
-            if (!isFinishing && !isDestroyed) refreshLiveWatermark()
-        }
-
-        // 저장된 설정 복원
+        // 저장된 설정 복원 (v0.4.4: 메모 기본값 없음 — 비어 있으면 메모 줄이 찍히지 않습니다)
         template = WatermarkTemplate.fromId(prefs.getString("wm_template", null))
         siteName = prefs.getString("wm_site", "") ?: ""
-        memo = if (prefs.contains("wm_memo")) prefs.getString("wm_memo", "") ?: "" else template.defaultMemo(language)
+        // v0.4.3 이하에서 자동으로 박혔을 수 있는 기본 메모("이상 없음" 등)는 빈 값으로 시작합니다.
+        val savedMemo = WatermarkComposer.migrateStoredMemo(prefs.getString("wm_memo", ""))
+        memo = savedMemo
+        if (savedMemo != (prefs.getString("wm_memo", "") ?: "")) {
+            prefs.edit().putString("wm_memo", savedMemo).apply()
+        }
+        stampSize = StampSize.fromStep(prefs.getInt(StampSize.PREFS_KEY, StampSize.DEFAULT.step))
         gridOn = prefs.getBoolean("grid_on", false)
         refType = ReferenceType.entries.firstOrNull { it.name == prefs.getString("ref_type", null) }
             ?: ReferenceType.SHIPPING_LABEL
@@ -387,7 +384,13 @@ class MainActivity : AppCompatActivity() {
         btnModeDate.setOnClickListener { setMode(Mode.DATE) }
         btnModePhoto.setOnClickListener { setMode(Mode.PHOTO) }
         btnModeAr.setOnClickListener { openArRuler() }
-        btnSiteMemo.setOnClickListener { openSiteMemoSheet() }
+        btnQuickGrid.setOnClickListener {
+            setGridEnabled(!gridOn)
+            styleQuickGrid()
+        }
+        btnQuickStamp.setOnClickListener {
+            if (mode == Mode.DATE) openStampSheet() else openReferenceSheet()
+        }
         btnThumb.setOnClickListener { openExportSheet(null) }
         btnCountBadge.setOnClickListener { openExportSheet(null) }
         btnShutter.setOnClickListener { onShutterClicked() }
@@ -399,6 +402,7 @@ class MainActivity : AppCompatActivity() {
         btnZoom1.setOnClickListener { applyZoomRatio(1f) }
         btnZoom2.setOnClickListener { applyZoomRatio(2f) }
         btnZoom3.setOnClickListener { applyZoomRatio(3f) }
+        bottomDock.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyBottomDockInset() }
 
         updateSessionUi()
         AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
@@ -428,12 +432,9 @@ class MainActivity : AppCompatActivity() {
         }
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.postDelayed(warnEvaluator, 400L)
-        // v0.4.2: 위치 권한이 있으면 GPS 갱신을 시작합니다(없으면 아무것도 하지 않음).
-        if (::locationTracker.isInitialized) locationTracker.start()
     }
 
     override fun onPause() {
-        if (::locationTracker.isInitialized) locationTracker.stop()
         clockHandler.removeCallbacks(clockTicker)
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.removeCallbacks(warnHide)
@@ -444,7 +445,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        if (::locationTracker.isInitialized) locationTracker.shutdown()
         analysisExecutor.shutdown()
         super.onDestroy()
     }
@@ -547,7 +547,7 @@ class MainActivity : AppCompatActivity() {
         cameraOverlay.showGrid = isDate && gridOn
         if (!isDate) cameraOverlay.levelVisible = false
 
-        btnSiteMemo.visibility = if (isDate) View.VISIBLE else View.GONE
+        btnQuickGrid.visibility = if (isDate) View.VISIBLE else View.GONE
         tvPhotoHint.visibility = if (isDate) View.GONE else View.VISIBLE
         tvPhotoHint.text = photoHintText()
         updatePhotoGuidePill()
@@ -556,8 +556,8 @@ class MainActivity : AppCompatActivity() {
         btnStamp.contentDescription = getString(if (isDate) R.string.stamp_desc else R.string.ref_desc)
         btnShutter.contentDescription = getString(if (isDate) R.string.shutter_desc_date else R.string.shutter_desc_photo)
 
+        styleQuickGrid()
         if (isDate) {
-            updateSiteMemoSummary()
             refreshLiveWatermark()
         } else {
             watermarkPreview.show(null, language)
@@ -607,113 +607,151 @@ class MainActivity : AppCompatActivity() {
             .putString("wm_template", template.id)
             .putString("wm_site", siteName)
             .putString("wm_memo", memo)
+            .putInt(StampSize.PREFS_KEY, stampSize.step)
             .apply()
     }
 
-    private fun updateSiteMemoSummary() {
-        val parts = ArrayList<String>(2)
-        siteName.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
-        memo.trim().takeIf { it.isNotEmpty() }?.let { parts += it }
-        if (parts.isEmpty()) {
-            btnSiteMemo.text = getString(R.string.site_memo_placeholder)
-            btnSiteMemo.setTextColor(ContextCompat.getColor(this, R.color.text3))
-        } else {
-            btnSiteMemo.text = parts.joinToString(" · ")
-            btnSiteMemo.setTextColor(ContextCompat.getColor(this, R.color.text))
-        }
-    }
-
+    /** v0.4.4: 기록 종류(템플릿)를 바꿉니다. 메모·현장명은 그대로 유지합니다(기본 메모 자동 입력 없음). */
     private fun selectTemplate(newTemplate: WatermarkTemplate) {
         if (template == newTemplate) return
-        // 사용자가 직접 입력·수정한 메모는 보존하고, 비었거나 이전 템플릿 기본값일 때만 새 기본값을 씁니다.
-        val nextMemo = MemoPolicy.afterTemplateSwitch(memo, template, newTemplate, language)
         template = newTemplate
-        memo = nextMemo
         persistWatermarkSettings()
-        updateSiteMemoSummary()
         refreshLiveWatermark()
     }
 
-    private fun stampDescRes(tpl: WatermarkTemplate): Int = when (tpl) {
-        WatermarkTemplate.INBOUND_CHECK -> R.string.stamp_desc_inbound
-        WatermarkTemplate.WORK_DONE -> R.string.stamp_desc_work
-        WatermarkTemplate.DEFECT -> R.string.stamp_desc_defect
-    }
-
-    /** 스탬프(템플릿) 시트 (§5.3): 행을 누르면 즉시 적용되고 시트가 닫힙니다. */
+    /**
+     * v0.4.4 스탬프 편집 시트(스탬프 레이어): 미리보기 + 기록 종류 + 메모 + 현장명 + 글자 크기 5단계.
+     * Timemark의 Edit Stamp처럼 누르거나 입력하면 즉시 반영되고 저장 버튼은 없습니다.
+     */
     private fun openStampSheet() {
         val dialog = BottomSheetDialog(this)
         val view = layoutInflater.inflate(R.layout.sheet_stamp, null)
         dialog.setContentView(view)
         view.findViewById<View>(R.id.btnStampClose).setOnClickListener { dialog.dismiss() }
-        val rows = view.findViewById<LinearLayout>(R.id.stampRows)
-        WatermarkTemplate.entries.forEach { tpl ->
-            val row = layoutInflater.inflate(R.layout.item_stamp_row, rows, false)
-            row.findViewById<TextView>(R.id.tvStampTitle).text = tpl.title(language)
-            row.findViewById<TextView>(R.id.tvStampDesc).text = getString(stampDescRes(tpl))
-            row.findViewById<StampSampleView>(R.id.stampSample).sampleTime =
-                if (tpl.showsSeconds) "17:42:14" else "17:42"
-            val selected = template == tpl
-            row.setBackgroundResource(if (selected) R.drawable.bg_stamp_row_sel else R.drawable.bg_stamp_row)
-            row.findViewById<View>(R.id.ivStampCheck).visibility = if (selected) View.VISIBLE else View.GONE
-            row.setOnClickListener {
-                selectTemplate(tpl)
-                dialog.dismiss()
-            }
-            rows.addView(row)
-        }
-        showSheet(dialog)
-    }
 
-    /** 현장·메모 편집 시트 (§5.4) */
-    private fun openSiteMemoSheet() {
-        val dialog = BottomSheetDialog(this)
-        val view = layoutInflater.inflate(R.layout.sheet_site_memo, null)
-        dialog.setContentView(view)
-        val etSite = view.findViewById<EditText>(R.id.etSiteSheet)
-        val etMemo = view.findViewById<EditText>(R.id.etMemoSheet)
-        etSite.setText(siteName)
+        val preview = view.findViewById<WatermarkPreviewView>(R.id.stampPreviewView)
+        val etMemo = view.findViewById<EditText>(R.id.etStampMemo)
+        val etSite = view.findViewById<EditText>(R.id.etStampSite)
+        val tplButtons = listOf(
+            view.findViewById<TextView>(R.id.btnTplInbound) to WatermarkTemplate.INBOUND_CHECK,
+            view.findViewById<TextView>(R.id.btnTplWork) to WatermarkTemplate.WORK_DONE,
+            view.findViewById<TextView>(R.id.btnTplDefect) to WatermarkTemplate.DEFECT
+        )
+        val sizeButtons = listOf(
+            view.findViewById<TextView>(R.id.btnSize0) to StampSize.XSMALL,
+            view.findViewById<TextView>(R.id.btnSize1) to StampSize.SMALL,
+            view.findViewById<TextView>(R.id.btnSize2) to StampSize.MEDIUM,
+            view.findViewById<TextView>(R.id.btnSize3) to StampSize.LARGE,
+            view.findViewById<TextView>(R.id.btnSize4) to StampSize.XLARGE
+        )
+
+        fun styleChip(button: TextView, selected: Boolean) {
+            if (selected) {
+                button.setBackgroundResource(R.drawable.bg_chip_active)
+                button.setTextColor(ContextCompat.getColor(this, R.color.white))
+                button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
+            } else {
+                button.setBackgroundResource(R.drawable.bg_chip)
+                button.setTextColor(ContextCompat.getColor(this, R.color.text2))
+                button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+            }
+        }
+
+        fun freshPreviewData(): WatermarkData {
+            val clock = try {
+                AndroidCaptureClock.read(this)
+            } catch (_: RuntimeException) {
+                null
+            }
+            return WatermarkData(
+                template = template,
+                capturedAtMillis = clock?.epochMs ?: System.currentTimeMillis(),
+                zone = ZoneId.systemDefault(),
+                siteName = siteName.trim().takeIf { it.isNotEmpty() },
+                memo = memo.trim().takeIf { it.isNotEmpty() },
+                hasLogo = false,
+                timeSource = clock?.source,
+                wallClockChanged = clock?.wallClockChanged ?: false,
+                deviceClockDisagrees = clock?.deviceClockDisagrees ?: false,
+                stampSize = stampSize
+            )
+        }
+
+        fun refreshSheetPreview() {
+            preview.show(freshPreviewData(), language)
+        }
+
+        fun refreshSheet() {
+            tplButtons.forEach { (button, tpl) -> styleChip(button, template == tpl) }
+            sizeButtons.forEach { (button, size) ->
+                button.text = size.label(language)
+                styleChip(button, stampSize == size)
+            }
+            refreshSheetPreview()
+        }
+
+        tplButtons.forEach { (button, tpl) ->
+            button.setOnClickListener {
+                selectTemplate(tpl)
+                refreshSheet()
+            }
+        }
+        sizeButtons.forEach { (button, size) ->
+            button.setOnClickListener {
+                stampSize = size
+                persistWatermarkSettings()
+                refreshLiveWatermark()
+                refreshSheet()
+            }
+        }
+
         etMemo.setText(memo)
-        view.findViewById<View>(R.id.btnSiteMemoClose).setOnClickListener { dialog.dismiss() }
-        view.findViewById<View>(R.id.btnApplySiteMemo).setOnClickListener {
-            siteName = etSite.text?.toString()?.trim().orEmpty()
-            memo = etMemo.text?.toString()?.trim().orEmpty()
+        etMemo.doAfterTextChanged { text ->
+            memo = text?.toString().orEmpty()
             persistWatermarkSettings()
-            updateSiteMemoSummary()
             refreshLiveWatermark()
-            dialog.dismiss()
+            refreshSheetPreview()
         }
-        view.findViewById<View>(R.id.btnClearSiteMemo).setOnClickListener {
-            etSite.setText("")
-            etMemo.setText("")
-            etSite.requestFocus()
+        etSite.setText(siteName)
+        etSite.doAfterTextChanged { text ->
+            siteName = text?.toString().orEmpty()
+            persistWatermarkSettings()
+            refreshLiveWatermark()
+            refreshSheetPreview()
         }
+
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         dialog.setOnShowListener {
             val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             sheet?.setBackgroundColor(Color.TRANSPARENT)
-            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            // v0.4.1: 시트를 펼친 상태로 열고(접힘 없음), 키보드(IME) 높이만큼 콘텐츠 아래에 여백을 줍니다.
-            // 그래야 키보드가 올라와도 입력칸 2개와 적용·비우기 버튼이 모두 키보드 위에 보입니다.
             if (sheet != null) {
                 BottomSheetBehavior.from(sheet).apply {
                     skipCollapsed = true
                     state = BottomSheetBehavior.STATE_EXPANDED
                 }
             }
+            // 키보드가 올라와도 메모·현장명 입력칸과 글자 크기까지 스크롤해 닿을 수 있게 IME 높이만큼 아래 여백을 줍니다.
             ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
                 val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
                 v.updatePadding(bottom = imeBottom)
                 insets
             }
             ViewCompat.requestApplyInsets(view)
-            etSite.requestFocus()
-            etSite.postDelayed({
-                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-                imm?.showSoftInput(etSite, InputMethodManager.SHOW_IMPLICIT)
-            }, 120L)
         }
         dialog.show()
+        refreshSheet()
+    }
+
+    /** 하단 독 높이만큼 워터마크 미리보기 아래 여백을 맞춰, 미리보기 워터마크가 독 위에 뜨게 합니다. (v0.4.4) */
+    private fun applyBottomDockInset() {
+        if (!::watermarkPreview.isInitialized || !::bottomDock.isInitialized) return
+        val dockHeight = bottomDock.height
+        if (dockHeight <= 0) return
+        val lp = watermarkPreview.layoutParams
+        if (lp is FrameLayout.LayoutParams && lp.bottomMargin != dockHeight) {
+            lp.bottomMargin = dockHeight
+            watermarkPreview.layoutParams = lp
+        }
     }
 
     /** 기준물 시트 (§5.2): 3행 + 내 손(검지·한 뼘) 2행 + 긴 변 토글. 행을 누르면 즉시 적용·닫힘.
@@ -812,6 +850,7 @@ class MainActivity : AppCompatActivity() {
         gridOn = on
         prefs.edit().putBoolean("grid_on", on).apply()
         cameraOverlay.showGrid = on && mode == Mode.DATE
+        styleQuickGrid()
     }
 
     // ------------------------------------------------------------------ 시트 공통
@@ -904,12 +943,11 @@ class MainActivity : AppCompatActivity() {
             zone = ZoneId.systemDefault(),
             siteName = siteName.trim().takeIf { it.isNotEmpty() },
             memo = memo.trim().takeIf { it.isNotEmpty() },
-            coordinates = locationTracker.currentCoordinates(),
-            locationText = locationTracker.currentLocationText(language),
             hasLogo = false,
             timeSource = clock.source,
             wallClockChanged = clock.wallClockChanged,
-            deviceClockDisagrees = clock.deviceClockDisagrees
+            deviceClockDisagrees = clock.deviceClockDisagrees,
+            stampSize = stampSize
         )
         watermarkPreview.show(data, language)
     }
@@ -923,8 +961,8 @@ class MainActivity : AppCompatActivity() {
             btnTorchIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.white))
             btnTorch.contentDescription = getString(R.string.torch_off)
         } else {
-            btnTorchIcon.setBackgroundResource(R.drawable.bg_icon_circle)
-            btnTorchIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.accent_soft))
+            btnTorchIcon.setBackgroundResource(R.drawable.bg_glass_circle)
+            btnTorchIcon.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.white))
             btnTorch.contentDescription = getString(R.string.torch_on)
         }
     }
@@ -979,9 +1017,11 @@ class MainActivity : AppCompatActivity() {
             watermarkPreview.visibility = View.INVISIBLE
             cameraOverlay.visibility = View.INVISIBLE
             cameraOverlay.levelVisible = false
+            rightStack.visibility = View.GONE
         } else {
             permCard.visibility = View.GONE
             cameraOverlay.visibility = View.VISIBLE
+            rightStack.visibility = View.VISIBLE
             btnShutter.isEnabled = cameraReady && !isCapturing
             watermarkPreview.visibility = if (mode == Mode.DATE) View.VISIBLE else View.INVISIBLE
             refreshSessionBadge()
@@ -1001,29 +1041,10 @@ class MainActivity : AppCompatActivity() {
         if (hasCameraPermission()) {
             permCard.visibility = View.GONE
             startCamera()
-            ensureLocationPermissionOnce()
         } else {
             cameraReady = false
             updatePermissionUi()
             cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-        }
-    }
-
-    /** v0.4.2: 위치 권한이 없으면 처음 한 번만 묻습니다. 거부해도 촬영은 정상 동작하고 위치 줄만 "위치 권한 필요"가 됩니다. */
-    private fun ensureLocationPermissionOnce() {
-        if (!::locationTracker.isInitialized) return
-        if (locationTracker.hasPermission()) {
-            locationTracker.start()
-            return
-        }
-        if (prefs.getBoolean("loc_asked_v1", false)) return
-        prefs.edit().putBoolean("loc_asked_v1", true).apply()
-        try {
-            locationPermissionLauncher.launch(
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-            )
-        } catch (_: Throwable) {
-            // 요청을 띄우지 못해도 앱은 그대로 동작합니다.
         }
     }
 
@@ -1183,8 +1204,8 @@ class MainActivity : AppCompatActivity() {
                 button.setTextColor(ContextCompat.getColor(this, R.color.white))
                 button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
             } else {
-                button.background = null
-                button.setTextColor(0xE6FFFFFF.toInt())
+                button.setBackgroundResource(R.drawable.bg_glass_circle)
+                button.setTextColor(ContextCompat.getColor(this, R.color.white))
                 button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
             }
         }
@@ -1194,6 +1215,14 @@ class MainActivity : AppCompatActivity() {
         } else {
             tvZoomReadout.visibility = View.GONE
         }
+    }
+
+    /** v0.4.4: 오른쪽 스택의 격자 버튼 — 켜짐이면 액센트 원, 꺼짐이면 유리 원. */
+    private fun styleQuickGrid() {
+        if (!::ivQuickGrid.isInitialized) return
+        ivQuickGrid.setBackgroundResource(
+            if (gridOn) R.drawable.bg_zoom_chip_active else R.drawable.bg_glass_circle
+        )
     }
 
     private fun onShutterClicked() {
@@ -1265,21 +1294,18 @@ class MainActivity : AppCompatActivity() {
         val shotMemo = memo.trim().takeIf { it.isNotEmpty() }
         val zone = ZoneId.systemDefault()
         val lang = language
-        // v0.4.2: 촬영 순간의 GPS 좌표와 짧은 주소(또는 위치 권한 필요/위치 확인 중)를 미리보기와 똑같이 박습니다.
-        val shotCoordinates = locationTracker.currentCoordinates()
-        val shotLocationText = locationTracker.currentLocationText(lang)
+        val shotStampSize = stampSize
         val data = WatermarkData(
             template = shotTemplate,
             capturedAtMillis = clock.epochMs,
             zone = zone,
             siteName = shotSite,
             memo = shotMemo,
-            coordinates = shotCoordinates,
-            locationText = shotLocationText,
             hasLogo = false,
             timeSource = clock.source,
             wallClockChanged = clock.wallClockChanged,
-            deviceClockDisagrees = clock.deviceClockDisagrees
+            deviceClockDisagrees = clock.deviceClockDisagrees,
+            stampSize = shotStampSize
         )
         lifecycleScope.launch {
             val result = withContext(Dispatchers.Default) {
@@ -1309,12 +1335,11 @@ class MainActivity : AppCompatActivity() {
                 zone = zone,
                 siteName = shotSite,
                 memo = shotMemo,
-                coordinates = shotCoordinates,
+                stampSize = shotStampSize,
                 timeSource = clock.source,
                 wallClockChanged = clock.wallClockChanged,
                 deviceClockDisagrees = clock.deviceClockDisagrees,
-                hasOriginal = true,
-                locationText = shotLocationText
+                hasOriginal = true
             )
             assets[shot.id] = ShotAssets(
                 originalBytes = jpeg.bytes,
@@ -1690,7 +1715,7 @@ class MainActivity : AppCompatActivity() {
                         }
                         val generated = getString(
                             R.string.pdf_generated_at,
-                            ExportPlan.dateTimeText(System.currentTimeMillis(), zone),
+                            ExportPlan.displayDateTime(System.currentTimeMillis(), zone, lang),
                             shots.size,
                             appNameEn,
                             version

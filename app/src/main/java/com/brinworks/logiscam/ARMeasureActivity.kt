@@ -1136,7 +1136,7 @@ class ARMeasureActivity : AppCompatActivity() {
                 wallClockChanged = clock.wallClockChanged,
                 deviceClockDisagrees = clock.deviceClockDisagrees
             )
-            val timeText = ExportPlan.dateTimeText(clock.epochMs, zone)
+            val timeText = ExportPlan.displayDateTime(clock.epochMs, zone, language)
             val source = WatermarkComposer.timeSourceLine(data, language)
             out += if (source != null) "$timeText · $source" else timeText
         }

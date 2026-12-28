@@ -51,7 +51,8 @@ class ArMeasureActivityLayoutTest {
         val code = activity.findViewById<TextView>(R.id.tvArUnsupportedCode)
         assertEquals(View.VISIBLE, code.visibility)
         assertTrue("code line must contain the raw exception name: ${code.text}", code.text.contains("CameraNotAvailableException"))
-        assertTrue("code line must contain the app version: ${code.text}", code.text.contains("0.4.3"))
+        val versionName = activity.packageManager.getPackageInfo(activity.packageName, 0).versionName ?: ""
+        assertTrue("code line must contain the app version: ${code.text}", code.text.contains(versionName))
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.btnArRetry).visibility)
     }
 

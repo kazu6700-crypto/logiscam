@@ -2,14 +2,13 @@ package com.brinworks.logiscam.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-/** core/ShotSession.kt 단위 테스트(14케이스). */
+/** core/ShotSession.kt 단위 테스트(15케이스). v0.4.4: 위치 제거, 요일 포함 시각, 스탬프 크기 단계 보관. */
 class ShotSessionTest {
 
     private val zone = ZoneId.of("Asia/Seoul")
@@ -48,11 +47,23 @@ class ShotSessionTest {
     }
 
     @Test
-    fun add_keepsTemplateMemoSiteAndClockFlags() {
-        val shot = sessionWithTwo().find(2)!!
+    fun add_keepsTemplateMemoSiteClockFlagsAndStampSize() {
+        val session = ShotSession()
+        session.add(
+            template = WatermarkTemplate.DEFECT,
+            capturedAtMillis = millis(25, 14, 36, 12),
+            zone = zone,
+            siteName = "3센터",
+            memo = "파손, 흠집",
+            stampSize = StampSize.LARGE,
+            timeSource = ClockSource.DEVICE_OFFLINE,
+            wallClockChanged = true
+        )
+        val shot = session.find(1)!!
         assertEquals(WatermarkTemplate.DEFECT, shot.template)
         assertEquals("파손, 흠집", shot.memo)
         assertEquals("3센터", shot.siteName)
+        assertEquals(StampSize.LARGE, shot.stampSize)
         assertEquals(ClockSource.DEVICE_OFFLINE, shot.timeSource)
         assertTrue(shot.wallClockChanged)
         assertFalse(shot.deviceClockDisagrees)
@@ -69,6 +80,7 @@ class ShotSessionTest {
         assertEquals(shot.zone, data.zone)
         assertEquals(shot.siteName, data.siteName)
         assertEquals(shot.memo, data.memo)
+        assertEquals(shot.stampSize, data.stampSize)
         assertEquals(shot.timeSource, data.timeSource)
         assertFalse(data.hasLogo)
     }
@@ -142,7 +154,10 @@ class ShotSessionTest {
         val csv = SessionExportPlan.manifestCsv(session.selected(), zone, AppLanguage.KOREAN)
         val rows = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(2, rows.size)
-        assertEquals("1,불량기록,2026-12-25 14:36:12,기기 시계 변경 경고,3센터,\"파손, 흠집\",,,,,,,", rows[1])
+        assertEquals(
+            "1,불량기록,2026.12.25 (금) 14:36,기기 시계 변경 경고,3센터,\"파손, 흠집\",,,,,",
+            rows[1]
+        )
     }
 
     @Test
@@ -177,12 +192,12 @@ class ShotSessionTest {
     }
 
     @Test
-    fun shareCaption_formatsTemplateAndDateTime() {
+    fun shareCaption_formatsTemplateAndDateTimeWithWeekday() {
         val shots = sessionWithTwo().all()
-        assertEquals("입고검수 · 2026-12-25 14:35:07", SessionExportPlan.shareCaption(shots[0], AppLanguage.KOREAN))
-        assertEquals("Defect log · 2026-12-25 14:36:12", SessionExportPlan.shareCaption(shots[1], AppLanguage.ENGLISH))
-        assertEquals("린캠 사진 2장 · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.KOREAN, "린캠"))
-        assertEquals("LIN CAM · 2 photos · 2026-12-25 14:35:07", SessionExportPlan.shareBundleCaption(shots, AppLanguage.ENGLISH, "LIN CAM"))
+        assertEquals("입고검수 · 2026.12.25 (금) 14:35", SessionExportPlan.shareCaption(shots[0], AppLanguage.KOREAN))
+        assertEquals("Defect log · 2026.12.25 (Fri) 14:36", SessionExportPlan.shareCaption(shots[1], AppLanguage.ENGLISH))
+        assertEquals("린캠 사진 2장 · 2026.12.25 (금) 14:35", SessionExportPlan.shareBundleCaption(shots, AppLanguage.KOREAN, "린캠"))
+        assertEquals("LIN CAM · 2 photos · 2026.12.25 (Fri) 14:35", SessionExportPlan.shareBundleCaption(shots, AppLanguage.ENGLISH, "LIN CAM"))
     }
 
     @Test
@@ -191,7 +206,7 @@ class ShotSessionTest {
         assertEquals(
             listOf(
                 "02 · 불량기록",
-                "촬영 시각 2026-12-25 14:36:12",
+                "촬영 시각 2026.12.25 (금) 14:36",
                 "현장 3센터",
                 "메모 파손, 흠집",
                 "시간 기준 기기 시계 변경 경고",
@@ -202,7 +217,7 @@ class ShotSessionTest {
 
         val en = ExportPlan.captionLines(shot.exportItem(), zone, AppLanguage.ENGLISH)
         assertEquals("02 · Defect log", en.first())
-        assertTrue(en.contains("Captured at 2026-12-25 14:36:12"))
+        assertTrue(en.contains("Captured at 2026.12.25 (Fri) 14:36"))
         assertTrue(en.contains("Site 3센터"))
         assertTrue(en.contains("Memo 파손, 흠집"))
         assertTrue(en.contains("Time source: Device clock changed warning"))
@@ -215,7 +230,7 @@ class ShotSessionTest {
         assertEquals("LIN CAM field report", SessionExportPlan.pdfTitle(AppLanguage.ENGLISH, "LIN CAM"))
         val copyOnly = sessionWithTwo().find(1)!!.copy(hasOriginal = false, siteName = null, memo = null, timeSource = null)
         assertEquals(
-            listOf("01 · 입고검수", "촬영 시각 2026-12-25 14:35:07", "시간 기준 미상", "워터마크 사본만 보관"),
+            listOf("01 · 입고검수", "촬영 시각 2026.12.25 (금) 14:35", "시간 기준 미상", "워터마크 사본만 보관"),
             ExportPlan.captionLines(copyOnly.exportItem(), zone, AppLanguage.KOREAN)
         )
     }
@@ -242,7 +257,7 @@ class ShotSessionTest {
         assertEquals("사진 측정", shot.title(AppLanguage.KOREAN))
         assertEquals("Photo measure", shot.title(AppLanguage.ENGLISH))
         assertEquals("LINCAM_0001_measure.jpg", shot.stampedName())
-        assertEquals("사진 측정 · 2026-12-27 17:45:00", SessionExportPlan.shareCaption(shot, AppLanguage.KOREAN))
+        assertEquals("사진 측정 · 2026.12.27 (일) 17:45", SessionExportPlan.shareCaption(shot, AppLanguage.KOREAN))
 
         val item = shot.exportItem()
         assertEquals(measurement, item.measurement)
@@ -269,9 +284,9 @@ class ShotSessionTest {
         val rows = SessionExportPlan.manifestCsv(session.all(), zone, AppLanguage.KOREAN)
             .removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(4, rows.size)
-        assertTrue(rows[1].endsWith("3센터,이상 없음,,,,,,,"))
+        assertTrue(rows[1].endsWith("3센터,이상 없음,,,,,"))
         assertEquals(
-            "3,사진 측정,2026-12-27 17:45:00,네트워크 확인,,,,,47,59,74,신용카드 85.6 × 53.98 mm,±1~2cm",
+            "3,사진 측정,2026.12.27 (일) 17:45,네트워크 확인,,,47,59,74,신용카드 85.6 × 53.98 mm,±1~2cm",
             rows[3]
         )
     }

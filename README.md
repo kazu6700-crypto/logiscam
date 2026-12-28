@@ -1,4 +1,4 @@
-# 린캠 (LIN CAM) — 시험본 v0.4.3
+# 린캠 (LIN CAM) — 시험본 v0.4.4
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
@@ -7,9 +7,47 @@
 - 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.2 배포본)
 - APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.2.apk
 - SHA-256(배포본): `c085243e4e47e5ce80ca97622a683995cd1992ec27b951c57b129ee7b92be49a` (44,060,579바이트)
-- **v0.4.3은 로컬 빌드·테스트 완료, Git push·Pages 배포 대기** (`app/build/outputs/apk/debug/app-debug.apk`, 44,276,600바이트, SHA-256 `6b7f5cbd82f9b7547e0e3511a80c2c69532947b6a62292fac87d7a4e0cce0aec`)
+- **v0.4.4는 로컬 빌드·테스트 완료, Git push·Pages 배포 대기** (`app/build/outputs/apk/debug/app-debug.apk`, 44,033,922바이트, SHA-256 `b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3`)
+- v0.4.3(로컬 빌드, 44,276,600바이트, SHA-256 `6b7f5cbd82f9b7547e0e3511a80c2c69532947b6a62292fac87d7a4e0cce0aec`)은 미배포이며, v0.4.4가 그 위에 이어집니다.
 
 > 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. 내 손(검지/한 뼘) 빠른 측정은 비례 추정이라 비스듬히 찍으면 ±5~10% 오차가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
+
+## v0.4.4에서 달라진 점 — 스탬프 레이어 개편(메모 위·큰 시계·날짜/요일·크기 5단계), 위치 제거, Timemark 벤치마크 UI
+
+### 1. 스탬프 모양 개편 (`core/WatermarkTemplate.kt`, `core/WatermarkLayout.kt`, `util/WatermarkRenderer.kt`)
+- 스탬프를 **메모(위) → 큰 시계 + 파란 세로바 + 날짜/요일 두 줄(아래)** 순서로 바꿨습니다. 배경 박스·테두리 없음은 그대로입니다.
+  - 예: `입구 검수 완료` (메모, 6.0% W Bold #8CB8FF) / `10:30` (시계 11.5% W Bold 흰색, 1080px 사진에서 124px·400dpi 기기에서 약 50sp) `▌` (파란 세로바 0.5% W) `2026.12.28` · `월요일` (4.8% W 두 줄) / `현장 이천 보세창고 A동` (3.0% W) / `● 시간 기준 · 네트워크 확인` (2.6% W, 신뢰 3색).
+  - **초 없음**: 시각은 `10:30`처럼 시:분까지만 찍습니다. 템플릿별 초 표시(입고검수·불량기록 초까지)는 없앴습니다.
+  - **요일 항상 표시**: 두 줄 스탬프는 `2026.12.28` + `월요일`(영어 `Monday`), 한 줄 문구는 `2026.12.28 (월) 10:30`(영어 `2026.12.28 (Mon) 10:30`). 워터마크·미리보기·PDF 설명 줄·PDF 생성 줄·CSV 촬영시각·공유 문구·AR 측정 사진 푸터·전/후 비교 캡션까지 같은 형식으로 통일했습니다.
+  - 템플릿 이름(입고검수·작업완료·불량기록)은 워터마크 글자로는 찍지 않고, PDF 첫 줄(`01 · 입고검수`)과 ZIP 파일 이름(`01_inbound_check_…jpg`)에 계속 씁니다.
+- **글자 크기 5단계** (`core/StampSize.kt`): 아주 작게 72% / 작게 86% / **보통 100%(기본)** / 크게 115% / 아주 크게 132%. `SharedPreferences("logiscam")`의 `wm_text_size`(0~4)에 로컬 저장되며, 미리보기·저장 사진·PDF(구워진 사진)에 모두 반영됩니다.
+  - 기본(보통)은 v0.4.0의 날짜 2.6% W(1080px에서 28px)보다 1.8배, 시각 5.2% W(56px)보다 2.2배 큰 **날짜 4.8% W(52px)·시계 11.5% W(124px)**입니다.
+  - **넘침 방어**: 시계+날짜 줄이 최대 폭(90% W)을 넘으면 글자를 자동 축소, 메모는 최대 2줄 줄바꿈 후 그래도 넘치면 축소, 블록 전체가 사진 높이를 넘으면 전체 배율을 줄입니다.
+- **메모**는 선택 항목이자 직접 입력 항목입니다. 기본값 `이상 없음`을 자동으로 박지 않습니다(v0.4.3 이하에서 저장된 기본 메모 `이상 없음`/`파손 흠집 확인`/영문 기본값은 첫 실행 시 빈 값으로 정리). 비우면 메모 줄이 아예 찍히지 않습니다.
+- **위치 제거**: v0.4.2에서 넣었던 GPS 위치 줄(`위치 경기 이천시 백사면`·좌표 폴백)·위치 권한 요청·`LocationTracker`/`LocationFormatter`·지오코딩을 모두 뺐습니다. 매니페스트에서 `ACCESS_FINE_LOCATION`·`ACCESS_COARSE_LOCATION`을 지웠고, CSV의 위도·경도 열과 PDF 설명의 위치 줄도 없앴습니다. 남은 권한은 `CAMERA`, `WRITE_EXTERNAL_STORAGE(≤28)`, `ACCESS_NETWORK_STATE`뿐이며 `INTERNET`은 그대로 없습니다.
+
+### 2. 스탬프 편집 시트(스탬프 레이어) — `layout/sheet_stamp.xml` (`openStampSheet`)
+- `스탬프` 버튼이나 오른쪽 스택의 연필 아이콘을 누르면 열립니다(Timemark `Edit Stamp`처럼 즉시 반영, 저장 버튼 없음).
+- 구성: **미리보기**(사진에 구워지는 것과 같은 렌더러, WYSIWYG) → **기록 종류** 3칩(입고검수·작업완료·불량기록) → **메모** 입력(최대 40자, 비우면 줄 사라짐 안내) → **현장명(선택)** 입력 → **글자 크기** 5칩.
+- 메모·현장명은 타이핑하는 즉시 `SharedPreferences("logiscam")`의 `wm_memo`·`wm_site`에 저장되고 라이브 미리보기에 반영됩니다.
+- 첫 화면에 있던 48dp `현장·메모 입력` 행과 별도 `현장·메모` 시트는 없앴습니다(입력은 스탬프 편집 시트 한 곳으로).
+
+### 3. Timemark 벤치마크 인터페이스 (`activity_main.xml`, `MainActivity`)
+- **풀블리드 뷰파인더**: 상단바가 뷰파인더를 밀어내지 않고 그 위에 그라데이션 스크림으로 떠 있습니다(뷰파인더 +56dp).
+- **오른쪽 여백의 투명 세로 스택** (`rightStack`): 위에서부터 `3x · 2x · 1x · 0.6x`(기기 지원 범위만) → `격자` 토글 → `스탬프 편집(연필)`을 **유리 질감 원형 버튼**(알파 15% 흰색 + 얇은 테두리, 선택 배율만 `#2F6FEB`)으로 배치했습니다. 핀치 중간 배율은 스택 맨 위 라벨에 표시합니다. 예전 뷰파인더 아래 가로 줌 바는 제거했습니다.
+- **하단 독**: 그라데이션 스크림 위에 `썸네일(사진) · 셔터 · 스탬프` 줄이 먼저, 모드 세그먼트(`날짜 | 사진 측정 | AR 줄자`)가 맨 아래에 옵니다. 썸네일·스탬프 아이콘 아래에 `사진`·`스탬프` 11sp 라벨을 붙였습니다. 워터마크 미리보기는 하단 독 높이만큼 아래 여백을 코드에서 맞춰 독 위에 뜹니다(`applyBottomDockInset`).
+- **투명도**: 상단바 아이콘·스탬프 버튼·오른쪽 스택은 `bg_glass_circle`, 모드 세그먼트 트랙은 알파 30% 유리 트랙, 상·하단은 스크림(`bg_top_scrim`·`bg_dock_scrim`)으로 낮춰 뷰파인더를 가리지 않게 했습니다. 시트·측정 화면 등 안쪽 패널은 가독성을 위해 그대로 둡니다.
+- **줌 로직**: 후보 배율(0.6x·1x·2x·3x) 중 기기 `ZoomState` 범위에 들어오는 것만 오른쪽 스택에 표시하고, 선택 배율은 `#2F6FEB` 원으로 강조합니다. 핀치 줌은 같은 범위로 자릅니다(`ZoomControl`).
+- Timemark의 Plus 유료 띠·배너·`팀 공간 로그인`·`근태`·`체크리스트` 같은 타사 전용 요소는 넣지 않았습니다. **동영상 녹화는 v0.5.0 범위로 미뤘습니다.**
+
+### 4. 기능 전수 대조표·설계 메모·합성 미리보기
+- **Timemark 기능 전수 대조표**: `work/lincam/timemark_feature_audit.md` — 사진 스탬프 36개·동영상 7개·보고서/조직 10개·린캠 고유 7개를 ✅/⚠️/❌/🚫로 정리하고, v0.5.0 동영상 녹화(MediaCodec+EGL 권장안)·권한·저장 경로·테스트 계획을 적었습니다.
+- **새 스탬프 합성 미리보기**(확인용): `work/lincam/v044_stamp_preview.png`(대표 예시+메모 없음), `v044_preview_sizes.png`(5단계), `v044_preview_medium/nomemo/english.png`. 생성기 `work/lincam/gen_v044_preview.py`는 `WatermarkLayout` 비율과 같은 수치로 계산합니다.
+
+### 5. 테스트·버전
+- `./gradlew testDebugUnitTest` **264/264 통과(실패 0, 34개 클래스)** — 위치 테스트(`LocationFormatterTest` 8)·`MemoPolicyTest` 6 제거, `StampSizeTest` 4 신규, 워터마크·PDF·세션 테스트를 새 형식(요일·초 없음·위치 없음)으로 갱신.
+- `versionCode = 10`, `versionName = "0.4.4"`, `applicationId com.brinworks.logiscam`, 같은 서명 키(`CN=Android Debug` SHA-256 `d9eb63cd…52466`) — v0.4.3 위에 덮어쓰기 설치됩니다. `INTERNET`·위치 권한 없음 확인.
+- **실기기 미검증**: v0.4.4는 단위·Robolectric 테스트와 합성 미리보기까지만 확인했습니다. 실제 카메라 위 스탬프 배치·글자 크기 5단계 가독성·메모 2줄 줄바꿈, 오른쪽 세로 줌 스택의 터치·배치, 풀블리드 뷰파인더 위 오버레이 여백, 스탬프 편집 시트 키보드 대응은 브린폰 실기기 확인이 필요합니다. "2배 버튼 없음·사진 동작" 피드백은 실제 기기의 CameraX `ZoomState` 범위(0.6x~3x 지원 여부)와 촬영 동작을 브린폰에서 확인해야 합니다(코드상으로는 범위 안의 배율만 표시·적용합니다).
 
 ## v0.4.3에서 달라진 점 — 내 손(검지 / 한 뼘) 빠른 측정, AR 오류 원인 점검
 
@@ -287,7 +325,7 @@ export ANDROID_HOME=/path/to/android-sdk
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **270개 통과(실패 0)** (v0.4.3, 35개 테스트 클래스).
+`./gradlew testDebugUnitTest` 결과 **264개 통과(실패 0)** (v0.4.4, 34개 테스트 클래스).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
@@ -297,35 +335,34 @@ export ANDROID_HOME=/path/to/android-sdk
 | `ArTrackingPolicyTest` | 8 | v0.4.3 AR 유예 시간(WARMUP/LOST)·추적 실패 사유 매핑·기술 코드·회전 각도 변환 |
 | `HandReferenceStoreTest` | 4 | 내 손 길이 로컬 영구 저장·검증·손상 값 처리(Robolectric) |
 | `ArMeasureActivityLayoutTest` | 4 | `ARMeasureActivity` 생성·뷰 바인딩(v0.4.1 크래시 회귀), 원인 코드·`다시 시도` 계약(Robolectric) |
-| `MainActivitySmokeTest` | 2 | 메인 화면 생성·시트 열기 스모크(Robolectric) |
+| `MainActivitySmokeTest` | 3 | 메인 화면 생성·스탬프/더보기 시트 열기·오른쪽 스택 버튼 스모크(Robolectric) |
 | `MeasureActivitySmokeTest` | 3 | 측정 화면 1단계 스모크 + 내 손 저장/미저장 표시·수정 버튼·안내 문구(Robolectric) |
-| `UiLayoutContractTest` | 11 | 줌 바·사진 안내 pill, 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입·원인 코드·재시도, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼 |
+| `UiLayoutContractTest` | 12 | 메인 하단 독·오른쪽 세로 줌 스택, 스탬프 편집 시트(미리보기·기록 종류·메모·현장명·크기 5단계), 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입·원인 코드·재시도, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼 |
 | `ZoomControlTest` | 5 | 지원 배율 필터·클램프·표시 포맷 |
 | `MeasureFlowTest` | 14 | 3단계 전이, 자동 감지, 흐트러진 4모서리 정렬, 퇴화 사각형 거부, 2탭 값 계산, 높이 건너뛰기·되돌리기 |
-| `LocationFormatterTest` | 8 | 짧은 주소, 좌표 폴백, 권한/확인 중 문구, 워터마크·PDF·세션 일관성 |
 | `MeasureCellTextTest` | 5 | 측정값 숫자·단위 분리(mm/cm, 자동 축소) |
 | `MeasureSavePolicyTest` | 4 | 저장 최소 조건(가로·세로 두 값) |
 | `DetectionConfidenceTest` | 3 | 기준물 자동 검출 신뢰도 문턱(0.08) |
-| `WatermarkV1Test` | 6 | 인쇄형 워터마크 v1 비율·색 등급 |
+| `WatermarkV1Test` | 10 | v0.4.4 스탬프 문구(초 없음·요일 7일 전수·메모/현장 줄)·시간 신뢰 색 등급·큰 비율(시계 11.5% W)·5단계 배율 |
+| `StampSizeTest` | 4 | 글자 크기 5단계 순서·기본 보통·저장 단계 복원·한/영 라벨·이전 기본 메모 정리 |
 | `GeometryTest` | 5 | 네 모서리 시계 방향 정렬, 다각형 넓이, 볼록 사각형 판정, 변 길이 평균 |
 | `HomographyTest` | 5 | 알려진 사영 변환의 역변환 복원, 퇴화 입력 거부, 운송장·A4·카드 축척과 거리 계산, 뒤섞인 모서리 순서 |
 | `ReferenceSpecTest` | 6 | 기준물 규격·긴 변 방향, 한/영 기준물 이름, mm/cm 표시, 세 변 요약 문자열 |
-| `DateStampFormatterTest` | 2 | 고정 날짜 서식과 0 채움 |
+| `DateStampFormatterTest` | 2 | 요일 포함 고정 날짜 서식과 0 채움 |
 | `CaptureClockTest` | 11 | 네트워크 우선/오프셋, 오프라인·확인 불가 경로, 시계 변경 감지, 2초 경계 |
 | `SizingEvidenceGateTest` | 9 | 거리 0.5~1.0m 경계, 기준물 미확정·다른 상자, 같은 평면만 허용, 시점 부족·가림·깊이 실패 |
 | `LevelIndicatorTest` | 10 | 중력 벡터 → 롤·피치, 세로 0°·가로 ±90° 수평 판정, 허용 범위 경계, 평활화와 ±180° 처리 |
 | `ShotQualityTest` | 10 | 평균 밝기·어두운/과노출 비율·라플라시안 분산(흐림)·프레임 차이(흔들림) 경고 단계 |
 | `AppLanguageTest` | 5 | 언어 태그 해석, 저장 언어 우선, 시스템 언어 폴백, 한↔영 전환 |
-| `WatermarkTemplateTest` | 10 | 템플릿 3종 제목·기본 메모·초 표시, 줄 순서, 위경도 순서·(0,0) 미표기, 시간 출처 경고 |
-| `ExportPlanTest` | 16 | PDF·ZIP 파일명, ZIP 항목명(측정 사진 포함), CSV BOM·따옴표·시간 출처·측정 칸, PDF 번호 줄·원본 보관 줄·측정 줄 |
+| `WatermarkTemplateTest` | 8 | 템플릿 3종 제목, 줄 순서(메모→날짜·시간·요일→현장→시간 기준), 위치 줄 없음, 시간 출처 경고, 영문·시간대 |
+| `ExportPlanTest` | 16 | PDF·ZIP 파일명, ZIP 항목명(측정 사진 포함), CSV BOM·요일 포함 촬영시각·측정 칸(위치 열 제거), PDF 번호 줄·원본 보관 줄·측정 줄 |
 | `ShotSessionTest` | 17 | 세션 번호·선택·토글·삭제, 측정 사진 추가·제목·내보내기 매핑, ZIP 이름·CSV, 공유 문구, PDF 설명 줄 |
 | `PhotoMeasurementTest` | 8 | 측정값 요약, 기준물·오차 문구(한/영), PDF 설명 줄, 시트 한 줄, CSV 칸, 고지 문장 |
-| `MemoPolicyTest` | 6 | 템플릿 전환 시 사용자 메모 보존·기본값 대체 규칙 |
 | `LabelLayoutTest` | 5 | 치수 칩 겹침 방지 배치, 화면 밖 클램프, 기준점 정렬 |
 | `ShareConfirmTest` | 4 | 카톡 공유 전 사진 수·워터마크 사본 여부 확인 문구(한/영) |
 | `ArMeasureTest` | 13 | 3D 거리(m→mm), 유효 구간 경계, 길이·합계 표시, 중간점, view-projection 투영과 화면 밖·카메라 뒤 처리 |
 | `TimeTrustTest` | 7 | 시각 신뢰 등급(네트워크 확인·미확인·경고) 판정, 보고서용 `TimeSource` 매핑 |
-| `BeforeAfterPlanTest` | 7 | 전/후 사진 고르기, 파일명, 라벨·제목·설명 줄 한/영, 측정 사진 제목 |
+| `BeforeAfterPlanTest` | 7 | 전/후 사진 고르기, 파일명, 라벨·제목·설명 줄(초 없음) 한/영, 측정 사진 제목 |
 
 OpenCV 자동 사각형 검출과 ARCore·카메라·MediaStore·공유는 Android 기기 기능이라 JVM 단위 테스트에서 실행하지 못했습니다. 실기기에서 검증할 항목입니다.
 
@@ -335,9 +372,9 @@ app/src/main/java/com/brinworks/logiscam/
   core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, LinearScaleMeasure, DateStampFormatter,
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
               WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, ArTrackingPolicy, TimeTrust, BeforeAfterPlan,
-              PhotoMeasurement, MemoPolicy, LabelLayout, ShareConfirm (순수 Kotlin)
+              PhotoMeasurement, StampSize, LabelLayout, ShareConfirm (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
-  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy
+  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton
   util/       DateStampRenderer, PhotoStore, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,
