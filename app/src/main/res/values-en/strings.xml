@@ -36,9 +36,36 @@
     <string name="wm_template_defect">Defect log</string>
 
     <!-- Mode segment -->
+    <string name="mode_video">Video</string>
     <string name="mode_date">Date</string>
     <string name="mode_photo">Photo measure</string>
     <string name="mode_ar">AR ruler</string>
+
+    <!-- v0.5.0 timestamped video recording -->
+    <string name="video_record_desc">Start recording video</string>
+    <string name="video_stop_desc">Stop recording</string>
+    <string name="video_pause_desc">Pause recording</string>
+    <string name="video_resume_desc">Resume recording</string>
+    <string name="video_pause_label">Pause</string>
+    <string name="video_resume_label">Resume</string>
+    <string name="video_quality_desc">Video quality · %1$s</string>
+    <string name="video_quality_changed">Video quality %1$s</string>
+    <string name="video_quality_needs_stop">Stop recording before changing quality.</string>
+    <string name="video_saved">Saved video · Movies/LogiScam/%1$s</string>
+    <string name="video_save_failed">Couldn\'t save the video. Check free storage.</string>
+    <string name="video_record_failed">Couldn\'t start recording. Try again.</string>
+    <string name="video_too_short">Recording was too short to save.</string>
+    <string name="video_mic_denied">Recording without sound because microphone access is off.</string>
+    <string name="video_stop_before_mode">Stop recording first.</string>
+    <string name="video_stamp_locked">The stamp is fixed while recording.</string>
+    <string name="video_camera_failed">Couldn\'t start the video camera. Try again.</string>
+    <string name="video_storage_needed">Storage permission is needed to save the video.</string>
+    <string name="video_processing">Finishing the video…</string>
+    <string name="video_result_title">Video saved</string>
+    <string name="video_result_meta">Length %1$s · %2$s</string>
+    <string name="video_result_location">Saved to: Movies/LogiScam</string>
+    <string name="video_share">Share</string>
+    <string name="video_close">Close</string>
 
     <!-- First screen -->
     <string name="shutter_desc_date">Take watermarked photo</string>
@@ -95,7 +122,7 @@
     <string name="help_photo_title">Why a reference is needed</string>
     <string name="help_photo_body">A photo has no real-world scale, so LIN CAM uses the known size of a waybill, A4 sheet or card to work out scale. Place the reference on the same plane as the item and keep both in frame.\n\nWith a single reference the tolerance is about ±1–2 cm. All three sides are accurate only when they lie on the same plane as the reference.</string>
     <string name="help_usage_title">How to use</string>
-    <string name="help_usage_body">Date: pick a memo and text size in Stamp; shooting prints the memo above the big time, date and weekday at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.\n\nAR ruler: tap two points on a detected plane to lock a length. If tracking drops, switch to Photo measure.</string>
+    <string name="help_usage_body">Date: pick a memo and text size in Stamp; shooting prints the memo above the big time, date and weekday at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nVideo: tap the red button and the same stamp is baked into the video frames in real time. Pause/resume and pick 540P, 720P or 1080P; if microphone access is denied it records silently.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.\n\nAR ruler: tap two points on a detected plane to lock a length. If tracking drops, switch to Photo measure.</string>
     <string name="ar_help_title">How to use AR ruler</string>
     <string name="ar_help_body">Move the device slowly until a floor or wall plane is found, then tap to place point A and tap again for point B to lock the length. Fix segments with Undo and Clear, and save the measured photo with lines and total burned in. If tracking drops or ARCore is unavailable, switch to Photo measure.</string>
 

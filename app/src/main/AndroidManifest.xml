@@ -5,6 +5,9 @@
     <!-- 카메라 촬영과 AR 줄자에만 사용합니다. -->
     <uses-permission android:name="android.permission.CAMERA" />
 
+    <!-- v0.5.0: 동영상 소리 녹음에만 사용합니다. 거부해도 무음 동영상 녹화는 됩니다. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
     <!-- Android 9 이하에서 Pictures/LogiScam에 사진을 저장할 때만 사용합니다. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -43,6 +46,10 @@
         android:required="true" />
     <uses-feature
         android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+    <!-- v0.5.0: 마이크가 없는 기기에서도 무음 동영상 녹화를 할 수 있게 필수로 두지 않습니다. -->
+    <uses-feature
+        android:name="android.hardware.microphone"
         android:required="false" />
     <!-- AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다. APK는 모든 휴대폰에 설치됩니다. -->
     <uses-feature

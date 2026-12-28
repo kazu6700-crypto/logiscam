@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Typeface
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -18,18 +19,22 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Size
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import android.view.TextureView
 import android.view.View
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.MediaController
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.VideoView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
@@ -60,6 +65,8 @@ import com.brinworks.logiscam.core.LevelGuide
 import com.brinworks.logiscam.core.LevelIndicator
 import com.brinworks.logiscam.core.LevelReading
 import com.brinworks.logiscam.core.PhotoMeasurement
+import com.brinworks.logiscam.core.RecordingState
+import com.brinworks.logiscam.core.RecordingTimeline
 import com.brinworks.logiscam.core.ReferenceType
 import com.brinworks.logiscam.core.SessionExportPlan
 import com.brinworks.logiscam.core.SessionShot
@@ -69,6 +76,9 @@ import com.brinworks.logiscam.core.ShotIssueKind
 import com.brinworks.logiscam.core.ShareConfirm
 import com.brinworks.logiscam.core.ShotSession
 import com.brinworks.logiscam.core.StampSize
+import com.brinworks.logiscam.core.VideoExportPlan
+import com.brinworks.logiscam.core.VideoPreviewTransform
+import com.brinworks.logiscam.core.VideoQuality
 import com.brinworks.logiscam.core.WatermarkComposer
 import com.brinworks.logiscam.core.WatermarkData
 import com.brinworks.logiscam.core.WatermarkTemplate
@@ -76,6 +86,8 @@ import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.ShutterButton
+import com.brinworks.logiscam.ui.VideoControlsUi
+import com.brinworks.logiscam.ui.VideoShutterButton
 import com.brinworks.logiscam.ui.WatermarkPreviewView
 import com.brinworks.logiscam.util.AndroidCaptureClock
 import com.brinworks.logiscam.util.BeforeAfterComposer
@@ -86,7 +98,12 @@ import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
 import com.brinworks.logiscam.util.PhotoStore
 import com.brinworks.logiscam.util.ShareHelper
+import com.brinworks.logiscam.util.SavedVideo
 import com.brinworks.logiscam.util.ShotQualityAnalyzer
+import com.brinworks.logiscam.util.VideoModeController
+import com.brinworks.logiscam.util.VideoRecorderEngine
+import com.brinworks.logiscam.util.VideoStore
+import com.brinworks.logiscam.util.VideoWatermarkTexture
 import com.brinworks.logiscam.util.WatermarkRenderer
 import com.brinworks.logiscam.util.ZipReportWriter
 import com.brinworks.logiscam.util.imageProxyToJpeg
@@ -94,11 +111,15 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.ZoneId
+import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlin.math.abs
@@ -114,7 +135,7 @@ import kotlin.math.min
  */
 class MainActivity : AppCompatActivity() {
 
-    private enum class Mode { DATE, PHOTO }
+    private enum class Mode { VIDEO, DATE, PHOTO }
 
     private data class ShotAssets(
         val originalBytes: ByteArray?,
@@ -136,6 +157,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnMore: View
     // 뷰파인더
     private lateinit var previewView: PreviewView
+    private lateinit var videoPreviewView: TextureView
     private lateinit var cameraOverlay: CameraOverlayView
     private lateinit var watermarkPreview: WatermarkPreviewView
     private lateinit var tvWarnPill: TextView
@@ -143,6 +165,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permCard: LinearLayout
     private lateinit var btnGrantPerm: TextView
     // 하단 독
+    private lateinit var btnModeVideo: TextView
     private lateinit var btnModeDate: TextView
     private lateinit var btnModePhoto: TextView
     private lateinit var btnModeAr: TextView
@@ -152,6 +175,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ivThumbEmpty: ImageView
     private lateinit var tvThumbCount: TextView
     private lateinit var btnShutter: ShutterButton
+    // v0.5.0 동영상 모드: 녹화/정지 버튼 · 일시정지/재개 · 경과 시간 배지 · 화질 칩
+    private lateinit var btnVideoShutter: VideoShutterButton
+    private lateinit var btnVideoPause: View
+    private lateinit var ivVideoPauseIcon: ImageView
+    private lateinit var tvVideoPauseLabel: TextView
+    private lateinit var tvRecElapsed: TextView
+    private lateinit var btnVideoQuality: TextView
     private lateinit var btnStamp: View
     private lateinit var ivStampIcon: ImageView
     // v0.4.2: 뷰파인더 하단 줌 배율 선택 바 · 사진 측정 모드 1줄 안내 pill
@@ -170,6 +200,32 @@ class MainActivity : AppCompatActivity() {
     private var torchOn = false
     private var mode = Mode.DATE
     private var isCapturing = false
+
+    // v0.5.0 동영상 타임스탬프 녹화 상태
+    private var videoController: VideoModeController? = null
+    private var videoQuality: VideoQuality = VideoQuality.DEFAULT
+    private var videoConnected = false
+    private var videoStarting = false
+    private var videoBusy = false
+    /** 권한 대화상자 뒤에 이어서 시작할 녹화의 마이크 사용 여부(null이면 대기 없음) */
+    private var pendingVideoStartWithAudio: Boolean? = null
+    private var pendingVideoNotifyMuted = false
+    private var pendingStartAfterPermission = false
+    /** 녹화 시작 시점에 고정한 스탬프 값(메모·현장명·글자 크기·언어·시간 기준) */
+    private var recordingStartedEpochMs = 0L
+    private var recordingStartedMonoMs = 0L
+    private var recTemplate: WatermarkTemplate = WatermarkTemplate.INBOUND_CHECK
+    private var recSite: String? = null
+    private var recMemo: String? = null
+    private var recStampSize: StampSize = StampSize.DEFAULT
+    private var recZone: ZoneId = ZoneId.systemDefault()
+    private var recLanguage: AppLanguage = AppLanguage.KOREAN
+    private var recClockSource: ClockSource? = null
+    private var recWallChanged = false
+    private var recDeviceDisagrees = false
+    private var lastStampKey: String? = null
+    private val recHandler = Handler(Looper.getMainLooper())
+    private val videoScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // v0.4.2 줌: 기기 ZoomState 범위에서 골라낸 배율만 버튼으로 보여 줍니다.
     private var supportedZoomRatios: List<Float> = emptyList()
@@ -207,11 +263,20 @@ class MainActivity : AppCompatActivity() {
     /** v0.4.3: 내 손(검지 / 한 뼘) 길이(cm) 로컬 저장소입니다. */
     private val handStore by lazy { HandReferenceStore(prefs) }
 
-    // v0.4.2 핀치 줌: 두 손가락으로 벌리면 배율을 바꿉니다.
+    // v0.4.2 핀치 줌: 두 손가락으로 벌리면 배율을 바꿉니다. (v0.5.0: 동영상 모드에서는 Camera2 크롭 줌)
     private val scaleDetector by lazy {
         ScaleGestureDetector(this, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
             override fun onScale(detector: ScaleGestureDetector): Boolean {
-                if (!cameraReady || !hasCameraPermission()) return false
+                if (!hasCameraPermission()) return false
+                if (mode == Mode.VIDEO) {
+                    val controller = videoController ?: return false
+                    if (!videoConnected) return false
+                    val range = controller.zoomRange ?: return false
+                    val next = currentZoomRatio * detector.scaleFactor
+                    applyZoomRatio(ZoomControl.clamp(next, range.first, range.second))
+                    return true
+                }
+                if (!cameraReady) return false
                 val state = camera?.cameraInfo?.zoomState?.value ?: return false
                 val next = currentZoomRatio * detector.scaleFactor
                 applyZoomRatio(ZoomControl.clamp(next, state.minZoomRatio, state.maxZoomRatio))
@@ -232,11 +297,37 @@ class MainActivity : AppCompatActivity() {
     private val clockHandler = Handler(Looper.getMainLooper())
     private val clockTicker = object : Runnable {
         override fun run() {
-            refreshLiveWatermark()
-            if (mode == Mode.DATE && !isFinishing) {
+            if (mode == Mode.DATE) {
+                refreshLiveWatermark()
+            } else if (mode == Mode.VIDEO && videoController?.timeline?.isActive != true) {
+                refreshLiveWatermark()
+            }
+            if ((mode == Mode.DATE || mode == Mode.VIDEO) && !isFinishing) {
                 val delay = 1000L - (System.currentTimeMillis() % 1000L)
                 clockHandler.postDelayed(this, delay.coerceAtLeast(50L))
             }
+        }
+    }
+
+    // v0.5.0 녹화 경과 시간 배지·스탬프 텍스처 갱신(250ms 마다 배지, 분이 바뀔 때만 텍스처를 다시 그립니다)
+    private val recTick = object : Runnable {
+        override fun run() {
+            val controller = videoController ?: return
+            val timeline = controller.timeline
+            if (!timeline.isActive || mode != Mode.VIDEO) return
+            val nowMono = SystemClock.elapsedRealtime()
+            tvRecElapsed.text = RecordingTimeline.formatElapsed(timeline.elapsedAt(nowMono))
+            val nowEpoch = recordingStartedEpochMs + (nowMono - recordingStartedMonoMs)
+            val data = recordingWatermarkData(nowEpoch)
+            val key = WatermarkComposer.stampKey(data, recLanguage)
+            if (key != lastStampKey) {
+                lastStampKey = key
+                val frame = videoQuality.portraitSize()
+                val bitmap = VideoWatermarkTexture.render(frame.width, frame.height, data, recLanguage)
+                if (bitmap != null) controller.updateWatermark(bitmap)
+                watermarkPreview.show(data, recLanguage)
+            }
+            recHandler.postDelayed(this, 250L)
         }
     }
 
@@ -277,7 +368,7 @@ class MainActivity : AppCompatActivity() {
     ) { granted ->
         if (granted) {
             permCard.visibility = View.GONE
-            startCamera()
+            if (mode == Mode.VIDEO) ensureVideoStarted() else startCamera()
         } else {
             cameraReady = false
             updatePermissionUi()
@@ -304,17 +395,94 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // v0.5.0: 동영상 녹화 전 권한 요청(마이크·Android 9 이하 저장). 거부해도 무음 녹화는 계속합니다.
+    private val audioPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val pending = pendingStartAfterPermission
+        pendingStartAfterPermission = false
+        if (pending && mode == Mode.VIDEO) {
+            if (granted) {
+                startVideoRecordingInternal(withAudio = true)
+            } else {
+                if (!prefs.getBoolean("video_mic_notice_v1", false)) {
+                    prefs.edit().putBoolean("video_mic_notice_v1", true).apply()
+                    showSnack(getString(R.string.video_mic_denied))
+                }
+                startVideoRecordingInternal(withAudio = false)
+            }
+        }
+    }
+
+    private val videoStoragePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val pending = pendingStartAfterPermission
+        pendingStartAfterPermission = false
+        if (pending && mode == Mode.VIDEO) {
+            if (granted) requestStartVideoRecording()
+            else showSnack(getString(R.string.video_storage_needed))
+        }
+    }
+
+    // v0.5.0: 동영상 카메라(Camera2) 세션·녹화 결과 콜백(모두 메인 스레드)
+    private val videoListener = object : VideoModeController.Listener {
+        override fun onVideoCameraReady(supportedZooms: List<Float>, hasFlash: Boolean) {
+            if (mode != Mode.VIDEO) return
+            videoConnected = true
+            videoStarting = false
+            supportedZoomRatios = supportedZooms
+            currentZoomRatio = videoController?.zoomRatio ?: ZoomControl.DEFAULT_RATIO
+            updateZoomUi()
+            updateVideoControls()
+            styleTorchButton()
+            applyVideoPreviewTransform()
+            val pending = pendingVideoStartWithAudio
+            pendingVideoStartWithAudio = null
+            if (pending != null) {
+                val notifyMuted = pendingVideoNotifyMuted
+                pendingVideoNotifyMuted = false
+                startVideoRecordingInternal(withAudio = pending, notifyMuted = notifyMuted)
+            }
+        }
+
+        override fun onVideoCameraError(message: String) {
+            videoConnected = false
+            videoStarting = false
+            pendingVideoStartWithAudio = null
+            pendingVideoNotifyMuted = false
+            supportedZoomRatios = emptyList()
+            updateZoomUi()
+            updateVideoControls()
+            if (mode == Mode.VIDEO && hasCameraPermission() && !isFinishing) {
+                showSnack(getString(R.string.video_camera_failed))
+            }
+        }
+
+        override fun onVideoRecordingFinished(result: VideoRecorderEngine.StopResult) {
+            handleVideoRecordingFinished(result)
+        }
+    }
+
     private val arLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        // v0.4.3: AR 화면에 카메라를 넘기려고 미리 풀어 둔 CameraX 카메라를 다시 붙입니다.
-        if (hasCameraPermission()) {
-            try { startCamera() } catch (_: Throwable) { }
-        }
+        // v0.4.3: AR 화면에 카메라를 넘기려고 미리 풀어 둔 카메라를 다시 붙입니다.
         if (result.resultCode == ARMeasureActivity.RESULT_SWITCH_TO_PHOTO) {
+            val wasVideo = mode == Mode.VIDEO
             setMode(Mode.PHOTO)
+            if (!wasVideo && hasCameraPermission()) {
+                try { startCamera() } catch (_: Throwable) { }
+            }
             showSnack(getString(R.string.ar_unsupported_toast))
+        } else if (mode == Mode.VIDEO) {
+            // 동영상 모드에서 AR을 다녀오면 Camera2 동영상 파이프라인을 다시 엽니다.
+            applyModeStyle()
+            if (hasCameraPermission()) startVideoMode()
         } else {
+            if (hasCameraPermission()) {
+                try { startCamera() } catch (_: Throwable) { }
+            }
             applyModeStyle()
         }
     }
@@ -325,6 +493,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         previewView = findViewById(R.id.previewView)
+        videoPreviewView = findViewById(R.id.videoPreviewView)
         cameraOverlay = findViewById(R.id.cameraOverlay)
         watermarkPreview = findViewById(R.id.watermarkPreview)
         tvWarnPill = findViewById(R.id.tvWarnPill)
@@ -335,6 +504,7 @@ class MainActivity : AppCompatActivity() {
         btnTorchIcon = findViewById(R.id.btnTorchIcon)
         btnFlip = findViewById(R.id.btnFlip)
         btnMore = findViewById(R.id.btnMore)
+        btnModeVideo = findViewById(R.id.btnModeVideo)
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModePhoto = findViewById(R.id.btnModePhoto)
         btnModeAr = findViewById(R.id.btnModeAr)
@@ -344,6 +514,12 @@ class MainActivity : AppCompatActivity() {
         ivThumbEmpty = findViewById(R.id.ivThumbEmpty)
         tvThumbCount = findViewById(R.id.tvThumbCount)
         btnShutter = findViewById(R.id.btnShutter)
+        btnVideoShutter = findViewById(R.id.btnVideoShutter)
+        btnVideoPause = findViewById(R.id.btnVideoPause)
+        ivVideoPauseIcon = findViewById(R.id.ivVideoPauseIcon)
+        tvVideoPauseLabel = findViewById(R.id.tvVideoPauseLabel)
+        tvRecElapsed = findViewById(R.id.tvRecElapsed)
+        btnVideoQuality = findViewById(R.id.btnVideoQuality)
         btnStamp = findViewById(R.id.btnStamp)
         ivStampIcon = findViewById(R.id.ivStampIcon)
         zoomBar = findViewById(R.id.zoomBar)
@@ -373,6 +549,9 @@ class MainActivity : AppCompatActivity() {
         refType = ReferenceType.entries.firstOrNull { it.name == prefs.getString("ref_type", null) }
             ?: ReferenceType.SHIPPING_LABEL
         longHorizontal = prefs.getBoolean("ref_long_horizontal", true)
+        videoQuality = VideoQuality.fromName(prefs.getString(VideoQuality.PREFS_KEY, null))
+        btnVideoQuality.text = videoQuality.label
+        btnVideoQuality.contentDescription = getString(R.string.video_quality_desc, videoQuality.label)
 
         styleTorchButton()
         updatePermissionUi()
@@ -381,6 +560,7 @@ class MainActivity : AppCompatActivity() {
         btnFlip.setOnClickListener { flipCamera() }
         btnMore.setOnClickListener { openMoreSheet() }
         btnGrantPerm.setOnClickListener { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) }
+        btnModeVideo.setOnClickListener { setMode(Mode.VIDEO) }
         btnModeDate.setOnClickListener { setMode(Mode.DATE) }
         btnModePhoto.setOnClickListener { setMode(Mode.PHOTO) }
         btnModeAr.setOnClickListener { openArRuler() }
@@ -389,13 +569,16 @@ class MainActivity : AppCompatActivity() {
             styleQuickGrid()
         }
         btnQuickStamp.setOnClickListener {
-            if (mode == Mode.DATE) openStampSheet() else openReferenceSheet()
+            if (mode == Mode.PHOTO) openReferenceSheet() else tryOpenStampSheet()
         }
         btnThumb.setOnClickListener { openExportSheet(null) }
         btnCountBadge.setOnClickListener { openExportSheet(null) }
         btnShutter.setOnClickListener { onShutterClicked() }
+        btnVideoShutter.setOnClickListener { onVideoShutterClicked() }
+        btnVideoPause.setOnClickListener { onVideoPauseClicked() }
+        btnVideoQuality.setOnClickListener { onVideoQualityClicked() }
         btnStamp.setOnClickListener {
-            if (mode == Mode.DATE) openStampSheet() else openReferenceSheet()
+            if (mode == Mode.PHOTO) openReferenceSheet() else tryOpenStampSheet()
         }
         // v0.4.2 줌 버튼: 눌린 즉시 CameraControl.setZoomRatio로 적용합니다.
         btnZoom06.setOnClickListener { applyZoomRatio(0.6f) }
@@ -403,6 +586,27 @@ class MainActivity : AppCompatActivity() {
         btnZoom2.setOnClickListener { applyZoomRatio(2f) }
         btnZoom3.setOnClickListener { applyZoomRatio(3f) }
         bottomDock.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyBottomDockInset() }
+        videoPreviewView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
+            override fun onSurfaceTextureAvailable(surface: android.graphics.SurfaceTexture, width: Int, height: Int) {
+                if (mode == Mode.VIDEO && hasCameraPermission()) startVideoMode()
+            }
+
+            override fun onSurfaceTextureSizeChanged(surface: android.graphics.SurfaceTexture, width: Int, height: Int) {
+                applyVideoPreviewTransform()
+            }
+
+            override fun onSurfaceTextureDestroyed(surface: android.graphics.SurfaceTexture): Boolean {
+                videoController?.close()
+                videoConnected = false
+                videoStarting = false
+                return true
+            }
+
+            override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) = Unit
+        }
+        videoPreviewView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (mode == Mode.VIDEO && videoConnected) applyVideoPreviewTransform()
+        }
 
         updateSessionUi()
         AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
@@ -426,15 +630,21 @@ class MainActivity : AppCompatActivity() {
         }
         updatePermissionUi()
         applyModeStyle()
-        if (mode == Mode.DATE) {
+        if (mode == Mode.DATE || mode == Mode.VIDEO) {
             clockHandler.removeCallbacks(clockTicker)
             clockHandler.post(clockTicker)
         }
+        if (mode == Mode.VIDEO) ensureVideoStarted()
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.postDelayed(warnEvaluator, 400L)
     }
 
     override fun onPause() {
+        // v0.5.0: 동영상 녹화 중 앱을 벗어나면 백그라운드 녹화 없이 안전하게 마무리하고 저장합니다.
+        val controller = videoController
+        if (mode == Mode.VIDEO && controller != null && controller.timeline.isActive) {
+            stopVideoRecordingAndPublish()
+        }
         clockHandler.removeCallbacks(clockTicker)
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.removeCallbacks(warnHide)
@@ -445,13 +655,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        recHandler.removeCallbacksAndMessages(null)
+        clockHandler.removeCallbacksAndMessages(null)
+        warnHandler.removeCallbacksAndMessages(null)
+        videoController?.close()
+        videoController = null
+        videoScope.cancel()
         analysisExecutor.shutdown()
         super.onDestroy()
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         // v0.4.2 핀치 줌: 카메라가 준비됐을 때만 두 손가락 제스처를 배율에 반영합니다.
-        if (cameraReady && hasCameraPermission()) {
+        if ((cameraReady || (mode == Mode.VIDEO && videoConnected)) && hasCameraPermission()) {
             try { scaleDetector.onTouchEvent(ev) } catch (_: Throwable) { }
         }
         return super.dispatchTouchEvent(ev)
@@ -514,12 +730,33 @@ class MainActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ 모드
 
     private fun setMode(newMode: Mode) {
+        if (newMode == Mode.VIDEO && mode == Mode.VIDEO) return
+        if (videoController?.timeline?.isActive == true) {
+            showSnack(getString(R.string.video_stop_before_mode))
+            return
+        }
+        val previous = mode
         mode = newMode
         shotState.reset()
         shotAdvice = null
         warnHandler.removeCallbacks(warnHide)
         tvWarnPill.visibility = View.GONE
         warnVisible = false
+
+        if (newMode == Mode.VIDEO) {
+            // CameraX를 잠시 놓고 Camera2 동영상 파이프라인으로 전환합니다.
+            pendingVideoStartWithAudio = null
+            pendingStartAfterPermission = false
+            stopCameraXForVideo()
+            applyModeStyle()
+            refreshLiveWatermark()
+            clockHandler.removeCallbacks(clockTicker)
+            clockHandler.post(clockTicker)
+            if (hasCameraPermission()) startVideoMode()
+            return
+        }
+
+        if (previous == Mode.VIDEO) stopVideoMode()
         applyModeStyle()
         if (newMode == Mode.DATE) {
             refreshLiveWatermark()
@@ -539,31 +776,393 @@ class MainActivity : AppCompatActivity() {
     /** 현재 모드에 맞춰 모드 세그먼트·슬롯·버튼 아이콘·뷰파인더 오버레이를 맞춥니다. */
     private fun applyModeStyle() {
         val isDate = mode == Mode.DATE
+        val isVideo = mode == Mode.VIDEO
+        val isPhoto = mode == Mode.PHOTO
+        styleSegmentButton(btnModeVideo, isVideo)
         styleSegmentButton(btnModeDate, isDate)
-        styleSegmentButton(btnModePhoto, !isDate)
+        styleSegmentButton(btnModePhoto, isPhoto)
         styleSegmentButton(btnModeAr, false)
 
-        cameraOverlay.photoMode = !isDate
-        cameraOverlay.showGrid = isDate && gridOn
-        if (!isDate) cameraOverlay.levelVisible = false
+        previewView.visibility = if (isVideo) View.GONE else View.VISIBLE
+        videoPreviewView.visibility = if (isVideo) View.VISIBLE else View.GONE
 
-        btnQuickGrid.visibility = if (isDate) View.VISIBLE else View.GONE
-        tvPhotoHint.visibility = if (isDate) View.GONE else View.VISIBLE
+        cameraOverlay.photoMode = isPhoto
+        cameraOverlay.showGrid = (isDate || isVideo) && gridOn
+        if (!isDate && !isVideo) cameraOverlay.levelVisible = false
+
+        btnQuickGrid.visibility = if (isDate || isVideo) View.VISIBLE else View.GONE
+        tvPhotoHint.visibility = if (isPhoto) View.VISIBLE else View.GONE
         tvPhotoHint.text = photoHintText()
         updatePhotoGuidePill()
 
-        ivStampIcon.setImageResource(if (isDate) R.drawable.ic_style else R.drawable.ic_straighten)
-        btnStamp.contentDescription = getString(if (isDate) R.string.stamp_desc else R.string.ref_desc)
+        ivStampIcon.setImageResource(if (isPhoto) R.drawable.ic_straighten else R.drawable.ic_style)
+        btnStamp.contentDescription = getString(if (isPhoto) R.string.ref_desc else R.string.stamp_desc)
+        btnShutter.visibility = if (isVideo) View.GONE else View.VISIBLE
         btnShutter.contentDescription = getString(if (isDate) R.string.shutter_desc_date else R.string.shutter_desc_photo)
 
         styleQuickGrid()
-        if (isDate) {
+        if (isDate || isVideo) {
             refreshLiveWatermark()
         } else {
             watermarkPreview.show(null, language)
         }
         updatePermissionUi()
+        updateVideoControls()
         updateLevelOverlay()
+    }
+
+    // ------------------------------------------------------------------ 동영상 모드 (v0.5.0)
+
+    /** 동영상 모드로 들어가기 전, CameraX 미리보기·촬영·분석을 모두 놓아 카메라를 비웁니다. */
+    private fun stopCameraXForVideo() {
+        cameraReady = false
+        imageCapture = null
+        camera = null
+        torchOn = false
+        supportedZoomRatios = emptyList()
+        currentZoomRatio = ZoomControl.DEFAULT_RATIO
+        cameraOverlay.levelVisible = false
+        try {
+            val future = ProcessCameraProvider.getInstance(this)
+            if (future.isDone) {
+                future.get().unbindAll()
+            } else {
+                future.addListener(
+                    { runCatching { future.get().unbindAll() } },
+                    ContextCompat.getMainExecutor(this)
+                )
+            }
+        } catch (_: Throwable) {
+        }
+        updateZoomUi()
+        styleTorchButton()
+    }
+
+    /** 동영상 모드에서 나오기: Camera2 세션·엔진을 닫고 CameraX를 다시 붙입니다. */
+    private fun stopVideoMode() {
+        recHandler.removeCallbacks(recTick)
+        pendingVideoStartWithAudio = null
+        pendingVideoNotifyMuted = false
+        pendingStartAfterPermission = false
+        videoController?.close()
+        videoConnected = false
+        videoStarting = false
+        videoBusy = false
+        lastStampKey = null
+        supportedZoomRatios = emptyList()
+        currentZoomRatio = ZoomControl.DEFAULT_RATIO
+        torchOn = false
+        updateZoomUi()
+        styleTorchButton()
+        updateVideoControls()
+        if (hasCameraPermission()) {
+            try { startCamera() } catch (_: Throwable) { }
+        }
+    }
+
+    /** 동영상 모드에 들어가거나 돌아올 때 Camera2 세션을 엽니다. */
+    private fun startVideoMode() {
+        if (mode != Mode.VIDEO) return
+        if (!hasCameraPermission()) {
+            updatePermissionUi()
+            return
+        }
+        val controller = videoController
+            ?: VideoModeController(this, videoListener).also { videoController = it }
+        if (!videoPreviewView.isAvailable) {
+            // TextureView가 아직 SurfaceTexture를 만들기 전: onSurfaceTextureAvailable에서 다시 부릅니다.
+            videoStarting = true
+            updateVideoControls()
+            return
+        }
+        videoStarting = true
+        videoConnected = false
+        updateVideoControls()
+        controller.open(videoPreviewView, lensFacing, videoQuality)
+    }
+
+    /** 아직 안 열렸고 여는 중도 아닐 때만 엽니다(중복 열기 방지). */
+    private fun ensureVideoStarted() {
+        if (mode != Mode.VIDEO || !hasCameraPermission()) return
+        if (videoConnected || videoStarting) return
+        startVideoMode()
+    }
+
+    private fun applyVideoPreviewTransform() {
+        val controller = videoController ?: return
+        val size = controller.currentCameraSize() ?: return
+        val vw = videoPreviewView.width
+        val vh = videoPreviewView.height
+        if (vw <= 0 || vh <= 0) return
+        val portrait = VideoPreviewTransform.portraitBuffer(size.width, size.height)
+        val scale = VideoPreviewTransform.centerCropScale(vw, vh, portrait.width, portrait.height)
+        val matrix = Matrix()
+        matrix.setScale(scale, scale, vw / 2f, vh / 2f)
+        videoPreviewView.setTransform(matrix)
+    }
+
+    private fun hasAudioPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    /** 뷰파인더 위 동영상 버튼(녹화/정지·일시정지·경과 시간·화질 칩)의 상태를 한 곳에서 맞춥니다. */
+    private fun updateVideoControls() {
+        if (!::tvRecElapsed.isInitialized) return
+        val state = VideoControlsUi.State(
+            isVideo = mode == Mode.VIDEO,
+            hasCameraPermission = hasCameraPermission(),
+            videoConnected = videoConnected,
+            videoStarting = videoStarting,
+            videoBusy = videoBusy,
+            recordingState = videoController?.timeline?.state ?: RecordingState.IDLE,
+            qualityLabel = videoQuality.label,
+            elapsedMs = videoController?.timeline?.elapsedAt(SystemClock.elapsedRealtime()) ?: 0L,
+            isFinishing = isFinishing
+        )
+        VideoControlsUi.bind(
+            state = state,
+            btnVideoShutter = btnVideoShutter,
+            btnVideoPause = btnVideoPause,
+            ivVideoPauseIcon = ivVideoPauseIcon,
+            tvVideoPauseLabel = tvVideoPauseLabel,
+            tvRecElapsed = tvRecElapsed,
+            btnVideoQuality = btnVideoQuality,
+            btnStamp = btnStamp,
+            btnQuickStamp = btnQuickStamp
+        )
+    }
+
+    private fun tryOpenStampSheet() {
+        if (mode == Mode.VIDEO && videoController?.timeline?.isActive == true) {
+            showSnack(getString(R.string.video_stamp_locked))
+            return
+        }
+        openStampSheet()
+    }
+
+    private fun onVideoShutterClicked() {
+        if (mode != Mode.VIDEO) return
+        if (!hasCameraPermission()) {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            return
+        }
+        val controller = videoController ?: return
+        if (videoBusy) return
+        when (controller.timeline.state) {
+            RecordingState.IDLE -> requestStartVideoRecording()
+            RecordingState.RECORDING, RecordingState.PAUSED -> stopVideoRecordingAndPublish()
+            RecordingState.FINISHING -> Unit
+        }
+    }
+
+    private fun requestStartVideoRecording() {
+        if (mode != Mode.VIDEO) return
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingStartAfterPermission = true
+            videoStoragePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            return
+        }
+        if (hasAudioPermission()) {
+            startVideoRecordingInternal(withAudio = true)
+            return
+        }
+        if (!prefs.getBoolean("rec_audio_asked_v1", false)) {
+            prefs.edit().putBoolean("rec_audio_asked_v1", true).apply()
+            pendingStartAfterPermission = true
+            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        // 한 번 거절한 뒤에는 묻지 않고 무음으로 녹화합니다.
+        startVideoRecordingInternal(withAudio = false, notifyMuted = true)
+    }
+
+    private fun recordingWatermarkData(epochMs: Long): WatermarkData = WatermarkData(
+        template = recTemplate,
+        capturedAtMillis = epochMs,
+        zone = recZone,
+        siteName = recSite,
+        memo = recMemo,
+        hasLogo = false,
+        timeSource = recClockSource,
+        wallClockChanged = recWallChanged,
+        deviceClockDisagrees = recDeviceDisagrees,
+        stampSize = recStampSize
+    )
+
+    private fun startVideoRecordingInternal(withAudio: Boolean, notifyMuted: Boolean = false) {
+        val controller = videoController ?: return
+        if (mode != Mode.VIDEO || videoBusy) return
+        if (controller.timeline.state != RecordingState.IDLE) return
+        if (!videoConnected) {
+            pendingVideoStartWithAudio = withAudio
+            pendingVideoNotifyMuted = notifyMuted
+            ensureVideoStarted()
+            return
+        }
+
+        // 녹화 시작 시점 값 고정: 메모·현장명·글자 크기·언어·시간 기준
+        val clock = try {
+            AndroidCaptureClock.read(this)
+        } catch (_: RuntimeException) {
+            null
+        }
+        val startEpoch = clock?.epochMs ?: System.currentTimeMillis()
+        recordingStartedEpochMs = startEpoch
+        recordingStartedMonoMs = SystemClock.elapsedRealtime()
+        recTemplate = template
+        recSite = siteName.trim().takeIf { it.isNotEmpty() }
+        recMemo = memo.trim().takeIf { it.isNotEmpty() }
+        recStampSize = stampSize
+        recZone = ZoneId.systemDefault()
+        recLanguage = language
+        recClockSource = clock?.source
+        recWallChanged = clock?.wallClockChanged ?: false
+        recDeviceDisagrees = clock?.deviceClockDisagrees ?: false
+
+        val frame = videoQuality.portraitSize()
+        val data = recordingWatermarkData(startEpoch)
+        val bitmap = VideoWatermarkTexture.render(frame.width, frame.height, data, recLanguage)
+        if (bitmap == null) {
+            showSnack(getString(R.string.video_record_failed))
+            return
+        }
+        val tempFile = File(cacheDir, "capture_video_${startEpoch}.mp4")
+        lastStampKey = WatermarkComposer.stampKey(data, recLanguage)
+        videoBusy = true
+        val started = controller.startRecording(withAudio, bitmap, tempFile)
+        videoBusy = false
+        if (!started) {
+            updateVideoControls()
+            showSnack(getString(R.string.video_record_failed))
+            return
+        }
+        if (!withAudio && (notifyMuted || !hasAudioPermission()) &&
+            !prefs.getBoolean("video_mic_notice_v1", false)
+        ) {
+            prefs.edit().putBoolean("video_mic_notice_v1", true).apply()
+            showSnack(getString(R.string.video_mic_denied))
+        }
+        watermarkPreview.show(data, recLanguage)
+        updateVideoControls()
+        recHandler.removeCallbacks(recTick)
+        recHandler.post(recTick)
+    }
+
+    private fun onVideoPauseClicked() {
+        val controller = videoController ?: return
+        if (videoBusy) return
+        when (controller.timeline.state) {
+            RecordingState.RECORDING -> if (controller.pause()) updateVideoControls()
+            RecordingState.PAUSED -> if (controller.resume()) updateVideoControls()
+            else -> Unit
+        }
+    }
+
+    private fun onVideoQualityClicked() {
+        if (mode != Mode.VIDEO) return
+        if (videoController?.timeline?.isActive == true) {
+            showSnack(getString(R.string.video_quality_needs_stop))
+            return
+        }
+        if (videoBusy) return
+        videoQuality = VideoQuality.next(videoQuality)
+        prefs.edit().putString(VideoQuality.PREFS_KEY, videoQuality.name).apply()
+        updateVideoControls()
+        showSnack(getString(R.string.video_quality_changed, videoQuality.label))
+        if (videoConnected || videoStarting) {
+            videoConnected = false
+            videoStarting = true
+            supportedZoomRatios = emptyList()
+            currentZoomRatio = ZoomControl.DEFAULT_RATIO
+            updateZoomUi()
+            updateVideoControls()
+            val controller = videoController ?: return
+            if (videoPreviewView.isAvailable) {
+                controller.changeQuality(videoQuality)
+            }
+        }
+    }
+
+    private fun stopVideoRecordingAndPublish() {
+        val controller = videoController ?: return
+        if (!controller.timeline.isActive || videoBusy) return
+        videoBusy = true
+        recHandler.removeCallbacks(recTick)
+        controller.stopRecording { result -> handleVideoRecordingFinished(result) }
+        updateVideoControls()
+    }
+
+    private fun handleVideoRecordingFinished(result: VideoRecorderEngine.StopResult) {
+        videoBusy = false
+        val startEpoch = recordingStartedEpochMs
+        lastStampKey = null
+        updateVideoControls()
+        val tempFile = result.file
+        if (tempFile == null) {
+            if (!isFinishing) {
+                val msg = if (result.durationMs in 1L until 500L) {
+                    getString(R.string.video_too_short)
+                } else {
+                    getString(R.string.video_save_failed)
+                }
+                showSnack(msg)
+            }
+            return
+        }
+        val durationMs = result.durationMs
+        videoScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                VideoStore.publish(this@MainActivity, tempFile, startEpoch, durationMs)
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (saved == null) {
+                showSnack(getString(R.string.video_save_failed))
+                return@launch
+            }
+            showSnack(getString(R.string.video_saved, saved.displayName))
+            if (mode == Mode.VIDEO) showVideoResultSheet(saved)
+        }
+    }
+
+    /** 녹화 완료 시트: 미리보기(VideoView) · 파일 이름/길이/크기 · 공유/닫기 */
+    private fun showVideoResultSheet(saved: SavedVideo) {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_video_result, null)
+        dialog.setContentView(view)
+        val uri = saved.uri ?: saved.filePath?.let { VideoStore.shareUri(this, File(it)) }
+        val videoView = view.findViewById<VideoView>(R.id.vvVideoResult)
+        view.findViewById<TextView>(R.id.tvVideoResultName).text = saved.displayName
+        val sizeMb = String.format(Locale.ROOT, "%.1f MB", saved.sizeBytes / (1024f * 1024f))
+        view.findViewById<TextView>(R.id.tvVideoResultMeta).text =
+            getString(R.string.video_result_meta, RecordingTimeline.formatElapsed(saved.durationMs), sizeMb)
+        if (uri != null) {
+            try {
+                videoView.setVideoURI(uri)
+                val controller = MediaController(this)
+                controller.setAnchorView(videoView)
+                videoView.setMediaController(controller)
+            } catch (_: Throwable) {
+            }
+        }
+        view.findViewById<View>(R.id.btnVideoResultClose).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.btnVideoClose).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.btnVideoShare).setOnClickListener {
+            val shareUri = uri
+            if (shareUri == null) {
+                showSnack(getString(R.string.export_no_app))
+                return@setOnClickListener
+            }
+            val caption = VideoExportPlan.shareCaption(
+                RecordingTimeline.formatElapsed(saved.durationMs), language
+            )
+            if (!ShareHelper.share(this, shareUri, VideoExportPlan.MIME_TYPE, caption, preferKakao = false)) {
+                showSnack(getString(R.string.export_no_app))
+            }
+        }
+        dialog.setOnDismissListener { runCatching { videoView.stopPlayback() } }
+        showSheet(dialog, expand = true)
     }
 
     /** 사진 측정 모드 슬롯의 1줄 안내: 선택한 기준물 이름과 규격(예: 기준물 운송장 100 × 150 mm · 0.5–1.0 m에서 촬영).
@@ -587,14 +1186,25 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openArRuler() {
+        if (videoController?.timeline?.isActive == true) {
+            showSnack(getString(R.string.video_stop_before_mode))
+            return
+        }
         // v0.4.3: ARCore가 카메라를 열기 전에 CameraX가 카메라를 놓아주도록 미리 풀어 둡니다.
-        // 붙잡고 있으면 ARMeasureActivity.onResume의 Session.resume()이 CameraNotAvailableException으로 실패합니다.
+        // v0.5.0: 동영상 모드에서는 Camera2 세션도 함께 닫습니다(AR을 닫고 돌아오면 다시 열립니다).
         try {
+            if (mode == Mode.VIDEO) {
+                videoController?.close()
+                videoConnected = false
+                videoStarting = false
+                recHandler.removeCallbacks(recTick)
+            }
             cameraReady = false
             val future = ProcessCameraProvider.getInstance(this)
             if (future.isDone) future.get().unbindAll()
         } catch (_: Throwable) { }
         // ARCore 확인과 세션 생성은 ARMeasureActivity 안에서 합니다. 쓸 수 없으면 결과 코드로 사진 측정 모드를 엽니다.
+        styleSegmentButton(btnModeVideo, false)
         styleSegmentButton(btnModeDate, false)
         styleSegmentButton(btnModePhoto, false)
         styleSegmentButton(btnModeAr, true)
@@ -932,7 +1542,7 @@ class MainActivity : AppCompatActivity() {
     // ------------------------------------------------------------------ 라이브 워터마크
 
     private fun refreshLiveWatermark() {
-        if (!::watermarkPreview.isInitialized || mode != Mode.DATE) return
+        if (!::watermarkPreview.isInitialized || (mode != Mode.DATE && mode != Mode.VIDEO)) return
         val clock = try {
             AndroidCaptureClock.read(this)
         } catch (_: RuntimeException) {
@@ -969,6 +1579,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toggleTorch() {
+        if (mode == Mode.VIDEO) {
+            val controller = videoController ?: return
+            if (!videoConnected) return
+            val next = !torchOn
+            if (controller.setTorch(next)) {
+                torchOn = next
+                styleTorchButton()
+            } else if (next) {
+                showSnack(getString(R.string.torch_unavailable))
+            }
+            return
+        }
         val cam = camera
         if (cam == null || !cam.cameraInfo.hasFlashUnit()) {
             showSnack(getString(R.string.torch_unavailable))
@@ -984,6 +1606,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun flipCamera() {
+        if (videoController?.timeline?.isActive == true) {
+            showSnack(getString(R.string.video_stop_before_mode))
+            return
+        }
         lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
             CameraSelector.LENS_FACING_FRONT
         } else {
@@ -995,7 +1621,17 @@ class MainActivity : AppCompatActivity() {
         supportedZoomRatios = emptyList()
         updateZoomUi()
         styleTorchButton()
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+        if (!hasCameraPermission()) return
+        if (mode == Mode.VIDEO) {
+            // Camera2 세션을 반대 렌즈로 다시 엽니다.
+            pendingVideoStartWithAudio = null
+            videoConnected = false
+            videoStarting = true
+            supportedZoomRatios = emptyList()
+            updateZoomUi()
+            updateVideoControls()
+            videoController?.changeLens(lensFacing)
+        } else {
             startCamera()
         }
     }
@@ -1023,12 +1659,14 @@ class MainActivity : AppCompatActivity() {
             permCard.visibility = View.GONE
             cameraOverlay.visibility = View.VISIBLE
             rightStack.visibility = View.VISIBLE
-            btnShutter.isEnabled = cameraReady && !isCapturing
-            watermarkPreview.visibility = if (mode == Mode.DATE) View.VISIBLE else View.INVISIBLE
+            btnShutter.isEnabled = cameraReady && !isCapturing && mode != Mode.VIDEO
+            watermarkPreview.visibility =
+                if (mode == Mode.DATE || mode == Mode.VIDEO) View.VISIBLE else View.INVISIBLE
             refreshSessionBadge()
         }
         updateZoomUi()
         updatePhotoGuidePill()
+        updateVideoControls()
     }
 
     /** 사진 측정 모드 1줄 안내 pill은 카메라가 준비됐을 때만 뷰파인더 위에 띄웁니다. */
@@ -1041,7 +1679,7 @@ class MainActivity : AppCompatActivity() {
     private fun ensureCameraPermission() {
         if (hasCameraPermission()) {
             permCard.visibility = View.GONE
-            startCamera()
+            if (mode == Mode.VIDEO) ensureVideoStarted() else startCamera()
         } else {
             cameraReady = false
             updatePermissionUi()
@@ -1164,8 +1802,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 지금 배율을 CameraControl.setZoomRatio 로 즉시 적용합니다. */
+    /** 지금 배율을 즉시 적용합니다(CameraX는 CameraControl.setZoomRatio, 동영상은 Camera2 크롭). */
     private fun applyZoomRatio(target: Float) {
+        if (mode == Mode.VIDEO) {
+            val controller = videoController ?: return
+            val range = controller.zoomRange ?: return
+            if (!ZoomControl.isValidRange(range.first, range.second)) return
+            val clamped = controller.setZoom(ZoomControl.clamp(target, range.first, range.second))
+            currentZoomRatio = clamped
+            updateZoomUi()
+            return
+        }
         val cam = camera ?: return
         val state = try { cam.cameraInfo.zoomState.value } catch (_: Throwable) { null } ?: return
         if (!ZoomControl.isValidRange(state.minZoomRatio, state.maxZoomRatio)) return
@@ -1192,7 +1839,8 @@ class MainActivity : AppCompatActivity() {
     /** 현재 배율에 맞춰 선택된 버튼 강조·핀치 중간 배율 라벨·권한 거부 시 숨김을 반영합니다. */
     private fun updateZoomUi() {
         if (!::zoomBar.isInitialized) return
-        val show = hasCameraPermission() && cameraReady && supportedZoomRatios.isNotEmpty()
+        val ready = if (mode == Mode.VIDEO) videoConnected else cameraReady
+        val show = hasCameraPermission() && ready && supportedZoomRatios.isNotEmpty()
         zoomBar.visibility = if (show) View.VISIBLE else View.GONE
         if (!show) return
         styleZoomButtons()
@@ -1445,7 +2093,7 @@ class MainActivity : AppCompatActivity() {
     /** 뷰파인더 사진 장수 배지(1장 이상일 때만)와 썸네일 표시를 맞춥니다. */
     private fun refreshSessionBadge() {
         if (!::btnCountBadge.isInitialized) return
-        if (!hasCameraPermission()) {
+        if (!hasCameraPermission() || mode == Mode.VIDEO) {
             btnCountBadge.visibility = View.GONE
             return
         }

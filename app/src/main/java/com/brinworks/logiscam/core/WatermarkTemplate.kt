@@ -173,6 +173,25 @@ object WatermarkComposer {
         return prefix + listOfNotNull(base, flag).joinToString(" · ")
     }
 
+    /**
+     * 동영상 스탬프 텍스처를 다시 그려야 하는지 비교하는 키입니다. (v0.5.0)
+     * 스탬프에는 초가 없으므로 같은 분 안에서는 시각이 바뀌어도 키가 같습니다.
+     * 메모·현장명·시간 기준·글자 크기·언어 중 하나라도 달라지면 키가 달라집니다.
+     */
+    fun stampKey(data: WatermarkData, language: AppLanguage): String {
+        val trust = trustLine(data, language)?.let { it.text + ":" + it.trust.name } ?: "-"
+        return listOf(
+            timeText(data.capturedAtMillis, data.zone),
+            dateText(data.capturedAtMillis, data.zone),
+            weekdayText(data.capturedAtMillis, data.zone, language),
+            memoLine(data) ?: "-",
+            siteLine(data, language) ?: "-",
+            trust,
+            data.stampSize.step.toString(),
+            language.tag
+        ).joinToString("\u001F")
+    }
+
     /** 사진에 찍히는 줄 목록입니다. 위에서 아래 순서: 메모 → 날짜·시간·요일 → 현장 → 시간 기준. */
     fun lines(data: WatermarkData, language: AppLanguage): List<String> {
         val out = ArrayList<String>(4)

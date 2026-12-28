@@ -16,6 +16,8 @@
     <color name="ok">#3DDC97</color>
     <color name="warn">#FFB547</color>
     <color name="danger">#FF6B6B</color>
+    <!-- v0.5.0: 동영상 녹화 버튼·경과 시간 배지 포인트 색 -->
+    <color name="record_red">#FF453A</color>
     <color name="kakao">#FEE500</color>
     <color name="kakao_text">#191600</color>
     <color name="scrim">#990B1220</color>

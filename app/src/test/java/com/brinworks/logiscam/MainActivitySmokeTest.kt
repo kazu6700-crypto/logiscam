@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,7 +48,36 @@ class MainActivitySmokeTest {
         val bright = ContextCompat.getColor(activity, R.color.dock_label)
         assertEquals(bright, activity.findViewById<TextView>(R.id.btnModePhoto).currentTextColor)
         assertEquals(bright, activity.findViewById<TextView>(R.id.btnModeAr).currentTextColor)
+        assertEquals(bright, activity.findViewById<TextView>(R.id.btnModeVideo).currentTextColor)
         // 선택된 `날짜` 세그먼트는 흰 글자 그대로입니다.
         assertEquals(ContextCompat.getColor(activity, R.color.white), activity.findViewById<TextView>(R.id.btnModeDate).currentTextColor)
+    }
+
+    /** v0.5.0: 하단 세그먼트에서 `동영상` 탭을 누르면 뷰파인더와 빨간 녹화 버튼으로 바뀌고, `날짜`로 돌아오면 원래대로 돌아옵니다. */
+    @Test
+    fun videoModeTabSwitchesPreviewerAndShutterWithoutCrash() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).create().get()
+        activity.findViewById<View>(R.id.btnModeVideo).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.videoPreviewView).visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.previewView).visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.btnShutter).visibility)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.btnVideoShutter).visibility)
+        assertEquals(
+            ContextCompat.getColor(activity, R.color.white),
+            activity.findViewById<TextView>(R.id.btnModeVideo).currentTextColor
+        )
+        // 카메라 권한이 없으면 녹화 버튼은 비활성・화질 칩/배지는 숨김
+        assertFalse(activity.findViewById<View>(R.id.btnVideoShutter).isEnabled)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.btnVideoQuality).visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.tvRecElapsed).visibility)
+
+        // 날짜 탭으로 돌아오기
+        activity.findViewById<View>(R.id.btnModeDate).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.previewView).visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.videoPreviewView).visibility)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.btnShutter).visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.btnVideoShutter).visibility)
     }
 }

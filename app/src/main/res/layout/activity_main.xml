@@ -18,6 +18,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- v0.5.0 동영상 모드 뷰파인더: Camera2 세션이 직접 그리는 TextureView (동영상 모드에서만 보임) -->
+    <TextureView
+        android:id="@+id/videoPreviewView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
     <!-- 격자(옵션)·수평계 선 / 사진 모드 네 모서리 브래킷 -->
     <com.brinworks.logiscam.ui.CameraOverlayView
         android:id="@+id/cameraOverlay"
@@ -182,6 +189,49 @@
         android:paddingEnd="10dp"
         android:textColor="@color/text"
         android:textSize="12sp"
+        android:visibility="gone" />
+
+    <!-- v0.5.0 동영상 화질 칩(우상단): 540P / 720P / 1080P 로컬 저장 -->
+    <TextView
+        android:id="@+id/btnVideoQuality"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="64dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_glass_pill"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="64dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:text="720P"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+
+    <!-- v0.5.0 녹화 경과 시간 배지(상단 가운데): ● 00:12 -->
+    <TextView
+        android:id="@+id/tvRecElapsed"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="64dp"
+        android:background="@drawable/bg_rec_badge"
+        android:drawableStart="@drawable/ic_record_dot"
+        android:drawablePadding="6dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:minWidth="84dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="14dp"
+        android:text="00:00"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
         android:visibility="gone" />
 
     <!-- v0.4.4 오른쪽 여백의 투명 세로 스택: 줌(0.6x·1x·2x·3x) + 격자 + 스탬프 편집 -->
@@ -466,6 +516,15 @@
                 android:layout_gravity="center"
                 android:contentDescription="@string/shutter_desc_date" />
 
+            <!-- v0.5.0 동영상 녹화 버튼: 대기 빨간 원 ↔ 녹화 중 정지 사각형 -->
+            <com.brinworks.logiscam.ui.VideoShutterButton
+                android:id="@+id/btnVideoShutter"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/video_record_desc"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/btnStamp"
                 android:layout_width="60dp"
@@ -506,9 +565,51 @@
                     android:textColor="@color/dock_label"
                     android:textSize="12sp" />
             </LinearLayout>
+
+            <!-- v0.5.0 일시정지/재개 버튼: 녹화 중에만 스탬프 슬롯 자리에 나타납니다 -->
+            <LinearLayout
+                android:id="@+id/btnVideoPause"
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical|end"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:layout_width="52dp"
+                    android:layout_height="52dp">
+
+                    <ImageView
+                        android:id="@+id/ivVideoPauseIcon"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/bg_glass_circle"
+                        android:importantForAccessibility="no"
+                        android:padding="14dp"
+                        android:src="@drawable/ic_pause"
+                        android:tint="@color/white" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvVideoPauseLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="#CC000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
+                    android:text="@string/video_pause_label"
+                    android:textColor="@color/dock_label"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </FrameLayout>
 
-        <!-- 모드 세그먼트 44dp: 날짜 | 사진 측정 | AR 줄자 -->
+        <!-- 모드 세그먼트 44dp: 동영상 | 날짜 | 사진 측정 | AR 줄자 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="44dp"
@@ -518,14 +619,31 @@
             android:padding="3dp">
 
             <TextView
+                android:id="@+id/btnModeVideo"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="@string/mode_video"
+                android:textColor="@color/dock_label"
+                android:textSize="14sp" />
+
+            <TextView
                 android:id="@+id/btnModeDate"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
+                android:ellipsize="end"
                 android:gravity="center"
+                android:maxLines="1"
                 android:text="@string/mode_date"
+                android:textColor="@color/dock_label"
                 android:textSize="14sp" />
 
             <TextView
@@ -535,8 +653,11 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
+                android:ellipsize="end"
                 android:gravity="center"
+                android:maxLines="1"
                 android:text="@string/mode_photo"
+                android:textColor="@color/dock_label"
                 android:textSize="14sp" />
 
             <TextView
@@ -546,8 +667,11 @@
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
+                android:ellipsize="end"
                 android:gravity="center"
+                android:maxLines="1"
                 android:text="@string/mode_ar"
+                android:textColor="@color/dock_label"
                 android:textSize="14sp" />
         </LinearLayout>
 

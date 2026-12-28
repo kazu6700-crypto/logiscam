@@ -1,16 +1,55 @@
-# 린캠 (LIN CAM) — 시험본 v0.4.5
+# 린캠 (LIN CAM) — 시험본 v0.5.0 (로컬 개발, 미배포)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진, **동영상 타임스탬프 녹화(v0.5.0)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
 - 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.5 배포본)
 - APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.5.apk
 - SHA-256(배포본): `38dd82e90e78b00ab4271a90ffc491aee1744f9da535149f63103428835d1580` (44,034,474바이트, versionCode 11)
-- 로컬 빌드 산출물: `app/build/outputs/apk/debug/app-debug.apk` (위 배포본과 같은 파일)
+- 로컬 빌드 산출물(v0.5.0, **미배포**): `app/build/outputs/apk/debug/app-debug.apk` (44,203,257바이트, versionCode 12, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`) — 대표님이 로컬 확인 후 별도로 배포합니다.
 - 이전 배포본은 v0.4.4(`docs/logiscam-v0.4.4.apk`, 44,033,922바이트, SHA-256 `b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3`)입니다.
 
-## v0.4.5에서 달라진 점 — 1단계 가이드 카드 스크롤(잘림 해결), 하단 독 라벨 대비
+## v0.5.0에서 달라진 점 — 동영상 타임스탬프 녹화 (로컬 개발, 미배포)
+
+### 1. 하단 모드 4탭 `동영상 | 날짜 | 사진 측정 | AR 줄자` (`layout/activity_main.xml`, `MainActivity`)
+- `동영상` 탭을 새로 넣었습니다. 동영상 모드에서는 CameraX 미리보기를 내리고 `TextureView`(Camera2 직접 미리보기) 위에 기존 `WatermarkPreviewView`를 겹쳐 WYSIWYG로 보여 줍니다.
+- **빨간 녹화 원 버튼**(`VideoShutterButton`, 72dp) → 녹화 중에는 **빨간 둥근 정지 사각형**으로 바뀝니다. 시작/마무리 중에는 사진 셔터처럼 `#2F6FEB` 270° 아크를 그립니다.
+- **일시정지/재개 버튼**(`btnVideoPause`): 녹화 중에는 스탬프 편집 버튼 자리에 일시정지(`∥`) 또는 계속(`▶`) 버튼이 뜹니다. 스탬프는 녹화 시작 시점 값으로 고정되고, 녹화 중에는 편집 버튼이 숨습니다.
+- **경과 시간 `MM:SS` 배지**(`tvRecElapsed`, 상단 가운데, 빨간 점 + `00:12`), **화질 칩**(`btnVideoQuality`, 우상단 유리 알약 `540P`/`720P`/`1080P`, 로컬 저장 `video_quality`, 기본 720P). 녹화 중에는 화질 칩이 45%로 흐려지고 탭해도 바꿀 수 없습니다.
+- 오른쪽 세로 투명 스택의 줌(동영상은 Camera2 크롭 줌 범위 1x~maxDigitalZoom만 표시), 격자, 손전등, 전/후면 전환은 그대로 공유합니다. 동영상 모드 필터는 없습니다.
+
+### 2. 영상 프레임에 실시간으로 구워지는 스탬프 (`util/VideoRecorderEngine.kt`, `VideoModeController.kt`)
+- **파이프라인**: Camera2 세션(출력 2개: TextureView 미리보기 + 엔진 입력 SurfaceTexture) → **SurfaceTexture(OES) → EGL/OpenGL ES 2.0 → MediaCodec 입력 Surface**.
+  - 한 GL 패스에서 카메라 텍스처(SurfaceTexture 변환 행렬 적용) 위에 워터마크 텍스처를 `GL_ONE / GL_ONE_MINUS_SRC_ALPHA`로 합성합니다.
+  - 워터마크는 `WatermarkTextureLayout`(텍스처 폭 = 프레임 폭, 높이 = 폭의 62%를 프레임 맨 아래에 크롭) + `VideoWatermarkTexture`(캔버스를 `-(H-텍스처높이)`만큼 옮겨 `WatermarkRenderer.draw(canvas, W, H, …)` 그대로 호출)로 사진 스탬프와 같은 위치·비율·색(메모 위 · 큰 시계 + 파란 세로바 + 날짜/요일 두 줄 · 현장명 · 시간 기준 줄 · 초 없음 · 5단계 글자 크기)을 유지합니다. 사진 렌더러와 픽셀이 사실상 같은지 Robolectric NATIVE 테스트로 확인했습니다(샘플링 230,400픽셀 중 1,313개가 알파 블렌딩 반올림으로 1비트 차이).
+  - **화질**: 세로 프레임 기준 540P(540×960), 720P(720×1280), 1080P(1080×1920). 카메라 버퍼는 `VideoSizeChooser`가 같은 16:9 후보 중 목표 이상·최소 면적을 고르고, 인코더는 H.264(비트레이트 4/8/16 Mbps, 30fps, I프레임 1초)·AAC-LC 44.1kHz 모노 128kbps로 `MediaMuxer`에 합칩니다.
+  - **워터마크 갱신**: 녹화 중 250ms마다 경과 배지를 갱신하고, 스탬프 표시 내용(분·날짜·요일·메모·현장명·시간 기준·크기·언어)을 `WatermarkComposer.stampKey`로 비교해 **분이 넘어갈 때만** 텍스처를 다시 그려 GL에 올립니다. 메모·현장명·글자 크기는 녹화 시작 시점 값 고정입니다.
+  - **일시정지/재개**: `RecordingTimeline`(순수 Kotlin 상태기계, IDLE→RECORDING⇄PAUSED→FINISHING)이 일시정지 동안의 시간을 누적 오프셋으로 빼고 경과를 계산합니다. 일시정지 중에는 GL 프레임·소리 샘플을 넣지 않고, PTS는 `eglPresentationTimeANDROID`로 경과 ms × 1,000,000 ns를 넣어 재개할 때 타임스탬프가 건너뛰지 않습니다.
+  - **무음 fallback**: `RECORD_AUDIO` 권한이 없거나 `AudioRecord`를 열지 못하면 영상만(무음) 녹화합니다. 처음 한 번만 안내합니다. 마이크 권한 거부는 녹화를 막지 않습니다.
+  - **자원 해제**: 정지 시 입력 끝 신호 → 인코더 출력 소진 → 소리 스레드 정지 → muxer 종료 → 인코더·EGL 윈도우 Surface 해제 순서로 정리하고, 모드를 벗어나거나 화면이 사라지면 전용 GL 스레드와 EGL 컨텍스트를 종료합니다. 앱을 벗어나면(`onPause`) 백그라운드 녹화 없이 안전하게 정지·저장합니다.
+- **영상은 사진과 같은 스탬프이되, 메모·현장·시간 기준 외에 영상용 별도 필터·로고는 없습니다.**
+
+### 3. 저장·결과 시트·공유 (`util/VideoStore.kt`, `layout/sheet_video_result.xml`)
+- 저장 위치: **`Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4`** (녹화 시작 시각 기준, 로컬 시간대).
+  - Android 10+: `MediaStore.Video.Media`(`RELATIVE_PATH=Movies/LogiScam`, `IS_PENDING` 사용). Android 9 이하: `Movies/LogiScam` 폴더에 복사 + 미디어 스캔(+`FileProvider` `movies` 경로 추가).
+- 녹화가 끝나면 스낵바(`동영상을 저장했습니다 · Movies/LogiScam/…`)와 **동영상 저장 완료 시트**(`VideoView` 미리보기, 파일 이름, `길이 00:12 · 3.2 MB`, 저장 위치, `공유`·`닫기`)를 보여 줍니다. `공유`는 `video/mp4`와 `린캠 동영상 · 00:12` 문구로 시스템 공유 창을 엽니다.
+- 녹화 시작 시각은 `AndroidCaptureClock`(기존 시간 기준 3색 줄과 같은 출처)으로 한 번 읽어 고정하고, 녹화 중 시각은 단조 시계로 이어 갑니다.
+
+### 4. 권한
+- **`RECORD_AUDIO` 추가**(동영상 소리 녹음 전용, 거부해도 무음 녹화 가능). `uses-feature android.hardware.microphone`는 `required="false"`입니다.
+- **`INTERNET` 없음 유지**, 위치 권한 없음 유지, 광고/결제 SDK 추가 없음, 새 외부 라이브러리 없음.
+
+### 5. 테스트·버전
+- `./gradlew testDebugUnitTest` **317/317 통과(실패 0, 43개 클래스)** — 기존 271개 + 신규 46개.
+  - 순수 Kotlin 32개: `VideoQualityTest` 5, `RecordingTimelineTest` 7, `VideoExportPlanTest` 6, `VideoSizeChooserTest` 6, `WatermarkTextureLayoutTest` 5(스탬프 갱신 키 포함), `VideoPreviewTransformTest` 3.
+  - Robolectric 14개: `V050VideoLayoutTest` 10(4탭 순서·384dp 폭 글자 맞춤·동영상 UI 기본 숨김·컨트롤 상태표·저장 완료 시트·매니페스트 권한/버전), `V050VideoPreviewTest` 3(NATIVE 렌더 미리보기 5장 + 텍스처 합성 픽셀 일치 검증), `MainActivitySmokeTest` +1(동영상 탭 전환).
+- `versionCode = 12`, `versionName = "0.5.0"`, `applicationId com.brinworks.logiscam`, 같은 debug 서명(`CN=Android Debug`, SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.4.5 위에 덮어쓰기 업데이트됩니다.
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **44,203,257바이트**, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`, versionCode 12 / versionName 0.5.0.
+- 미리보기 PNG(`work/lincam/tmp/v050_robolectric/`): `v050_01_video_idle.png`(대기), `v050_02_video_recording.png`(녹화 중 `00:12`), `v050_02b_video_paused_1080p.png`(일시정지 `01:05`·1080P), `v050_03_stamp_frame_720p.png`·`v050_03b_stamp_frame_1080p.png`(스탬프 합성 프레임).
+- **실기기 미검증(이 빌드 환경에는 실기기·에뮬레이터·카메라가 없음)**: 실제 동영상 녹화·재생, 오디오 싱크, 일시정지/재개 시 PTS 연속성, 540P·720P·1080P 화질별 해상도/비트레이트/발열·프레임 드롭, 전/후면 카메라 회전·미러링(SurfaceTexture 변환 행렬), TextureView 미리보기 가로세로 비율, MediaCodec 입력 Surface EGL 호환성, 마이크 권한 거부 시 무음 녹화, Android 9 이하 저장 권한·FileProvider 공유, `VideoView` 미리보기·공유 인텐트는 브린폰 실기기 확인이 필요합니다.
+
+## v0.5.0 이전 — v0.4.5에서 달라진 점 — 1단계 가이드 카드 스크롤(잘림 해결), 하단 독 라벨 대비
 
 ### 1. [P2] 사진 측정 1단계 가이드 카드가 좁은 화면에서도 스크롤로 끝까지 보임 (`layout/activity_measure.xml`)
 - 브린폰(A33) 실기기 확인에서 내 손 가이드 카드의 본문 2번째 줄이 `…입력하면`에서 끊기고 체크리스트 3줄·`tvGuideMissing` 하단 안내가 화면 밖으로 나가던 문제를 고쳤습니다.
@@ -319,8 +358,9 @@
 - **v0.4.2의 실기기 미검증 항목**: 기기마다 실제로 노출되는 줌 배율(0.6x·2x·3x), 핀치 줌 체감, 위치 권한 창과 실제 지오코딩 주소, 새 측정 화면의 여백·가독성을 브린폰 실기기에서 확인하지 못했습니다.
 
 ## 권한과 개인정보
-- `CAMERA` — 촬영과 AR 줄자에만 사용합니다.
-- `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`) — Android 9 이하에서 `Pictures/LogiScam`에 저장할 때만 사용합니다.
+- `CAMERA` — 촬영과 AR 줄자, 동영상 녹화에만 사용합니다.
+- `RECORD_AUDIO` — v0.5.0 동영상 소리 녹음에만 사용합니다. 거부해도 무음 동영상 녹화는 됩니다.
+- `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`) — Android 9 이하에서 `Pictures/LogiScam`·`Movies/LogiScam`에 저장할 때만 사용합니다.
 - `ACCESS_NETWORK_STATE` — Android 13 이상에서 OS 네트워크 시각을 읽어도 되는 연결인지 확인할 때만 사용합니다.
 - `INTERNET`, 위치(ACCESS_FINE_LOCATION·ACCESS_COARSE_LOCATION), 연락처, 문자, 전체 저장소 접근 권한은 없습니다(v0.4.4에서 위치 권한 제거). 광고·추적·계정·서버도 없습니다.
 - ARCore(`com.google.ar:core`)는 기기에 설치된 Google Play 서비스 for AR을 사용합니다. ARCore 라이브러리가 합쳐지며 설치된 ARCore 앱의 `InstallActivity`가 매니페스트에 포함되지만, 앱이 인터넷 권한을 얻지는 않습니다.
@@ -343,17 +383,25 @@ export ANDROID_HOME=/path/to/android-sdk
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **271개 통과(실패 0)** (v0.4.5, 35개 테스트 클래스).
+`./gradlew testDebugUnitTest` 결과 **317개 통과(실패 0)** (v0.5.0, 43개 테스트 클래스 — v0.4.5 271개 + 동영상 신규 46개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `RecordingTimelineTest` | 7 | v0.5.0 녹화 상태 전이(IDLE/RECORDING/PAUSED/FINISHING), 일시정지 누적 오프셋, `MM:SS` 포맷 |
+| `VideoQualityTest` | 5 | 540P/720P/1080P 세로·가로 해상도·비트레이트·`next` 순환·저장값 복원 |
+| `VideoSizeChooserTest` | 6 | 화질에 맞는 16:9 카메라 버퍼 선택·폴백 |
+| `VideoExportPlanTest` | 6 | `LINCAM_yyyyMMdd_HHmmss.mp4` 파일 이름·`Movies/LogiScam`·공유 문구·중복 이름 |
+| `WatermarkTextureLayoutTest` | 5 | 워터마크 텍스처 크기(62% 폭 비율)·위치·캔버스 이동·NDC 좌표·스탬프 갱신 키 |
+| `VideoPreviewTransformTest` | 3 | TextureView 가운데 크롭 배율·세로 버퍼 회전 크기 |
+| `V050VideoLayoutTest` | 10 | v0.5.0 4탭 세그먼트·384dp 폭 글자 맞춤·동영상 UI 기본 숨김·컨트롤 상태표(`VideoControlsUi`)·저장 시트·매니페스트 권한/버전(Robolectric) |
+| `V050VideoPreviewTest` | 3 | v0.5.0 Robolectric NATIVE 렌더 미리보기 5장·텍스처 합성 픽셀 일치 검증 |
 | `LinearScaleMeasureTest` | 14 | v0.4.3 내 손 길이 입력 검증(3.0~30.0·빈 값·문자), 비례 계산, 0/음수/짧은 픽셀 방어, `약 XX.X cm`·칸 분리·한/영 라벨 |
 | `MeasureFlowHandTest` | 14 | v0.4.3 내 손 2탭+2탭 상태머신, 자동 3단계 전이, 너무 짧은 점 거부·재입력, 드래그 재계산, 되돌리기, 카드 4모서리 흐름 보존 |
 | `PhotoMeasurementHandTest` | 9 | 내 손 기준 라벨(`내 검지 기준 (추정) 7.8 cm`), `±5~10%`, `약 24.3 cm` 요약·PDF·CSV·시트 줄 |
 | `ArTrackingPolicyTest` | 8 | v0.4.3 AR 유예 시간(WARMUP/LOST)·추적 실패 사유 매핑·기술 코드·회전 각도 변환 |
 | `HandReferenceStoreTest` | 4 | 내 손 길이 로컬 영구 저장·검증·손상 값 처리(Robolectric) |
 | `ArMeasureActivityLayoutTest` | 4 | `ARMeasureActivity` 생성·뷰 바인딩(v0.4.1 크래시 회귀), 원인 코드·`다시 시도` 계약(Robolectric) |
-| `MainActivitySmokeTest` | 4 | 메인 화면 생성·스탬프/더보기 시트 열기·오른쪽 스택 버튼 스모크 + v0.4.5 비활성 세그먼트 밝은 색(Robolectric) |
+| `MainActivitySmokeTest` | 5 | 메인 화면 생성·스탬프/더보기 시트 열기·오른쪽 스택 버튼 스모크 + v0.4.5 비활성 세그먼트 밝은 색 + v0.5.0 동영상 탭 전환(Robolectric) |
 | `V045UiPolishTest` | 3 | v0.4.5 좁은 화면 가이드 카드 내부 스크롤 실측·긴 화면 중앙 정렬·하단 독 라벨 흰 타일 위 렌더 대비(사진 11.9:1·스탬프 11.7:1) |
 | `MeasureActivitySmokeTest` | 3 | 측정 화면 1단계 스모크 + 내 손 저장/미저장 표시·수정 버튼·안내 문구(Robolectric) |
 | `UiLayoutContractTest` | 15 | 메인 하단 독·오른쪽 세로 줌 스택, 스탬프 편집 시트(미리보기·기록 종류·메모·현장명·크기 5단계), 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입·원인 코드·재시도, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼, v0.4.5 가이드 카드 스크롤 컨테이너·독 라벨 색·스크림 방향 |
@@ -391,16 +439,18 @@ app/src/main/java/com/brinworks/logiscam/
   core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, LinearScaleMeasure, DateStampFormatter,
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
               WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, ArTrackingPolicy, TimeTrust, BeforeAfterPlan,
-              PhotoMeasurement, StampSize, LabelLayout, ShareConfirm (순수 Kotlin)
+              PhotoMeasurement, StampSize, LabelLayout, ShareConfirm,
+              RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
-  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton
+  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi
   util/       DateStampRenderer, PhotoStore, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,
-              ArBackgroundRenderer, ArSnapshot, BeforeAfterComposer
+              ArBackgroundRenderer, ArSnapshot, BeforeAfterComposer,
+              VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore
   MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정),
   ARMeasureActivity.kt (ARCore 실시간 줄자)
-app/src/test/  단위 테스트
+app/src/test/  단위 테스트(317개, 43클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 
