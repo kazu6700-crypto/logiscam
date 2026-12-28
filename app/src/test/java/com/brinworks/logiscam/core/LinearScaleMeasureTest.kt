@@ -167,4 +167,28 @@ class LinearScaleMeasureTest {
         assertEquals(50.0, LinearScaleMeasure.pixelDistance(Vec2(0.0, 0.0), Vec2(30.0, 40.0)), 1e-9)
         assertEquals(0.0, LinearScaleMeasure.pixelDistance(Vec2(5.0, 5.0), Vec2(5.0, 5.0)), 1e-9)
     }
+
+    // ---------------------------------------------------------------- v0.5.1
+
+    @Test
+    fun splitApproxNumber_keepsDigitsOnly_forTheValueCell() {
+        val big = LinearScaleMeasure.splitApproxNumber(243.0)
+        assertEquals("24.3", big.number)
+        assertEquals("cm", big.unit)
+        assertTrue(big.hasValue)
+        assertEquals("약", LinearScaleMeasure.splitApproxCell(243.0).number.take(1))
+    }
+
+    @Test
+    fun splitApproxNumber_handlesThreeDigitCmAndRejectsInvalid() {
+        val long = LinearScaleMeasure.splitApproxNumber(1234.0)
+        assertEquals("123.4", long.number)
+        assertEquals("cm", long.unit)
+        // 10cm 미만도 cm로 통일합니다.
+        assertEquals("8.4", LinearScaleMeasure.splitApproxNumber(84.0).number)
+        assertFalse(LinearScaleMeasure.splitApproxNumber(null).hasValue)
+        assertFalse(LinearScaleMeasure.splitApproxNumber(0.0).hasValue)
+        assertFalse(LinearScaleMeasure.splitApproxNumber(Double.NaN).hasValue)
+        assertFalse(LinearScaleMeasure.splitApproxNumber(LinearScaleMeasure.MAX_ESTIMATE_CM * 10.0 + 1.0).hasValue)
+    }
 }

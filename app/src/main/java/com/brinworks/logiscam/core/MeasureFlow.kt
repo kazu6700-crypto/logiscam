@@ -72,7 +72,9 @@ data class MeasureFlowState(
     /** 가로·세로·높이(mm). 아직 계산하지 않은 칸은 null 입니다. */
     val values: List<Double?> = listOf(null, null, null),
     val heightSkipped: Boolean = false,
-    val error: MeasureFlowError? = null
+    val error: MeasureFlowError? = null,
+    /** v0.5.1: 3단계에서 하단 `가로/세로/높이` 칸을 눌러 강조한 변입니다. null 이면 흐름에 따라 정합니다. */
+    val focusedSide: MeasureSide? = null
 ) {
     /** 내 손 빠른 측정 모드인지 여부입니다. */
     val isHandMode: Boolean get() = refType.isHand
@@ -100,6 +102,18 @@ data class MeasureFlowState(
     /** 지금 눌러야 할 모서리입니다. 자동 감지·유효 완료 상태면 null. */
     val nextCorner: CornerSlot?
         get() = if (step == MeasureStep.CORNERS && !cornersAuto && !cornersValid) CornerSlot.at(corners.size) else null
+
+    /**
+     * v0.5.1: 3단계 화면에서 하나만 또렷하게 보여 줄(강조) 변입니다.
+     * 사용자가 하단 칸을 누른 변 → 지금 재고 있는 변 → 방금 끝낸 변 → 가로 순으로 고릅니다.
+     */
+    val selectedSide: MeasureSide?
+        get() = if (step != MeasureStep.MEASURE) null else when {
+            focusedSide != null -> focusedSide
+            activeSide != null -> activeSide
+            latestCompletedSide != null -> latestCompletedSide
+            else -> MeasureSide.WIDTH
+        }
 
     /** 지금 재고 있는 변입니다. 세 변을 다 쟀거나 높이를 건너뛰었으면 null. */
     val activeSide: MeasureSide?
@@ -166,7 +180,8 @@ object MeasureFlow {
             measurePoints = emptyList(),
             values = listOf(null, null, null),
             heightSkipped = false,
-            error = null
+            error = null,
+            focusedSide = null
         )
 
     /**
@@ -196,7 +211,8 @@ object MeasureFlow {
                 measurePoints = emptyList(),
                 values = listOf(null, null, null),
                 heightSkipped = false,
-                error = null
+                error = null,
+                focusedSide = null
             )
         }
         return state.copy(
@@ -209,7 +225,8 @@ object MeasureFlow {
             measurePoints = emptyList(),
             values = listOf(null, null, null),
             heightSkipped = false,
-            error = null
+            error = null,
+            focusedSide = null
         )
     }
 
@@ -235,7 +252,8 @@ object MeasureFlow {
             measurePoints = emptyList(),
             values = listOf(null, null, null),
             heightSkipped = false,
-            error = null
+            error = null,
+            focusedSide = null
         )
     }
 
@@ -392,7 +410,8 @@ object MeasureFlow {
                 measurePoints = emptyList(),
                 values = listOf(null, null, null),
                 heightSkipped = false,
-                error = null
+                error = null,
+                focusedSide = null
             )
         } else state
 
@@ -412,7 +431,8 @@ object MeasureFlow {
                 return state.copy(error = MeasureFlowError.MEASURE_TOO_SHORT)
             }
         }
-        return recomputeValues(state.copy(measurePoints = state.measurePoints + point, error = null))
+        // 점을 새로 찍으면 강조는 흐름(지금 재는 변)을 따라갑니다.
+        return recomputeValues(state.copy(measurePoints = state.measurePoints + point, error = null, focusedSide = null))
     }
 
     /** 3단계에서 점을 손가락으로 옮겼을 때 점 목록·값을 다시 계산합니다. */
@@ -435,14 +455,15 @@ object MeasureFlow {
                     handRefPoints = emptyList(),
                     values = listOf(null, null, null),
                     heightSkipped = false,
-                    error = null
+                    error = null,
+                    focusedSide = null
                 )
             }
             return state
         }
         val nextPoints = state.measurePoints.dropLast(1)
         val skip = state.heightSkipped && nextPoints.size >= 4
-        return recomputeValues(state.copy(measurePoints = nextPoints, heightSkipped = skip, error = null))
+        return recomputeValues(state.copy(measurePoints = nextPoints, heightSkipped = skip, error = null, focusedSide = null))
     }
 
     /** 높이 건너뛰기. 가로·세로가 계산됐을 때만 높이 점(5·6번째)을 버리고 건너뜁니다. */
@@ -450,7 +471,47 @@ object MeasureFlow {
         if (state.step != MeasureStep.MEASURE) return state
         if (!MeasureSavePolicy.canSave(state.values.getOrNull(0), state.values.getOrNull(1))) return state
         val trimmed = if (state.measurePoints.size > 4) state.measurePoints.take(4) else state.measurePoints
-        return recomputeValues(state.copy(measurePoints = trimmed, heightSkipped = true, error = null))
+        return recomputeValues(state.copy(measurePoints = trimmed, heightSkipped = true, error = null, focusedSide = null))
+    }
+
+    // ------------------------------------------------------------------ v0.5.1: 활성 변 고르기
+
+    /** 3단계에서 강조할 변만 바꿉니다(점·값은 그대로). 사진 위 점 핸들을 잡기 시작할 때도 씁니다. */
+    fun focusSide(state: MeasureFlowState, side: MeasureSide?): MeasureFlowState =
+        if (state.step != MeasureStep.MEASURE) state else state.copy(focusedSide = side, error = null)
+
+    /**
+     * 3단계에서 하단 `가로/세로/높이` 칸을 눌렀을 때입니다.
+     * 이미 값이 있거나 지금 재는 중인 변이면 그 변을 강조(편집·드래그 대상)로 두고,
+     * 아직 차례가 아닌 변이면 점을 건드리지 않습니다(측정 순서는 가로 → 세로 → 높이 그대로).
+     */
+    fun selectSide(state: MeasureFlowState, side: MeasureSide): MeasureFlowState {
+        if (state.step != MeasureStep.MEASURE) return state
+        val available = state.values.getOrNull(side.pairIndex) != null || state.activeSide == side
+        return if (available) state.copy(focusedSide = side, error = null) else state
+    }
+
+    /**
+     * 이미 잰(또는 건너뛴) 변을 다시 재도록 그 변의 점을 비웁니다.
+     * 앞선 변은 그대로 두고, 그 변과 뒤에 이어졌던 변의 점·값은 함께 비워집니다.
+     * (높이를 건너뛴 상태에서 `높이`를 다시 재면 건너뛰기만 풀립니다.)
+     */
+    fun remeasureSide(state: MeasureFlowState, side: MeasureSide): MeasureFlowState {
+        if (state.step != MeasureStep.MEASURE) return state
+        val start = side.pairIndex * 2
+        if (state.measurePoints.size <= start) {
+            return if (side == MeasureSide.HEIGHT && state.heightSkipped) {
+                state.copy(heightSkipped = false, focusedSide = null, error = null)
+            } else state
+        }
+        return recomputeValues(
+            state.copy(
+                measurePoints = state.measurePoints.take(start),
+                heightSkipped = false,
+                error = null,
+                focusedSide = null
+            )
+        )
     }
 
     /** 사각형이 너무 작거나 한 변이 짧지 않은지 확인합니다. */

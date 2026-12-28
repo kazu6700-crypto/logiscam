@@ -320,6 +320,16 @@
     <string name="measure_prompt_end">%1$s: tap the end point.</string>
     <string name="measure_status_all_done">All three sides are measured. Tap \'Confirm · Save\'.</string>
     <string name="measure_status_height_skipped_v2">Height skipped. Tap \'Confirm · Save\'.</string>
+    <string name="measure_approx_prefix">about</string>
+    <string name="measure_ref_change">Change</string>
+    <string name="measure_ref_collapse">Fold</string>
+    <string name="measure_ref_summary_hand">Ref %1$s · %2$s</string>
+    <string name="measure_ref_summary_card">Ref %1$s · long side %2$s</string>
+    <string name="measure_orientation_h_short">horizontal</string>
+    <string name="measure_orientation_v_short">vertical</string>
+    <string name="measure_status_side_selected">%1$s selected · drag the points, or tap the cell again to measure it again.</string>
+    <string name="measure_zoom_reset">1×</string>
+    <string name="measure_zoom_reset_desc">Reset zoom</string>
     <string name="measure_center_result">%1$s %2$s</string>
     <string name="measure_status_reference_selected">Reference %1$s · %2$s — tap Next.</string>
     <string name="measure_status_corners_ready">Four corners ready. Tap \'Next: measure width\'.</string>

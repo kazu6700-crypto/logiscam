@@ -312,7 +312,7 @@ class V050VideoLayoutTest {
     }
 
     @Test
-    fun manifestAddsRecordAudioOnly_keepsNoInternetOrLocation_versionsAreV050() {
+    fun manifestAddsRecordAudioOnly_keepsNoInternetOrLocation_versionsAreV051() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val info = context.packageManager.getPackageInfo(
             context.packageName, PackageManager.GET_PERMISSIONS
@@ -323,9 +323,10 @@ class V050VideoLayoutTest {
         assertFalse("INTERNET must stay absent", "android.permission.INTERNET" in permissions)
         assertFalse("location permission must stay absent", "android.permission.ACCESS_FINE_LOCATION" in permissions)
         assertFalse("location permission must stay absent", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
-        assertEquals("0.5.0", info.versionName)
+        // v0.5.1: 버전만 올라갔고 권한 목록은 v0.5.0과 같습니다.
+        assertEquals("0.5.1", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(12, info.versionCode)
+        assertEquals(13, info.versionCode)
     }
 
     @Test

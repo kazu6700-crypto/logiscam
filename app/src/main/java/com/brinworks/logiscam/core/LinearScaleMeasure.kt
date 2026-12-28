@@ -153,9 +153,19 @@ object LinearScaleMeasure {
      * 예: 243.0 mm → ("약 24.3", "cm"), null → ("", "")
      */
     fun splitApproxCell(mm: Double?): MeasureCellText {
+        val digits = splitApproxNumber(mm)
+        return if (digits.hasValue) MeasureCellText("약 ${digits.number}", digits.unit) else MeasureCellText("", "")
+    }
+
+    /**
+     * v0.5.1 값 칸용 숫자만(접두 `약` 제외)입니다. `약`은 글자 옆의 작은 글씨로 따로 그려
+     * 좌은 칸(360dp)에서도 숫자가 잘리지 않게 합니다.
+     * 예: 243.0 mm → ("24.3", "cm"), 1234.0 mm → ("123.4", "cm"), null → ("", "")
+     */
+    fun splitApproxNumber(mm: Double?): MeasureCellText {
         if (mm == null || !mm.isFinite() || mm <= 0.0) return MeasureCellText("", "")
         val cm = mm / 10.0
         if (cm > MAX_ESTIMATE_CM) return MeasureCellText("", "")
-        return MeasureCellText(String.format(Locale.ROOT, "약 %.1f", cm), "cm")
+        return MeasureCellText(String.format(Locale.ROOT, "%.1f", cm), "cm")
     }
 }

@@ -6,6 +6,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
@@ -20,6 +22,7 @@ import com.brinworks.logiscam.core.LinearScaleMeasure
 import com.brinworks.logiscam.core.MeasureFlow
 import com.brinworks.logiscam.core.MeasureFlowError
 import com.brinworks.logiscam.core.MeasureFlowState
+import com.brinworks.logiscam.core.MeasureSide
 import com.brinworks.logiscam.core.MeasureStep
 import com.brinworks.logiscam.core.ReferenceType
 import com.brinworks.logiscam.core.Vec2
@@ -75,6 +78,9 @@ class MeasureActivity : AppCompatActivity() {
         const val RESULT_IMAGE_PATH = "result_image_path"
         /** v0.4.3: 내 손 기준이면 저장해 둔 길이(cm)입니다. */
         const val RESULT_HAND_CM = "result_hand_cm"
+
+        /** v0.5.1: 사진 위쪽 알약 배지(끝난 변 값)가 저절로 사라지기까지의 시간(ms). */
+        const val RESULT_PILL_MS = 2600L
     }
 
     private lateinit var measureView: MeasureView
@@ -111,12 +117,41 @@ class MeasureActivity : AppCompatActivity() {
     private lateinit var btnResetRef: TextView
     private lateinit var btnSaveResult: TextView
     private lateinit var tvDisclaimer: TextView
+    private lateinit var refChipsArea: View
+    private lateinit var refSummaryRow: View
+    private lateinit var tvRefSummary: TextView
+    private lateinit var btnRefChange: TextView
+    private lateinit var cellWidth: View
+    private lateinit var cellDepth: View
+    private lateinit var cellHeight: View
+    private lateinit var tvWidthLabel: TextView
+    private lateinit var tvDepthLabel: TextView
+    private lateinit var tvHeightLabel: TextView
+    private lateinit var tvWidthApprox: TextView
+    private lateinit var tvDepthApprox: TextView
+    private lateinit var tvHeightApprox: TextView
+    private lateinit var btnZoomReset: TextView
 
     private var bitmap: Bitmap? = null
     private lateinit var flow: MeasureFlowState
     private lateinit var handStore: HandReferenceStore
     private var detectJob: Job? = null
     private var saving = false
+
+    /** v0.5.1: 3단계에서 `변경`을 눌러 기준물 칩 영역을 펼쳤는지입니다. */
+    private var chipsExpanded = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val hideResultPill = Runnable { if (::tvCenterResult.isInitialized) tvCenterResult.visibility = View.GONE }
+
+    /** 값 칸 하나를 이루는 뷰 묶음입니다. */
+    private data class ValueCell(
+        val side: MeasureSide,
+        val root: View,
+        val label: TextView,
+        val number: TextView,
+        val unit: TextView,
+        val approx: TextView
+    )
 
     private val language: AppLanguage
         get() = AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
@@ -175,6 +210,20 @@ class MeasureActivity : AppCompatActivity() {
         btnResetRef = findViewById(R.id.btnResetRef)
         btnSaveResult = findViewById(R.id.btnSaveResult)
         tvDisclaimer = findViewById(R.id.tvDisclaimer)
+        refChipsArea = findViewById(R.id.refChipsArea)
+        refSummaryRow = findViewById(R.id.refSummaryRow)
+        tvRefSummary = findViewById(R.id.tvRefSummary)
+        btnRefChange = findViewById(R.id.btnRefChange)
+        cellWidth = findViewById(R.id.cellWidth)
+        cellDepth = findViewById(R.id.cellDepth)
+        cellHeight = findViewById(R.id.cellHeight)
+        tvWidthLabel = findViewById(R.id.tvWidthLabel)
+        tvDepthLabel = findViewById(R.id.tvDepthLabel)
+        tvHeightLabel = findViewById(R.id.tvHeightLabel)
+        tvWidthApprox = findViewById(R.id.tvWidthApprox)
+        tvDepthApprox = findViewById(R.id.tvDepthApprox)
+        tvHeightApprox = findViewById(R.id.tvHeightApprox)
+        btnZoomReset = findViewById(R.id.btnZoomReset)
 
         // 메인 화면에서 고른 기준물과 긴 변 방향을 이어받아 3단계 상태머신을 시작합니다.
         // 내 손 기준이면 저장해 둔 길이(cm)도 함께 불러옵니다.
@@ -188,6 +237,21 @@ class MeasureActivity : AppCompatActivity() {
         measureView.setPhoto(decoded)
         measureView.onTap = { point -> handleTap(point) }
         measureView.onGeometryChanged = { syncFromView() }
+        // v0.5.1: 확대 배율이 바뀌면 오른쪽 위 `1×` 리셋 버튼을 보이거나 숨깁니다.
+        measureView.onZoomChanged = { zoom ->
+            btnZoomReset.visibility = if (zoom > 1.01f) View.VISIBLE else View.GONE
+        }
+        // 사진 위에서 다른 변의 점 핸들을 잡으면 그 변을 활성으로 바꿉니다.
+        measureView.onActivateSide = { pairIndex -> onSideHandleGrabbed(pairIndex) }
+        btnZoomReset.setOnClickListener { measureView.resetZoom() }
+        // 하단 가로/세로/높이 칸 = 활성 축 전환·다시 재기 버튼
+        cellWidth.setOnClickListener { onSideCellTapped(MeasureSide.WIDTH) }
+        cellDepth.setOnClickListener { onSideCellTapped(MeasureSide.DEPTH) }
+        cellHeight.setOnClickListener { onSideCellTapped(MeasureSide.HEIGHT) }
+        btnRefChange.setOnClickListener {
+            chipsExpanded = !chipsExpanded
+            render()
+        }
 
         btnRetakeTop.setOnClickListener { finish() }
         btnMeasureHelp.setOnClickListener { showHelpSheet() }
@@ -213,6 +277,7 @@ class MeasureActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         detectJob?.cancel()
+        mainHandler.removeCallbacks(hideResultPill)
         if (isFinishing) {
             val path = intent.getStringExtra(EXTRA_PHOTO_PATH)
             if (path != null) runCatching {
@@ -409,12 +474,18 @@ class MeasureActivity : AppCompatActivity() {
         )
         btnOrientation.visibility = if (flow.isHandMode) View.GONE else View.VISIBLE
 
+        val measureStep = flow.step == MeasureStep.MEASURE
+        if (!measureStep) chipsExpanded = false
+
         tvStepHeadline.text = when (flow.step) {
             MeasureStep.REFERENCE -> getString(R.string.measure_step1_headline)
             MeasureStep.CORNERS -> getString(R.string.measure_step2_headline, flow.cornersCount)
             MeasureStep.HAND_REF -> getString(R.string.measure_step2_headline_hand, flow.handRefPoints.size)
             MeasureStep.MEASURE -> getString(R.string.measure_step3_headline)
         }
+        // v0.5.1: 3단계에서는 머리글을 숨기고 기준물을 한 줄로 접어 사진 영역을 넓힙니다.
+        tvStepHeadline.visibility = if (measureStep) View.GONE else View.VISIBLE
+        applyRefSection(measureStep)
         tvStatus.text = statusText()
         stepGuideCard.visibility = if (flow.step == MeasureStep.REFERENCE) View.VISIBLE else View.GONE
         tvDisclaimer.text = getString(
@@ -426,10 +497,69 @@ class MeasureActivity : AppCompatActivity() {
             (flow.step == MeasureStep.CORNERS && !flow.cornersAuto && !flow.cornersValid && flow.corners.size < 4) ||
                 (flow.step == MeasureStep.HAND_REF && flow.handRefPoints.size < 2) ||
                 flow.step == MeasureStep.MEASURE
+        // v0.5.1: 3단계에서는 선택된(활성) 변 1개만 또렷하게, 나머지 선·기준점은 옅고 작게 그립니다.
+        measureView.dimInactiveSides = measureStep
+        measureView.faintReferencePoints = measureStep
+        measureView.activeSideIndex = if (measureStep) (flow.selectedSide?.pairIndex ?: -1) else -1
 
         updateMeasurementValues()
         updateCenterResult()
         updateButtons()
+    }
+
+    /** 3단계 기준물 칩 영역을 접기/펼치기 상태에 맞춥니다. */
+    private fun applyRefSection(measureStep: Boolean) {
+        refSummaryRow.visibility = if (measureStep) View.VISIBLE else View.GONE
+        refChipsArea.visibility = if (!measureStep || chipsExpanded) View.VISIBLE else View.GONE
+        if (measureStep) {
+            tvRefSummary.text = refSummaryText()
+            btnRefChange.text = getString(if (chipsExpanded) R.string.measure_ref_collapse else R.string.measure_ref_change)
+        }
+    }
+
+    /** 접힘 줄 문구: `기준 내 손 (검지) · 7.5 cm` 또는 `기준 운송장 · 긴 변 가로`. */
+    private fun refSummaryText(): String {
+        val name = flow.refType.displayName(language)
+        val hand = flow.refType.hand
+        if (hand != null) {
+            val cm = flow.handLengthCm
+            val lengthText = if (HandLengthInput.isValidCm(cm)) {
+                HandLengthInput.formatWithCm(cm!!)
+            } else {
+                getString(R.string.hand_length_missing)
+            }
+            return getString(R.string.measure_ref_summary_hand, name, lengthText)
+        }
+        val orientation = getString(
+            if (flow.longHorizontal) R.string.measure_orientation_h_short else R.string.measure_orientation_v_short
+        )
+        return getString(R.string.measure_ref_summary_card, name, orientation)
+    }
+
+    /**
+     * 하단 가로/세로/높이 칸을 탭했을 때입니다.
+     * - 다른 변: 그 변을 활성(편집·드래그 대상)으로 바꿉니다.
+     * - 이미 활성인 변을 한 번 더: 그 변을 다시 잽니다(뒤에 이어진 변 값도 비워짐).
+     * - 높이 건너뛴 상태에서 높이 칸: 건너뛰기만 풀고 높이부터 이어서 잽니다.
+     */
+    private fun onSideCellTapped(side: MeasureSide) {
+        if (flow.step != MeasureStep.MEASURE || saving) return
+        val hasValue = flow.values.getOrNull(side.pairIndex) != null
+        flow = when {
+            flow.heightSkipped && side == MeasureSide.HEIGHT -> MeasureFlow.remeasureSide(flow, side)
+            flow.selectedSide == side && hasValue -> MeasureFlow.remeasureSide(flow, side)
+            else -> MeasureFlow.selectSide(flow, side)
+        }
+        render()
+    }
+
+    /** 사진 위에서 다른 변의 점 핸들을 잡기 시작하면 그 변을 활성으로 바꿉니다. */
+    private fun onSideHandleGrabbed(pairIndex: Int) {
+        if (flow.step != MeasureStep.MEASURE) return
+        val side = MeasureSide.entries.getOrNull(pairIndex) ?: return
+        if (flow.selectedSide == side) return
+        flow = MeasureFlow.focusSide(flow, side)
+        render()
     }
 
     /** 1단계 안내 카드·내 손 정보 줄·수정 버튼을 기준물 종류(내 손 / 카드·A4·운송장)에 맞춥니다. */
@@ -547,6 +677,10 @@ class MeasureActivity : AppCompatActivity() {
         MeasureStep.MEASURE -> when {
             flow.error == MeasureFlowError.MEASURE_TOO_SHORT -> getString(R.string.measure_error_measure_short)
             flow.error == MeasureFlowError.HAND_REF_TOO_SHORT -> getString(R.string.measure_error_hand_ref_short)
+            // v0.5.1: 이미 잰 변을 칸으로 골라 옮기는 중이면 그 방법을 안내합니다.
+            flow.focusedSide != null && flow.focusedSide != flow.activeSide &&
+                flow.values.getOrNull(flow.focusedSide!!.pairIndex) != null ->
+                getString(R.string.measure_status_side_selected, flow.focusedSide!!.label(language))
             flow.measurePoints.size >= 6 -> getString(R.string.measure_status_all_done)
             flow.heightSkipped && flow.measurePoints.size >= 4 -> getString(R.string.measure_status_height_skipped_v2)
             else -> {
@@ -570,40 +704,62 @@ class MeasureActivity : AppCompatActivity() {
         if (flow.isHandMode) LinearScaleMeasure.formatApproxFromMm(mm, language) else formatDistance(mm)
 
     private fun updateMeasurementValues() {
-        // v0.4.1: 숫자(28sp, 자동 축소)와 단위(mm·cm, 12sp)를 따로 그려 단위가 줄바꿈으로 잘리지 않게 합니다.
-        // v0.4.3: 내 손 추정은 숫자에 `약`을 붙이고 단위는 항상 cm입니다.
+        // v0.5.1: 칸 구조는 [라벨 / `약`(작은 글씨) + 숫자(자동 축소 24→9sp, 한 줄) + 단위(작은 글씨)].
+        // v0.4.3까지는 `약 16.0`을 숫자 칸 하나에 넣어 좁은 칸에서 14sp 밑으로 못 줄어 줄바꿈→`약`만 보였습니다.
+        // 이제 숫자 칸에는 숫자만 들어가고 `약`은 옆의 작은 TextView가 따로 그립니다.
+        val measure = flow.step == MeasureStep.MEASURE
+        val selected = flow.selectedSide
         val cells = listOf(
-            tvWidth to tvWidthUnit,
-            tvDepth to tvDepthUnit,
-            tvHeight to tvHeightUnit
+            ValueCell(MeasureSide.WIDTH, cellWidth, tvWidthLabel, tvWidth, tvWidthUnit, tvWidthApprox),
+            ValueCell(MeasureSide.DEPTH, cellDepth, tvDepthLabel, tvDepth, tvDepthUnit, tvDepthApprox),
+            ValueCell(MeasureSide.HEIGHT, cellHeight, tvHeightLabel, tvHeight, tvHeightUnit, tvHeightApprox)
         )
-        cells.forEachIndexed { index, (cell, unitView) ->
-            val value = flow.values.getOrNull(index)
-            val split = if (flow.isHandMode) LinearScaleMeasure.splitApproxCell(value) else splitMeasureValue(value)
+        for (cell in cells) {
+            val active = selected == cell.side
+            val value = flow.values.getOrNull(cell.side.pairIndex)
+            val split = if (flow.isHandMode) LinearScaleMeasure.splitApproxNumber(value) else splitMeasureValue(value)
+            cell.approx.visibility = if (flow.isHandMode && split.hasValue) View.VISIBLE else View.GONE
             if (split.hasValue) {
-                cell.text = split.number
-                cell.setTextColor(ContextCompat.getColor(this, R.color.text))
-                unitView.text = split.unit
-                unitView.setTextColor(ContextCompat.getColor(this, R.color.text2))
+                cell.number.text = split.number
+                cell.number.setTextColor(ContextCompat.getColor(this, R.color.text))
+                cell.unit.text = split.unit
+                cell.unit.setTextColor(ContextCompat.getColor(this, R.color.text2))
+                cell.approx.setTextColor(ContextCompat.getColor(this, if (active) R.color.accent_soft else R.color.text2))
             } else {
-                cell.setText(getString(R.string.measure_empty_value))
-                cell.setTextColor(ContextCompat.getColor(this, R.color.text3))
-                unitView.text = ""
+                cell.number.setText(R.string.measure_empty_value)
+                cell.number.setTextColor(ContextCompat.getColor(this, R.color.text3))
+                cell.unit.text = ""
             }
+            // 활성 변 칸은 accent 테두리 + accent 라벨, 나머지는 한 톤 옅게.
+            cell.root.setBackgroundResource(if (active) R.drawable.bg_value_cell_active else R.drawable.bg_value_cell)
+            cell.label.setTextColor(ContextCompat.getColor(this, if (active) R.color.accent_soft else R.color.text3))
+            cell.root.isClickable = measure
+            cell.root.isEnabled = measure
+            cell.root.alpha = if (!measure || active) 1f else 0.86f
         }
         measureView.setMeasureLabels(flow.values.map { value ->
             if (value == null) null else if (flow.isHandMode) LinearScaleMeasure.formatApproxFromMm(value, language) else formatDistance(value)
         })
     }
 
-    /** 두 점을 찍어 한 변이 끝나면 화면 중앙에 `가로 약 24.3 cm`(또는 `가로 24.5 cm`)처럼 크게 띄웁니다. */
+    /**
+     * 한 변을 다 찍으면 사진 영역 위쪽에 작은 알파 배지로 `가로 약 24.3 cm`를 잠깐(2.6초) 띄웁니다.
+     * v0.4.2의 화면 중앙 대형 토스트는 물체·선·핸들을 통째로 가려서 없앴습니다(터치도 가로채지 않음).
+     */
     private fun updateCenterResult() {
-        val side = flow.latestCompletedSide
+        // 칸을 탭해 이미 잰 변을 골라 둔 경우에는 그 변의 값을, 아니면 방금 끝낸 변의 값을 보여 줍니다.
+        val focused = flow.focusedSide?.takeIf {
+            flow.step == MeasureStep.MEASURE && it != flow.activeSide && flow.values.getOrNull(it.pairIndex) != null
+        }
+        val side = focused ?: flow.latestCompletedSide
         val value = side?.let { flow.values.getOrNull(it.pairIndex) }
         if (flow.step == MeasureStep.MEASURE && side != null && value != null) {
             tvCenterResult.text = getString(R.string.measure_center_result, side.label(language), valueText(value))
             tvCenterResult.visibility = View.VISIBLE
+            mainHandler.removeCallbacks(hideResultPill)
+            mainHandler.postDelayed(hideResultPill, RESULT_PILL_MS)
         } else {
+            mainHandler.removeCallbacks(hideResultPill)
             tvCenterResult.visibility = View.GONE
         }
     }

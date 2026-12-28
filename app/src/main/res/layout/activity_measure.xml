@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 사진 측정 화면 v0.4.2 — 3단계 진행 배너(상단 고정) + 사진 캔버스 + 단계별 하단 카드.
-     1단계 기준물 선택(예시 그림 카드) → 2단계 기준물 네 모서리 찍기(0/4, 돋보기) → 3단계 물체 끝~끝 찍기(가로/세로/높이). -->
+<!-- 사진 측정 화면 v0.5.1 — 3단계 진행 배너(상단 고정) + 사진 캔버스 + 단계별 하단 카드.
+     v0.5.1 개편: 3단계에서 기준물 칩 영역을 한 줄 요약(+`변경`)으로 접어 사진 영역을 넓히고,
+     값 3칸은 탭으로 활성 축을 바꾸는 버튼이 되었습니다. 숫자(가변)와 `약`·단위는 따로 그려
+     좁은 기기(360dp)에서도 두 자리 소수(`약 123.4 cm`)까지 한 줄로 보입니다. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -125,22 +127,50 @@
             android:layout_height="match_parent"
             android:minHeight="140dp" />
 
-        <!-- v0.4.2 3단계: 두 점을 찍으면 화면 중앙에 현재 치수가 크게 뜹니다. -->
+        <!-- v0.5.1: 3단계에서 한 변이 끝나면 사진 위쪽에 작은 알약 배지로 보여 줍니다.
+             (v0.4.2의 화면 중앙 대형 토스트는 물체·선·핸들을 가려서 없앴습니다. 터치를 가로채지 않습니다.) -->
         <TextView
             android:id="@+id/tvCenterResult"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_center_result"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_result_pill"
+            android:clickable="false"
+            android:focusable="false"
             android:fontFamily="monospace"
             android:gravity="center"
+            android:includeFontPadding="false"
             android:maxLines="1"
-            android:paddingStart="18dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="18dp"
-            android:paddingBottom="10dp"
+            android:paddingStart="12dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
             android:textColor="@color/white"
-            android:textSize="26sp"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <!-- v0.5.1: 확대됐을 때만 오른쪽 위에 뜨는 `1×` 리셋 버튼 -->
+        <TextView
+            android:id="@+id/btnZoomReset"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_glass_pill"
+            android:clickable="true"
+            android:contentDescription="@string/measure_zoom_reset_desc"
+            android:focusable="true"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:minWidth="44dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/measure_zoom_reset"
+            android:textColor="@color/white"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
@@ -231,141 +261,184 @@
         android:orientation="vertical"
         android:padding="14dp">
 
-        <!-- 기준물 칩 40dp + 긴 변 토글 40dp -->
+        <!-- v0.5.1: 3단계에서는 기준물을 한 줄로 접어 보여 줍니다: `기준 내 손 (검지) · 7.5 cm   [변경]` -->
         <LinearLayout
+            android:id="@+id/refSummaryRow"
             android:layout_width="match_parent"
-            android:layout_height="40dp"
+            android:layout_height="34dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone">
 
             <TextView
-                android:id="@+id/btnRefLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="11dp"
-                android:paddingEnd="11dp"
-                android:text="@string/ref_shipping"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/btnRefA4"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="11dp"
-                android:paddingEnd="11dp"
-                android:text="@string/ref_a4"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/btnRefCard"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="11dp"
-                android:paddingEnd="11dp"
-                android:text="@string/ref_card"
-                android:textSize="13sp" />
-
-            <Space
+                android:id="@+id/tvRefSummary"
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text2"
+                android:textSize="12sp" />
 
             <TextView
-                android:id="@+id/btnOrientation"
+                android:id="@+id/btnRefChange"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="34dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_orientation_toggle"
                 android:clickable="true"
-                android:contentDescription="@string/ref_orientation"
                 android:focusable="true"
                 android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/ref_orientation"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/measure_ref_change"
                 android:textColor="@color/accent_soft"
                 android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- v0.4.3 내 손 빠른 측정 기준 2개 + 저장된 길이 수정 버튼 -->
+        <!-- v0.5.1: 기준물 칩 영역 — 3단계에서는 접고(refSummaryRow), `변경`을 누르면 펼칩니다. -->
         <LinearLayout
-            android:id="@+id/handRefRow"
+            android:id="@+id/refChipsArea"
             android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- 기준물 칩 40dp + 긴 변 토글 40dp -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnRefLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:text="@string/ref_shipping"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnRefA4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:text="@string/ref_a4"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnRefCard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="11dp"
+                    android:paddingEnd="11dp"
+                    android:text="@string/ref_card"
+                    android:textSize="13sp" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/btnOrientation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_orientation_toggle"
+                    android:clickable="true"
+                    android:contentDescription="@string/ref_orientation"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/ref_orientation"
+                    android:textColor="@color/accent_soft"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- v0.4.3 내 손 빠른 측정 기준 2개 + 저장된 길이 수정 버튼 -->
+            <LinearLayout
+                android:id="@+id/handRefRow"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnRefFinger"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/ref_hand_index"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/btnRefSpan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/ref_hand_span"
+                    android:textSize="12sp" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/btnHandEdit"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_orientation_toggle"
+                    android:clickable="true"
+                    android:contentDescription="@string/hand_length_edit"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/hand_length_edit"
+                    android:textColor="@color/accent_soft"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/btnRefFinger"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/ref_hand_index"
-                android:textSize="12sp" />
-
-            <TextView
-                android:id="@+id/btnRefSpan"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="6dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/ref_hand_span"
-                android:textSize="12sp" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <TextView
-                android:id="@+id/btnHandEdit"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_orientation_toggle"
-                android:clickable="true"
-                android:contentDescription="@string/hand_length_edit"
-                android:focusable="true"
-                android:gravity="center"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/hand_length_edit"
+                android:id="@+id/tvHandInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:maxLines="1"
                 android:textColor="@color/accent_soft"
                 android:textSize="12sp"
                 android:visibility="gone" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/tvHandInfo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:maxLines="1"
-            android:textColor="@color/accent_soft"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
-        <!-- 단계 머리글 + 현재 해야 할 일 -->
+        <!-- 단계 머리글 + 현재 해야 할 일 (3단계에서는 머리글을 숨겨 높이를 아낍니다) -->
         <TextView
             android:id="@+id/tvStepHeadline"
             android:layout_width="match_parent"
@@ -386,27 +459,34 @@
             android:textColor="@color/text2"
             android:textSize="13sp" />
 
-        <!-- 값 3칸 64dp -->
+        <!-- 값 3칸 56dp — 3단계에서는 칸을 탭해 활성 축을 바꾸거나 다시 잽니다.
+             칸 구조: [라벨] / [`약`(작게) + 숫자(자동 축소 24→9sp, 한 줄) + 단위(작게)] -->
         <LinearLayout
+            android:id="@+id/valueCellsRow"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
             <LinearLayout
+                android:id="@+id/cellWidth"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@drawable/bg_value_cell"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="vertical"
-                android:paddingStart="12dp"
-                android:paddingEnd="8dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="6dp">
 
                 <TextView
+                    android:id="@+id/tvWidthLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
                     android:text="@string/measure_label_width"
                     android:textColor="@color/text3"
                     android:textSize="11sp" />
@@ -414,52 +494,72 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="true"
+                    android:layout_marginTop="2dp"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvWidthApprox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="3dp"
+                        android:includeFontPadding="false"
+                        android:text="@string/measure_approx_prefix"
+                        android:textColor="@color/accent_soft"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/tvWidth"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:autoSizeMaxTextSize="28sp"
-                        android:autoSizeMinTextSize="14sp"
+                        android:autoSizeMaxTextSize="24sp"
+                        android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
                         android:fontFamily="monospace"
+                        android:gravity="center_vertical"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/measure_empty_value"
                         android:textColor="@color/text3"
-                        android:textSize="28sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvWidthUnit"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
+                        android:layout_marginStart="2dp"
                         android:includeFontPadding="false"
                         android:importantForAccessibility="no"
                         android:textColor="@color/text2"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cellDepth"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_value_cell"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="vertical"
-                android:paddingStart="12dp"
-                android:paddingEnd="8dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="6dp">
 
                 <TextView
+                    android:id="@+id/tvDepthLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
                     android:text="@string/measure_label_depth"
                     android:textColor="@color/text3"
                     android:textSize="11sp" />
@@ -467,52 +567,72 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="true"
+                    android:layout_marginTop="2dp"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvDepthApprox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="3dp"
+                        android:includeFontPadding="false"
+                        android:text="@string/measure_approx_prefix"
+                        android:textColor="@color/accent_soft"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/tvDepth"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:autoSizeMaxTextSize="28sp"
-                        android:autoSizeMinTextSize="14sp"
+                        android:autoSizeMaxTextSize="24sp"
+                        android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
                         android:fontFamily="monospace"
+                        android:gravity="center_vertical"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/measure_empty_value"
                         android:textColor="@color/text3"
-                        android:textSize="28sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvDepthUnit"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
+                        android:layout_marginStart="2dp"
                         android:includeFontPadding="false"
                         android:importantForAccessibility="no"
                         android:textColor="@color/text2"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cellHeight"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_value_cell"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="vertical"
-                android:paddingStart="12dp"
-                android:paddingEnd="8dp">
+                android:paddingStart="10dp"
+                android:paddingEnd="6dp">
 
                 <TextView
+                    android:id="@+id/tvHeightLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
                     android:text="@string/measure_label_height"
                     android:textColor="@color/text3"
                     android:textSize="11sp" />
@@ -520,35 +640,50 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="true"
+                    android:layout_marginTop="2dp"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvHeightApprox"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="3dp"
+                        android:includeFontPadding="false"
+                        android:text="@string/measure_approx_prefix"
+                        android:textColor="@color/accent_soft"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/tvHeight"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:autoSizeMaxTextSize="28sp"
-                        android:autoSizeMinTextSize="14sp"
+                        android:autoSizeMaxTextSize="24sp"
+                        android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
                         android:fontFamily="monospace"
+                        android:gravity="center_vertical"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/measure_empty_value"
                         android:textColor="@color/text3"
-                        android:textSize="28sp"
+                        android:textSize="24sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvHeightUnit"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="3dp"
+                        android:layout_marginStart="2dp"
                         android:includeFontPadding="false"
                         android:importantForAccessibility="no"
                         android:textColor="@color/text2"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -558,7 +693,7 @@
             android:id="@+id/tvDisclaimer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/measure_disclaimer_short"
@@ -570,7 +705,7 @@
             android:id="@+id/btnMeasureStart"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_btn_primary"
             android:clickable="true"
             android:focusable="true"
@@ -585,7 +720,7 @@
             android:id="@+id/btnSaveResult"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/bg_btn_primary"
             android:clickable="true"
             android:focusable="true"
@@ -600,7 +735,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:orientation="horizontal">
 
             <TextView

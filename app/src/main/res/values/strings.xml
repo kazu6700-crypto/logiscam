@@ -320,6 +320,16 @@
     <string name="measure_prompt_end">%1$s: 끝점을 누르세요.</string>
     <string name="measure_status_all_done">세 변의 측정이 끝났습니다. \'치수 확정 · 저장\'을 누르세요.</string>
     <string name="measure_status_height_skipped_v2">높이를 건너뛰었습니다. \'치수 확정 · 저장\'을 누르세요.</string>
+    <string name="measure_approx_prefix">약</string>
+    <string name="measure_ref_change">변경</string>
+    <string name="measure_ref_collapse">접기</string>
+    <string name="measure_ref_summary_hand">기준 %1$s · %2$s</string>
+    <string name="measure_ref_summary_card">기준 %1$s · 긴 변 %2$s</string>
+    <string name="measure_orientation_h_short">가로</string>
+    <string name="measure_orientation_v_short">세로</string>
+    <string name="measure_status_side_selected">%1$s 선택됨 · 점을 끌어 옮기거나, 칸을 한 번 더 누르면 다시 잽니다.</string>
+    <string name="measure_zoom_reset">1×</string>
+    <string name="measure_zoom_reset_desc">배율 초기화</string>
     <string name="measure_center_result">%1$s %2$s</string>
     <string name="measure_status_reference_selected">기준물 %1$s · %2$s — 다음을 누르세요.</string>
     <string name="measure_status_corners_ready">네 모서리를 확인했어요. \'다음: 물체 가로 재기\'를 누르세요.</string>

@@ -11,8 +11,8 @@ android {
         applicationId = "com.brinworks.logiscam"
         minSdk = 26
         targetSdk = 34
-        versionCode = 12
-        versionName = "0.5.0"
+        versionCode = 13
+        versionName = "0.5.1"
 
         ndk {
             // 시험본 배포용으로 실제 휴대폰에서 쓰는 두 ABI만 담습니다.
@@ -62,6 +62,11 @@ android {
                 if (depsDir.isDirectory) {
                     it.systemProperty("robolectric.dependency.dir", depsDir.absolutePath)
                     it.systemProperty("robolectric.offline", "true")
+                }
+                // Robolectric 네이티브 렌더링은 폰트 자산(약 150MB)을 java.io.tmpdir에 먼저 풉니다.
+                // 기본 /tmp가 작은(128MB) 환경에서는 이 환경변수로 넓은 임시 폴더를 지정합니다.
+                System.getenv("ROBOLECTRIC_TMPDIR")?.takeIf { it.isNotBlank() }?.let { dir ->
+                    it.systemProperty("java.io.tmpdir", dir)
                 }
             }
         }
