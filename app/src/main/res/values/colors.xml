@@ -9,6 +9,8 @@
     <color name="text">#F5F8FC</color>
     <color name="text2">#A9BACF</color>
     <color name="text3">#70839B</color>
+    <!-- v0.4.5: 하단 독 라벨·비활성 세그먼트 글자. 밝은 배경 위에서도 또렷하게 읽히도록 거의 흰색 -->
+    <color name="dock_label">#F2F6FC</color>
     <color name="accent">#2F6FEB</color>
     <color name="accent_soft">#8CB8FF</color>
     <color name="ok">#3DDC97</color>

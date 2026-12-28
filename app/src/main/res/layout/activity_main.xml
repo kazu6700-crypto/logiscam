@@ -429,7 +429,7 @@
                         android:importantForAccessibility="no"
                         android:padding="14dp"
                         android:src="@drawable/ic_photo_library"
-                        android:tint="@color/text3" />
+                        android:tint="@color/text2" />
 
                     <TextView
                         android:id="@+id/tvThumbCount"
@@ -446,12 +446,17 @@
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvThumbLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="#CC000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
                     android:text="@string/dock_thumb_label"
-                    android:textColor="@color/text2"
-                    android:textSize="11sp" />
+                    android:textColor="@color/dock_label"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <com.brinworks.logiscam.ui.ShutterButton
@@ -489,12 +494,17 @@
                 </FrameLayout>
 
                 <TextView
+                    android:id="@+id/tvStampLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="3dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:shadowColor="#CC000000"
+                    android:shadowDy="1"
+                    android:shadowRadius="4"
                     android:text="@string/dock_stamp_label"
-                    android:textColor="@color/text2"
-                    android:textSize="11sp" />
+                    android:textColor="@color/dock_label"
+                    android:textSize="12sp" />
             </LinearLayout>
         </FrameLayout>
 

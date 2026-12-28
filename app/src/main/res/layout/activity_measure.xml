@@ -144,62 +144,79 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <!-- v0.4.2 1단계: 기준물 안내 카드 (예시 그림 + 체크리스트) -->
-        <LinearLayout
+        <!-- v0.4.5 1단계: 기준물 안내 카드 (예시 그림 + 체크리스트).
+             갤럭시 A33처럼 사진 캔버스가 좁은(약 225dp) 기기에서도 본문·체크리스트·하단 안내가
+             잘리지 않도록 NestedScrollView로 감쌉니다. 내용이 짧으면 fillViewport로 가운데 정렬,
+             길면 카드 안에서 세로 스크롤해 모두 읽을 수 있습니다. -->
+        <androidx.core.widget.NestedScrollView
             android:id="@+id/stepGuideCard"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_gravity="center"
-            android:layout_margin="14dp"
+            android:layout_margin="12dp"
             android:background="@drawable/bg_guide_card"
-            android:orientation="vertical"
-            android:padding="14dp">
+            android:fillViewport="true"
+            android:fadingEdge="vertical"
+            android:fadingEdgeLength="18dp"
+            android:overScrollMode="never"
+            android:requiresFadingEdge="vertical"
+            android:scrollbarStyle="insideOverlay"
+            android:scrollbars="none">
 
-            <TextView
-                android:id="@+id/tvGuideTitle"
+            <LinearLayout
+                android:id="@+id/stepGuideContent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/measure_guide_title"
-                android:textColor="@color/text"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:padding="12dp">
 
-            <com.brinworks.logiscam.ui.ReferenceGuideView
-                android:id="@+id/guideIllustration"
-                android:layout_width="match_parent"
-                android:layout_height="88dp"
-                android:layout_marginTop="8dp"
-                android:contentDescription="@string/measure_guide_illustration_desc" />
+                <TextView
+                    android:id="@+id/tvGuideTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/measure_guide_title"
+                    android:textColor="@color/text"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvGuideBody"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:lineSpacingMultiplier="1.2"
-                android:text="@string/measure_guide_body"
-                android:textColor="@color/text"
-                android:textSize="13sp" />
+                <com.brinworks.logiscam.ui.ReferenceGuideView
+                    android:id="@+id/guideIllustration"
+                    android:layout_width="match_parent"
+                    android:layout_height="72dp"
+                    android:layout_marginTop="6dp"
+                    android:contentDescription="@string/measure_guide_illustration_desc" />
 
-            <TextView
-                android:id="@+id/tvGuideChecklist"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:lineSpacingMultiplier="1.25"
-                android:text="@string/measure_guide_checklist"
-                android:textColor="@color/text2"
-                android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/tvGuideBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="@string/measure_guide_body"
+                    android:textColor="@color/text"
+                    android:textSize="13sp" />
 
-            <TextView
-                android:id="@+id/tvGuideMissing"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="@string/measure_guide_missing"
-                android:textColor="@color/text3"
-                android:textSize="11sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/tvGuideChecklist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingMultiplier="1.25"
+                    android:text="@string/measure_guide_checklist"
+                    android:textColor="@color/text2"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvGuideMissing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/measure_guide_missing"
+                    android:textColor="@color/text3"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
     </FrameLayout>
 
     <!-- 하단 카드 -->

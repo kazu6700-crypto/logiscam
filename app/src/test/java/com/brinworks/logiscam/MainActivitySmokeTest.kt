@@ -2,6 +2,9 @@ package com.brinworks.logiscam
 
 import android.os.Looper
 import android.view.View
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,5 +38,16 @@ class MainActivitySmokeTest {
         val activity = Robolectric.buildActivity(MainActivity::class.java).create().get()
         activity.findViewById<View>(R.id.btnQuickStamp).performClick()
         shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** v0.4.5 (P3): 날짜 모드에서 비활성 세그먼트(`사진 측정`·`AR 줄자`)도 하단 스크림 위에서 밝게 보입니다. */
+    @Test
+    fun inactiveModeSegmentsUseBrightDockLabelColor() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).create().get()
+        val bright = ContextCompat.getColor(activity, R.color.dock_label)
+        assertEquals(bright, activity.findViewById<TextView>(R.id.btnModePhoto).currentTextColor)
+        assertEquals(bright, activity.findViewById<TextView>(R.id.btnModeAr).currentTextColor)
+        // 선택된 `날짜` 세그먼트는 흰 글자 그대로입니다.
+        assertEquals(ContextCompat.getColor(activity, R.color.white), activity.findViewById<TextView>(R.id.btnModeDate).currentTextColor)
     }
 }

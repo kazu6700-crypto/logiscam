@@ -1,8 +1,12 @@
 package com.brinworks.logiscam
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.TextView
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -160,5 +164,67 @@ class UiLayoutContractTest {
     fun referenceRowHasOptionalEditButtonForHandLength() {
         val view = inflate(R.layout.item_reference_row)
         assertViews(view, R.id.rowRefRoot, R.id.tvRefName, R.id.tvRefSize, R.id.ivRefCheck, R.id.tvRefEdit)
+    }
+
+    // ------------------------------------------------------------------ v0.4.5
+
+    /** v0.4.5 (P2): 좁은 사진 캔버스에서도 1단계 안내 카드가 잘리지 않도록 스크롤 컨테이너로 감쌌고,
+     * 안내 문구 5개가 모두 그 안에 들어 있어야 합니다. */
+    @Test
+    fun stepGuideCardIsScrollContainerHoldingEveryGuideLine() {
+        val view = inflate(R.layout.activity_measure)
+        val card = view.findViewById<View>(R.id.stepGuideCard)
+        assertTrue("stepGuideCard must be a NestedScrollView", card is NestedScrollView)
+        card as NestedScrollView
+        assertTrue("fillViewport keeps short content vertically centered", card.isFillViewport)
+        val lp = card.layoutParams as android.widget.FrameLayout.LayoutParams
+        assertEquals(android.view.ViewGroup.LayoutParams.MATCH_PARENT, lp.height)
+        val content = view.findViewById<View>(R.id.stepGuideContent)
+        assertNotNull(content)
+        for (id in listOf(
+            R.id.tvGuideTitle, R.id.guideIllustration, R.id.tvGuideBody,
+            R.id.tvGuideChecklist, R.id.tvGuideMissing
+        )) {
+            var parent = view.findViewById<View>(id).parent
+            var inside = false
+            while (parent != null) {
+                if (parent === content) { inside = true; break }
+                parent = parent.parent
+            }
+            assertTrue("${view.resources.getResourceEntryName(id)} must live inside stepGuideContent", inside)
+        }
+    }
+
+    /** v0.4.5 (P3): 하단 독 `사진`·`스탬프` 라벨은 흐린 text2 대신 밝은 전용 색 + 옅은 그림자를 씁니다. */
+    @Test
+    fun dockLabelsUseBrightColorAndSoftShadow() {
+        val view = inflate(R.layout.activity_main)
+        val ctx = view.context
+        val bright = ContextCompat.getColor(ctx, R.color.dock_label)
+        val old = ContextCompat.getColor(ctx, R.color.text2)
+        assertTrue(bright != old)
+        assertTrue("dock label must be near-white", Color.luminance(bright) > 0.85f)
+        for (id in listOf(R.id.tvThumbLabel, R.id.tvStampLabel)) {
+            val label = view.findViewById<TextView>(id)
+            assertEquals(bright, label.currentTextColor)
+            assertTrue("dock label ${label.text} needs a dark shadow", Color.alpha(label.shadowColor) > 0x80)
+            assertTrue("dock label ${label.text} shadow radius", label.shadowRadius > 0f)
+            assertTrue("dock label ${label.text} size", label.textSize >= 12f * view.resources.displayMetrics.scaledDensity - 0.5f)
+        }
+    }
+
+    /** v0.4.5 (P3): 하단 스크림은 맨 위만 투명하게 두고, 라벨(약 42%↓)부터 짙게 덮습니다. */
+    @Test
+    fun dockScrimIsClearOnTopAndDenseBehindLabels() {
+        val view = inflate(R.layout.activity_main)
+        val drawable = ContextCompat.getDrawable(view.context, R.drawable.bg_dock_scrim)
+        assertTrue(drawable is GradientDrawable)
+        val colors = (drawable as GradientDrawable).colors
+        assertNotNull(colors)
+        assertEquals(3, colors!!.size)
+        // angle=90 은 아래→위: startColor(맨 아래)가 가장 짙고 endColor(독 맨 위)가 투명합니다.
+        assertTrue("bottom stop must be nearly opaque", Color.alpha(colors[0]) >= 0xF0)
+        assertTrue("middle stop behind labels must be >= 85% opaque", Color.alpha(colors[1]) >= 0xD9)
+        assertEquals("top edge stays transparent for the glass tone", 0, Color.alpha(colors[2]))
     }
 }

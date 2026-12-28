@@ -580,7 +580,8 @@ class MainActivity : AppCompatActivity() {
             button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
         } else {
             button.background = null
-            button.setTextColor(ContextCompat.getColor(this, R.color.text2))
+            // v0.4.5: 하단 스크림 위 비활성 세그먼트도 밝은 배경에 묻히지 않게 밝은 글자색을 씁니다.
+            button.setTextColor(ContextCompat.getColor(this, R.color.dock_label))
             button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
         }
     }
