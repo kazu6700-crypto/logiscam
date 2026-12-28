@@ -1,16 +1,16 @@
-# 린캠 (LIN CAM) — 시험본 v0.5.0 (로컬 개발, 미배포)
+# 린캠 (LIN CAM) — 시험본 v0.5.0
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진, **동영상 타임스탬프 녹화(v0.5.0)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.5 배포본)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.5.apk
-- SHA-256(배포본): `38dd82e90e78b00ab4271a90ffc491aee1744f9da535149f63103428835d1580` (44,034,474바이트, versionCode 11)
-- 로컬 빌드 산출물(v0.5.0, **미배포**): `app/build/outputs/apk/debug/app-debug.apk` (44,203,257바이트, versionCode 12, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`) — 대표님이 로컬 확인 후 별도로 배포합니다.
-- 이전 배포본은 v0.4.4(`docs/logiscam-v0.4.4.apk`, 44,033,922바이트, SHA-256 `b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3`)입니다.
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.0 배포본)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.0.apk
+- SHA-256(배포본): `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945` (44,203,257바이트, versionCode 12)
+- 로컬 빌드 산출물: `app/build/outputs/apk/debug/app-debug.apk` (위 배포본과 같은 파일)
+- 이전 배포본은 v0.4.5(`docs/logiscam-v0.4.5.apk`, 44,034,474바이트, SHA-256 `38dd82e90e78b00ab4271a90ffc491aee1744f9da535149f63103428835d1580`)입니다.
 
-## v0.5.0에서 달라진 점 — 동영상 타임스탬프 녹화 (로컬 개발, 미배포)
+## v0.5.0에서 달라진 점 — 동영상 타임스탬프 녹화
 
 ### 1. 하단 모드 4탭 `동영상 | 날짜 | 사진 측정 | AR 줄자` (`layout/activity_main.xml`, `MainActivity`)
 - `동영상` 탭을 새로 넣었습니다. 동영상 모드에서는 CameraX 미리보기를 내리고 `TextureView`(Camera2 직접 미리보기) 위에 기존 `WatermarkPreviewView`를 겹쳐 WYSIWYG로 보여 줍니다.
@@ -45,7 +45,7 @@
   - 순수 Kotlin 32개: `VideoQualityTest` 5, `RecordingTimelineTest` 7, `VideoExportPlanTest` 6, `VideoSizeChooserTest` 6, `WatermarkTextureLayoutTest` 5(스탬프 갱신 키 포함), `VideoPreviewTransformTest` 3.
   - Robolectric 14개: `V050VideoLayoutTest` 10(4탭 순서·384dp 폭 글자 맞춤·동영상 UI 기본 숨김·컨트롤 상태표·저장 완료 시트·매니페스트 권한/버전), `V050VideoPreviewTest` 3(NATIVE 렌더 미리보기 5장 + 텍스처 합성 픽셀 일치 검증), `MainActivitySmokeTest` +1(동영상 탭 전환).
 - `versionCode = 12`, `versionName = "0.5.0"`, `applicationId com.brinworks.logiscam`, 같은 debug 서명(`CN=Android Debug`, SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.4.5 위에 덮어쓰기 업데이트됩니다.
-- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **44,203,257바이트**, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`, versionCode 12 / versionName 0.5.0.
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.5.0.apk` — **44,203,257바이트**, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`, versionCode 12 / versionName 0.5.0.
 - 미리보기 PNG(`work/lincam/tmp/v050_robolectric/`): `v050_01_video_idle.png`(대기), `v050_02_video_recording.png`(녹화 중 `00:12`), `v050_02b_video_paused_1080p.png`(일시정지 `01:05`·1080P), `v050_03_stamp_frame_720p.png`·`v050_03b_stamp_frame_1080p.png`(스탬프 합성 프레임).
 - **실기기 미검증(이 빌드 환경에는 실기기·에뮬레이터·카메라가 없음)**: 실제 동영상 녹화·재생, 오디오 싱크, 일시정지/재개 시 PTS 연속성, 540P·720P·1080P 화질별 해상도/비트레이트/발열·프레임 드롭, 전/후면 카메라 회전·미러링(SurfaceTexture 변환 행렬), TextureView 미리보기 가로세로 비율, MediaCodec 입력 Surface EGL 호환성, 마이크 권한 거부 시 무음 녹화, Android 9 이하 저장 권한·FileProvider 공유, `VideoView` 미리보기·공유 인텐트는 브린폰 실기기 확인이 필요합니다.
 
@@ -373,7 +373,7 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.4.5 배포분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.5.0 배포분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
