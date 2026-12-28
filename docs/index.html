@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.4.2 시험본 — 망원·줌 바(0.6x~3x)와 핀치 줌, 사진 측정 3단계 가이드, 날짜·시간·GPS 위치 자동 스탬프, AR 줄자." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.4.4 시험본 — 메모 위·큰 시계 10:30·날짜/요일 두 줄 스탬프, 글자 크기 5단계, Timemark 벤치마크 풀블리드 UI, 내 손 빠른 측정, AR 줄자 오류 점검." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -72,8 +72,8 @@
       border: 1px solid var(--line); background: var(--bg-soft); color: var(--text);
       text-decoration: none; font-size: 13px;
     }
-    .meta { margin-top: 14px; color: var(--muted); font-size: 11px; }
-    /* 계측 도면 느낌의 시각 요소 — v0.4.0 다크 토큰 */
+    .meta { margin-top: 14px; color: var(--muted); font-size: 11px; word-break: break-all; }
+    /* 계측 도면 느낌의 시각 요소 — v0.4.4 UI: 풀블리드 뷰파인더 + 오른쪽 세로 스택 + 하단 독 */
     .instrument {
       position: relative; background: var(--navy); border: 1px solid #2B3B53; border-radius: 24px;
       padding: 20px; box-shadow: 0 22px 60px rgba(11, 18, 32, 0.22);
@@ -91,7 +91,7 @@
         linear-gradient(160deg, #1a2433 0%, #0d1421 100%);
     }
     .parcel {
-      position: absolute; left: 26%; top: 26%; width: 48%; height: 38%;
+      position: absolute; left: 24%; top: 24%; width: 48%; height: 36%;
       border: 2px solid rgba(140,184,255,.55); background: rgba(47,111,235,.18); border-radius: 2px;
     }
     .parcel::before {
@@ -99,49 +99,64 @@
       border: 1px solid rgba(255,255,255,.6);
       background: repeating-linear-gradient(to bottom, rgba(255,255,255,.55) 0 1px, transparent 1px 5px);
     }
-    .wm {
-      position: absolute; left: 3.5%; bottom: 3.5%; display: flex; gap: 9px; align-items: stretch;
+    .tbar {
+      position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 12px; background: linear-gradient(to bottom, rgba(11,18,32,.72), rgba(11,18,32,0));
+      color: #F5F8FC; font-size: 13px; font-weight: 700;
     }
-    .wm .bar { width: 4px; border-radius: 2px; background: #4D9BFF; }
-    .wm .lines { font-size: 11px; line-height: 1.35; color: #E8EEF7; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
-    .wm .tpl { color: #8CB8FF; font-weight: 700; font-size: 11px; }
-    .wm .time { color: #fff; font-weight: 700; font-size: 24px; line-height: 1.1; letter-spacing: 0; }
-    .wm .time small { font-size: 11px; font-weight: 500; margin-left: 6px; color: #fff; }
-    .wm .trust { color: #3DDC97; font-size: 10px; font-weight: 500; }
-    .wm .loc { color: #E8EEF7; font-size: 10px; }
+    .tbar span.icons { color: #A9BACF; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; }
+    .rstack {
+      position: absolute; right: 10px; top: 17%; display: flex; flex-direction: column; gap: 6px; align-items: center;
+    }
+    .rstack .g {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.28); display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 10px; font-weight: 700;
+    }
+    .rstack .g.on { background: var(--accent); border-color: var(--accent); }
+    /* v0.4.4 스탬프: 메모(위) → 큰 시계 + 파란 세로바 + 날짜/요일 두 줄 → 현장 → 시간 기준 */
+    .wm44 {
+      position: absolute; left: 4%; right: 15%; bottom: 4.5%;
+      text-shadow: 0 1px 3px rgba(0,0,0,.5);
+    }
+    .wm44 .memo { color: #8CB8FF; font-weight: 700; font-size: 15px; line-height: 1.3; }
+    .wm44 .clockrow { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
+    .wm44 .clock { color: #fff; font-weight: 700; font-size: 42px; line-height: 1; letter-spacing: -0.02em; }
+    .wm44 .vbar { width: 3px; align-self: stretch; border-radius: 2px; background: #4D9BFF; }
+    .wm44 .datecol { display: flex; flex-direction: column; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.28; }
+    .wm44 .site { margin-top: 5px; color: #E8EEF7; font-size: 11px; }
+    .wm44 .trust { margin-top: 2px; color: #3DDC97; font-size: 10px; font-weight: 500; }
     .badge-count {
-      position: absolute; top: 12px; right: 12px; height: 28px; padding: 0 10px; border-radius: 14px;
+      position: absolute; top: 44px; right: 12px; height: 28px; padding: 0 10px; border-radius: 14px;
       background: rgba(11,18,32,.6); color: #F5F8FC; font-size: 12px; display: inline-flex; align-items: center;
     }
-    .dock { margin-top: 12px; }
-    .seg {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 44px; padding: 3px;
-      background: #1F2D42; border-radius: 22px; font-size: 13px; color: #A9BACF;
+    .dock {
+      margin-top: 10px; padding-top: 10px;
+      background: linear-gradient(to top, rgba(11,18,32,.7), rgba(11,18,32,0));
     }
-    .seg span { display: flex; align-items: center; justify-content: center; border-radius: 19px; }
-    .seg .on { background: var(--accent); color: #fff; font-weight: 700; }
-    .field {
-      margin-top: 8px; height: 48px; border-radius: 12px; background: #1F2D42; border: 1px solid #2B3B53;
-      display: flex; align-items: center; padding: 0 14px; color: #F5F8FC; font-size: 13px;
-    }
-    .shutter-row { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; height: 88px; }
+    .shutter-row { display: flex; align-items: center; justify-content: space-between; height: 88px; padding: 0 10px; }
+    .circwrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .circwrap em { font-style: normal; font-size: 10px; color: #A9BACF; }
     .circ {
-      width: 52px; height: 52px; border-radius: 50%; background: #1F2D42; border: 1px solid #2B3B53;
+      width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.26);
       display: flex; align-items: center; justify-content: center; color: #8CB8FF; font-size: 10px;
     }
+    .circ.thumb { background: #2B3B53; color: #8CB8FF; }
     .shutter {
       width: 72px; height: 72px; border-radius: 50%; border: 3px solid #fff;
       display: flex; align-items: center; justify-content: center;
     }
     .shutter i { display: block; width: 56px; height: 56px; border-radius: 50%; background: #fff; }
+    .seg {
+      margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 44px; padding: 3px;
+      background: rgba(31,45,66,.85); border-radius: 22px; font-size: 13px; color: #A9BACF;
+    }
+    .seg span { display: flex; align-items: center; justify-content: center; border-radius: 19px; }
+    .seg .on { background: var(--accent); color: #fff; font-weight: 700; }
     .instrument-foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .instrument-foot div { background: #1F2D42; border-radius: 12px; padding: 10px 12px; }
-    .zoombar { margin-bottom: 8px; display: flex; justify-content: center; gap: 4px; }
-    .zoombar span {
-      padding: 5px 11px; border-radius: 999px; background: rgba(11,18,32,.7);
-      border: 1px solid #2B3B53; color: #A9BACF; font-size: 11px; font-weight: 600;
-    }
-    .zoombar .on { background: var(--accent); border-color: var(--accent); color: #fff; }
     .instrument-foot span { display: block; color: #70839B; font-size: 10px; }
     .instrument-foot strong {
       display: block; margin-top: 3px; color: #F5F8FC;
@@ -203,6 +218,7 @@
       .instrument { padding: 14px; border-radius: 20px; }
       .instrument-foot strong { font-size: 16px; }
       .instrument-foot div { padding: 8px; }
+      .wm44 .clock { font-size: 34px; }
     }
   </style>
 </head>
@@ -213,7 +229,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.4.2</span>
+      <span class="badge mono">PROTOTYPE v0.4.4</span>
     </header>
 
     <main>
@@ -223,52 +239,59 @@
           <h1>사진 한 장으로<br />치수가 나옵니다.</h1>
           <ul class="lead">
             <li>물류센터에서 쓰는 카메라 앱입니다.</li>
-            <li>뷰파인더를 화면 끝까지, 하단에는 셔터·최근 사진·스탬프 세 개만.</li>
-            <li>워터마크는 박스 없이 사진 위에 인쇄된 글자로, 날짜·시간·현재 위치가 자동으로 찍힙니다.</li>
-            <li>줌 바(0.6x·1x·2x·3x)와 핀치 줌, 사진 측정은 3단계 안내를 따라갑니다.</li>
+            <li>뷰파인더는 화면 끝까지, 오른쪽 여백에는 투명한 줌·격자·스탬프 스택만.</li>
+            <li>스탬프는 메모 위·큰 시계 <code>10:30</code> 옆에 파란 세로바, 날짜와 요일 두 줄. 글자 크기는 5단계.</li>
+            <li>사진 측정은 내 손(검지·한 뼘) 빠른 측정과 카드·A4 3단계 안내를 따릅니다.</li>
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 서버도 없습니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.4.2.apk" download>
-              APK 다운로드 <small>v0.4.2 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.4.4.apk" download>
+              APK 다운로드 <small>v0.4.4 · versionCode 10 · 42 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.4.2.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.4.4.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
+          <div class="meta mono">44,033,922 bytes · SHA-256 b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3</div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO INTERNET</div>
         </div>
 
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.4.2 UI</span>
+            <span>v0.4.4 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
             <div class="parcel"></div>
+            <div class="tbar"><span>린캠</span><span class="icons">LIGHT · FLIP · ⋮</span></div>
             <div class="badge-count mono">2장</div>
-            <div class="wm">
-              <span class="bar"></span>
-              <div class="lines">
-                <div class="tpl">입고검수</div>
-                <div class="time mono">17:42:14<small>2026-12-27</small></div>
-                <div>현장 이천 보세창고 A동</div>
-                <div>메모 박스 3개 적재 완료</div>
-                <div class="loc">위치 경기 이천시 백사면</div>
-                <div class="trust">● 시간 기준 · 네트워크 확인</div>
+            <div class="rstack mono">
+              <span class="g">3x</span>
+              <span class="g">2x</span>
+              <span class="g on">1x</span>
+              <span class="g">0.6x</span>
+              <span class="g">⊞</span>
+              <span class="g">✎</span>
+            </div>
+            <div class="wm44">
+              <div class="memo">입구 검수 완료</div>
+              <div class="clockrow">
+                <span class="clock mono">10:30</span>
+                <span class="vbar"></span>
+                <span class="datecol"><b>2026.12.28</b><b>월요일</b></span>
               </div>
+              <div class="site">현장 이천 보세창고 A동</div>
+              <div class="trust">● 시간 기준 · 네트워크 확인</div>
             </div>
           </div>
           <div class="dock">
-            <div class="zoombar mono"><span>0.6x</span><span class="on">1x</span><span>2x</span><span>3x</span></div>
+            <div class="shutter-row">
+              <div class="circwrap"><div class="circ thumb">사진</div><em>사진</em></div>
+              <div class="shutter"><i></i></div>
+              <div class="circwrap"><div class="circ">✎</div><em>스탬프</em></div>
+            </div>
             <div class="seg">
               <span class="on">날짜</span><span>사진 측정</span><span>AR 줄자</span>
-            </div>
-            <div class="field">이천 보세창고 A동 · 박스 3개 적재 완료</div>
-            <div class="shutter-row">
-              <div class="circ">최근</div>
-              <div class="shutter"><i></i></div>
-              <div class="circ">스탬프</div>
             </div>
           </div>
         </div>
@@ -277,40 +300,45 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>v0.4.2에 더한 것 — 망원·줌, 측정 3단계 가이드, 위치 자동</h2>
+          <h2>v0.4.4에 더한 것 — 스탬프 개편, Timemark 벤치마크 UI</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3>망원·줌 바와 핀치 줌</h3>
-            <p>뷰파인더 아래에 <code>0.6x / 1x / 2x / 3x</code> 반투명 줌 바를 두었습니다. 기기의 실제 줌 범위(<code>ZoomState.minZoomRatio</code>~<code>maxZoomRatio</code>)를 읽어 지원하는 배율만 보여 주고, 누르면 바로 적용됩니다. 두 손가락 핀치 줌도 되고, 중간 배율은 <code>1.4x</code>처럼 라벨에 표시됩니다. 전후면을 바꾸면 1x로 돌아가고, 카메라 권한이 없으면 줌 바를 숨깁니다.</p>
+            <h3>스탬프 모양 개편 — 메모 위, 큰 시계와 날짜/요일</h3>
+            <p>스탬프 순서를 <b>메모(위) → 큰 시계 + 파란 세로바 + 날짜/요일 두 줄(아래)</b>로 바꿨습니다. 예: <code>입구 검수 완료</code>(#8CB8FF Bold) / <code>10:30</code>(시계 11.5% W Bold, 1080px 사진에서 124px) <code>▌</code> <code>2026.12.28</code>·<code>월요일</code>(4.8% W 두 줄) / <code>현장 이천 보세창고 A동</code> / <code>● 시간 기준 · 네트워크 확인</code>. 배경 박스·테두리 없음은 그대로입니다. <b>초는 없앴고</b>(시:분까지), 요일은 항상 표시합니다(한 줄 문구는 <code>2026.12.28 (월) 10:30</code>). 워터마크·미리보기·PDF·CSV·공유 문구·AR 푸터까지 같은 형식입니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3>사진 측정 3단계 가이드</h3>
-            <p>무엇을 해야 할지 모르겠다던 측정 화면을 단계별로 나눴습니다. 상단에 <code>① 기준물 선택 → ② 네 모서리 (0/4) → ③ 물체 재기</code>. 1단계는 예시 그림과 “상자 옆 바닥에 신용카드(또는 A4·운송장)를 나란히 놓고 수직으로 찍어 주세요”, 2단계는 <code>① 왼쪽 위 → ② 오른쪽 위 → ③ 오른쪽 아래 → ④ 왼쪽 아래</code> 순서 안내와 손가락 확대경(2.6배), 큰 <code>되돌리기</code>가 나옵니다. 3단계는 물체 끝~끝을 두 번 탭하면 값이 즉시 화면 중앙에 큰 칩(<code>가로 24.5 cm</code>)으로 뜨고 상단 3칸에도 들어갑니다. 높이는 <code>높이 건너뛰기</code>로 넘어갈 수 있습니다.</p>
+            <h3>글자 크기 5단계</h3>
+            <p><code>아주 작게 72%</code> / <code>작게 86%</code> / <b><code>보통 100%(기본)</code></b> / <code>크게 115%</code> / <code>아주 크게 132%</code>. 미리보기·저장 사진·PDF에 모두 반영됩니다. 기본(보통)은 v0.4.0 날짜 2.6% W·시각 5.2% W보다 큰 날짜 4.8% W·시계 11.5% W입니다. 시계+날짜 줄이 최대 폭(90% W)을 넘으면 자동 축소하고, 메모는 최대 2줄로 줄바꿈한 뒤 그래도 넘치면 줄입니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3>안 되는 이유를 알려 주는 안내</h3>
-            <p>네 모서리가 겹치거나 너무 가까우면 “네 모서리가 너무 가깝거나 겹쳤어요. 다시 찍어 주세요.”라고 알려 주고 0/4로 되돌립니다. 모서리 순서는 자동으로 시계 방향 정렬합니다. 현재 단계에 맞는 큰 주 버튼 1개(<code>다음: 네 모서리 찍기</code> → <code>다음: 물체 가로 재기</code> → <code>치수 확정 · 저장</code>)만 보여 줍니다. 메인 화면 사진 측정 모드에는 <code>① 상자 옆에 카드/A4를 놓고 촬영하세요</code> 한 줄이 뜹니다.</p>
+            <h3>기본 메모 <code>이상 없음</code> 제거 · 위치 제거</h3>
+            <p>메모는 선택 항목이자 직접 입력 항목입니다. 기본값 <code>이상 없음</code>을 자동으로 박지 않고, 비우면 메모 줄이 찍히지 않습니다. v0.4.2에서 넣었던 <b>GPS 위치 줄·위치 권한·위치 추적·지오코딩을 모두 뺐습니다.</b> 남은 권한은 <code>CAMERA</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>뿐이고 <code>INTERNET</code>은 그대로 없습니다. CSV의 위도·경도 열과 PDF 위치 줄도 없앴습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">4</div>
-            <h3>스탬프에 현재 위치 자동 — 날짜·시간·GPS</h3>
-            <p>스탬프 기본값이 날짜·시간·<b>현재 위치</b> 자동으로 바뀌었습니다. 카메라 권한을 얻은 뒤 위치 권한을 한 번 묻고, 거부해도 촬영은 그대로 됩니다. 위치 줄은 주소 우선(<code>위치 경기 이천시 백사면</code>), 주소를 못 받으면 좌표(<code>위치 37.27, 127.49</code>), 받기 전에는 <code>위치 확인 중</code>, 권한이 없으면 <code>위치 권한 필요</code>로 표시합니다. 미리보기·저장 사진·PDF가 같은 문구를 씁니다. <code>INTERNET</code> 권한은 여전히 없습니다.</p>
+            <h3>스탬프 편집 시트</h3>
+            <p><code>스탬프</code> 버튼이나 오른쪽 스택의 연필 아이콘을 누르면 열립니다. <b>미리보기</b>(사진에 구워지는 것과 같은 렌더러, WYSIWYG) → <b>기록 종류</b> 3칩(입고검수·작업완료·불량기록) → <b>메모</b>(최대 40자) → <b>현장명(선택)</b> → <b>글자 크기</b> 5칩. 타이핑 즉시 미리보기와 저장 값에 반영되고 저장 버튼은 없습니다. 예전 첫 화면의 <code>현장·메모 입력</code> 행과 별도 시트는 없앴습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">5</div>
-            <h3>AR 줄자는 오류 대신 한글 안내</h3>
-            <p>v0.4.1에서 고친 AR 줄자 진입 크래시(<code>ClassCastException</code>) 수정은 그대로 유지했습니다. ARCore가 없거나 세션·카메라가 열리지 않으면 <b>“이 기기에서 AR 측정을 열 수 없어요”</b> + 이유 한 줄 + <code>사진 측정으로 전환</code> 버튼만 보여 주고, 앱은 종료되지 않습니다.</p>
+            <h3>Timemark 벤치마크 — 풀블리드 뷰파인더와 오른쪽 세로 스택</h3>
+            <p>상단바가 뷰파인더를 밀어내지 않고 스크림 위에 떠 있습니다. 오른쪽 여백의 <b>투명 유리 세로 스택</b>에 위에서부터 <code>3x · 2x · 1x · 0.6x</code>(기기 지원 범위만) → <code>격자</code> → <code>스탬프 편집(연필)</code>을 두고, 선택 배율만 <code>#2F6FEB</code>으로 강조합니다. 하단 독은 <code>사진 · 셔터 · 스탬프</code> 세 요소가 먼저, 모드 세그먼트(<code>날짜 | 사진 측정 | AR 줄자</code>)가 맨 아래입니다. 타사 전용 요소(Plus 띠·팀 로그인·근태·체크리스트)는 넣지 않았고, 동영상 녹화는 v0.5.0 범위입니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">6</div>
+            <h3>테스트·버전</h3>
+            <p><code>./gradlew testDebugUnitTest</code> <b>264/264 통과(실패 0, 34개 클래스)</b> — 위치 테스트·<code>MemoPolicyTest</code> 제거, <code>StampSizeTest</code> 4개 신규, 워터마크·PDF·세션 테스트를 새 형식으로 갱신했습니다. <code>versionCode 10</code> / <code>versionName 0.4.4</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 서명 키(<code>CN=Android Debug</code>)라 덮어쓰기 설치됩니다. v0.4.3(미배포분)이 함께 들어 있습니다.</p>
           </article>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
-            <strong>v0.4.2는 아직 실기기에서 검증하지 않았습니다.</strong>
-            <p>단위 테스트 212/212(신규 30개 포함)와 Robolectric 화면 계약 테스트까지만 확인했습니다. 실제로 0.6x·2x·3x가 보이는지, 핀치 줌이 손에 맞는지, 위치 권한 창과 주소가 어떻게 뜨는지, 새 측정 화면의 여백·가독성은 브린폰 실기기 확인이 필요합니다.</p>
+            <strong>v0.4.4는 아직 실기기에서 검증하지 않았습니다.</strong>
+            <p>단위·Robolectric 테스트 264/264와 합성 미리보기까지만 확인했습니다. 실제 카메라 위 스탬프 배치·글자 크기 5단계 가독성·메모 2줄 줄바꿈, 오른쪽 세로 줌 스택의 터치·배치, 풀블리드 뷰파인더 위 여백, 스탬프 편집 시트 키보드 대응은 브린폰·대표님 폰 실기기 확인이 필요합니다.</p>
           </div>
         </div>
       </section>
@@ -318,33 +346,23 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">02</span>
-          <h2>v0.4.1에서 고친 것 — 브린폰 실기기 QA</h2>
+          <h2>v0.4.3에서 달라진 것 — 내 손 빠른 측정, AR 오류 원인 점검</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3>AR 줄자 진입 크래시 수정</h3>
-            <p>v0.4.0에서 하단 도구 3개가 컨테이너(FrameLayout)로 바뀌었는데 코드가 <code>TextView</code>로 캐스팅해 AR 줄자 탭 시 앱이 종료되던 문제(<code>ClassCastException</code>)를 고쳤습니다. 화면 초기화·세션 시작·프레임 처리에도 방어 처리를 넣어, 실패하면 앱을 죽이지 않고 중앙 상태 카드의 <code>사진 측정으로 전환</code>으로 안내합니다.</p>
+            <h3>내 손(검지·한 뼘) 빠른 측정</h3>
+            <p>신용카드·A4·운송장이 없어도 <b>검지(또는 한 뼘) 길이를 1회 자로 재서 저장</b>해 두고 <code>2탭 + 2탭</code>으로 빠르게 추정합니다. 길이는 <code>3.0 ~ 30.0 cm</code>만 허용하고 0.1cm 단위로 반올림하며, 로컬에 영구 저장합니다. 흐름은 <code>① 기준물 선택</code> → <code>② 내 손 2탭 (0/2)</code>(손가락 시작점→끝점) → <code>③ 물체 재기</code>(물체 시작점→끝점) → 중앙 큰 결과 칩 <code>가로 약 24.3 cm</code> + <code>추정치 · 비스듬히 찍으면 ±5~10% 오차 가능</code>. 저장·PDF·CSV 라벨은 <code>내 검지 기준 (추정) 7.8 cm</code>입니다. 카드·A4 4모서리 원근 보정 흐름은 그대로입니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3>촬영 결과 시트 하단 잘림 수정</h3>
-            <p>시트를 펼친 상태(<code>STATE_EXPANDED</code>·<code>skipCollapsed</code>)로 바로 열고, 가운데 미리보기 영역만 스크롤(<code>NestedScrollView</code>)로 두었습니다. <code>PDF 저장</code>·<code>ZIP 저장</code>·<code>카톡 공유</code>·<code>저장 위치</code>는 아래에 고정돼 드래그 없이 처음부터 보입니다.</p>
+            <h3>AR 줄자 오류 — 코드에서 확인한 원인 7건 수정</h3>
+            <p>① 화면을 벗어났다 돌아오면 <code>glView.onResume()</code> 누락으로 프레임이 멈춤 ② ARCore 정상 시작 상태(<code>PAUSED</code>)를 곧바로 <code>추적이 끊겼습니다</code> 오류 카드로 표시 → 유예 시간(세션 4초·끊김 1.5초) ③ <code>Session.update()</code> 예외를 조용히 삼켜 화면이 멈춤 ④ <code>setDisplayGeometry</code>에 회전 단위(0~3)를 그대로 넘겨 90° 이상에서 어긋남 ⑤ ARCore 설치를 취소하고 돌아오면 안내 없이 멈춤 ⑥ MainActivity CameraX가 카메라를 잡은 채 AR을 여는 경합 ⑦ 한 번 오류 카드가 뜨면 재시도 불가 → 일시 오류에 <code>다시 시도</code> 버튼. 추적 실패 사유별 안내(어두움·무늬 없는 단색·빠른 움직임·카메라 점유·내부 상태)를 띄웁니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3>측정값 칸 <code>mm</code> 단위 잘림 수정</h3>
-            <p>값 칸을 숫자(28sp Bold monospace, 자동 축소 14~28sp)와 단위(<code>mm</code>·<code>cm</code>, 12sp) 두 뷰로 나눠 <code>39 mm</code>의 단위가 다음 줄로 넘어가 잘리지 않습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">4</div>
-            <h3>현장·메모 시트 키보드 가림 수정</h3>
-            <p>시트를 펼친 상태로 열고 키보드(IME) 높이만큼 아래 여백을 줍니다. 키보드가 올라와도 입력칸 2개와 <code>적용</code>·<code>비우기</code> 버튼이 모두 보입니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">5</div>
-            <h3>PRO 안내 스낵바 위치</h3>
-            <p><code>PRO는 준비 중입니다.</code> 안내가 하단 독(셔터 줄)을 가리지 않도록 독 위에 뜹니다.</p>
+            <h3>오류 카드에 원인 코드 + 앱 버전</h3>
+            <p>오류 카드 맨 아래에 작은 기술 코드를 함께 표시합니다. 예: <code>원인 코드: CameraNotAvailableException · v0.4.3(9)</code>, <code>원인 코드: TrackingState=PAUSED · INSUFFICIENT_FEATURES · v0.4.3(9)</code>. <b>실기기 캡처 한 장으로 원인과 설치된 앱 버전이 동시에 특정됩니다.</b> v0.4.1의 <code>ClassCastException</code> 수정·방어 처리는 그대로 유지합니다.</p>
           </article>
         </div>
       </section>
@@ -352,100 +370,59 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">03</span>
-          <h2>v0.4.0에 더한 것 — UI 재설계안 v1</h2>
-        </div>
-        <div class="steps">
-          <article class="step">
-            <div class="idx mono">1</div>
-            <h3>첫 화면: 뷰파인더가 화면 끝까지</h3>
-            <p>상시 도움말·<code>LIVE</code> 배지·템플릿 칩·입력칸·저장경로 줄을 모두 뺐습니다. 상단바는 앱 이름과 아이콘 3개(손전등·전환·더보기), 하단은 세그먼트(날짜·사진 측정·AR 줄자) + 현장·메모 요약 + <code>[최근 사진 52] [셔터 72] [스탬프 52]</code> 세 요소만. 미리보기 높이는 화면의 약 63%로 넓어졌습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">2</div>
-            <h3>워터마크: 박스 없이 사진 위 인쇄 텍스트</h3>
-            <p>남색 박스·테두리·태그 pill을 없애고 시각을 <code>사진 폭 5.2%</code>(1080px 사진에서 56px) Bold로 키웠습니다. 왼쪽 파란 세로바 4px, 텍스트 그림자만. <code>● 시간 기준</code> 줄은 색으로 등급 구분 — 검증 <code>#3DDC97</code> · 미검증 <code>#FFB547</code> · 시계 변경 <code>#FF6B6B</code>. 미리보기는 인쇄 결과와 같은 렌더러(WYSIWYG)입니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">3</div>
-            <h3>결과 시트: 주 버튼 1개 + 보조 2개</h3>
-            <p><code>PDF 저장</code> 52dp 전폭 주 버튼, <code>ZIP 저장</code>·<code>카톡 공유</code> 48dp 보조 두 개, 닫기는 X 하나. 하단 안내는 저장 위치 1줄만 남겨, 측정값 줄이 떠도 시트 아래가 잘리지 않습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">4</div>
-            <h3>측정 화면 다크 통일</h3>
-            <p>측정 화면만 라이트였던 것을 다크로 통일했습니다. 값 3칸 28sp Bold monospace, 주 버튼 52dp, 면책 1줄, 기준물 칩 40dp. 기준물 칩을 한 번 더 누르면 수동 <code>네 모서리 지정</code>, <code>높이 건너뛰기</code>로 가로·세로만 저장할 수 있습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">5</div>
-            <h3>AR 줄자 화면 정리</h3>
-            <p>상단바 56dp, 실시간 값 블록 28sp, 하단 원형 도구 3개(되돌리기·지우기·측정 사진 저장 56dp). 추적이 끊기면 중앙 상태 카드에 <code>사진 측정으로 전환</code> 버튼이 항상 있습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">6</div>
-            <h3>QA 잔여 문제 + 수익화 자리</h3>
-            <p>자동 기준물 검출은 신뢰도 문턱(0.035→0.08)을 넘을 때만 표시하고 아니면 수동 지정으로 넘어갑니다. 측정 결과는 가로·세로가 모두 계산돼야 저장됩니다(높이는 선택). 더보기(⋮) 시트에 <code>PRO</code> 진입점(광고 제거·브랜드 워터마크 제거·PDF 무제한 — 지금은 “준비 중”)을 넣고, 첫 화면·결과 시트에 배너·PRO 배지 자리를 숨김으로 비워 뒀습니다.</p>
-          </article>
-        </div>
-        <div class="tokens">
-          <div class="token"><div class="sw" style="background:#0B1220"></div><span>bg #0B1220</span></div>
-          <div class="token"><div class="sw" style="background:#151F2F"></div><span>surface #151F2F</span></div>
-          <div class="token"><div class="sw" style="background:#1F2D42"></div><span>surface2 #1F2D42</span></div>
-          <div class="token"><div class="sw" style="background:#2F6FEB"></div><span>accent #2F6FEB</span></div>
-          <div class="token"><div class="sw" style="background:#F5F8FC"></div><span>text #F5F8FC</span></div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <span class="num mono">04</span>
           <h2>세 가지 모드</h2>
         </div>
         <div class="modes">
           <article class="mode">
             <div class="tag mono">MODE DATE</div>
             <h3>날짜·워터마크</h3>
-            <p>템플릿(입고검수·작업완료·불량기록)과 현장·메모는 시트에서 편집합니다. 스탬프 기본값은 날짜·시간·GPS 현재 위치 자동입니다. 촬영하면 왼쪽 아래 워터마크가 사진에 그대로 찍히고, 결과 시트에서 PDF·ZIP 저장과 카카오톡 공유를 합니다.</p>
+            <p>스탬프 편집 시트에서 미리보기를 보며 기록 종류(입고검수·작업완료·불량기록)·메모·현장명·글자 크기(5단계)를 바로 바꿉니다. 스탬프는 메모 위·큰 시계·파란 세로바·날짜/요일 두 줄이며 초 없음·위치 없음입니다. 촬영하면 왼쪽 아래 스탬프가 사진에 그대로 찍히고, 결과 시트에서 PDF·ZIP 저장과 카카오톡 공유를 합니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE PHOTO</div>
             <h3>사진 측정</h3>
-            <p>운송장·A4·신용카드 기준물로 축척을 잡고 두 점씩(가로·세로·높이) 재어 mm·cm로 보여 줍니다. 3단계 안내(기준물 선택 → 네 모서리 → 물체 재기)를 따라가면 되고, 물체 끝~끝을 두 번 탭하면 값이 화면 중앙에 크게 뜹니다. 0.5~1.0m에서 ±1~2cm 정도이며, 결과를 저장해 촬영 결과 시트·PDF·CSV에 치수와 기준물을 함께 남깁니다.</p>
+            <p>운송장·A4·신용카드, 그리고 <b>내 손(검지·한 뼘)</b> 기준물로 축척을 잡고 두 점씩(가로·세로·높이) 재어 mm·cm로 보여 줍니다. 3단계 안내(기준물 선택 → 네 모서리 또는 내 손 2탭 → 물체 재기)를 따라가면 되고, 물체 끝~끝을 두 번 탭하면 값이 화면 중앙에 크게 뜹니다. 기준물 사진 측정은 0.5~1.0m에서 ±1~2cm, 내 손 빠른 측정은 비스듬히 찍으면 ±5~10% 오차입니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE AR</div>
             <h3>AR 줄자</h3>
-            <p>ARCore로 바닥·벽 평면에 A점·B점을 찍어 실시간 cm/mm 길이를 잽니다. 되돌리기·지우기·측정 사진 저장을 지원하고, ARCore가 없거나 열 수 없으면 “이 기기에서 AR 측정을 열 수 없어요” 안내와 함께 사진 측정으로 한 번에 넘어갑니다.</p>
+            <p>ARCore로 바닥·벽 평면에 A점·B점을 찍어 실시간 cm/mm 길이를 잽니다. 되돌리기·지우기·측정 사진 저장을 지원합니다. v0.4.3에서 세션 재개·유예 시간·회전 각도·카메라 경합 등 원인 7건을 고쳤고, 열 수 없거나 일시 오류가 나면 원인 코드와 함께 안내 카드·<code>다시 시도</code>·<code>사진 측정으로 전환</code>을 보여 줍니다.</p>
           </article>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
             <strong>아직 시험본이라 오차 ±1~2cm가 날 수 있습니다.</strong>
-            <p>기준물 1개로 추정한 값이며, 기준물과 다른 평면에 있는 변은 오차가 더 커집니다. 자동 기준물 검출이 불확실하면 수동 네 모서리 지정으로 넘어갑니다. 정확도를 보장하지 않습니다.</p>
+            <p>기준물 1개로 추정한 값이며, 기준물과 다른 평면에 있는 변은 오차가 더 커집니다. 내 손 빠른 측정은 비례 추정이라 비스듬히 찍으면 ±5~10% 오차가 날 수 있습니다. 자동 기준물 검출이 불확실하면 수동 네 모서리 지정으로 넘어갑니다. 정확도를 보장하지 않습니다.</p>
           </div>
         </div>
       </section>
 
       <section class="section">
         <div class="section-head">
-          <span class="num mono">05</span>
-          <h2>이전 시험본</h2>
+          <span class="num mono">04</span>
+          <h2>이전 시험본과 디자인 토큰</h2>
         </div>
         <div class="steps">
           <article class="step">
-            <div class="idx mono">v0.4.1</div>
-            <h3>v0.4.1</h3>
-            <p>브린폰 실기기 QA 결함 5건 수정 — AR 줄자 진입 크래시(ClassCastException), 촬영 결과 시트 하단 잘림, 측정값 mm 단위 잘림, 현장·메모 시트 키보드 가림, PRO 스낵바 위치.</p>
+            <div class="idx mono">v0.4.2</div>
+            <h3>v0.4.2</h3>
+            <p>망원·줌 바(0.6x~3x)와 핀치 줌, 사진 측정 3단계 가이드(돋보기·중앙 결과), AR 측정 방어 안내, GPS 위치 스탬프(v0.4.4에서 제거).</p>
           </article>
           <article class="step">
-            <div class="idx mono">v0.4</div>
+            <div class="idx mono">v0.4.1</div>
+            <h3>v0.4.1</h3>
+            <p>브린폰 실기기 QA 결함 5건 수정 — AR 줄자 진입 크래시(ClassCastException), 결과 시트 하단 잘림, 측정값 mm 단위 잘림, 현장·메모 시트 키보드 가림, PRO 스낵바 위치.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">v0.4.0</div>
             <h3>v0.4.0</h3>
-            <p>UI 재설계안 v1 — 풀블리드 뷰파인더, 박스 없는 인쇄형 워터마크, 스탬프·현장·메모·기준물 시트, 촬영 결과 시트 정리, 측정 화면 다크 통일, AR 줄자 화면 정리, PRO 자리.</p>
+            <p>UI 재설계안 v1 — 풀블리드 뷰파인더, 박스 없는 인쇄형 워터마크, 시트 정리, 촬영 결과 시트 정리, 측정 화면 다크 통일, AR 줄자 화면 정리, PRO 자리.</p>
           </article>
           <article class="step">
             <div class="idx mono">v0.3</div>
             <h3>v0.3.2 · v0.3.1 · v0.3.0</h3>
-            <p>측정 결과 저장→PDF·CSV 연동, PDF 번호 줄·원본 보관 줄, AR 폴백 버튼, 치수 칩 겹침 방지, 템플릿 전환 메모 보존, 카톡 공유 1회 확인. 타임마크식 라이브 워터마크, 촬영 직후 PDF·ZIP·카톡 공유, ARCore 실시간 AR 줄자.</p>
+            <p>측정 결과 저장→PDF·CSV 연동, PDF 번호 줄·원본 보관 줄, AR 폴백, 치수 칩 겹침 방지, 템플릿 전환 메모 보존, 카톡 공유 1회 확인. 타임마크식 라이브 워터마크, 촬영 직후 PDF·ZIP·카톡 공유, ARCore 실시간 AR 줄자.</p>
           </article>
           <article class="step">
             <div class="idx mono">v0.2</div>
@@ -458,12 +435,19 @@
             <p>첫 시험본 — 날짜 도장 카메라와 기준물 사진 측정.</p>
           </article>
         </div>
+        <div class="tokens">
+          <div class="token"><div class="sw" style="background:#0B1220"></div><span>bg #0B1220</span></div>
+          <div class="token"><div class="sw" style="background:#151F2F"></div><span>surface #151F2F</span></div>
+          <div class="token"><div class="sw" style="background:#1F2D42"></div><span>surface2 #1F2D42</span></div>
+          <div class="token"><div class="sw" style="background:#2F6FEB"></div><span>accent #2F6FEB</span></div>
+          <div class="token"><div class="sw" style="background:#F5F8FC"></div><span>text #F5F8FC</span></div>
+        </div>
       </section>
     </main>
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.4.2.apk.sha256">SHA-256 v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.4.4.apk.sha256">SHA-256 v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

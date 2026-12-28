@@ -4,11 +4,11 @@
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.2 배포본)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.2.apk
-- SHA-256(배포본): `c085243e4e47e5ce80ca97622a683995cd1992ec27b951c57b129ee7b92be49a` (44,060,579바이트)
-- **v0.4.4는 로컬 빌드·테스트 완료, Git push·Pages 배포 대기** (`app/build/outputs/apk/debug/app-debug.apk`, 44,033,922바이트, SHA-256 `b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3`)
-- v0.4.3(로컬 빌드, 44,276,600바이트, SHA-256 `6b7f5cbd82f9b7547e0e3511a80c2c69532947b6a62292fac87d7a4e0cce0aec`)은 미배포이며, v0.4.4가 그 위에 이어집니다.
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.4 배포본)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.4.apk
+- SHA-256(배포본): `b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3` (44,033,922바이트, versionCode 10)
+- 로컬 빌드 산출물: `app/build/outputs/apk/debug/app-debug.apk` (위 배포본과 같은 파일)
+- v0.4.3(미배포분, `b65ae49`)은 v0.4.4에 함께 포함되어 배포됩니다. 이전 배포본은 v0.4.2(`docs/logiscam-v0.4.2.apk`)입니다.
 
 > 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. 내 손(검지/한 뼘) 빠른 측정은 비례 추정이라 비스듬히 찍으면 ±5~10% 오차가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
 
@@ -256,15 +256,15 @@
 | 손전등·전후면 카메라 | 있음 | ⚡ · ⇄ 버튼 |
 | 사진 측정(기준물 호모그래피) | 있음 | 타임마크에는 없는 기능 |
 | 실시간 AR 줄자 | 있음 | 타임마크에는 없는 기능 |
-| 위치(GPS)·주소·회사 로고·워터마크 크기/색 조절 | 위치 있음 | v0.4.2부터 GPS 현재 위치·주소 자동. 회사 로고·크기/색 조절은 다음 후보 |
+| 위치(GPS)·주소·회사 로고·워터마크 크기/색 조절 | 위치 없음 | v0.4.2의 GPS 위치 줄은 v0.4.4에서 제거(위치 권한 없음). 글자 크기 5단계 있음. 회사 로고·색 조절은 다음 후보 |
 | 사진 위 화살표·자유 메모 표시 | 없음 | 다음 후보 |
 | 동영상 타임스탬프·팀 클라우드 검증 | 없음 | 사진 중심·서버 비용 0원 원칙 |
 
 ## 들어 있는 기능
 
 ### 1. 날짜(워터마크) 모드
-- CameraX 프리뷰 위 라이브 워터마크를 1초마다 갱신합니다. 촬영하면 `WatermarkRenderer`가 사진 왼쪽 아래에 템플릿·시각·현장명·메모·위치·시간 기준을 박습니다.
-- v0.4.2부터 스탬프 기본값은 날짜·시간·GPS 현재 위치 자동입니다. 위치 줄은 주소(`위치 경기 이천시 백사면`) 우선, 실패 시 좌표, 받기 전 `위치 확인 중`, 권한 없음 `위치 권한 필요`로 표시합니다.
+- CameraX 프리뷰 위 라이브 워터마크를 1초마다 갱신합니다. 촬영하면 `WatermarkRenderer`가 사진 왼쪽 아래에 메모·시각·날짜/요일·현장명·시간 기준을 박습니다(v0.4.4 형식, 초 없음·요일 표시·위치 없음).
+- 스탬프는 스탬프 편집 시트에서 기록 종류·메모·현장명·글자 크기(5단계)를 바꿉니다. 기본 메모 `이상 없음`은 자동으로 박지 않으며, 비우면 메모 줄이 찍히지 않습니다. v0.4.2의 GPS 위치 줄은 v0.4.4에서 제거했습니다.
 - 원본 JPEG는 손대지 않고 `Pictures/LogiScam/LOGISCAM_<id>_original.jpg`와 `..._stamp.jpg`를 따로 저장합니다(Android 9 이하 저장 권한 별도 요청).
 - 시간은 Android 13 이상에서 인터넷 연결이 확인되면 OS 네트워크 시각을 쓰고, 오프라인·확인 불가 기기는 그 사실을 표시합니다. 세션 중 기기 시계가 2초 이상 뛰거나 네트워크 시각과 2초 이상 차이 나면 경고합니다. 앱이 별도 NTP 서버에 접속하지는 않습니다.
 - 중력 센서 수평 가이드, 카메라 분석 프레임 기반 저조도·과노출·흐림·흔들림 경고(촬영 버튼은 막지 않음).
@@ -303,8 +303,7 @@
 - `CAMERA` — 촬영과 AR 줄자에만 사용합니다.
 - `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`) — Android 9 이하에서 `Pictures/LogiScam`에 저장할 때만 사용합니다.
 - `ACCESS_NETWORK_STATE` — Android 13 이상에서 OS 네트워크 시각을 읽어도 되는 연결인지 확인할 때만 사용합니다.
-- `ACCESS_FINE_LOCATION` · `ACCESS_COARSE_LOCATION` — 스탬프의 현재 위치 줄(주소·좌표)에만 사용합니다. 카메라 권한 뒤 한 번만 묻고, 거부해도 촬영·측정 등 나머지 기능은 그대로 동작합니다.
-- `INTERNET`, 연락처, 문자, 전체 저장소 접근 권한은 없습니다. 광고·추적·계정·서버도 없습니다. 위치 주소 변환은 Android 내장 `Geocoder`를 쓰며 앱이 서버에 접속하지 않습니다.
+- `INTERNET`, 위치(ACCESS_FINE_LOCATION·ACCESS_COARSE_LOCATION), 연락처, 문자, 전체 저장소 접근 권한은 없습니다(v0.4.4에서 위치 권한 제거). 광고·추적·계정·서버도 없습니다.
 - ARCore(`com.google.ar:core`)는 기기에 설치된 Google Play 서비스 for AR을 사용합니다. ARCore 라이브러리가 합쳐지며 설치된 ARCore 앱의 `InstallActivity`가 매니페스트에 포함되지만, 앱이 인터넷 권한을 얻지는 않습니다.
 - 모든 계산과 보고서 생성은 기기 안에서만 합니다.
 
@@ -315,7 +314,7 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.3.2 배포분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.4.4 배포분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
