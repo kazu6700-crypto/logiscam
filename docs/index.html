@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.4.4 시험본 — 메모 위·큰 시계 10:30·날짜/요일 두 줄 스탬프, 글자 크기 5단계, Timemark 벤치마크 풀블리드 UI, 내 손 빠른 측정, AR 줄자 오류 점검." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.4.5 시험본 — 좁은 화면에서도 잘리지 않는 사진 측정 1단계 가이드 카드(내부 스크롤), 밝은 바닥 위에서도 또렷한 하단 독 라벨, 메모 위·큰 시계·날짜/요일 스탬프, 글자 크기 5단계, 내 손 빠른 측정, AR 줄자." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -229,7 +229,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.4.4</span>
+      <span class="badge mono">PROTOTYPE v0.4.5</span>
     </header>
 
     <main>
@@ -245,20 +245,20 @@
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 서버도 없습니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.4.4.apk" download>
-              APK 다운로드 <small>v0.4.4 · versionCode 10 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.4.5.apk" download>
+              APK 다운로드 <small>v0.4.5 · versionCode 11 · 42 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.4.4.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.4.5.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
-          <div class="meta mono">44,033,922 bytes · SHA-256 b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3</div>
+          <div class="meta mono">44,034,474 bytes · SHA-256 38dd82e90e78b00ab4271a90ffc491aee1744f9da535149f63103428835d1580</div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO INTERNET</div>
         </div>
 
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.4.4 UI</span>
+            <span>v0.4.5 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
@@ -300,45 +300,30 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>v0.4.4에 더한 것 — 스탬프 개편, Timemark 벤치마크 UI</h2>
+          <h2>v0.4.5에 더한 것 — 1단계 가이드 카드 스크롤, 하단 독 라벨 대비</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3>스탬프 모양 개편 — 메모 위, 큰 시계와 날짜/요일</h3>
-            <p>스탬프 순서를 <b>메모(위) → 큰 시계 + 파란 세로바 + 날짜/요일 두 줄(아래)</b>로 바꿨습니다. 예: <code>입구 검수 완료</code>(#8CB8FF Bold) / <code>10:30</code>(시계 11.5% W Bold, 1080px 사진에서 124px) <code>▌</code> <code>2026.12.28</code>·<code>월요일</code>(4.8% W 두 줄) / <code>현장 이천 보세창고 A동</code> / <code>● 시간 기준 · 네트워크 확인</code>. 배경 박스·테두리 없음은 그대로입니다. <b>초는 없앴고</b>(시:분까지), 요일은 항상 표시합니다(한 줄 문구는 <code>2026.12.28 (월) 10:30</code>). 워터마크·미리보기·PDF·CSV·공유 문구·AR 푸터까지 같은 형식입니다.</p>
+            <h3>사진 측정 1단계 가이드 카드 — 좁은 화면에서도 스크롤로 끝까지</h3>
+            <p>v0.4.4 실기기 확인에서 내 손 가이드 카드의 본문 2번째 줄이 <code>…입력하면</code>에서 끊기고 체크리스트·하단 안내(<code>tvGuideMissing</code>)가 화면 밖으로 나가던 문제를 고쳤습니다. <code>stepGuideCard</code>를 <code>NestedScrollView</code>(<code>fillViewport="true"</code>, <code>fadingEdgeLength="18dp"</code>)로 감싸 좁은 사진 캔버스(A33 약 225dp)에서도 카드 안에서 스크롤해 본문·체크리스트 3줄·하단 안내를 모두 읽을 수 있습니다(좁은 화면 스크롤 실측 68.3dp). 예시 그림은 88dp→72dp로 줄였고, 내용이 짧은 화면에서는 스크롤 없이 가운데 정렬을 유지합니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3>글자 크기 5단계</h3>
-            <p><code>아주 작게 72%</code> / <code>작게 86%</code> / <b><code>보통 100%(기본)</code></b> / <code>크게 115%</code> / <code>아주 크게 132%</code>. 미리보기·저장 사진·PDF에 모두 반영됩니다. 기본(보통)은 v0.4.0 날짜 2.6% W·시각 5.2% W보다 큰 날짜 4.8% W·시계 11.5% W입니다. 시계+날짜 줄이 최대 폭(90% W)을 넘으면 자동 축소하고, 메모는 최대 2줄로 줄바꿈한 뒤 그래도 넘치면 줄입니다.</p>
+            <h3>하단 독 라벨 <code>사진</code>·<code>스탬프</code> — 밝은 바닥 위에서도 또렷하게</h3>
+            <p>흰 타일처럼 밝은 배경에서 하단 독 라벨이 스크림에 묻히던 문제를 고쳤습니다. <code>bg_dock_scrim</code>을 상향 3단 그라디언트(<code>#FA0B1220</code> → <code>#D90B1220</code> → <code>#000B1220</code>)로 보강하고, 라벨을 <code>dock_label</code>(<code>#F2F6FC</code>, 12sp, 옅은 그림자)로 바꿨습니다. 비활성 모드 세그먼트(<code>사진 측정</code>·<code>AR 줄자</code>) 글자도 같은 색입니다. 흰 타일 위 렌더 실측 대비는 <code>사진</code> <b>11.9:1</b>, <code>스탬프</code> <b>11.7:1</b>입니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3>기본 메모 <code>이상 없음</code> 제거 · 위치 제거</h3>
-            <p>메모는 선택 항목이자 직접 입력 항목입니다. 기본값 <code>이상 없음</code>을 자동으로 박지 않고, 비우면 메모 줄이 찍히지 않습니다. v0.4.2에서 넣었던 <b>GPS 위치 줄·위치 권한·위치 추적·지오코딩을 모두 뺐습니다.</b> 남은 권한은 <code>CAMERA</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>뿐이고 <code>INTERNET</code>은 그대로 없습니다. CSV의 위도·경도 열과 PDF 위치 줄도 없앴습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">4</div>
-            <h3>스탬프 편집 시트</h3>
-            <p><code>스탬프</code> 버튼이나 오른쪽 스택의 연필 아이콘을 누르면 열립니다. <b>미리보기</b>(사진에 구워지는 것과 같은 렌더러, WYSIWYG) → <b>기록 종류</b> 3칩(입고검수·작업완료·불량기록) → <b>메모</b>(최대 40자) → <b>현장명(선택)</b> → <b>글자 크기</b> 5칩. 타이핑 즉시 미리보기와 저장 값에 반영되고 저장 버튼은 없습니다. 예전 첫 화면의 <code>현장·메모 입력</code> 행과 별도 시트는 없앴습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">5</div>
-            <h3>Timemark 벤치마크 — 풀블리드 뷰파인더와 오른쪽 세로 스택</h3>
-            <p>상단바가 뷰파인더를 밀어내지 않고 스크림 위에 떠 있습니다. 오른쪽 여백의 <b>투명 유리 세로 스택</b>에 위에서부터 <code>3x · 2x · 1x · 0.6x</code>(기기 지원 범위만) → <code>격자</code> → <code>스탬프 편집(연필)</code>을 두고, 선택 배율만 <code>#2F6FEB</code>으로 강조합니다. 하단 독은 <code>사진 · 셔터 · 스탬프</code> 세 요소가 먼저, 모드 세그먼트(<code>날짜 | 사진 측정 | AR 줄자</code>)가 맨 아래입니다. 타사 전용 요소(Plus 띠·팀 로그인·근태·체크리스트)는 넣지 않았고, 동영상 녹화는 v0.5.0 범위입니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">6</div>
             <h3>테스트·버전</h3>
-            <p><code>./gradlew testDebugUnitTest</code> <b>264/264 통과(실패 0, 34개 클래스)</b> — 위치 테스트·<code>MemoPolicyTest</code> 제거, <code>StampSizeTest</code> 4개 신규, 워터마크·PDF·세션 테스트를 새 형식으로 갱신했습니다. <code>versionCode 10</code> / <code>versionName 0.4.4</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 서명 키(<code>CN=Android Debug</code>)라 덮어쓰기 설치됩니다. v0.4.3(미배포분)이 함께 들어 있습니다.</p>
+            <p><code>./gradlew testDebugUnitTest</code> <b>271/271 통과(실패 0, 35개 클래스)</b> — 기존 264개 + 신규 7개(<code>V045UiPolishTest</code> 3: 내부 스크롤 실측·독 라벨 렌더 대비·스크림 방향, <code>UiLayoutContractTest</code> 3, <code>MainActivitySmokeTest</code> 1). <code>versionCode 11</code> / <code>versionName 0.4.5</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 서명 키(<code>CN=Android Debug</code>)라 v0.4.4 위에 덮어쓰기 설치됩니다. 권한(<code>CAMERA</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>뿐, <code>INTERNET</code>·위치 없음)은 그대로입니다.</p>
           </article>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
-            <strong>v0.4.4는 아직 실기기에서 검증하지 않았습니다.</strong>
-            <p>단위·Robolectric 테스트 264/264와 합성 미리보기까지만 확인했습니다. 실제 카메라 위 스탬프 배치·글자 크기 5단계 가독성·메모 2줄 줄바꿈, 오른쪽 세로 줌 스택의 터치·배치, 풀블리드 뷰파인더 위 여백, 스탬프 편집 시트 키보드 대응은 브린폰·대표님 폰 실기기 확인이 필요합니다.</p>
+            <strong>v0.4.5는 아직 실기기에서 검증하지 않았습니다.</strong>
+            <p>단위·Robolectric 테스트 271/271과 렌더 미리보기까지만 확인했습니다. 실제 브린폰·대표님 폰에서 1단계 가이드 카드가 잘리지 않고 스크롤로 모두 읽히는지, 하단 독 라벨이 밝은 바닥 위에서도 또렷한지는 실기기 확인이 필요합니다.</p>
           </div>
         </div>
       </section>
@@ -405,6 +390,11 @@
         </div>
         <div class="steps">
           <article class="step">
+            <div class="idx mono">v0.4.4</div>
+            <h3>v0.4.4</h3>
+            <p>스탬프 레이어 개편(메모 위·큰 시계 <code>10:30</code>·파란 세로바·날짜/요일 두 줄·글자 크기 5단계), Timemark 벤치마크 풀블리드 UI(오른쪽 세로 줌 스택·하단 독), 스탬프 편집 시트, GPS 위치·위치 권한 제거.</p>
+          </article>
+          <article class="step">
             <div class="idx mono">v0.4.2</div>
             <h3>v0.4.2</h3>
             <p>망원·줌 바(0.6x~3x)와 핀치 줌, 사진 측정 3단계 가이드(돋보기·중앙 결과), AR 측정 방어 안내, GPS 위치 스탬프(v0.4.4에서 제거).</p>
@@ -447,7 +437,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.4.4.apk.sha256">SHA-256 v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.4.5.apk.sha256">SHA-256 v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

@@ -1,14 +1,33 @@
-# 린캠 (LIN CAM) — 시험본 v0.4.4
+# 린캠 (LIN CAM) — 시험본 v0.4.5
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.4 배포본)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.4.apk
-- SHA-256(배포본): `b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3` (44,033,922바이트, versionCode 10)
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.4.5 배포본)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.4.5.apk
+- SHA-256(배포본): `38dd82e90e78b00ab4271a90ffc491aee1744f9da535149f63103428835d1580` (44,034,474바이트, versionCode 11)
 - 로컬 빌드 산출물: `app/build/outputs/apk/debug/app-debug.apk` (위 배포본과 같은 파일)
-- v0.4.3(미배포분, `b65ae49`)은 v0.4.4에 함께 포함되어 배포됩니다. 이전 배포본은 v0.4.2(`docs/logiscam-v0.4.2.apk`)입니다.
+- 이전 배포본은 v0.4.4(`docs/logiscam-v0.4.4.apk`, 44,033,922바이트, SHA-256 `b8dcef56c7d3f697f9b255bbd89394bba0d5af21288d459d2d95c4b571a6ada3`)입니다.
+
+## v0.4.5에서 달라진 점 — 1단계 가이드 카드 스크롤(잘림 해결), 하단 독 라벨 대비
+
+### 1. [P2] 사진 측정 1단계 가이드 카드가 좁은 화면에서도 스크롤로 끝까지 보임 (`layout/activity_measure.xml`)
+- 브린폰(A33) 실기기 확인에서 내 손 가이드 카드의 본문 2번째 줄이 `…입력하면`에서 끊기고 체크리스트 3줄·`tvGuideMissing` 하단 안내가 화면 밖으로 나가던 문제를 고쳤습니다.
+- `stepGuideCard`를 `NestedScrollView`(`fillViewport="true"`, `fadingEdgeLength="18dp"`)로 감싸, 카드 안에서 스크롤해 본문·체크리스트 3줄·하단 안내를 모두 읽을 수 있습니다. 좁은 사진 캔버스(약 225dp)에서 내부 스크롤 여유는 실측 68.3dp입니다.
+- 내용이 짧은 화면(세로가 긴 화면)에서는 스크롤 없이 가운데 정렬을 유지합니다.
+- 예시 그림은 88dp→72dp로 줄였습니다.
+
+### 2. [P3] 하단 독 라벨 `사진`·`스탬프` 대비 개선 (`drawable/bg_dock_scrim.xml`, `values/colors.xml`, `layout/activity_main.xml`)
+- `bg_dock_scrim`을 상향 3단 그라디언트(`#FA0B1220` → `#D90B1220` → `#000B1220`)로 보강해 맨 위는 투명, 약 45%부터 85% 이상으로 짙어집니다.
+- 하단 독 라벨은 `dock_label`(`#F2F6FC`, 12sp, 옅은 그림자)로 변경했고, 비활성 모드 세그먼트(`사진 측정`·`AR 줄자`) 글자도 같은 색입니다.
+- 흰 타일 위 렌더 실측 대비는 `사진` **11.9:1**, `스탬프` **11.7:1**입니다.
+
+### 3. 테스트·버전
+- `./gradlew testDebugUnitTest` **271/271 통과(실패 0, 35개 클래스)** — 기존 264개 + 신규 7개(`V045UiPolishTest` 3: 좁은 화면 내부 스크롤 실측·긴 화면 중앙 정렬·독 라벨 렌더 대비, `UiLayoutContractTest` 3: 가이드 카드 스크롤 컨테이너·독 라벨 색·스크림 방향, `MainActivitySmokeTest` 1: 비활성 세그먼트 색).
+- `versionCode = 11`, `versionName = "0.4.5"`, `applicationId com.brinworks.logiscam`, 같은 서명 키(`CN=Android Debug` SHA-256 `d9eb63cd…52466`) — v0.4.4 위에 덮어쓰기 설치됩니다. 권한(`CAMERA`·`WRITE_EXTERNAL_STORAGE(≤28)`·`ACCESS_NETWORK_STATE`뿐, `INTERNET`·위치 없음)은 그대로입니다.
+- **실기기 미검증**: v0.4.5는 단위·Robolectric 테스트 271/271과 렌더 미리보기까지만 확인했습니다. 실제 브린폰·대표님 폰에서 1단계 가이드 카드가 잘리지 않고 스크롤로 모두 읽히는지, 하단 독 라벨이 밝은 바닥 위에서도 또렷한지는 실기기 확인이 필요합니다.
+
 
 > 아직 시험본입니다. 정확도를 보장하지 않으며, 기준물 1개로 추정한 사진 측정 값은 오차 ±1~2cm 정도가 날 수 있습니다. 내 손(검지/한 뼘) 빠른 측정은 비례 추정이라 비스듬히 찍으면 ±5~10% 오차가 날 수 있습니다. AR 줄자는 ARCore를 지원하는 기기에서만 동작합니다.
 
@@ -314,7 +333,7 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.4.4 배포분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.4.5 배포분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
@@ -324,7 +343,7 @@ export ANDROID_HOME=/path/to/android-sdk
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **264개 통과(실패 0)** (v0.4.4, 34개 테스트 클래스).
+`./gradlew testDebugUnitTest` 결과 **271개 통과(실패 0)** (v0.4.5, 35개 테스트 클래스).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
@@ -334,9 +353,10 @@ export ANDROID_HOME=/path/to/android-sdk
 | `ArTrackingPolicyTest` | 8 | v0.4.3 AR 유예 시간(WARMUP/LOST)·추적 실패 사유 매핑·기술 코드·회전 각도 변환 |
 | `HandReferenceStoreTest` | 4 | 내 손 길이 로컬 영구 저장·검증·손상 값 처리(Robolectric) |
 | `ArMeasureActivityLayoutTest` | 4 | `ARMeasureActivity` 생성·뷰 바인딩(v0.4.1 크래시 회귀), 원인 코드·`다시 시도` 계약(Robolectric) |
-| `MainActivitySmokeTest` | 3 | 메인 화면 생성·스탬프/더보기 시트 열기·오른쪽 스택 버튼 스모크(Robolectric) |
+| `MainActivitySmokeTest` | 4 | 메인 화면 생성·스탬프/더보기 시트 열기·오른쪽 스택 버튼 스모크 + v0.4.5 비활성 세그먼트 밝은 색(Robolectric) |
+| `V045UiPolishTest` | 3 | v0.4.5 좁은 화면 가이드 카드 내부 스크롤 실측·긴 화면 중앙 정렬·하단 독 라벨 흰 타일 위 렌더 대비(사진 11.9:1·스탬프 11.7:1) |
 | `MeasureActivitySmokeTest` | 3 | 측정 화면 1단계 스모크 + 내 손 저장/미저장 표시·수정 버튼·안내 문구(Robolectric) |
-| `UiLayoutContractTest` | 12 | 메인 하단 독·오른쪽 세로 줌 스택, 스탬프 편집 시트(미리보기·기록 종류·메모·현장명·크기 5단계), 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입·원인 코드·재시도, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼 |
+| `UiLayoutContractTest` | 15 | 메인 하단 독·오른쪽 세로 줌 스택, 스탬프 편집 시트(미리보기·기록 종류·메모·현장명·크기 5단계), 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입·원인 코드·재시도, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼, v0.4.5 가이드 카드 스크롤 컨테이너·독 라벨 색·스크림 방향 |
 | `ZoomControlTest` | 5 | 지원 배율 필터·클램프·표시 포맷 |
 | `MeasureFlowTest` | 14 | 3단계 전이, 자동 감지, 흐트러진 4모서리 정렬, 퇴화 사각형 거부, 2탭 값 계산, 높이 건너뛰기·되돌리기 |
 | `MeasureCellTextTest` | 5 | 측정값 숫자·단위 분리(mm/cm, 자동 축소) |
