@@ -94,6 +94,7 @@ import com.brinworks.logiscam.util.BeforeAfterComposer
 import com.brinworks.logiscam.util.CapturedJpeg
 import com.brinworks.logiscam.util.ExportStore
 import com.brinworks.logiscam.util.HandReferenceStore
+import com.brinworks.logiscam.util.LocationAddressProvider
 import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
 import com.brinworks.logiscam.util.PhotoStore
@@ -223,6 +224,10 @@ class MainActivity : AppCompatActivity() {
     private var recClockSource: ClockSource? = null
     private var recWallChanged = false
     private var recDeviceDisagrees = false
+    // v0.5.2: 녹화 시작 시점에 고정한 주소·좌표(스탬프 주소 줄)
+    private var recAddress: String? = null
+    private var recLatitude: Double? = null
+    private var recLongitude: Double? = null
     private var lastStampKey: String? = null
     private val recHandler = Handler(Looper.getMainLooper())
     private val videoScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -249,6 +254,9 @@ class MainActivity : AppCompatActivity() {
     // 기준물(사진 측정 모드 시트에서 고름)
     private var refType: ReferenceType = ReferenceType.SHIPPING_LABEL
     private var longHorizontal: Boolean = true
+
+    /** v0.5.2: 스탬프 주소 공급자(위치 권한이 있을 때만 만듭니다) */
+    private var locationProvider: LocationAddressProvider? = null
 
     /** 이번 실행(세션)에서 찍은 사진 목록과 실제 바이트입니다. 앱을 끄면 사라집니다. */
     private val session = ShotSession()
@@ -369,10 +377,18 @@ class MainActivity : AppCompatActivity() {
         if (granted) {
             permCard.visibility = View.GONE
             if (mode == Mode.VIDEO) ensureVideoStarted() else startCamera()
+            maybeRequestLocationPermission()
         } else {
             cameraReady = false
             updatePermissionUi()
         }
+    }
+
+    // v0.5.2: 스탬프 주소를 위한 위치 권한(정밀·대략) 요청 결과. 허용하면 위치 갱신을 시작합니다.
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { result ->
+        if (result.values.any { it }) ensureLocationStarted()
     }
 
     private val measureLauncher = registerForActivityResult(
@@ -635,6 +651,7 @@ class MainActivity : AppCompatActivity() {
             clockHandler.post(clockTicker)
         }
         if (mode == Mode.VIDEO) ensureVideoStarted()
+        if (hasLocationPermission()) ensureLocationStarted()
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.postDelayed(warnEvaluator, 400L)
     }
@@ -651,6 +668,7 @@ class MainActivity : AppCompatActivity() {
         warnVisible = false
         tvWarnPill.visibility = View.GONE
         unregisterLevelSensor()
+        locationProvider?.stop()
         super.onPause()
     }
 
@@ -660,6 +678,8 @@ class MainActivity : AppCompatActivity() {
         warnHandler.removeCallbacksAndMessages(null)
         videoController?.close()
         videoController = null
+        locationProvider?.shutdown()
+        locationProvider = null
         videoScope.cancel()
         analysisExecutor.shutdown()
         super.onDestroy()
@@ -988,7 +1008,10 @@ class MainActivity : AppCompatActivity() {
         timeSource = recClockSource,
         wallClockChanged = recWallChanged,
         deviceClockDisagrees = recDeviceDisagrees,
-        stampSize = recStampSize
+        stampSize = recStampSize,
+        address = recAddress,
+        latitude = recLatitude,
+        longitude = recLongitude
     )
 
     private fun startVideoRecordingInternal(withAudio: Boolean, notifyMuted: Boolean = false) {
@@ -1020,6 +1043,12 @@ class MainActivity : AppCompatActivity() {
         recClockSource = clock?.source
         recWallChanged = clock?.wallClockChanged ?: false
         recDeviceDisagrees = clock?.deviceClockDisagrees ?: false
+        // v0.5.2: 녹화 시작 시점의 위치·주소를 고정합니다(없으면 주소 줄만 비움).
+        val loc = locationSnapshot()
+        recAddress = loc?.address
+        recLatitude = loc?.latitude
+        recLongitude = loc?.longitude
+        locationProvider?.refreshNow()
 
         val frame = videoQuality.portraitSize()
         val data = recordingWatermarkData(startEpoch)
@@ -1274,6 +1303,7 @@ class MainActivity : AppCompatActivity() {
             } catch (_: RuntimeException) {
                 null
             }
+            val loc = locationSnapshot()
             return WatermarkData(
                 template = template,
                 capturedAtMillis = clock?.epochMs ?: System.currentTimeMillis(),
@@ -1284,7 +1314,10 @@ class MainActivity : AppCompatActivity() {
                 timeSource = clock?.source,
                 wallClockChanged = clock?.wallClockChanged ?: false,
                 deviceClockDisagrees = clock?.deviceClockDisagrees ?: false,
-                stampSize = stampSize
+                stampSize = stampSize,
+                address = loc?.address,
+                latitude = loc?.latitude,
+                longitude = loc?.longitude
             )
         }
 
@@ -1548,6 +1581,7 @@ class MainActivity : AppCompatActivity() {
         } catch (_: RuntimeException) {
             null
         } ?: return
+        val loc = locationSnapshot()
         val data = WatermarkData(
             template = template,
             capturedAtMillis = clock.epochMs,
@@ -1558,7 +1592,10 @@ class MainActivity : AppCompatActivity() {
             timeSource = clock.source,
             wallClockChanged = clock.wallClockChanged,
             deviceClockDisagrees = clock.deviceClockDisagrees,
-            stampSize = stampSize
+            stampSize = stampSize,
+            address = loc?.address,
+            latitude = loc?.latitude,
+            longitude = loc?.longitude
         )
         watermarkPreview.show(data, language)
     }
@@ -1641,6 +1678,47 @@ class MainActivity : AppCompatActivity() {
     private fun hasCameraPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
+    // ------------------------------------------------------------------ 위치·주소 (v0.5.2)
+
+    private fun hasLocationPermission(): Boolean {
+        val fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+        val coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+        return fine == PackageManager.PERMISSION_GRANTED || coarse == PackageManager.PERMISSION_GRANTED
+    }
+
+    /** 지금까지 모아 둔 위치·주소 스냅샷입니다(즉시 반환, 블로킹 없음). 권한이 없으면 null입니다. */
+    private fun locationSnapshot(): LocationAddressProvider.Snapshot? {
+        if (!hasLocationPermission()) return null
+        val snap = locationProvider?.current() ?: return null
+        return snap.takeIf { it.hasCoordinates || it.address != null }
+    }
+
+    /** 위치 갱신을 시작합니다. 위치·주소가 바뀌면 라이브 스탬프를 다시 그립니다. */
+    private fun ensureLocationStarted() {
+        if (!hasLocationPermission()) return
+        val provider = locationProvider ?: LocationAddressProvider(applicationContext) {
+            runOnUiThread { refreshLiveWatermark() }
+        }.also { locationProvider = it }
+        provider.start()
+    }
+
+    /** 카메라 권한을 받은 뒤 위치 권한을 한 번만 자연스럽게 묻습니다(거부하면 다시 묻지 않음). */
+    private fun maybeRequestLocationPermission() {
+        if (hasLocationPermission()) {
+            ensureLocationStarted()
+            return
+        }
+        if (!hasCameraPermission()) return
+        if (prefs.getBoolean("loc_perm_asked_v1", false)) return
+        prefs.edit().putBoolean("loc_perm_asked_v1", true).apply()
+        locationPermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+    }
+
     /** 권한 카드·셔터 활성·미리보기 표시를 권한/준비 상태에 맞춥니다. 권한이 없으면 배지·경고·워터마크·수평계를 모두 숨깁니다. */
     private fun updatePermissionUi() {
         if (!::permCard.isInitialized) return
@@ -1680,6 +1758,7 @@ class MainActivity : AppCompatActivity() {
         if (hasCameraPermission()) {
             permCard.visibility = View.GONE
             if (mode == Mode.VIDEO) ensureVideoStarted() else startCamera()
+            maybeRequestLocationPermission()
         } else {
             cameraReady = false
             updatePermissionUi()
@@ -1808,9 +1887,15 @@ class MainActivity : AppCompatActivity() {
             val controller = videoController ?: return
             val range = controller.zoomRange ?: return
             if (!ZoomControl.isValidRange(range.first, range.second)) return
-            val clamped = controller.setZoom(ZoomControl.clamp(target, range.first, range.second))
+            val wanted = ZoomControl.clamp(target, range.first, range.second)
+            val wasRecording = controller.timeline.isActive
+            val clamped = controller.setZoom(wanted)
             currentZoomRatio = clamped
             updateZoomUi()
+            // v0.5.2: 초광각 물리 카메라 전환이 필요한데 녹화 중이라 바꾸지 못한 경우 안내합니다.
+            if (wasRecording && abs(clamped - wanted) > 0.05f) {
+                showSnack(getString(R.string.video_zoom_locked))
+            }
             return
         }
         val cam = camera ?: return
@@ -1896,6 +1981,7 @@ class MainActivity : AppCompatActivity() {
         isCapturing = true
         btnShutter.isEnabled = false
         btnShutter.busy = true
+        locationProvider?.refreshNow()
         capture.takePicture(
             ContextCompat.getMainExecutor(this),
             object : ImageCapture.OnImageCapturedCallback() {
@@ -1944,6 +2030,7 @@ class MainActivity : AppCompatActivity() {
         val zone = ZoneId.systemDefault()
         val lang = language
         val shotStampSize = stampSize
+        val loc = locationSnapshot()
         val data = WatermarkData(
             template = shotTemplate,
             capturedAtMillis = clock.epochMs,
@@ -1954,7 +2041,10 @@ class MainActivity : AppCompatActivity() {
             timeSource = clock.source,
             wallClockChanged = clock.wallClockChanged,
             deviceClockDisagrees = clock.deviceClockDisagrees,
-            stampSize = shotStampSize
+            stampSize = shotStampSize,
+            address = loc?.address,
+            latitude = loc?.latitude,
+            longitude = loc?.longitude
         )
         lifecycleScope.launch {
             val result = withContext(Dispatchers.Default) {
@@ -1988,7 +2078,10 @@ class MainActivity : AppCompatActivity() {
                 timeSource = clock.source,
                 wallClockChanged = clock.wallClockChanged,
                 deviceClockDisagrees = clock.deviceClockDisagrees,
-                hasOriginal = true
+                hasOriginal = true,
+                address = loc?.address,
+                latitude = loc?.latitude,
+                longitude = loc?.longitude
             )
             assets[shot.id] = ShotAssets(
                 originalBytes = jpeg.bytes,
@@ -2156,6 +2249,7 @@ class MainActivity : AppCompatActivity() {
         dialog.setContentView(view)
 
         val tvSheetCount = view.findViewById<TextView>(R.id.tvSheetCount)
+        val btnSheetClear = view.findViewById<TextView>(R.id.btnSheetClear)
         val btnSelectToggle = view.findViewById<TextView>(R.id.btnSelectToggle)
         val btnSheetClose = view.findViewById<View>(R.id.btnSheetClose)
         val exportScroll = view.findViewById<View>(R.id.exportSheetScroll)
@@ -2534,6 +2628,29 @@ class MainActivity : AppCompatActivity() {
         btnSelectToggle.setOnClickListener {
             session.toggleAllSelection()
             refresh()
+        }
+        // v0.5.2: 현재 묶음(촬영 목록)을 통째로 비웁니다. 확인을 한 번 받고, 기기에 이미 저장된 사진 파일은 지우지 않습니다.
+        btnSheetClear.setOnClickListener {
+            if (busy) return@setOnClickListener
+            val count = session.size
+            if (count == 0) {
+                dialog.dismiss()
+                return@setOnClickListener
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.sheet_clear_title)
+                .setMessage(getString(R.string.sheet_clear_message, count))
+                .setNegativeButton(R.string.sheet_clear_cancel, null)
+                .setPositiveButton(R.string.sheet_clear_confirm) { _, _ ->
+                    session.clear()
+                    assets.clear()
+                    thumbCache.values.forEach { runCatching { it.recycle() } }
+                    thumbCache.clear()
+                    updateSessionUi()
+                    dialog.dismiss()
+                    showSnack(getString(R.string.sheet_cleared))
+                }
+                .show()
         }
         btnSheetPdf.setOnClickListener { if (!busy) exportPdf() }
         btnSheetZip.setOnClickListener { if (!busy) exportZip() }

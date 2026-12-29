@@ -58,6 +58,21 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- v0.5.2: 현재 묶음(촬영 목록)을 통째로 비우는 버튼. 누르면 확인 다이얼로그를 먼저 띄웁니다. -->
+        <TextView
+            android:id="@+id/btnSheetClear"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/sheet_clear"
+            android:textColor="@color/warn"
+            android:textSize="13sp" />
+
         <TextView
             android:id="@+id/btnSelectToggle"
             android:layout_width="wrap_content"
@@ -167,8 +182,10 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
+                    android:ellipsize="end"
                     android:gravity="center"
-                    android:singleLine="true"
+                    android:maxLines="1"
+                    android:textColor="@color/text2"
                     android:text="@string/sheet_preview_stamped"
                     android:textSize="13sp" />
 
@@ -179,8 +196,10 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
+                    android:ellipsize="end"
                     android:gravity="center"
-                    android:singleLine="true"
+                    android:maxLines="1"
+                    android:textColor="@color/text2"
                     android:text="@string/sheet_preview_original"
                     android:textSize="13sp" />
 
@@ -191,8 +210,10 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
+                    android:ellipsize="end"
                     android:gravity="center"
-                    android:singleLine="true"
+                    android:maxLines="1"
+                    android:textColor="@color/text2"
                     android:text="@string/before_after_button"
                     android:textSize="13sp" />
             </LinearLayout>

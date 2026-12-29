@@ -8,15 +8,16 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * 사진 왼쪽 아래에 찍히는 줄의 순서입니다. (v0.4.4)
- * 메모(머리글)가 맨 위, 큰 시계와 날짜·요일이 그 아래, 현장명, 시간 신뢰 줄 순입니다.
+ * 사진 왼쪽 아래에 찍히는 줄의 순서입니다. (v0.4.4 → v0.5.2)
+ * 메모(머리글)가 맨 위, 큰 시계와 날짜·요일이 그 아래, 현장명, 주소 순입니다.
  * 설정 목록과 사진 표시가 같은 이 순서를 쓰기 때문에 표기 순서가 어긋나지 않습니다.
+ * v0.5.2: 초록색 `● 시간 기준 · …` 줄을 빼고 그 자리에 주소([ADDRESS])를 찍습니다.
  */
 enum class WatermarkField(val labelKo: String, val labelEn: String) {
     MEMO("메모", "Memo"),
     DATE_TIME("날짜·시간", "Date and time"),
     SITE("현장명", "Site name"),
-    TIME_SOURCE("시간 기준", "Time source");
+    ADDRESS("주소", "Address");
 
     fun label(language: AppLanguage): String =
         if (language == AppLanguage.KOREAN) labelKo else labelEn
@@ -48,8 +49,11 @@ enum class WatermarkTemplate(
 }
 
 /**
- * 워터마크 한 장에 들어가는 값입니다. (v0.4.4: GPS 위치 줄은 없어졌습니다.)
- * [timeSource]가 있으면 시간 출처를, 시계가 바뀌었거나 네트워크 시각과 다르면 그 경고도 함께 찍습니다.
+ * 워터마크 한 장에 들어가는 값입니다. (v0.5.2: 스탬프에 주소를 찍습니다.)
+ * - [address]는 역지오코딩으로 다듬은 짧은 행정구역 주소입니다(예: `경기도 이천시 백사면 도림리`).
+ *   주소를 못 얻으면 [latitude]·[longitude]로 위경도 폴백을 찍고, 그것도 없으면 주소 줄을 비웁니다.
+ * - [timeSource]·[wallClockChanged]·[deviceClockDisagrees]는 화면의 초록색 시간 기준 줄에는 더 이상 찍지 않고
+ *   PDF·CSV 보고서의 시간 출처와 내부 데이터로만 남깁니다.
  */
 data class WatermarkData(
     val template: WatermarkTemplate,
@@ -62,7 +66,11 @@ data class WatermarkData(
     val wallClockChanged: Boolean = false,
     val deviceClockDisagrees: Boolean = false,
     /** 스탬프 글자 크기 5단계입니다. v0.4.4 기본은 보통(MEDIUM)입니다. */
-    val stampSize: StampSize = StampSize.DEFAULT
+    val stampSize: StampSize = StampSize.DEFAULT,
+    /** 역지오코딩으로 다듬은 짧은 주소입니다. 예: 경기도 이천시 백사면 도림리 */
+    val address: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 /** [WatermarkData]를 사진에 찍을 줄 목록으로 바꿉니다. 순서는 [WatermarkField]와 같습니다. */
@@ -133,26 +141,18 @@ object WatermarkComposer {
         return (if (language == AppLanguage.KOREAN) "현장 " else "Site ") + site
     }
 
-    /** 시간 신뢰 줄(● 시간 기준 · …)과 색 등급입니다. 출처가 없으면 null입니다. */
-    data class TrustLine(val text: String, val trust: TimeTrust)
+    /**
+     * 워터마크 맨 아래 주소 줄입니다. (v0.5.2 — 예전 초록색 `● 시간 기준 · …` 줄 자리)
+     * 짧은 주소가 있으면 주소를, 없으면 위경도 폴백(`위도 37.40712, 경도 127.53959`)을,
+     * 둘 다 없으면 null(줄을 그리지 않음)입니다. 시간 기준 색·점은 찍지 않습니다.
+     */
+    fun locationLine(data: WatermarkData, language: AppLanguage): String? =
+        AddressFormat.locationLine(data.address, data.latitude, data.longitude, language)
 
     /**
-     * 워터마크 아래 `● 시간 기준 · …` 줄입니다. 문구는 신뢰 등급 3단계 그대로이고,
-     * 색은 [TimeTrust]로 정합니다(검증 #3DDC97 / 미검증 #FFB547 / 시계 변경 #FF6B6B).
+     * 보고서용 시간 출처·시계 경고 문구입니다. (AR 줄자 스냅샷 아래줄·내부 기록용)
+     * v0.5.2부터 사진·동영상 스탬프 줄에는 찍지 않습니다.
      */
-    fun trustLine(data: WatermarkData, language: AppLanguage): TrustLine? {
-        val source = data.timeSource ?: return null
-        val trust = TimeTrust.of(source, data.wallClockChanged, data.deviceClockDisagrees)
-        val ko = language == AppLanguage.KOREAN
-        val text = when (trust) {
-            TimeTrust.VERIFIED -> if (ko) "● 시간 기준 · 네트워크 확인" else "● Time · network verified"
-            TimeTrust.UNVERIFIED -> if (ko) "● 시간 기준 · 기기 시계" else "● Time · device clock"
-            TimeTrust.WARNING -> if (ko) "● 시간 기준 · 시계 변경 감지" else "● Time · clock changed"
-        }
-        return TrustLine(text, trust)
-    }
-
-    /** 시간 출처와 시계 경고 줄입니다. [WatermarkData.timeSource]가 없으면 null입니다. */
     fun timeSourceLine(data: WatermarkData, language: AppLanguage): String? {
         val source = data.timeSource ?: return null
         val ko = language == AppLanguage.KOREAN
@@ -174,25 +174,25 @@ object WatermarkComposer {
     }
 
     /**
-     * 동영상 스탬프 텍스처를 다시 그려야 하는지 비교하는 키입니다. (v0.5.0)
+     * 동영상 스탬프 텍스처를 다시 그려야 하는지 비교하는 키입니다. (v0.5.0 → v0.5.2)
      * 스탬프에는 초가 없으므로 같은 분 안에서는 시각이 바뀌어도 키가 같습니다.
-     * 메모·현장명·시간 기준·글자 크기·언어 중 하나라도 달라지면 키가 달라집니다.
+     * 메모·현장명·주소·글자 크기·언어 중 하나라도 달라지면 키가 달라집니다.
      */
     fun stampKey(data: WatermarkData, language: AppLanguage): String {
-        val trust = trustLine(data, language)?.let { it.text + ":" + it.trust.name } ?: "-"
+        val location = locationLine(data, language) ?: "-"
         return listOf(
             timeText(data.capturedAtMillis, data.zone),
             dateText(data.capturedAtMillis, data.zone),
             weekdayText(data.capturedAtMillis, data.zone, language),
             memoLine(data) ?: "-",
             siteLine(data, language) ?: "-",
-            trust,
+            location,
             data.stampSize.step.toString(),
             language.tag
         ).joinToString("\u001F")
     }
 
-    /** 사진에 찍히는 줄 목록입니다. 위에서 아래 순서: 메모 → 날짜·시간·요일 → 현장 → 시간 기준. */
+    /** 사진에 찍히는 줄 목록입니다. 위에서 아래 순서: 메모 → 날짜·시간·요일 → 현장 → 주소. */
     fun lines(data: WatermarkData, language: AppLanguage): List<String> {
         val out = ArrayList<String>(4)
         for (field in WatermarkField.entries) {
@@ -202,7 +202,7 @@ object WatermarkComposer {
                     data.capturedAtMillis, data.zone, language
                 )
                 WatermarkField.SITE -> siteLine(data, language)?.let { out += it }
-                WatermarkField.TIME_SOURCE -> timeSourceLine(data, language)?.let { out += it }
+                WatermarkField.ADDRESS -> locationLine(data, language)?.let { out += it }
             }
         }
         return out

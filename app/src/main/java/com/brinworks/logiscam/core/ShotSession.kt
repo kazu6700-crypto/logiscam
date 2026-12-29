@@ -24,7 +24,11 @@ data class SessionShot(
     val hasOriginal: Boolean = true,
     /** 사진 측정 결과가 있으면 치수·기준물·고지 오차입니다. */
     val measurement: PhotoMeasurement? = null,
-    val selected: Boolean = true
+    val selected: Boolean = true,
+    /** v0.5.2: 촬영 순간의 짧은 주소입니다. 예: 경기도 이천시 백사면 도림리 */
+    val address: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 ) {
 
     val isMeasureShot: Boolean get() = measurement != null
@@ -46,7 +50,10 @@ data class SessionShot(
         timeSource = timeSource,
         wallClockChanged = wallClockChanged,
         deviceClockDisagrees = deviceClockDisagrees,
-        stampSize = stampSize
+        stampSize = stampSize,
+        address = address,
+        latitude = latitude,
+        longitude = longitude
     )
 
     /** 워터마크 사본 파일 이름입니다. 예: LOGISCAM_0001_stamp.jpg (측정 결과는 LINCAM_0002_measure.jpg) */
@@ -72,7 +79,10 @@ data class SessionShot(
         timeSource = TimeTrust.reportSource(timeSource, wallClockChanged, deviceClockDisagrees),
         number = id,
         measurement = measurement,
-        hasOriginal = hasOriginal
+        hasOriginal = hasOriginal,
+        address = address,
+        latitude = latitude,
+        longitude = longitude
     )
 
     fun withSelected(value: Boolean): SessionShot = copy(selected = value)
@@ -103,7 +113,10 @@ class ShotSession {
         wallClockChanged: Boolean = false,
         deviceClockDisagrees: Boolean = false,
         hasOriginal: Boolean = true,
-        measurement: PhotoMeasurement? = null
+        measurement: PhotoMeasurement? = null,
+        address: String? = null,
+        latitude: Double? = null,
+        longitude: Double? = null
     ): SessionShot {
         val shot = SessionShot(
             id = nextId++,
@@ -118,7 +131,10 @@ class ShotSession {
             deviceClockDisagrees = deviceClockDisagrees,
             hasOriginal = hasOriginal,
             measurement = measurement,
-            selected = true
+            selected = true,
+            address = address,
+            latitude = latitude,
+            longitude = longitude
         )
         items += shot
         return shot
@@ -134,7 +150,10 @@ class ShotSession {
         timeSource: ClockSource? = null,
         wallClockChanged: Boolean = false,
         deviceClockDisagrees: Boolean = false,
-        hasOriginal: Boolean = false
+        hasOriginal: Boolean = false,
+        address: String? = null,
+        latitude: Double? = null,
+        longitude: Double? = null
     ): SessionShot = add(
         template = null,
         capturedAtMillis = capturedAtMillis,
@@ -145,7 +164,10 @@ class ShotSession {
         wallClockChanged = wallClockChanged,
         deviceClockDisagrees = deviceClockDisagrees,
         hasOriginal = hasOriginal,
-        measurement = measurement
+        measurement = measurement,
+        address = address,
+        latitude = latitude,
+        longitude = longitude
     )
 
     /** 촬영 순서대로 전체 목록을 돌려줍니다. */
@@ -176,6 +198,11 @@ class ShotSession {
 
     fun remove(id: Int): Boolean = items.removeAll { it.id == id }
 
+    /**
+     * 현재 묶음(촬영 목록)을 통째로 비웁니다. (v0.5.2 `목록 초기화`)
+     * 번호는 재사용하지 않으므로(다음에 찍는 사진은 이어지는 번호) 기기에 이미 저장된 파일과 섞이지 않습니다.
+     * 이 목록은 앱 메모리 안에만 있어서 기기 갤러리(Pictures/LogiScam)의 사진 파일은 건드리지 않습니다.
+     */
     fun clear() = items.clear()
 }
 
@@ -214,9 +241,12 @@ object SessionExportPlan {
     fun pdfTitle(language: AppLanguage, appName: String): String =
         if (language == AppLanguage.KOREAN) "$appName 현장 보고서" else "$appName field report"
 
-    /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026.12.25 (금) 14:35 */
-    fun shareCaption(shot: SessionShot, language: AppLanguage): String =
-        "${shot.title(language)} · ${ExportPlan.displayDateTime(shot.capturedAtMillis, shot.zone, language)}"
+    /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026.12.25 (금) 14:35 · 경기도 이천시 백사면 도림리 */
+    fun shareCaption(shot: SessionShot, language: AppLanguage): String {
+        val base = "${shot.title(language)} · ${ExportPlan.displayDateTime(shot.capturedAtMillis, shot.zone, language)}"
+        val place = AddressFormat.locationLine(shot.address, shot.latitude, shot.longitude, language)
+        return if (place != null) "$base · $place" else base
+    }
 
     /** 여러 장을 묶어 보낼 때의 설명입니다. 앱 이름은 strings.xml의 app_name을 넘겨받아 씁니다. */
     fun shareBundleCaption(shots: List<SessionShot>, language: AppLanguage, appName: String): String {

@@ -71,16 +71,22 @@ class WatermarkTextureLayoutTest {
     fun stampKey_changesOnlyWhenDisplayedStampChanges() {
         val zone = ZoneId.of("Asia/Seoul")
         val base = ZonedDateTime.of(2026, 12, 28, 10, 30, 5, 0, zone).toInstant().toEpochMilli()
-        fun data(ms: Long, memo: String? = "입구 검수", site: String? = "이천 A동", size: StampSize = StampSize.DEFAULT) =
-            WatermarkData(
-                template = WatermarkTemplate.INBOUND_CHECK,
-                capturedAtMillis = ms,
-                zone = zone,
-                siteName = site,
-                memo = memo,
-                timeSource = ClockSource.ANDROID_NETWORK,
-                stampSize = size
-            )
+        fun data(
+            ms: Long,
+            memo: String? = "입구 검수",
+            site: String? = "이천 A동",
+            size: StampSize = StampSize.DEFAULT,
+            address: String? = "경기도 이천시 백사면 도림리"
+        ) = WatermarkData(
+            template = WatermarkTemplate.INBOUND_CHECK,
+            capturedAtMillis = ms,
+            zone = zone,
+            siteName = site,
+            memo = memo,
+            timeSource = ClockSource.ANDROID_NETWORK,
+            stampSize = size,
+            address = address
+        )
 
         val key = WatermarkComposer.stampKey(data(base), AppLanguage.KOREAN)
         // 같은 분(10:30:05 → 10:30:59)은 초가 없으므로 같은 키입니다.
@@ -95,5 +101,11 @@ class WatermarkTextureLayoutTest {
         // 날짜가 바뀌면(자정) 키가 달라집니다.
         val midnight = ZonedDateTime.of(2026, 12, 29, 0, 0, 1, 0, zone).toInstant().toEpochMilli()
         assertTrue(key != WatermarkComposer.stampKey(data(midnight), AppLanguage.KOREAN))
+        // v0.5.2: 주소가 바뀌거나 생기면(위치 갱신) 스탬프를 다시 그리도록 키가 달라집니다.
+        assertTrue(key != WatermarkComposer.stampKey(data(base, address = "서울특별시 강남구 역삼동"), AppLanguage.KOREAN))
+        assertTrue(key != WatermarkComposer.stampKey(data(base, address = null), AppLanguage.KOREAN))
+        // 시간 기준이 바뀌어도 스탬프에는 안 찍으므로 키가 같습니다.
+        val offline = data(base).copy(timeSource = ClockSource.DEVICE_OFFLINE, wallClockChanged = true)
+        assertEquals(key, WatermarkComposer.stampKey(offline, AppLanguage.KOREAN))
     }
 }

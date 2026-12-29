@@ -20,7 +20,11 @@ data class ExportItem(
     /** 사진 측정 결과가 있으면 치수·기준물·고지 오차를 함께 싣습니다. */
     val measurement: PhotoMeasurement? = null,
     /** 워터마크 원본 사진을 기기에 함께 보관했는지입니다. */
-    val hasOriginal: Boolean = true
+    val hasOriginal: Boolean = true,
+    /** v0.5.2: 촬영 순간의 짧은 주소입니다. 예: 경기도 이천시 백사면 도림리 */
+    val address: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )
 
 /**
@@ -88,9 +92,26 @@ object ExportPlan {
     const val MANIFEST_NAME = "manifest.csv"
 
     /**
+     * 보고서·CSV에 남기는 위치 문구입니다. (v0.5.2)
+     * 짧은 주소가 있으면 주소, 없으면 위경도 폴백, 둘 다 없으면 빈 칸입니다.
+     */
+    fun locationText(item: ExportItem, language: AppLanguage): String =
+        AddressFormat.locationLine(item.address, item.latitude, item.longitude, language).orEmpty()
+
+    /** PDF 설명 줄의 주소 줄입니다. 주소·좌표가 있으면 `주소 …` / `Address …`, 없으면 null입니다. */
+    fun addressLine(item: ExportItem, language: AppLanguage): String? {
+        val value = locationText(item, language)
+        if (value.isBlank()) return null
+        return when (language) {
+            AppLanguage.KOREAN -> "주소 $value"
+            AppLanguage.ENGLISH -> "Address $value"
+        }
+    }
+
+    /**
      * PDF 페이지에 사진 아래로 넣는 설명 줄입니다.
-     * 첫 줄은 `01 · 입고검수` 꼴의 번호 줄이고, 이어서 촬영 시각(요일 포함)·현장·메모·측정값·시간 출처를 적은 뒤
-     * 마지막에 원본 사진 보관 여부를 남깁니다. (v0.4.4: 위치 줄 제거, 촬영 시각은 스탬프와 같은 형식)
+     * 첫 줄은 `01 · 입고검수` 꼴의 번호 줄이고, 이어서 촬영 시각(요일 포함)·현장·주소(v0.5.2)·메모·측정값·시간 출처를 적은 뒤
+     * 마지막에 원본 사진 보관 여부를 남깁니다. (촬영 시각은 스탬프와 같은 형식)
      */
     fun captionLines(item: ExportItem, zone: ZoneId, language: AppLanguage): List<String> {
         val lines = ArrayList<String>(9)
@@ -107,6 +128,7 @@ object ExportPlan {
                 AppLanguage.ENGLISH -> "Site $site"
             }
         }
+        addressLine(item, language)?.let { lines += it }
         val memo = item.memo?.trim().orEmpty()
         if (memo.isNotEmpty()) {
             lines += when (language) {
@@ -144,13 +166,14 @@ object ExportPlan {
     /**
      * 목록 CSV입니다. 엑셀에서 한글이 깨지지 않게 BOM을 앞에 붙입니다.
      * 행 순서는 넘겨받은 [items] 순서 그대로입니다. (v0.4.4: 위도·경도 열 제거, 촬영시각은 스탬프와 같은 형식)
+     * v0.5.2: 맨 끝에 `주소`(Address) 열을 더합니다. 주소가 없으면 위경도 폴백, 둘 다 없으면 빈 칸입니다.
      */
     fun manifestCsv(items: List<ExportItem>, zone: ZoneId, language: AppLanguage): String {
         val builder = StringBuilder(BOM)
         builder.append(
             when (language) {
-                AppLanguage.KOREAN -> "번호,템플릿,촬영시각,시간 출처,현장명,메모,가로(mm),세로(mm),높이(mm),기준물,오차"
-                AppLanguage.ENGLISH -> "No,Template,Captured at,Time source,Site,Memo,Width (mm),Depth (mm),Height (mm),Reference,Tolerance"
+                AppLanguage.KOREAN -> "번호,템플릿,촬영시각,시간 출처,현장명,메모,가로(mm),세로(mm),높이(mm),기준물,오차,주소"
+                AppLanguage.ENGLISH -> "No,Template,Captured at,Time source,Site,Memo,Width (mm),Depth (mm),Height (mm),Reference,Tolerance,Address"
             }
         )
         builder.append("\r\n")
@@ -162,7 +185,8 @@ object ExportPlan {
                 item.timeSource?.label(language).orEmpty(),
                 item.siteName.orEmpty().trim(),
                 item.memo.orEmpty().trim()
-            ) + (item.measurement?.takeIf { it.hasAnyValue }?.csvCells(language) ?: List(5) { "" })
+            ) + (item.measurement?.takeIf { it.hasAnyValue }?.csvCells(language) ?: List(5) { "" }) +
+                listOf(locationText(item, language))
             builder.append(cells.joinToString(",") { csvCell(it) })
             builder.append("\r\n")
         }

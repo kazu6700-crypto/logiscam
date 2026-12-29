@@ -59,6 +59,8 @@
     <string name="video_stop_before_mode">녹화를 먼저 멈춰 주세요.</string>
     <string name="video_stamp_locked">녹화 중에는 스탬프를 바꿀 수 없습니다.</string>
     <string name="video_camera_failed">동영상 카메라를 시작하지 못했습니다. 다시 시도해 주십시오.</string>
+    <!-- v0.5.2 동영상 0.6× 초광각 -->
+    <string name="video_zoom_locked">녹화 중에는 0.6×와 1× 사이에서 카메라를 바꿀 수 없습니다.</string>
     <string name="video_storage_needed">동영상을 저장하려면 저장 권한이 필요합니다.</string>
     <string name="video_processing">동영상을 마무리하는 중입니다…</string>
     <string name="video_result_title">동영상 저장 완료</string>
@@ -85,7 +87,7 @@
 
     <!-- 첫 실행 코치마크 -->
     <string name="coach_title">사진에 시각이 그대로 찍힙니다</string>
-    <string name="coach_body">아래 미리보기처럼 사진 왼쪽 아래에 메모와 날짜·시간·요일, 현장, 시간 기준이 함께 찍힙니다.</string>
+    <string name="coach_body">아래 미리보기처럼 사진 왼쪽 아래에 메모와 날짜·시간·요일, 현장, 주소가 함께 찍힙니다.</string>
 
     <!-- 스탬프 시트 -->
     <string name="stamp_sheet_title">스탬프</string>
@@ -138,6 +140,13 @@
     <string name="sheet_close">닫기</string>
     <string name="sheet_select_all">전체 선택</string>
     <string name="sheet_select_none">전체 해제</string>
+    <!-- v0.5.2: 현재 묶음(촬영 목록) 통째로 비우기 -->
+    <string name="sheet_clear">목록 초기화</string>
+    <string name="sheet_clear_title">목록 초기화</string>
+    <string name="sheet_clear_message">현재 촬영 목록 %1$d장을 비우시겠습니까?\n기기에 이미 저장된 사진 파일은 삭제되지 않습니다.</string>
+    <string name="sheet_clear_confirm">비우기</string>
+    <string name="sheet_clear_cancel">취소</string>
+    <string name="sheet_cleared">촬영 목록을 비웠습니다. 저장된 사진 파일은 그대로 남아 있습니다.</string>
     <string name="sheet_storage_line">저장 위치: 다운로드/LogiScam</string>
     <string name="sheet_nothing_selected">내보낼 사진을 먼저 선택해 주십시오.</string>
     <string name="sheet_exported">%1$s · 사진 %2$d장을 저장했습니다.</string>

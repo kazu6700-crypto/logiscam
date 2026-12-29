@@ -40,14 +40,15 @@ class WatermarkTemplateTest {
             memo = "입구 검수 완료",
             hasLogo = true,
             timeSource = ClockSource.ANDROID_NETWORK,
-            deviceClockDisagrees = true
+            deviceClockDisagrees = true,
+            address = "경기도 이천시 백사면 도림리"
         )
         assertEquals(
             listOf(
                 "입구 검수 완료",
                 "2026.12.24 (목) 17:43",
                 "현장 3센터",
-                "시간 기준: 네트워크 기준(OS) · 기기 시계와 차이 있음"
+                "경기도 이천시 백사면 도림리"
             ),
             WatermarkComposer.lines(data, AppLanguage.KOREAN)
         )
@@ -56,7 +57,7 @@ class WatermarkTemplateTest {
                 WatermarkField.MEMO,
                 WatermarkField.DATE_TIME,
                 WatermarkField.SITE,
-                WatermarkField.TIME_SOURCE
+                WatermarkField.ADDRESS
             ),
             WatermarkField.entries.toList()
         )
@@ -80,21 +81,28 @@ class WatermarkTemplateTest {
     }
 
     @Test
-    fun composer_hasNoLocationOrCoordinateLines() {
+    fun composer_showsAddressOnStampInsteadOfTimeSource() {
         val data = WatermarkData(
             template = WatermarkTemplate.DEFECT,
             capturedAtMillis = millis,
             zone = zone,
             memo = "파손",
             siteName = "3센터",
-            timeSource = ClockSource.ANDROID_NETWORK
+            timeSource = ClockSource.ANDROID_NETWORK,
+            address = "경기도 이천시 백사면 도림리"
         )
         val lines = WatermarkComposer.lines(data, AppLanguage.KOREAN)
-        assertFalse(lines.any { it.contains("위치") || it.contains("위도") || it.contains("경도") })
+        assertEquals("경기도 이천시 백사면 도림리", lines.last())
+        assertFalse(lines.any { it.contains("시간 기준") || it.contains("●") || it.contains("네트워크") })
+        // 주소가 없으면 위경도 폴백, 그것도 없으면 주소 줄 자체가 없습니다.
+        val coordOnly = data.copy(address = null, latitude = 37.40712, longitude = 127.53959)
+        assertEquals("위도 37.40712, 경도 127.53959", WatermarkComposer.lines(coordOnly, AppLanguage.KOREAN).last())
+        val noLocation = data.copy(address = null)
+        assertFalse(WatermarkComposer.lines(noLocation, AppLanguage.KOREAN).any { it.contains("시간 기준") || it.contains("위도") })
     }
 
     @Test
-    fun composer_appendsTimeSourceAndClockWarnings() {
+    fun composer_neverPrintsTimeSourceOrClockWarningsOnStamp() {
         val offline = WatermarkData(
             template = WatermarkTemplate.INBOUND_CHECK,
             capturedAtMillis = millis,
@@ -102,29 +110,16 @@ class WatermarkTemplateTest {
             timeSource = ClockSource.DEVICE_OFFLINE,
             wallClockChanged = true
         )
+        assertEquals(listOf("2026.12.24 (목) 17:43"), WatermarkComposer.lines(offline, AppLanguage.KOREAN))
+        // 시계 경고 데이터는 내부/보고서용으로 남습니다.
         assertEquals(
             "시간 기준: 오프라인 · 기기 시간(미확인) · 기기 시계 변경 감지",
-            WatermarkComposer.lines(offline, AppLanguage.KOREAN).last()
+            WatermarkComposer.timeSourceLine(offline, AppLanguage.KOREAN)
         )
-        val unavailable = WatermarkData(
-            template = WatermarkTemplate.INBOUND_CHECK,
-            capturedAtMillis = millis,
-            zone = zone,
-            timeSource = ClockSource.DEVICE_NETWORK_UNAVAILABLE
-        )
+        val unavailable = offline.copy(timeSource = ClockSource.DEVICE_NETWORK_UNAVAILABLE, wallClockChanged = false)
         assertEquals(
             "시간 기준: 기기 시간(네트워크 확인 불가)",
-            WatermarkComposer.lines(unavailable, AppLanguage.KOREAN).last()
-        )
-        val english = WatermarkData(
-            template = WatermarkTemplate.INBOUND_CHECK,
-            capturedAtMillis = millis,
-            zone = zone,
-            timeSource = ClockSource.ANDROID_NETWORK
-        )
-        assertEquals(
-            "Time: Network time (OS)",
-            WatermarkComposer.lines(english, AppLanguage.ENGLISH).last()
+            WatermarkComposer.timeSourceLine(unavailable, AppLanguage.KOREAN)
         )
     }
 
@@ -150,6 +145,8 @@ class WatermarkTemplateTest {
         assertEquals("Site name", WatermarkField.SITE.label(AppLanguage.ENGLISH))
         assertEquals("메모", WatermarkField.MEMO.label(AppLanguage.KOREAN))
         assertEquals("Memo", WatermarkField.MEMO.label(AppLanguage.ENGLISH))
+        assertEquals("주소", WatermarkField.ADDRESS.label(AppLanguage.KOREAN))
+        assertEquals("Address", WatermarkField.ADDRESS.label(AppLanguage.ENGLISH))
     }
 
     @Test

@@ -12,7 +12,7 @@ import kotlin.math.max
  * 10:30  ▐  2026.12.28            ← 큰 시계 11.5% W Bold 흰색 · 파란 세로바 0.5% W · 날짜 4.8% W
  *        ▐  월요일                  ← 요일(같은 크기, 요일이 또렷하게)
  * 현장 이천 보세창고 A동             ← 현장명 3.0% W Regular
- * ● 시간 기준 · 네트워크 확인         ← 시간 신뢰 줄 2.6% W Medium, 의미색
+ * 경기도 이천시 백사면 도림리          ← 주소 줄 3.0% W Medium, 흰빛(의미색 없음) — v0.5.2
  * ```
  */
 object WatermarkLayout {
@@ -29,8 +29,8 @@ object WatermarkLayout {
     /** 현장명 3.0% W Regular */
     const val BODY_RATIO = 0.030f
 
-    /** 시간 신뢰 줄 2.6% W Medium */
-    const val TRUST_RATIO = 0.026f
+    /** 주소 줄 3.0% W Medium — v0.5.2: 예전 시간 신뢰 줄(2.6% W, 초록색) 자리를 대신합니다. */
+    const val ADDRESS_RATIO = 0.030f
 
     /** 시계와 날짜 사이 파란 세로바 0.5% W — 1080px 사진에서 5px */
     const val BAR_RATIO = 0.005f
@@ -60,7 +60,7 @@ object WatermarkLayout {
     fun timeSize(width: Float, scale: Float = 1f): Float = width * TIME_RATIO * scale
     fun dateSize(width: Float, scale: Float = 1f): Float = width * DATE_RATIO * scale
     fun bodySize(width: Float, scale: Float = 1f): Float = width * BODY_RATIO * scale
-    fun trustSize(width: Float, scale: Float = 1f): Float = width * TRUST_RATIO * scale
+    fun addressSize(width: Float, scale: Float = 1f): Float = width * ADDRESS_RATIO * scale
 
     /** 세로바 폭: 최소 2px, 1080px 폭 사진에서 약 5px. */
     fun barWidth(width: Float, scale: Float = 1f): Float = max(2f, width * BAR_RATIO * scale)

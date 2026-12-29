@@ -155,7 +155,7 @@ class ShotSessionTest {
         val rows = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(2, rows.size)
         assertEquals(
-            "1,불량기록,2026.12.25 (금) 14:36,기기 시계 변경 경고,3센터,\"파손, 흠집\",,,,,",
+            "1,불량기록,2026.12.25 (금) 14:36,기기 시계 변경 경고,3센터,\"파손, 흠집\",,,,,,",
             rows[1]
         )
     }
@@ -284,10 +284,68 @@ class ShotSessionTest {
         val rows = SessionExportPlan.manifestCsv(session.all(), zone, AppLanguage.KOREAN)
             .removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(4, rows.size)
-        assertTrue(rows[1].endsWith("3센터,이상 없음,,,,,"))
+        assertTrue(rows[1].endsWith("3센터,이상 없음,,,,,,"))
         assertEquals(
-            "3,사진 측정,2026.12.27 (일) 17:45,네트워크 확인,,,47,59,74,신용카드 85.6 × 53.98 mm,±1~2cm",
+            "3,사진 측정,2026.12.27 (일) 17:45,네트워크 확인,,,47,59,74,신용카드 85.6 × 53.98 mm,±1~2cm,",
             rows[3]
+        )
+    }
+
+    // ---------------------------------------------------------------- v0.5.2
+
+    @Test
+    fun clear_emptiesTheListButKeepsNumberingAndSavedFilesUntouched() {
+        val session = sessionWithTwo()
+        assertEquals(2, session.size)
+        assertEquals(2, session.selectedCount)
+
+        session.clear()
+
+        assertTrue(session.isEmpty)
+        assertEquals(0, session.size)
+        assertEquals(0, session.selectedCount)
+        assertTrue(session.all().isEmpty())
+        assertTrue(session.selected().isEmpty())
+        assertFalse(session.allSelected)
+        // 번호는 재사용하지 않습니다: 다음 촬영은 03번.
+        val next = session.add(WatermarkTemplate.WORK_DONE, millis(25, 15, 0, 0), zone)
+        assertEquals(3, next.id)
+        assertEquals(1, session.size)
+        assertTrue(session.find(1) == null && session.find(2) == null)
+    }
+
+    @Test
+    fun addAndWatermarkData_carryAddressAndCoordinates() {
+        val session = ShotSession()
+        val shot = session.add(
+            template = WatermarkTemplate.INBOUND_CHECK,
+            capturedAtMillis = millis(29, 11, 30, 0),
+            zone = zone,
+            address = "경기도 이천시 백사면 도림리",
+            latitude = 37.40712,
+            longitude = 127.53959
+        )
+        assertEquals("경기도 이천시 백사면 도림리", shot.address)
+        assertEquals(37.40712, shot.latitude!!, 1e-6)
+        assertEquals(127.53959, shot.longitude!!, 1e-6)
+        val data = shot.watermarkData()
+        assertEquals("경기도 이천시 백사면 도림리", data.address)
+        assertEquals(37.40712, data.latitude!!, 1e-6)
+        assertEquals(127.53959, data.longitude!!, 1e-6)
+        val item = shot.exportItem()
+        assertEquals("경기도 이천시 백사면 도림리", item.address)
+        assertEquals(37.40712, item.latitude!!, 1e-6)
+
+        // 공유 캡션에는 주소가 이어 붙습니다(있는 경우만).
+        assertEquals(
+            "입고검수 · 2026.12.29 (화) 11:30 · 경기도 이천시 백사면 도림리",
+            SessionExportPlan.shareCaption(shot, AppLanguage.KOREAN)
+        )
+        // 주소가 없으면 위경도 폴백이 붙습니다.
+        val coordShot = shot.copy(address = null)
+        assertEquals(
+            "입고검수 · 2026.12.29 (화) 11:30 · 위도 37.40712, 경도 127.53959",
+            SessionExportPlan.shareCaption(coordShot, AppLanguage.KOREAN)
         )
     }
 }

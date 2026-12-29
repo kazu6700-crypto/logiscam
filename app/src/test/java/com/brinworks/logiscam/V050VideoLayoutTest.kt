@@ -32,7 +32,7 @@ import org.robolectric.annotation.Config
  * - 동영상 모드 UI(TextureView 미리보기·빨간 녹화 버튼·일시정지/재개·경과 시간 배지·화질 칩)와 기본 숨김
  * - `VideoControlsUi.bind` 상태 전이(IDLE → RECORDING → PAUSED → FINISHING → 비동영상 모드)
  * - 동영상 저장 완료 시트 레이아웃(VideoView 미리보기·이름/메타·공유/닫기)
- * - 권한: RECORD_AUDIO 추가, INTERNET·위치 권한 없음 유지, 버전 0.5.0(12)
+ * - 권한: RECORD_AUDIO 추가(v0.5.0) → v0.5.2에서 INTERNET·위치 권한 추가, 버전 0.5.2(14)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ko-rKR-w384dp-h780dp-xxhdpi")
@@ -312,7 +312,7 @@ class V050VideoLayoutTest {
     }
 
     @Test
-    fun manifestAddsRecordAudioOnly_keepsNoInternetOrLocation_versionsAreV051() {
+    fun manifestAddsInternetAndLocationForAddressStamp_versionsAreV052() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val info = context.packageManager.getPackageInfo(
             context.packageName, PackageManager.GET_PERMISSIONS
@@ -320,13 +320,13 @@ class V050VideoLayoutTest {
         val permissions = info.requestedPermissions?.toSet() ?: emptySet()
         assertTrue("CAMERA required", "android.permission.CAMERA" in permissions)
         assertTrue("v0.5.0 needs RECORD_AUDIO for video audio", "android.permission.RECORD_AUDIO" in permissions)
-        assertFalse("INTERNET must stay absent", "android.permission.INTERNET" in permissions)
-        assertFalse("location permission must stay absent", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        assertFalse("location permission must stay absent", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
-        // v0.5.1: 버전만 올라갔고 권한 목록은 v0.5.0과 같습니다.
-        assertEquals("0.5.1", info.versionName)
+        // v0.5.2: 역지오코딩(Geocoder)용 인터넷과 스탬프 주소용 위치 권한을 엽니다(광고 SDK는 없음).
+        assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
+        assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
+        assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
+        assertEquals("0.5.2", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(13, info.versionCode)
+        assertEquals(14, info.versionCode)
     }
 
     @Test

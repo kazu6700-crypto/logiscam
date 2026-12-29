@@ -1,0 +1,142 @@
+package com.brinworks.logiscam.core
+
+import java.util.Locale
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * 역지오코딩([android.location.Geocoder]) 결과를 스탬프에 찍을 짧은 주소로 다듬는 순수 계산입니다. (v0.5.2)
+ *
+ * - 대표님 요청: "정확한 주소는 아니더라도 경기도 이천시 … 도림리까지는 나와 달라" — 번지·도로명 없이
+ *   **행정구역(시·군·구 + 읍·면·동·리)** 수준까지만 남깁니다.
+ *   예: `경기도 이천시 백사면 도림리`, `서울특별시 강남구 역삼동`
+ * - 인터넷이 꺼져 있거나 역지오코딩이 실패하면 위경도(`위도 37.40712, 경도 127.53959`)로 안전하게 폴백합니다.
+ * - 기기·언어가 바뀌어도 같은 규칙을 쓰도록 [WatermarkComposer]·[ExportPlan]가 이 객체를 함께 씁니다.
+ */
+object AddressFormat {
+
+    /** Geocoder 구성 요소 중 주소에 쓰는 네 조각입니다. (번지·우편번호는 쓰지 않습니다) */
+    data class Parts(
+        val adminArea: String? = null,
+        val locality: String? = null,
+        val subLocality: String? = null,
+        val thoroughfare: String? = null
+    )
+
+    /** 국가 이름처럼 주소 앞에 붙어 나오는 불필요한 조각 */
+    private val DROPPED = setOf(
+        "대한민국", "한국", "KR", "KOR", "South Korea", "Republic of Korea", "Korea"
+    )
+
+    /** 마지막 조각(통·리·동 등)으로 쓸 수 있는 한국어 행정구역 끝글자 */
+    private val KOREAN_VILLAGE_ENDINGS = listOf("동", "리", "읍", "면", "가")
+
+    /** 영어권 역지오코딩의 행정구역 끝글자 */
+    private val ENGLISH_VILLAGE_ENDINGS = listOf("-dong", "-ri", "-eup", "-myeon", "-ga")
+
+    /** 숫자가 들어 있으면 번지·도로명이므로 행정구역이 아닌 조각으로 봅니다. */
+    private fun hasDigit(text: String): Boolean = text.any { it.isDigit() }
+
+    private fun isVillagePart(text: String, language: AppLanguage): Boolean {
+        val t = text.trim()
+        return when (language) {
+            AppLanguage.KOREAN -> KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }
+            AppLanguage.ENGLISH -> {
+                val lower = t.lowercase(Locale.ROOT)
+                ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) }
+            }
+        }
+    }
+
+    /**
+     * Geocoder 조각을 행정구역 수준의 짧은 주소로 만듭니다. 만들 수 없으면 null입니다.
+     *
+     * 규칙:
+     * 1. 비어 있거나 국가 이름이면 버립니다.
+     * 2. 앞의 조각(시·도 → 시·군·구)과 겹치거나 포함되면 버립니다.
+     * 3. 번지·도로명(숫자 포함)은 버립니다.
+     * 4. 마지막 `thoroughfare`는 동·리·읍·면·가로 끝날 때만 남깁니다(도로명은 버림).
+     * 5. 한국어는 공백으로, 영어는 `, `로 이어 붙입니다.
+     */
+    fun shortAddress(parts: Parts, language: AppLanguage = AppLanguage.KOREAN): String? {
+        val out = ArrayList<String>(4)
+        val heads = listOf(parts.adminArea, parts.locality, parts.subLocality)
+        for (raw in heads) {
+            val part = raw?.trim().orEmpty()
+            if (part.isEmpty() || part in DROPPED) continue
+            if (hasDigit(part)) continue
+            if (out.any { it == part || it.contains(part) || part.contains(it) }) continue
+            out += part
+        }
+        val tail = parts.thoroughfare?.trim().orEmpty()
+        if (tail.isNotEmpty() && tail !in DROPPED && !hasDigit(tail) && isVillagePart(tail, language)) {
+            if (out.none { it == tail || it.contains(tail) || tail.contains(it) }) out += tail
+        }
+        if (out.isEmpty()) return null
+        return out.joinToString(if (language == AppLanguage.KOREAN) " " else ", ")
+    }
+
+    /** 위경도 폴백 문구입니다. 예: `위도 37.40712, 경도 127.53959` / `Lat 37.40712, Lon 127.53959` */
+    fun coordinateText(latitude: Double?, longitude: Double?, language: AppLanguage): String? {
+        if (latitude == null || longitude == null) return null
+        if (!latitude.isFinite() || !longitude.isFinite()) return null
+        if (latitude < -90.0 || latitude > 90.0 || longitude < -180.0 || longitude > 180.0) return null
+        if (latitude == 0.0 && longitude == 0.0) return null // 위치 없음의 기본값
+        val lat = String.format(Locale.ROOT, "%.5f", latitude)
+        val lon = String.format(Locale.ROOT, "%.5f", longitude)
+        return when (language) {
+            AppLanguage.KOREAN -> "위도 $lat, 경도 $lon"
+            AppLanguage.ENGLISH -> "Lat $lat, Lon $lon"
+        }
+    }
+
+    /**
+     * 스탬프·보고서에 찍는 위치 한 줄입니다. 주소가 있으면 주소를, 없으면 위경도 폴백을,
+     * 둘 다 없으면 null(줄을 그리지 않음)입니다.
+     */
+    fun locationLine(
+        address: String?,
+        latitude: Double?,
+        longitude: Double?,
+        language: AppLanguage
+    ): String? {
+        val trimmed = address?.trim().orEmpty()
+        if (trimmed.isNotEmpty()) return trimmed
+        return coordinateText(latitude, longitude, language)
+    }
+
+    /** 두 좌표 사이의 거리(미터, 하버사인). 역지오코딩 캐시 재사용 판단에 씁니다. */
+    fun distanceMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val earthRadius = 6_371_000.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = sin(dLat / 2) * sin(dLat / 2) +
+            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
+            sin(dLon / 2) * sin(dLon / 2)
+        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+        return earthRadius * c
+    }
+
+    /**
+     * 직전에 역지오코딩한 주소를 다시 써도 되는지 판단합니다.
+     * 같은 동네(기본 100m 이내)이고 오래되지 않았으면(기본 10분) 네트워크 호출을 건너뜁니다.
+     */
+    fun canReuseCachedAddress(
+        cachedLat: Double?,
+        cachedLon: Double?,
+        cachedAtMillis: Long,
+        newLat: Double,
+        newLon: Double,
+        nowMillis: Long,
+        radiusMeters: Double = 100.0,
+        maxAgeMillis: Long = 10 * 60 * 1000L
+    ): Boolean {
+        if (cachedLat == null || cachedLon == null) return false
+        if (!cachedLat.isFinite() || !cachedLon.isFinite()) return false
+        val age = nowMillis - cachedAtMillis
+        if (age < 0L || age > maxAgeMillis) return false
+        return distanceMeters(cachedLat, cachedLon, newLat, newLon) <= radiusMeters
+    }
+}

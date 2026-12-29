@@ -59,6 +59,8 @@
     <string name="video_stop_before_mode">Stop recording first.</string>
     <string name="video_stamp_locked">The stamp is fixed while recording.</string>
     <string name="video_camera_failed">Couldn\'t start the video camera. Try again.</string>
+    <!-- v0.5.2 video 0.6× ultra-wide -->
+    <string name="video_zoom_locked">Cannot switch between 0.6× and 1× while recording.</string>
     <string name="video_storage_needed">Storage permission is needed to save the video.</string>
     <string name="video_processing">Finishing the video…</string>
     <string name="video_result_title">Video saved</string>
@@ -85,7 +87,7 @@
 
     <!-- First-run coach -->
     <string name="coach_title">The time is printed on the photo</string>
-    <string name="coach_body">As shown in the preview, the memo, date, time, weekday, site and time reference are stamped at the bottom-left of the photo.</string>
+    <string name="coach_body">As shown in the preview, the memo, date, time, weekday, site and address are stamped at the bottom-left of the photo.</string>
 
     <!-- Stamp sheet -->
     <string name="stamp_sheet_title">Stamp</string>
@@ -138,6 +140,13 @@
     <string name="sheet_close">Close</string>
     <string name="sheet_select_all">Select all</string>
     <string name="sheet_select_none">Clear all</string>
+    <!-- v0.5.2: clear the whole current capture list -->
+    <string name="sheet_clear">Clear list</string>
+    <string name="sheet_clear_title">Clear list</string>
+    <string name="sheet_clear_message">Clear the current capture list of %1$d photos?\nPhotos already saved on this device are not deleted.</string>
+    <string name="sheet_clear_confirm">Clear</string>
+    <string name="sheet_clear_cancel">Cancel</string>
+    <string name="sheet_cleared">Capture list cleared. Saved photo files are kept.</string>
     <string name="sheet_storage_line">Saved to: Downloads/LogiScam</string>
     <string name="sheet_nothing_selected">Select at least one photo first.</string>
     <string name="sheet_exported">Saved %1$s · %2$d photos.</string>

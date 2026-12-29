@@ -20,7 +20,10 @@ class WatermarkV1Test {
         deviceDisagrees: Boolean = false,
         site: String? = "이천 보세창고 A동",
         memo: String? = "박스 3개 적재 완료",
-        stampSize: StampSize = StampSize.DEFAULT
+        stampSize: StampSize = StampSize.DEFAULT,
+        address: String? = "경기도 이천시 백사면 도림리",
+        latitude: Double? = null,
+        longitude: Double? = null
     ) = WatermarkData(
         template = template,
         capturedAtMillis = millis,
@@ -30,7 +33,10 @@ class WatermarkV1Test {
         timeSource = source,
         wallClockChanged = wallChanged,
         deviceClockDisagrees = deviceDisagrees,
-        stampSize = stampSize
+        stampSize = stampSize,
+        address = address,
+        latitude = latitude,
+        longitude = longitude
     )
 
     @Test
@@ -88,34 +94,48 @@ class WatermarkV1Test {
     }
 
     @Test
-    fun lines_orderIsMemoThenDateTimeThenSiteThenTimeSource() {
+    fun lines_orderIsMemoThenDateTimeThenSiteThenAddress() {
         val lines = WatermarkComposer.lines(data(), AppLanguage.KOREAN)
         assertEquals("박스 3개 적재 완료", lines[0])
         assertEquals("2026.12.27 (일) 17:42", lines[1])
         assertEquals("현장 이천 보세창고 A동", lines[2])
-        assertTrue(lines[3].startsWith("시간 기준:"))
+        // v0.5.2: 예전 초록색 "● 시간 기준 · …" 줄 자리에 주소가 들어갑니다.
+        assertEquals("경기도 이천시 백사면 도림리", lines[3])
         // 템플릿 이름은 워터마크에 찍히지 않습니다(PDF·파일 이름에만 쓰임).
         assertTrue(lines.none { it == "입고검수" })
     }
 
     @Test
-    fun trustLine_textFollowsTrustAndColorGrade() {
-        val verified = WatermarkComposer.trustLine(data(source = ClockSource.ANDROID_NETWORK), AppLanguage.KOREAN)!!
-        assertEquals("● 시간 기준 · 네트워크 확인", verified.text)
-        assertEquals(TimeTrust.VERIFIED, verified.trust)
+    fun stampLines_noLongerContainTimeSourceDotOrLabel() {
+        // 네트워크 기준·오프라인·시계 변경 어느 경우에도 스탬프 줄에는 시간 기준 문구가 없습니다.
+        val cases = listOf(
+            data(source = ClockSource.ANDROID_NETWORK),
+            data(source = ClockSource.DEVICE_OFFLINE, wallChanged = true),
+            data(source = ClockSource.DEVICE_NETWORK_UNAVAILABLE, deviceDisagrees = true),
+            data(source = null)
+        )
+        for (d in cases) {
+            for (language in AppLanguage.entries) {
+                val lines = WatermarkComposer.lines(d, language)
+                assertTrue("time source leaked: $lines", lines.none { it.contains("시간 기준") || it.contains("Time") || it.startsWith("●") })
+                assertTrue(lines.none { it.contains("네트워크") || it.contains("network") || it.contains("시계") })
+            }
+        }
+        // 시간 출처 데이터 자체는 보고서용으로 남아 있습니다(timeSourceLine).
+        assertTrue(WatermarkComposer.timeSourceLine(data(source = ClockSource.ANDROID_NETWORK), AppLanguage.KOREAN)!!.startsWith("시간 기준:"))
+    }
 
-        val unverified = WatermarkComposer.trustLine(data(source = ClockSource.DEVICE_OFFLINE), AppLanguage.KOREAN)!!
-        assertEquals("● 시간 기준 · 기기 시계", unverified.text)
-        assertEquals(TimeTrust.UNVERIFIED, unverified.trust)
-
-        val changed = WatermarkComposer.trustLine(data(wallChanged = true), AppLanguage.KOREAN)!!
-        assertEquals("● 시간 기준 · 시계 변경 감지", changed.text)
-        assertEquals(TimeTrust.WARNING, changed.trust)
-
-        val en = WatermarkComposer.trustLine(data(source = ClockSource.DEVICE_NETWORK_UNAVAILABLE), AppLanguage.ENGLISH)!!
-        assertEquals("● Time · device clock", en.text)
-
-        assertNull(WatermarkComposer.trustLine(data(source = null), AppLanguage.KOREAN))
+    @Test
+    fun locationLine_prefersAddressThenCoordinateFallbackThenNull() {
+        assertEquals("경기도 이천시 백사면 도림리", WatermarkComposer.locationLine(data(), AppLanguage.KOREAN))
+        // 주소가 없으면 위경도 폴백
+        val coord = data(address = null, latitude = 37.40712, longitude = 127.53959)
+        assertEquals("위도 37.40712, 경도 127.53959", WatermarkComposer.locationLine(coord, AppLanguage.KOREAN))
+        assertEquals("Lat 37.40712, Lon 127.53959", WatermarkComposer.locationLine(coord, AppLanguage.ENGLISH))
+        // 주소·좌표 둘 다 없으면 줄이 없습니다(빈 줄·점 없음).
+        assertNull(WatermarkComposer.locationLine(data(address = null), AppLanguage.KOREAN))
+        // 빈 문자열 주소도 없는 것으로 봅니다.
+        assertEquals("위도 37.40712, 경도 127.53959", WatermarkComposer.locationLine(data(address = "  ", latitude = 37.40712, longitude = 127.53959), AppLanguage.KOREAN))
     }
 
     @Test
@@ -125,7 +145,7 @@ class WatermarkV1Test {
         assertEquals(124.2f, WatermarkLayout.timeSize(1080f), 0.05f)
         assertEquals(51.84f, WatermarkLayout.dateSize(1080f), 0.05f)
         assertEquals(32.4f, WatermarkLayout.bodySize(1080f), 0.05f)
-        assertEquals(28.08f, WatermarkLayout.trustSize(1080f), 0.05f)
+        assertEquals(32.4f, WatermarkLayout.addressSize(1080f), 0.05f)
         assertEquals(5.4f, WatermarkLayout.barWidth(1080f), 0.01f)
         assertEquals(37.8f, WatermarkLayout.marginX(1080f), 0.05f)
         assertEquals(37.8f, WatermarkLayout.marginY(1080f), 0.05f)

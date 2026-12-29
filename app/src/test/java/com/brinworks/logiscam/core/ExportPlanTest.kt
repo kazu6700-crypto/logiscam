@@ -19,7 +19,10 @@ class ExportPlanTest {
         timeSource: TimeSource? = TimeSource.NETWORK_VERIFIED,
         number: Int = 1,
         measurement: PhotoMeasurement? = null,
-        hasOriginal: Boolean = true
+        hasOriginal: Boolean = true,
+        address: String? = null,
+        latitude: Double? = null,
+        longitude: Double? = null
     ) = ExportItem(
         fileName = fileName,
         template = template,
@@ -29,7 +32,10 @@ class ExportPlanTest {
         timeSource = timeSource,
         number = number,
         measurement = measurement,
-        hasOriginal = hasOriginal
+        hasOriginal = hasOriginal,
+        address = address,
+        latitude = latitude,
+        longitude = longitude
     )
 
     @Test
@@ -85,13 +91,13 @@ class ExportPlanTest {
         )
         assertTrue(
             csv.startsWith(
-                "\uFEFF번호,템플릿,촬영시각,시간 출처,현장명,메모,가로(mm),세로(mm),높이(mm),기준물,오차\r\n"
+                "\uFEFF번호,템플릿,촬영시각,시간 출처,현장명,메모,가로(mm),세로(mm),높이(mm),기준물,오차,주소\r\n"
             )
         )
         val rows = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")
         assertEquals(3, rows.size)
-        assertEquals("1,입고검수,2026.12.24 (목) 17:43,네트워크 확인,3센터,이상 없음,,,,,", rows[1])
-        assertEquals("2,불량기록,2026.12.24 (목) 17:43,미확인 기기 시간,3센터,\"파손, 흠집\",,,,,", rows[2])
+        assertEquals("1,입고검수,2026.12.24 (목) 17:43,네트워크 확인,3센터,이상 없음,,,,,,", rows[1])
+        assertEquals("2,불량기록,2026.12.24 (목) 17:43,미확인 기기 시간,3센터,\"파손, 흠집\",,,,,,", rows[2])
         assertTrue(!csv.contains("위도") && !csv.contains("경도"))
     }
 
@@ -101,7 +107,7 @@ class ExportPlanTest {
         assertTrue(
             csv.removePrefix("\uFEFF")
                 .startsWith(
-                    "No,Template,Captured at,Time source,Site,Memo,Width (mm),Depth (mm),Height (mm),Reference,Tolerance\r\n"
+                    "No,Template,Captured at,Time source,Site,Memo,Width (mm),Depth (mm),Height (mm),Reference,Tolerance,Address\r\n"
                 )
         )
     }
@@ -111,7 +117,7 @@ class ExportPlanTest {
         val csv = ExportPlan.manifestCsv(listOf(item()), zone, AppLanguage.ENGLISH)
         val row = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")[1]
         assertEquals(
-            "1,Inbound check,2026.12.24 (Thu) 17:43,Network verified,3센터,이상 없음,,,,,",
+            "1,Inbound check,2026.12.24 (Thu) 17:43,Network verified,3센터,이상 없음,,,,,,",
             row
         )
     }
@@ -120,7 +126,7 @@ class ExportPlanTest {
     fun manifestCsv_unknownTimeSourceLeavesBlankCell() {
         val csv = ExportPlan.manifestCsv(listOf(item(timeSource = null)), zone, AppLanguage.KOREAN)
         val row = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")[1]
-        assertEquals("1,입고검수,2026.12.24 (목) 17:43,,3센터,이상 없음,,,,,", row)
+        assertEquals("1,입고검수,2026.12.24 (목) 17:43,,3센터,이상 없음,,,,,,", row)
     }
 
     @Test
@@ -210,7 +216,7 @@ class ExportPlanTest {
         )
         val row = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")[1]
         assertEquals(
-            "1,사진 측정,2026.12.24 (목) 17:43,네트워크 확인,3센터,,47,59,74,운송장 100 × 150 mm,±1~2cm",
+            "1,사진 측정,2026.12.24 (목) 17:43,네트워크 확인,3센터,,47,59,74,운송장 100 × 150 mm,±1~2cm,",
             row
         )
     }
@@ -244,5 +250,55 @@ class ExportPlanTest {
             "Time source: Unknown",
             ExportPlan.timeSourceLine(null, AppLanguage.ENGLISH)
         )
+    }
+
+    // ---------------------------------------------------------------- v0.5.2 주소
+
+    @Test
+    fun captionLines_addAddressLineAfterSiteOnlyWhenPresent() {
+        val withAddress = ExportPlan.captionLines(
+            item(address = "경기도 이천시 백사면 도림리"), zone, AppLanguage.KOREAN
+        )
+        assertEquals(
+            listOf(
+                "01 · 입고검수",
+                "촬영 시각 2026.12.24 (목) 17:43",
+                "현장 3센터",
+                "주소 경기도 이천시 백사면 도림리",
+                "메모 이상 없음",
+                "시간 기준 네트워크 확인",
+                "원본 사진 함께 보관"
+            ),
+            withAddress
+        )
+        val en = ExportPlan.captionLines(item(address = "Gyeonggi-do, Icheon-si, Baeksa-myeon, Dorim-ri"), zone, AppLanguage.ENGLISH)
+        assertTrue(en.contains("Address Gyeonggi-do, Icheon-si, Baeksa-myeon, Dorim-ri"))
+        // 주소가 없으면 예전처럼 주소 줄이 없습니다.
+        assertTrue(ExportPlan.captionLines(item(), zone, AppLanguage.KOREAN).none { it.startsWith("주소") })
+        // 주소가 없고 좌표만 있으면 위경도 폴백이 주소 줄로 들어갑니다.
+        val coord = ExportPlan.captionLines(
+            item(latitude = 37.40712, longitude = 127.53959), zone, AppLanguage.KOREAN
+        )
+        assertTrue(coord.contains("주소 위도 37.40712, 경도 127.53959"))
+    }
+
+    @Test
+    fun manifestCsv_writesAddressColumn() {
+        val csv = ExportPlan.manifestCsv(
+            listOf(
+                item(address = "경기도 이천시 백사면 도림리"),
+                item(latitude = 37.40712, longitude = 127.53959),
+                item()
+            ),
+            zone,
+            AppLanguage.KOREAN
+        )
+        val rows = csv.removePrefix("\uFEFF").trimEnd().split("\r\n")
+        assertEquals(4, rows.size)
+        assertTrue(rows[0].endsWith(",주소"))
+        assertTrue(rows[1].endsWith(",경기도 이천시 백사면 도림리"))
+        assertTrue(rows[2].endsWith(",\"위도 37.40712, 경도 127.53959\""))
+        assertTrue(rows[3].endsWith(","))
+        assertTrue(!rows[1].contains("위도"))
     }
 }

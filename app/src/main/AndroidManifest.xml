@@ -13,14 +13,20 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
-    <!-- 네트워크 연결 상태만 봅니다. 앱에서 인터넷 통신은 하지 않습니다. -->
+    <!-- 네트워크 연결 상태만 봅니다. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- v0.4.4: 스탬프에서 GPS 위치를 빼서 위치 권한을 요청하지 않습니다. -->
+    <!-- v0.5.2: 스탬프 주소를 만들기 위한 역지오코딩(Geocoder)에만 인터넷을 씁니다. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- 인터넷·연락처·문자 권한은 요청하지 않습니다. -->
+    <!-- v0.5.2: 스탬프에 촬영지 주소(경기도 이천시 백사면 도림리 등)를 찍기 위해 위치를 받습니다.
+         거부해도 촬영·저장은 그대로 되고, 스탬프의 주소 줄만 비워집니다. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
-    <!-- 카카오톡·공유 앱을 찾기 위한 항목. 인터넷 권한은 주지 않습니다. -->
+    <!-- 연락처·문자 권한은 요청하지 않습니다. -->
+
+    <!-- 카카오톡·공유 앱을 찾기 위한 항목. -->
     <queries>
         <package android:name="com.kakao.talk" />
         <intent>
