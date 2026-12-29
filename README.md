@@ -1,14 +1,48 @@
-# 린캠 (LIN CAM) — 시험본 v0.5.0
+# 린캠 (LIN CAM) — 시험본 v0.5.2
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진, **동영상 타임스탬프 녹화(v0.5.0)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.0 배포본)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.0.apk
-- SHA-256(배포본): `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945` (44,203,257바이트, versionCode 12)
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.2 배포본 — v0.5.1 포함)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.2.apk
+- SHA-256(배포본): `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef` (44,182,913바이트, versionCode 14)
 - 로컬 빌드 산출물: `app/build/outputs/apk/debug/app-debug.apk` (위 배포본과 같은 파일)
-- 이전 배포본은 v0.4.5(`docs/logiscam-v0.4.5.apk`, 44,034,474바이트, SHA-256 `38dd82e90e78b00ab4271a90ffc491aee1744f9da535149f63103428835d1580`)입니다.
+- 이전 배포본은 v0.5.0(`docs/logiscam-v0.5.0.apk`, 44,203,257바이트, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`)입니다.
+
+## v0.5.1 · v0.5.2에서 달라진 점 — 주소 스탬프·목록 초기화·동영상 0.6× 초광각·측정 3단계 컨트롤 개편
+
+### v0.5.2 — 스탬프 주소, 목록 초기화, 동영상 0.6× (커밋 `a6ab190`, versionCode 14)
+
+#### 1. 사진·동영상 스탬프 맨 아래 — 시간 기준 줄 제거, 주소 표시 (`core/AddressFormat.kt`·`WatermarkTemplate.kt`·`WatermarkLayout.kt`, `util/LocationAddressProvider.kt`)
+- 스탬프 맨 아래의 초록색 `● 시간 기준 · …` 줄을 빼고 그 자리에 **행정구역 주소**를 찍습니다. 번지·도로명 없이 시·군·구 + 읍·면·동·리까지만 남긴 `경기도 이천시 백사면 도림리` 꼴(영어 `Icheon-si, Baeksa-myeon, Dorim-ri` 꼴)입니다.
+- 위치는 `LocationAddressProvider`가 받아 `Geocoder`로 역지오코딩합니다. 위치 최대 5분 신선도, 주소 캐시 30분, 같은 동네 100m 이내·10분 안이면 직전 역지오코딩 결과 재사용, 실패 후 30초 재시도 제한.
+- 인터넷이 없거나 역지오코딩이 실패하면 위경도 폴백(`위도 37.40712, 경도 127.53959`), 위치가 없으면 주소 줄을 아예 그리지 않습니다.
+- 시간 출처(`timeSource`)·시계 경고는 화면 스탬프 줄에서만 빠지고 **PDF·CSV의 `시간 출처` 열과 AR 측정 사진 푸터에는 그대로** 남습니다.
+- 권한 추가(`AndroidManifest.xml`): `INTERNET`(Geocoder 역지오코딩 전용), `ACCESS_COARSE_LOCATION`·`ACCESS_FINE_LOCATION`(주소 스탬프 전용). 위치를 거부해도 촬영·저장은 정상이고 주소 줄만 빠집니다. 광고·추적·결제 SDK 없음.
+
+#### 2. 촬영 결과 시트 — `목록 초기화` (`sheet_export.xml`, `MainActivity.kt`)
+- 헤더에 `목록 초기화` 버튼. 확인 다이얼로그 `현재 촬영 목록 N장을 비우시겠습니까? 기기에 이미 저장된 사진 파일은 삭제되지 않습니다.` → `비우기`/`취소`.
+- 비운 뒤 스낵바 `촬영 목록을 비웠습니다. 저장된 사진 파일은 그대로 남아 있습니다.` **갤러리(기기)에 이미 저장된 파일은 삭제하지 않습니다.**
+
+#### 3. 동영상 `0.6×` 초광각 (`core/VideoZoomModel.kt`, `util/VideoModeController.kt`)
+- ① 논리 멀티카메라 배율(Android 11+, `CONTROL_ZOOM_RATIO_RANGE` 최솟값 < 1): 같은 카메라에서 `CONTROL_ZOOM_RATIO=0.6` — **녹화 중에도 전환**.
+- ② 초광각 물리 카메라가 따로 있는 기기: `0.6×` 탭 시 초광각 카메라를 다시 엶 — **대기 중에만 전환**, 녹화 중에는 `녹화 중에는 0.6×와 1× 사이에서 카메라를 바꿀 수 없습니다.` 안내.
+- ③ 둘 다 없으면 `0.6×` 칩을 숨기고 1×~크롭 줌만 사용.
+
+#### 4. 테스트·버전 (v0.5.2)
+- `./gradlew testDebugUnitTest` **366/366 통과(실패 0, 49개 클래스)** — v0.5.1 339개 + v0.5.2 신규 27개(`AddressFormatTest` 7·`VideoZoomModelTest` 6·`V052PreviewTest` 6·`V052FeaturesTest` 3·기존 테스트 확장 5).
+- `versionCode = 14`, `versionName = "0.5.2"`, 같은 debug 서명(`CN=Android Debug`, SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.5.0 위에 덮어쓰기 업데이트됩니다.
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.5.2.apk` — **44,182,913바이트**, SHA-256 `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef`, versionCode 14 / versionName 0.5.2.
+- **실기기 미검증**: GPS/주소 변환 속도와 리 표기 정확도, 갤럭시 실기기 `0.6×` 화각 전환·녹화 중 전환 여부, 삼성 폰트 폭에서 값 칸·알약 배지·기준물 한 줄이 잘리지 않는지, 앱 강제 종료 후 목록 초기화 동작은 브린폰·대표님 폰 실기기 확인이 필요합니다.
+
+### v0.5.1 — 사이즈 측정 3단계 컨트롤 개편 (커밋 `26169fc`, versionCode 13)
+- 값 칸(가로/세로/높이) 숫자 누락 버그 수정: `약 16.0`을 한 줄에 넣어 14sp 최소 배율로도 넘어 잘리던 것을 `약`·숫자·단위 분리 + autosize 24→9sp로 바꿔 `123.4 cm`까지 한 줄에 표시.
+- 중앙 대형 토스트 제거 → 사진 영역 위쪽 작은 알약 배지(2.6초 자동 숨김, 터치 안 가로챔).
+- 3단계 기준물 칩을 `기준 내 손 (검지) · 7.5 cm [변경]` 한 줄로 접고 머리글을 숨김(360×740dp에서 사진 캔버스 207 → 약 312dp).
+- 가로/세로/높이 칸 탭 = 활성 축 전환, 한 번 더 탭 = 그 변부터 다시 재기, 높이 건너뜀 상태에서 높이 칸 탭 = 건너뛰기 해제.
+- `MeasureView` 핀치 줌 1~6×·두 손가락 패닝·확대 시 한 손가락 패닝·`1×` 리셋, 핸들 터치 44dp, 돋보기 100dp·3배·십자선 가운데 구멍.
+- 테스트 317 → 339 (`V051MeasureControlsTest` 8·`MeasureFlowSideFocusTest` 12·`LinearScaleMeasureTest` +2). 권한 목록 변경 없음.
 
 ## v0.5.0에서 달라진 점 — 동영상 타임스탬프 녹화
 
@@ -362,7 +396,9 @@
 - `RECORD_AUDIO` — v0.5.0 동영상 소리 녹음에만 사용합니다. 거부해도 무음 동영상 녹화는 됩니다.
 - `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`) — Android 9 이하에서 `Pictures/LogiScam`·`Movies/LogiScam`에 저장할 때만 사용합니다.
 - `ACCESS_NETWORK_STATE` — Android 13 이상에서 OS 네트워크 시각을 읽어도 되는 연결인지 확인할 때만 사용합니다.
-- `INTERNET`, 위치(ACCESS_FINE_LOCATION·ACCESS_COARSE_LOCATION), 연락처, 문자, 전체 저장소 접근 권한은 없습니다(v0.4.4에서 위치 권한 제거). 광고·추적·계정·서버도 없습니다.
+- `INTERNET` (v0.5.2) — 스탬프 주소를 만들 때 `Geocoder` 역지오코딩에만 사용합니다. 그 밖의 서버 호출은 없습니다.
+- `ACCESS_COARSE_LOCATION`·`ACCESS_FINE_LOCATION` (v0.5.2) — 스탬프 주소(시·군·구+읍·면·동·리)에만 사용합니다. 거부해도 촬영·저장은 정상이고 주소 줄만 빠집니다. v0.4.4에서 제거했었다가 v0.5.2에서 주소 스탬프용으로 다시 넣었습니다.
+- 연락처, 문자, 전체 저장소 접근 권한은 없습니다. 광고·추적·계정·서버도 없습니다.
 - ARCore(`com.google.ar:core`)는 기기에 설치된 Google Play 서비스 for AR을 사용합니다. ARCore 라이브러리가 합쳐지며 설치된 ARCore 앱의 `InstallActivity`가 매니페스트에 포함되지만, 앱이 인터넷 권한을 얻지는 않습니다.
 - 모든 계산과 보고서 생성은 기기 안에서만 합니다.
 
@@ -373,7 +409,7 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.5.0 배포분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.5.2 배포분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
@@ -383,10 +419,16 @@ export ANDROID_HOME=/path/to/android-sdk
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **317개 통과(실패 0)** (v0.5.0, 43개 테스트 클래스 — v0.4.5 271개 + 동영상 신규 46개).
+`./gradlew testDebugUnitTest` 결과 **366개 통과(실패 0)** (v0.5.2, 49개 테스트 클래스 — v0.5.0 317개 + v0.5.1 22개 + v0.5.2 27개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `AddressFormatTest` | 7 | v0.5.2 역지오코딩 조각 → 시·군·구+읍·면·동·리 짧은 주소, 국가명·번지·도로명 제거, 위경도 폴백, 한/영 |
+| `VideoZoomModelTest` | 6 | v0.5.2 동영상 0.6× 초광각 세 갈래(논리 배율·물리 카메라 전환·미지원), 녹화 중 전환 잠금 |
+| `V052PreviewTest` | 6 | v0.5.2 Robolectric NATIVE 렌더 미리보기 주소 줄·시간 기준 줄 제거·목록 초기화 다이얼로그 |
+| `V052FeaturesTest` | 3 | v0.5.2 매니페스트 권한/버전·목록 초기화·동영상 0.6× 칩 계약 |
+| `V051MeasureControlsTest` | 8 | v0.5.1 값 칸 `약`/숫자/단위 분리·알약 배지·기준물 한 줄 접기·활성 축 강조 |
+| `MeasureFlowSideFocusTest` | 12 | v0.5.1 가로/세로/높이 칸 탭 축 전환·재측정·높이 건너뛰기 해제 |
 | `RecordingTimelineTest` | 7 | v0.5.0 녹화 상태 전이(IDLE/RECORDING/PAUSED/FINISHING), 일시정지 누적 오프셋, `MM:SS` 포맷 |
 | `VideoQualityTest` | 5 | 540P/720P/1080P 세로·가로 해상도·비트레이트·`next` 순환·저장값 복원 |
 | `VideoSizeChooserTest` | 6 | 화질에 맞는 16:9 카메라 버퍼 선택·폴백 |
@@ -440,17 +482,17 @@ app/src/main/java/com/brinworks/logiscam/
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
               WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, ArTrackingPolicy, TimeTrust, BeforeAfterPlan,
               PhotoMeasurement, StampSize, LabelLayout, ShareConfirm,
-              RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform (순수 Kotlin)
+              RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
   ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi
   util/       DateStampRenderer, PhotoStore, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,
               ArBackgroundRenderer, ArSnapshot, BeforeAfterComposer,
-              VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore
+              VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore, LocationAddressProvider
   MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정),
   ARMeasureActivity.kt (ARCore 실시간 줄자)
-app/src/test/  단위 테스트(317개, 43클래스)
+app/src/test/  단위 테스트(366개, 49클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 
