@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.5.2 시험본 — 스탬프에 촬영지 주소(경기도 이천시 백사면 도림리), 촬영 목록 초기화, 동영상 0.6× 초광각, 사이즈 측정 3단계 컨트롤 개편(핀치 줌·돋보기), 동영상 타임스탬프 녹화, AR 줄자." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.5.3 시험본 — 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소(경기도 이천시 백사면 도립리), 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정, AR 줄자." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -130,6 +130,11 @@
       position: absolute; top: 44px; right: 12px; height: 28px; padding: 0 10px; border-radius: 14px;
       background: rgba(11,18,32,.6); color: #F5F8FC; font-size: 12px; display: inline-flex; align-items: center;
     }
+    .qchip {
+      display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px;
+      background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
+      color: #F5F8FC; font-size: 9px; font-weight: 600; vertical-align: 2px;
+    }
     .dock {
       margin-top: 10px; padding-top: 10px;
       background: linear-gradient(to top, rgba(11,18,32,.7), rgba(11,18,32,0));
@@ -230,7 +235,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.5.2</span>
+      <span class="badge mono">PROTOTYPE v0.5.3</span>
     </header>
 
     <main>
@@ -242,32 +247,34 @@
             <li>물류센터에서 쓰는 카메라 앱입니다.</li>
             <li>뷰파인더는 화면 끝까지, 오른쪽 여백에는 투명한 줌·격자·스탬프 스택만.</li>
             <li>스탬프는 메모 위·큰 시계 <code>10:30</code> 옆에 파란 세로바, 날짜와 요일 두 줄. 글자 크기는 5단계.</li>
-            <li>v0.5.2 스탬프 — 초록색 시간 기준 줄 대신 촬영지 주소(<code>경기도 이천시 백사면 도림리</code>)를 찍고, 촬영 목록을 한 번에 비우며, 동영상도 0.6× 초광각으로 찍습니다.</li>
-            <li>v0.5.1 사진 측정 — 가로·세로·높이 값 칸이 잘리지 않고, 기준물이 한 줄로 접혀 사진 영역이 넓어지고, 핀치 줌·돋보기로 더 정밀하게 잽니다.</li>
+            <li>v0.5.3 뷰파인더 — 저장 사진과 같은 <code>3:4</code> 프레임에 가장 크게 맞춰 <b>보이는 그대로</b> 저장되고, 스탬프 미리보기도 저장 사진과 1:1입니다.</li>
+            <li>v0.5.3 사진 화질 3단계 — <code>고화질</code>(원본·JPEG 95) · <code>표준</code>(최대 2560px·JPEG 85, 기본) · <code>절약</code>(최대 1920px·JPEG 72). 상단 칩이나 <code>⋮</code> 메뉴에서 바꾸고 설정은 저장됩니다.</li>
+            <li>스탬프 — 초록색 시간 기준 줄 대신 촬영지 주소(<code>경기도 이천시 백사면 도립리</code>)를 찍고, 촬영 목록을 한 번에 비우며, 동영상은 0.6× 초광각으로 찍습니다.</li>
+            <li>사진 측정 — 가로·세로·높이 값 칸이 잘리지 않고, 기준물이 한 줄로 접혀 사진 영역이 넓어지고, 핀치 줌·돋보기로 더 정밀하게 잽니다.</li>
             <li>사진 측정은 내 손(검지·한 뼘) 빠른 측정과 카드·A4 3단계 안내를 따릅니다.</li>
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 없고, 인터넷은 주소 변환에만 씁니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.5.2.apk" download>
-              APK 다운로드 <small>v0.5.2 · versionCode 14 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.5.3.apk" download>
+              APK 다운로드 <small>v0.5.3 · versionCode 15 · 42 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.5.2.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.5.3.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
-          <div class="meta mono">44,182,913 bytes · SHA-256 33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef</div>
+          <div class="meta mono">44,331,703 bytes · SHA-256 9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2</div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO ADS</div>
-          <div class="meta mono">권한 추가(v0.5.2): INTERNET(주소 변환 전용) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION</div>
+          <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 전용) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · 광고·추적·결제 SDK 없음</div>
         </div>
 
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.5.2 UI</span>
+            <span>v0.5.3 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
             <div class="parcel"></div>
-            <div class="tbar"><span>린캠</span><span class="icons">LIGHT · FLIP · ⋮</span></div>
+            <div class="tbar"><span>린캠 <span class="qchip">화질 표준</span></span><span class="icons">LIGHT · FLIP · ⋮</span></div>
             <div class="badge-count mono">2장</div>
             <div class="rstack mono">
               <span class="g">3x</span>
@@ -285,7 +292,7 @@
                 <span class="datecol"><b>2026.12.28</b><b>월요일</b></span>
               </div>
               <div class="site">현장 이천 보세창고 A동</div>
-              <div class="addr">경기도 이천시 백사면 도림리</div>
+              <div class="addr">경기도 이천시 백사면 도립리</div>
             </div>
           </div>
           <div class="dock">
@@ -304,57 +311,47 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>v0.5.1 · v0.5.2에 더한 것 — 주소 스탬프·목록 초기화·동영상 0.6×, 측정 컨트롤 개편</h2>
+          <h2>v0.5.3에 더한 것 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3><span class="ver">v0.5.2</span> 스탬프 맨 아래 — 시간 기준 줄 대신 촬영지 주소</h3>
-            <p>사진·동영상 스탬프에서 초록색 <code>● 시간 기준 · …</code> 줄을 빼고 그 자리에 행정구역 주소를 찍습니다. 번지·도로명 없이 시·군·구와 읍·면·동·리까지만 남긴 <b>경기도 이천시 백사면 도림리</b> 꼴입니다. 위치를 받아 <code>Geocoder</code>로 역지오코딩하고(위치 최대 5분·주소 30분 캐시, 같은 동네 100m 이내·10분 안이면 직전 결과 재사용), 인터넷이 없거나 변환이 실패하면 위경도 폴백(<code>위도 37.40712, 경도 127.53959</code>), 위치가 없으면 주소 줄을 아예 찍지 않습니다. PDF·CSV의 내부 <code>시간 출처</code> 열과 AR 측정 사진 푸터는 그대로 유지합니다.</p>
+            <h3><span class="ver">v0.5.3</span> 뷰파인더 = 저장 사진 <code>3:4</code> 비율·화각 1:1</h3>
+            <p>저장 사진(ImageCapture 4:3 → 세로 3:4)과 같은 비율의 뷰파인더 프레임을 상단바와 하단 독 사이에 가장 크게 가운데 정렬하고, 프레임 밖은 검은 여백으로 둡니다. 미리보기(<code>Preview</code>)와 촬영(<code>ImageCapture</code>) 모두 4:3 센서 프레임을 써서, 화면 전체를 채워 중앙만 확대돼 보이던 이전과 달리 <b>보이는 그대로 저장</b>됩니다. 격자·수평계·사진 측정 네 모서리 브래킷도 같은 프레임 안에 그립니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3><span class="ver">v0.5.2</span> 권한 — <code>INTERNET</code>·위치 권한 추가</h3>
-            <p>v0.5.2에서 <code>INTERNET</code>·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code>을 처음으로 더했습니다. <code>INTERNET</code>은 주소 변환(<code>Geocoder</code>)에만, 위치는 주소 스탬프에만 씁니다. 위치 권한을 거부해도 촬영·저장은 그대로 되고 주소 줄만 비워집니다. 기존 <code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>는 그대로이며, <b>광고·추적·결제 SDK는 없습니다.</b></p>
+            <h3><span class="ver">v0.5.3</span> 스탬프 미리보기 = 저장 스탬프 1:1</h3>
+            <p>스탬프 미리보기 뷰를 저장 사진과 같은 3:4 프레임 크기·위치로 맞춰, 저장할 때 그리는 스탬프와 같은 비율(폭·높이) 기준으로 그립니다. 왼쪽 3.5%·아래 3.5% 여백, 큰 시계 11.5% W, 파란 세로바 0.5% W, 주소 줄 3.0% W가 <b>미리보기와 저장 사진에서 같은 정규화 좌표</b>로 겹칩니다(비교 테스트 ±1% 이내). 동영상 모드 미리보기는 기존처럼 전체 화면 + 하단 독 여백을 유지합니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3><span class="ver">v0.5.2</span> 촬영 목록 초기화</h3>
-            <p>촬영 결과 시트 헤더에 <code>목록 초기화</code> 버튼을 넣었습니다. 누르면 <code>현재 촬영 목록 N장을 비우시겠습니까? 기기에 이미 저장된 사진 파일은 삭제되지 않습니다.</code> 확인 창(<code>비우기</code>·<code>취소</code>)을 거친 뒤 현재 묶음만 비우고, <code>촬영 목록을 비웠습니다. 저장된 사진 파일은 그대로 남아 있습니다.</code> 안내를 띄웁니다. <b>갤러리에 저장된 사진 파일은 지우지 않습니다.</b></p>
+            <h3><span class="ver">v0.5.3</span> 주소에 리(<code>도립리</code>)까지</h3>
+            <p><code>Geocoder.getAddressLine(0)</code> 원문을 함께 읽어, 구성 요소에 리가 빠졌을 때(예: <code>subLocality=백사면</code>, <code>thoroughfare=이여로</code>) 주소 한 줄에서 읍·면·동·리 조각만 보탭니다. 예: <code>대한민국 경기도 이천시 백사면 도립리 93</code> → <code>경기도 이천시 백사면 도립리</code>. 번지·도로명·우편번호·국가명·<code>A동</code> 같은 동·호수 조각은 버리고, 도로명 조각(<code>도립리길</code>)은 리로 착각하지 않습니다. 구성 요소가 모두 비어도 주소 한 줄만으로 시·도·시·군·구·읍·면·동·리까지 만듭니다. 주석의 <code>도림리</code> 오타도 <code>도립리</code>로 고쳤습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">4</div>
-            <h3><span class="ver">v0.5.2</span> 동영상 <code>0.6×</code> 초광각</h3>
-            <p>동영상 모드의 오른쪽 줌 스택에 <code>0.6×</code>을 넣었습니다. 기기마다 여는 방법이 달라 세 갈래로 동작합니다. ① 논리 멀티카메라 배율(Android 11+, <code>CONTROL_ZOOM_RATIO_RANGE</code> 최솟값이 1 미만)이면 같은 카메라 안에서 <b>녹화 중에도</b> 0.6×로 전환합니다. ② 초광각 물리 카메라가 따로 있는 기기는 <code>0.6×</code>를 누를 때 그 카메라를 다시 여는데, 녹화가 끊기므로 <b>대기 중에만</b> 전환하고 녹화 중에는 <code>녹화 중에는 0.6×와 1× 사이에서 카메라를 바꿀 수 없습니다.</code> 안내만 띄웁니다. ③ 둘 다 없으면 <code>0.6×</code> 칩을 숨깁니다.</p>
+            <h3><span class="ver">v0.5.3</span> 사진 화질 3단계 — 고화질·표준·절약</h3>
+            <p><b>고화질</b> 원본 해상도(카메라 최대 4:3)·JPEG 95 / <b>표준</b>(기본) 최대 2560px·JPEG 85 / <b>절약</b> 최대 1920px·JPEG 72. <code>날짜</code>·<code>사진 측정</code> 모드 상단바 앱 이름 옆 칩에 현재 화질(<code>화질 표준</code>)이 보이고 누르면 선택 시트가 열리며, <code>⋮</code> 더보기 시트에 <code>사진 화질</code> 행도 있습니다. 선택값은 설정에 이름(HIGH/STANDARD/ECONOMY)으로 영구 저장됩니다. 사진 측정 모드에도 같은 촬영 화질이 쓰이며(절약도 이전 기본 1600×1200 요청과 같은 수준), 화질을 바꾸면 카메라를 다시 붙이며 직전 줌 배율을 이어 갑니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">5</div>
-            <h3><span class="ver">v0.5.1</span> 사이즈 측정 3단계 컨트롤 개편 — 값 칸 잘림 수정·사진 영역 확장</h3>
-            <p>가로·세로·높이 값 칸에서 <code>약 16.0</code>이 한 줄을 넘어 <code>약</code>만 보이던 버그를 고쳤습니다. 숫자 칸에는 숫자만, <code>약</code>과 단위는 작은 글자로 분리하고 24→9sp 자동 축소로 <code>123.4 cm</code>까지 한 줄에 들어갑니다. 중앙 대형 토스트는 사진 영역 위쪽의 작은 알약 배지(2.6초 뒤 자동 숨김, 터치 안 가로챔)로 바꿨고, 3단계의 기준물 칩은 <code>기준 내 손 (검지) · 7.5 cm [변경]</code> 한 줄로 접어 머리글을 숨겼습니다(360×740dp에서 사진 캔버스 207 → 약 312dp). 가로·세로·높이 칸을 탭하면 그 변이 활성 축이 되고(선·핸들·제자리 라벨 강조, 나머지는 옅게), 한 번 더 탭하면 그 변부터 다시 잽니다. 높이를 건너뛴 상태에서 높이 칸을 탭하면 건너뛰기가 풀립니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">6</div>
-            <h3><span class="ver">v0.5.1</span> 측정 화면 핀치 줌·패닝·돋보기</h3>
-            <p><code>MeasureView</code>에 핀치 줌(1~6×), 두 손가락 패닝, 확대 상태에서 한 손가락 패닝, <code>1×</code> 리셋 버튼을 넣었습니다. 핸들 터치 지름은 44dp로 키우고, 돋보기는 100dp·3배·십자선 가운데 구멍으로 바꿨으며, 라벨 뒤에 핸들을 그려 라벨이 겹쳐도 항상 잡히게 했습니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">7</div>
-            <h3><span class="ver">v0.5.2</span> 테스트·버전</h3>
-            <p><code>./gradlew testDebugUnitTest</code> <b>366/366 통과(실패 0, 49개 클래스)</b> — v0.5.0 317개 + v0.5.1 22개(<code>V051MeasureControlsTest</code> 8·<code>MeasureFlowSideFocusTest</code> 12·<code>LinearScaleMeasureTest</code> +2) + v0.5.2 27개(<code>AddressFormatTest</code> 7·<code>VideoZoomModelTest</code> 6·<code>V052PreviewTest</code> 6·<code>V052FeaturesTest</code> 3·<code>ExportPlanTest</code>·<code>ShotSessionTest</code>·<code>WatermarkV1Test</code> 등 +5). <code>versionCode 14</code> / <code>versionName 0.5.2</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명(<code>CN=Android Debug</code>)이라 v0.5.0 위에 덮어쓰기 설치됩니다.</p>
+            <h3><span class="ver">v0.5.3</span> 테스트·버전</h3>
+            <p><code>./gradlew testDebugUnitTest</code> <b>392/392 통과(실패 0, 53개 클래스)</b> — v0.5.2 366개 + 신규 26개(<code>PhotoFrameTest</code> 5·<code>PhotoQualityTest</code> 5·<code>AddressFormatTest</code> +4·<code>V053FeaturesTest</code> 7·<code>V053PreviewTest</code> 5). <code>versionCode 15</code> / <code>versionName 0.5.3</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명(<code>CN=Android Debug</code>)이라 v0.5.2 위에 덮어쓰기 설치됩니다.</p>
           </article>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
-            <strong>실기기 미검증 — v0.5.1·v0.5.2는 아직 실기기에서 검증하지 않았습니다.</strong>
-            <p>단위·Robolectric 테스트 366/366까지만 확인했습니다. <b>GPS/주소 변환 속도와 리 표기 정확도</b>(경기도 이천시 백사면 도림리처럼 시·군·구+읍·면·동·리까지 나오는지, 인터넷 꺼짐·위치 거부 시 폴백), <b>갤럭시 실기기에서 0.6× 화각 전환과 녹화 중 전환 여부</b>, <b>삼성 폰트 폭에서 값 칸·알약 배지·한 줄 기준물이 잘리지 않는지</b>, <b>앱 강제 종료 후 목록 초기화 동작</b>(목록 유지/비움과 저장 파일 무관), v0.5.1 핀치 줌·패닝·돋보기 체감은 브린폰·대표님 폰 실기기 확인이 필요합니다.</p>
+            <strong>실기기 미검증 — v0.5.3은 아직 실기기에서 검증하지 않았습니다.</strong>
+            <p>단위·Robolectric 테스트 392/392까지만 확인했습니다. <b>실제 4:3 프리뷰가 3:4 프레임에 크롭 없이 꽉 차는지·구도가 저장 사진과 1:1인지</b>, 우측 줌 스택·격자·수평계가 프레임과 겹치지 않는지, <b>실기기 <code>Geocoder</code> 원문에서 <code>도립리</code>가 실제로 붙는지</b>, <b>고화질 저장 속도·메모리</b>(1200만 화소급 촬영 뒤 앱이 죽지 않는지, 화질을 바꿀 때 카메라 재연결·줌 유지), <b>화질별 실파일 용량</b>, <b>동영상 회귀</b>는 브린폰·대표님 폰 실기기 확인이 필요합니다.</p>
           </div>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
-            <strong>권한 변경 — v0.5.2에서 INTERNET·위치 권한이 추가되었습니다.</strong>
-            <p>v0.5.0까지 없던 <code>INTERNET</code>·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code>이 더해졌습니다. <code>INTERNET</code>은 스탬프 주소를 만들 때만 쓰고, 위치는 주소 스탬프에만 씁니다. 위치를 거부해도 촬영·저장·동영상·측정은 정상이고 주소 줄만 빠집니다. 광고·추적·계정·서버, 새 외부 라이브러리는 없습니다.</p>
+            <strong>권한 변화 없음 — v0.5.2와 동일합니다.</strong>
+            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, <b>광고·추적·결제 SDK는 없습니다.</b> 패키지명·서명 키도 같아 v0.5.2 위에 덮어쓰기 설치됩니다.</p>
           </div>
         </div>
       </section>
@@ -392,17 +389,17 @@
           <article class="mode">
             <div class="tag mono">MODE VIDEO · v0.5.2</div>
             <h3>동영상 타임스탬프</h3>
-            <p>4탭의 <code>동영상</code> 모드. 빨간 녹화 원을 누르면 영상 프레임에 사진과 같은 스탬프가 실시간으로 구워집니다. 녹화 중 <b>일시정지/재개</b>, <b>540/720/1080P</b> 화질, 마이크 권한을 거부했을 때 <b>무음 녹화</b>를 지원하고, v0.5.2부터 <b>0.6× 초광각</b>(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만)을 더했습니다. 끝나면 <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code>로 저장해 미리보기·공유 시트를 보여 줍니다.</p>
+            <p>4탭의 <code>동영상</code> 모드. 빨간 녹화 원을 누르면 영상 프레임에 사진과 같은 스탬프가 실시간으로 구워집니다. 녹화 중 <b>일시정지/재개</b>, <b>540/720/1080P</b> 화질, 마이크 권한을 거부했을 때 <b>무음 녹화</b>를 지원하고, v0.5.2부터 <b>0.6× 초광각</b>(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만)을 더했습니다. 끝나면 <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code>로 저장해 미리보기·공유 시트를 보여 줍니다. v0.5.3의 사진 화질 3단계는 사진 전용이고, 동영상 미리보기는 전처럼 전체 화면입니다.</p>
           </article>
           <article class="mode">
-            <div class="tag mono">MODE DATE</div>
+            <div class="tag mono">MODE DATE · v0.5.3</div>
             <h3>날짜·워터마크</h3>
-            <p>스탬프 편집 시트에서 미리보기를 보며 기록 종류(입고검수·작업완료·불량기록)·메모·현장명·글자 크기(5단계)를 바로 바꿉니다. 스탬프는 메모 위·큰 시계·파란 세로바·날짜/요일 두 줄·현장명·주소이며 초 없음입니다. v0.5.2부터 맨 아래 초록색 시간 기준 줄을 빼고 그 자리에 촬영지 주소(예: <code>경기도 이천시 백사면 도림리</code>)를 찍습니다. 촬영하면 왼쪽 아래 스탬프가 사진에 그대로 찍히고, 결과 시트에서 <b>목록 초기화</b>·PDF·ZIP 저장과 카카오톡 공유를 합니다.</p>
+            <p>스탬프 편집 시트에서 미리보기를 보며 기록 종류(입고검수·작업완료·불량기록)·메모·현장명·글자 크기(5단계)를 바로 바꿉니다. 스탬프는 메모 위·큰 시계·파란 세로바·날짜/요일 두 줄·현장명·주소이며 초 없음입니다. v0.5.2부터 맨 아래 초록색 시간 기준 줄을 빼고 그 자리에 촬영지 주소(예: <code>경기도 이천시 백사면 도립리</code>)를 찍습니다. v0.5.3부터 뷰파인더와 스탬프 미리보기가 저장 사진(세로 3:4)과 1:1로 맞춰지고, 상단바의 <code>화질</code> 칩이나 <code>⋮</code> 메뉴에서 사진 화질(고화질·표준·절약)을 고릅니다. 촬영하면 왼쪽 아래 스탬프가 사진에 그대로 찍히고, 결과 시트에서 <b>목록 초기화</b>·PDF·ZIP 저장과 카카오톡 공유를 합니다.</p>
           </article>
           <article class="mode">
-            <div class="tag mono">MODE PHOTO</div>
+            <div class="tag mono">MODE PHOTO · v0.5.3</div>
             <h3>사진 측정</h3>
-            <p>운송장·A4·신용카드, 그리고 <b>내 손(검지·한 뼘)</b> 기준물로 축척을 잡고 두 점씩(가로·세로·높이) 재어 mm·cm로 보여 줍니다. 3단계 안내(기준물 선택 → 네 모서리 또는 내 손 2탭 → 물체 재기)를 따라가면 되고, v0.5.1부터 가로·세로·높이 칸을 탭해 활성 축을 바꾸거나 다시 재고, 기준물을 한 줄로 접어 사진 영역을 넓히고, 핀치 줌(1~6×)·패닝·돋보기(3배)로 더 정밀하게 잽니다. 기준물 사진 측정은 0.5~1.0m에서 ±1~2cm, 내 손 빠른 측정은 비스듬히 찍으면 ±5~10% 오차입니다.</p>
+            <p>운송장·A4·신용카드, 그리고 <b>내 손(검지·한 뼘)</b> 기준물로 축척을 잡고 두 점씩(가로·세로·높이) 재어 mm·cm로 보여 줍니다. 3단계 안내(기준물 선택 → 네 모서리 또는 내 손 2탭 → 물체 재기)를 따라가면 되고, v0.5.1부터 가로·세로·높이 칸을 탭해 활성 축을 바꾸거나 다시 재고, 기준물을 한 줄로 접어 사진 영역을 넓히고, 핀치 줌(1~6×)·패닝·돋보기(3배)로 더 정밀하게 잽니다. v0.5.3부터 보이는 프레임(3:4) 그대로 저장되고 사진 측정에도 같은 촬영 화질(기본 표준)이 쓰입니다. 기준물 사진 측정은 0.5~1.0m에서 ±1~2cm, 내 손 빠른 측정은 비스듬히 찍으면 ±5~10% 오차입니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE AR</div>
@@ -425,6 +422,16 @@
           <h2>이전 시험본과 디자인 토큰</h2>
         </div>
         <div class="steps">
+          <article class="step">
+            <div class="idx mono">v0.5.2</div>
+            <h3>v0.5.2</h3>
+            <p>스탬프 맨 아래 초록색 시간 기준 줄을 빼고 촬영지 주소(<code>경기도 이천시 백사면 도립리</code> 꼴)를 찍습니다. <code>INTERNET</code>·위치 권한 추가(주소 변환 전용, 광고 SDK 없음), 촬영 결과 시트 <code>목록 초기화</code>(갤러리 파일은 미삭제), 동영상 <code>0.6×</code> 초광각(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만, 미지원은 칩 숨김).</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">v0.5.1</div>
+            <h3>v0.5.1</h3>
+            <p>사이즈 측정 3단계 컨트롤 개편 — 값 칸 <code>약</code>/숫자/단위 분리와 자동 축소(값 칸 잘림 수정), 중앙 토스트를 작은 알약 배지로, 기준물 한 줄 접기(사진 영역 약 312dp), 가로·세로·높이 탭 활성 축 강조·재측정, 핀치 줌(1~6×)·패닝·3배 돋보기.</p>
+          </article>
           <article class="step">
             <div class="idx mono">v0.5.0</div>
             <h3>v0.5.0</h3>
@@ -483,7 +490,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.5.2.apk.sha256">SHA-256 v0.5.2</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

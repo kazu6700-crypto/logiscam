@@ -1,17 +1,17 @@
-# 린캠 (LIN CAM) — 시험본 v0.5.3 (로컬 빌드)
+# 린캠 (LIN CAM) — 시험본 v0.5.3
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.2 배포본 — v0.5.3은 미리보기 확인 뒤 별도 승인으로 배포합니다)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.2.apk
-- SHA-256(배포본): `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef` (44,182,913바이트, versionCode 14)
-- 로컬 빌드 산출물(v0.5.3, 미배포): `app/build/outputs/apk/debug/app-debug.apk` — 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.3 배포본)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.3.apk
+- SHA-256(배포본): `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2` (44,331,703바이트, versionCode 15)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.5.3.apk` — 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3
 - 미리보기 PNG: `work/lincam/tmp/v053_robolectric/`
-- 이전 배포본은 v0.5.0(`docs/logiscam-v0.5.0.apk`, 44,203,257바이트, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`)입니다.
+- 이전 배포본은 v0.5.2(`docs/logiscam-v0.5.2.apk`, 44,182,913바이트, SHA-256 `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef`)입니다.
 
-## v0.5.3에서 달라진 점 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계 (versionCode 15, 로컬 커밋·미배포)
+## v0.5.3에서 달라진 점 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계 (커밋 `aa27252`, versionCode 15)
 
 ### 1. 뷰파인더 = 저장 사진 비율·화각 1:1 (`core/PhotoFrame.kt`, `layout/activity_main.xml`, `MainActivity.applyViewfinderFrame`)
 - 저장 사진(ImageCapture 4:3 → 세로 3:4)과 같은 비율의 뷰파인더 프레임을 상단바와 하단 독 사이에 가장 크게 가운데 정렬합니다. 프레임 밖은 검은 여백입니다.
@@ -36,7 +36,7 @@
 ### 5. 테스트·버전 (v0.5.3)
 - `./gradlew testDebugUnitTest --offline` **392/392 통과(실패 0, 53개 클래스)** — v0.5.2 366개 + 신규 26개(`PhotoFrameTest` 5·`PhotoQualityTest` 5·`AddressFormatTest` +4·`V053FeaturesTest` 7·`V053PreviewTest` 5).
 - `versionCode = 15`, `versionName = "0.5.3"`, 같은 debug 서명(`CN=Android Debug`, SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.5.2 위에 덮어쓰기 업데이트됩니다. 패키지명·권한 변화 없음(광고·추적·결제 SDK 없음).
-- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **44,331,703바이트**, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3. **`docs/`·설치 페이지·GitHub Pages는 갱신하지 않음(미배포, 로컬 커밋만).**
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.5.3.apk` — **44,331,703바이트**, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3. (`docs/index.html` 설치 페이지·GitHub Pages 갱신, `docs/logiscam-v0.5.3.apk.sha256` 포함)
 - 미리보기 PNG(`work/lincam/tmp/v053_robolectric/`): `v053_01_preview_frame.png`(3:4 뷰파인더 + 스탬프 미리보기 + `화질 표준` 칩), `v053_02_saved_photo_dorip.png`(1368×1824 저장 사진, `경기도 이천시 백사면 도립리`), `v053_03_compare_preview_saved.png`(프리뷰 vs 저장 1:1 비교), `v053_04_photo_quality_sheet_standard.png`·`v053_05_photo_quality_sheet_economy.png`(화질 선택 시트), `v053_06_preview_high_quality_chip.png`(`화질 고화질` 칩).
 - **실기기 미검증**: 실제 카메라 Preview가 4:3으로 열려 3:4 프레임에 크롭 없이 꽉 차는지, `PreviewView`(SurfaceView)를 작은 프레임으로 옮겼을 때 미리보기·줌·촬영 구도가 저장 사진과 1:1인지, 우측 줌 스택·격자·수평계가 프레임과 겹치지 않는지, Geocoder `getAddressLine(0)` 원문에서 `도립리`가 실제로 붙는지, 고화질(1200만 화소급) 촬영 뒤 저장 속도·메모리(앱이 죽지 않는지), 화질을 바꿀 때 카메라 재연결·줌 유지, 화질별 실제 파일 용량은 브린폰·대표님 폰 실기기 확인이 필요합니다.
 
@@ -439,7 +439,7 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.5.2 배포분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.5.3 배포분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
@@ -449,11 +449,15 @@ export ANDROID_HOME=/path/to/android-sdk
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **366개 통과(실패 0)** (v0.5.2, 49개 테스트 클래스 — v0.5.0 317개 + v0.5.1 22개 + v0.5.2 27개).
+`./gradlew testDebugUnitTest` 결과 **392개 통과(실패 0)** (v0.5.3, 53개 테스트 클래스 — v0.5.2 366개 + v0.5.3 신규 26개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
-| `AddressFormatTest` | 7 | v0.5.2 역지오코딩 조각 → 시·군·구+읍·면·동·리 짧은 주소, 국가명·번지·도로명 제거, 위경도 폴백, 한/영 |
+| `PhotoFrameTest` | 5 | v0.5.3 3:4 뷰파인더 프레임 계산(세로 화면 가장 큰 3:4 박스 가운데 정렬·상단바/하단 독 사이 여백) |
+| `PhotoQualityTest` | 5 | v0.5.3 고화질·표준·절약 3단계 해상도 상한·JPEG 품질·저장값 복원·한/영 라벨 |
+| `V053FeaturesTest` | 7 | v0.5.3 매니페스트 버전/권한 무변화·화질 칩 표시 모드·화질 시트·더보기 행·설정 저장 계약 |
+| `V053PreviewTest` | 5 | v0.5.3 Robolectric NATIVE 렌더 3:4 미리보기 vs 저장 사진 스탬프 1:1(±1%)·`도립리` 주소·화질 칩 |
+| `AddressFormatTest` | 11 | v0.5.2~v0.5.3 역지오코딩 조각 → 시·군·구+읍·면·동·리 짧은 주소, `addressLine`에서 리 보강(`도립리`), 국가명·번지·도로명 제거, 위경도 폴백, 한/영 |
 | `VideoZoomModelTest` | 6 | v0.5.2 동영상 0.6× 초광각 세 갈래(논리 배율·물리 카메라 전환·미지원), 녹화 중 전환 잠금 |
 | `V052PreviewTest` | 6 | v0.5.2 Robolectric NATIVE 렌더 미리보기 주소 줄·시간 기준 줄 제거·목록 초기화 다이얼로그 |
 | `V052FeaturesTest` | 3 | v0.5.2 매니페스트 권한/버전·목록 초기화·동영상 0.6× 칩 계약 |
@@ -512,17 +516,17 @@ app/src/main/java/com/brinworks/logiscam/
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
               WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, ArTrackingPolicy, TimeTrust, BeforeAfterPlan,
               PhotoMeasurement, StampSize, LabelLayout, ShareConfirm,
-              RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel (순수 Kotlin)
+              RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel, PhotoFrame, PhotoQuality (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
-  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi
-  util/       DateStampRenderer, PhotoStore, CameraBitmap, AndroidCaptureClock,
+  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi
+  util/       DateStampRenderer, PhotoStore, PhotoEncoder, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,
               ArBackgroundRenderer, ArSnapshot, BeforeAfterComposer,
               VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore, LocationAddressProvider
   MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정),
   ARMeasureActivity.kt (ARCore 실시간 줄자)
-app/src/test/  단위 테스트(366개, 49클래스)
+app/src/test/  단위 테스트(392개, 53클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 
