@@ -50,7 +50,7 @@ enum class WatermarkTemplate(
 
 /**
  * 워터마크 한 장에 들어가는 값입니다. (v0.5.2: 스탬프에 주소를 찍습니다.)
- * - [address]는 역지오코딩으로 다듬은 짧은 행정구역 주소입니다(예: `경기도 이천시 백사면 도림리`).
+ * - [address]는 역지오코딩으로 다듬은 짧은 행정구역 주소입니다(예: `경기도 이천시 백사면 도립리`).
  *   주소를 못 얻으면 [latitude]·[longitude]로 위경도 폴백을 찍고, 그것도 없으면 주소 줄을 비웁니다.
  * - [timeSource]·[wallClockChanged]·[deviceClockDisagrees]는 화면의 초록색 시간 기준 줄에는 더 이상 찍지 않고
  *   PDF·CSV 보고서의 시간 출처와 내부 데이터로만 남깁니다.
@@ -67,7 +67,7 @@ data class WatermarkData(
     val deviceClockDisagrees: Boolean = false,
     /** 스탬프 글자 크기 5단계입니다. v0.4.4 기본은 보통(MEDIUM)입니다. */
     val stampSize: StampSize = StampSize.DEFAULT,
-    /** 역지오코딩으로 다듬은 짧은 주소입니다. 예: 경기도 이천시 백사면 도림리 */
+    /** 역지오코딩으로 다듬은 짧은 주소입니다. 예: 경기도 이천시 백사면 도립리 */
     val address: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null

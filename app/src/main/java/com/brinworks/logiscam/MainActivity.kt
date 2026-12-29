@@ -46,6 +46,7 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.core.ZoomState
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -64,7 +65,9 @@ import com.brinworks.logiscam.core.ExportPlan
 import com.brinworks.logiscam.core.LevelGuide
 import com.brinworks.logiscam.core.LevelIndicator
 import com.brinworks.logiscam.core.LevelReading
+import com.brinworks.logiscam.core.PhotoFrame
 import com.brinworks.logiscam.core.PhotoMeasurement
+import com.brinworks.logiscam.core.PhotoQuality
 import com.brinworks.logiscam.core.RecordingState
 import com.brinworks.logiscam.core.RecordingTimeline
 import com.brinworks.logiscam.core.ReferenceType
@@ -85,6 +88,7 @@ import com.brinworks.logiscam.core.WatermarkTemplate
 import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.HandLengthSheet
+import com.brinworks.logiscam.ui.PhotoQualitySheetUi
 import com.brinworks.logiscam.ui.ShutterButton
 import com.brinworks.logiscam.ui.VideoControlsUi
 import com.brinworks.logiscam.ui.VideoShutterButton
@@ -97,6 +101,7 @@ import com.brinworks.logiscam.util.HandReferenceStore
 import com.brinworks.logiscam.util.LocationAddressProvider
 import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
+import com.brinworks.logiscam.util.PhotoEncoder
 import com.brinworks.logiscam.util.PhotoStore
 import com.brinworks.logiscam.util.ShareHelper
 import com.brinworks.logiscam.util.SavedVideo
@@ -152,10 +157,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     // 상단바
+    private lateinit var mainRoot: FrameLayout
+    private lateinit var topBar: View
+    private lateinit var viewfinderFrame: FrameLayout
     private lateinit var btnTorch: View
     private lateinit var btnTorchIcon: ImageView
     private lateinit var btnFlip: View
     private lateinit var btnMore: View
+    private lateinit var btnPhotoQuality: TextView
     // 뷰파인더
     private lateinit var previewView: PreviewView
     private lateinit var videoPreviewView: TextureView
@@ -257,6 +266,11 @@ class MainActivity : AppCompatActivity() {
 
     /** v0.5.2: 스탬프 주소 공급자(위치 권한이 있을 때만 만듭니다) */
     private var locationProvider: LocationAddressProvider? = null
+
+    // v0.5.3: 사진 화질(고화질·표준·절약) — 저장 사진의 해상도 상한과 JPEG 품질
+    private var photoQuality: PhotoQuality = PhotoQuality.DEFAULT
+    /** 화질 변경으로 카메라를 다시 붙일 때 직전 줌 배율을 이어 가기 위한 값 */
+    private var pendingApplyZoom: Float? = null
 
     /** 이번 실행(세션)에서 찍은 사진 목록과 실제 바이트입니다. 앱을 끄면 사라집니다. */
     private val session = ShotSession()
@@ -508,6 +522,9 @@ class MainActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_main)
 
+        mainRoot = findViewById(R.id.mainRoot)
+        topBar = findViewById(R.id.topBar)
+        viewfinderFrame = findViewById(R.id.viewfinderFrame)
         previewView = findViewById(R.id.previewView)
         videoPreviewView = findViewById(R.id.videoPreviewView)
         cameraOverlay = findViewById(R.id.cameraOverlay)
@@ -520,6 +537,7 @@ class MainActivity : AppCompatActivity() {
         btnTorchIcon = findViewById(R.id.btnTorchIcon)
         btnFlip = findViewById(R.id.btnFlip)
         btnMore = findViewById(R.id.btnMore)
+        btnPhotoQuality = findViewById(R.id.btnPhotoQuality)
         btnModeVideo = findViewById(R.id.btnModeVideo)
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModePhoto = findViewById(R.id.btnModePhoto)
@@ -568,6 +586,8 @@ class MainActivity : AppCompatActivity() {
         videoQuality = VideoQuality.fromName(prefs.getString(VideoQuality.PREFS_KEY, null))
         btnVideoQuality.text = videoQuality.label
         btnVideoQuality.contentDescription = getString(R.string.video_quality_desc, videoQuality.label)
+        // v0.5.3: 사진 화질(고화질·표준·절약) 복원 — 저장된 값이 없으면 기본(표준)입니다.
+        photoQuality = PhotoQuality.fromName(prefs.getString(PhotoQuality.PREFS_KEY, null))
 
         styleTorchButton()
         updatePermissionUi()
@@ -575,6 +595,7 @@ class MainActivity : AppCompatActivity() {
         btnTorch.setOnClickListener { toggleTorch() }
         btnFlip.setOnClickListener { flipCamera() }
         btnMore.setOnClickListener { openMoreSheet() }
+        btnPhotoQuality.setOnClickListener { openPhotoQualitySheet() }
         btnGrantPerm.setOnClickListener { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) }
         btnModeVideo.setOnClickListener { setMode(Mode.VIDEO) }
         btnModeDate.setOnClickListener { setMode(Mode.DATE) }
@@ -601,7 +622,10 @@ class MainActivity : AppCompatActivity() {
         btnZoom1.setOnClickListener { applyZoomRatio(1f) }
         btnZoom2.setOnClickListener { applyZoomRatio(2f) }
         btnZoom3.setOnClickListener { applyZoomRatio(3f) }
-        bottomDock.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyBottomDockInset() }
+        bottomDock.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyViewfinderFrame() }
+        // v0.5.3: 상단바·화면 크기가 정해지면 그 사이에 저장 사진과 같은 비율(3:4)의 뷰파인더 프레임을 맞춥니다.
+        topBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyViewfinderFrame() }
+        mainRoot.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyViewfinderFrame() }
         videoPreviewView.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(surface: android.graphics.SurfaceTexture, width: Int, height: Int) {
                 if (mode == Mode.VIDEO && hasCameraPermission()) startVideoMode()
@@ -829,6 +853,9 @@ class MainActivity : AppCompatActivity() {
         updatePermissionUi()
         updateVideoControls()
         updateLevelOverlay()
+        // v0.5.3: 모드마다 뷰파인더 프레임(사진은 3:4, 동영상은 전체 화면)과 화질 칩을 다시 맞춥니다.
+        applyViewfinderFrame()
+        updatePhotoQualityUi()
     }
 
     // ------------------------------------------------------------------ 동영상 모드 (v0.5.0)
@@ -1386,15 +1413,106 @@ class MainActivity : AppCompatActivity() {
         refreshSheet()
     }
 
-    /** 하단 독 높이만큼 워터마크 미리보기 아래 여백을 맞춰, 미리보기 워터마크가 독 위에 뜨게 합니다. (v0.4.4) */
-    private fun applyBottomDockInset() {
-        if (!::watermarkPreview.isInitialized || !::bottomDock.isInitialized) return
-        val dockHeight = bottomDock.height
-        if (dockHeight <= 0) return
-        val lp = watermarkPreview.layoutParams
-        if (lp is FrameLayout.LayoutParams && lp.bottomMargin != dockHeight) {
-            lp.bottomMargin = dockHeight
-            watermarkPreview.layoutParams = lp
+    /**
+     * v0.5.3: 사진 뷰파인더 프레임(3:4)을 화면의 상단바와 하단 독 사이에 맞춥니다.
+     * 사진(날짜·사진 측정) 모드에서는 미리보기·격자·스탬프 미리보기가 모두 이 프레임을 쓰므로
+     * 보이는 구도와 스탬프 위치·비율이 저장 사진과 1:1로 같습니다.
+     * 동영상 모드에서는 전체 화면 TextureView 위에 스탬프 미리보기를 하단 독 높이만큼 위로 띄우는 이전 방식을 그대로 씁니다.
+     */
+    private fun applyViewfinderFrame() {
+        if (!::mainRoot.isInitialized || !::viewfinderFrame.isInitialized) return
+        val rootW = mainRoot.width
+        val rootH = mainRoot.height
+        if (rootW <= 0 || rootH <= 0) return
+        val dockHeight = if (::bottomDock.isInitialized) bottomDock.height else 0
+
+        if (mode == Mode.VIDEO) {
+            if (::cameraOverlay.isInitialized) cameraOverlay.frameRect = null
+            if (::watermarkPreview.isInitialized && dockHeight > 0) {
+                val lp = watermarkPreview.layoutParams
+                if (lp is FrameLayout.LayoutParams && (lp.width != FrameLayout.LayoutParams.MATCH_PARENT ||
+                        lp.height != FrameLayout.LayoutParams.MATCH_PARENT || lp.leftMargin != 0 ||
+                        lp.topMargin != 0 || lp.bottomMargin != dockHeight)
+                ) {
+                    lp.width = FrameLayout.LayoutParams.MATCH_PARENT
+                    lp.height = FrameLayout.LayoutParams.MATCH_PARENT
+                    lp.leftMargin = 0
+                    lp.topMargin = 0
+                    lp.bottomMargin = dockHeight
+                    watermarkPreview.layoutParams = lp
+                }
+            }
+            return
+        }
+
+        val topInset = if (::topBar.isInitialized) topBar.bottom else 0
+        val bottomInset = if (::bottomDock.isInitialized && dockHeight > 0) rootH - bottomDock.top else 0
+        val frame = PhotoFrame.fit(rootW, rootH, topInset, bottomInset)
+        if (frame.isEmpty) return
+
+        val frameLp = viewfinderFrame.layoutParams
+        if (frameLp is FrameLayout.LayoutParams && (frameLp.width != frame.width || frameLp.height != frame.height ||
+                frameLp.leftMargin != frame.left || frameLp.topMargin != frame.top)
+        ) {
+            frameLp.width = frame.width
+            frameLp.height = frame.height
+            frameLp.leftMargin = frame.left
+            frameLp.topMargin = frame.top
+            frameLp.gravity = Gravity.TOP or Gravity.START
+            viewfinderFrame.layoutParams = frameLp
+        }
+        if (::cameraOverlay.isInitialized && cameraOverlay.frameRect != frame) {
+            cameraOverlay.frameRect = frame
+        }
+        if (::watermarkPreview.isInitialized) {
+            val lp = watermarkPreview.layoutParams
+            if (lp is FrameLayout.LayoutParams && (lp.width != frame.width || lp.height != frame.height ||
+                    lp.leftMargin != frame.left || lp.topMargin != frame.top || lp.bottomMargin != 0)
+            ) {
+                lp.width = frame.width
+                lp.height = frame.height
+                lp.leftMargin = frame.left
+                lp.topMargin = frame.top
+                lp.bottomMargin = 0
+                lp.gravity = Gravity.TOP or Gravity.START
+                watermarkPreview.layoutParams = lp
+            }
+        }
+    }
+
+    /** v0.5.3: 상단바 화질 칩(현재 화질 표시)을 모드·권한에 맞춰 보여 줍니다. */
+    private fun updatePhotoQualityUi() {
+        if (!::btnPhotoQuality.isInitialized) return
+        val label = photoQuality.label(language)
+        btnPhotoQuality.text = getString(R.string.photo_quality_chip, label)
+        btnPhotoQuality.contentDescription = getString(R.string.photo_quality_desc, label)
+        val show = (mode == Mode.DATE || mode == Mode.PHOTO) && hasCameraPermission()
+        btnPhotoQuality.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
+    /** v0.5.3: 사진 화질 선택 시트(고화질·표준·절약). 행을 누르면 바로 적용하고 닫힙니다. */
+    private fun openPhotoQualitySheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_photo_quality, null)
+        dialog.setContentView(view)
+        view.findViewById<View>(R.id.btnPhotoQualityClose).setOnClickListener { dialog.dismiss() }
+        PhotoQualitySheetUi.bind(view, photoQuality, language) { picked ->
+            dialog.dismiss()
+            setPhotoQuality(picked)
+        }
+        showSheet(dialog)
+    }
+
+    /** 화질을 바꿔 저장하고, 카메라가 열려 있으면 새 해상도로 ImageCapture를 다시 붙입니다(줌 배율 유지). */
+    private fun setPhotoQuality(newQuality: PhotoQuality) {
+        if (newQuality == photoQuality) return
+        photoQuality = newQuality
+        prefs.edit().putString(PhotoQuality.PREFS_KEY, newQuality.name).apply()
+        updatePhotoQualityUi()
+        showSnack(getString(R.string.photo_quality_changed, newQuality.label(language)))
+        if (mode != Mode.VIDEO && hasCameraPermission()) {
+            pendingApplyZoom = currentZoomRatio
+            try { startCamera() } catch (_: Throwable) { }
         }
     }
 
@@ -1468,6 +1586,12 @@ class MainActivity : AppCompatActivity() {
 
         val swGrid = view.findViewById<SwitchCompat>(R.id.swGrid)
         swGrid.isChecked = gridOn
+        // v0.5.3: 더보기 시트의 사진 화질 행 — 현재 화질을 보여 주고 누르면 화질 선택 시트를 엽니다.
+        view.findViewById<TextView>(R.id.tvMorePhotoQuality).text = photoQuality.label(language)
+        view.findViewById<View>(R.id.rowMorePhotoQuality).setOnClickListener {
+            dialog.dismiss()
+            openPhotoQualitySheet()
+        }
         view.findViewById<View>(R.id.rowMoreGrid).setOnClickListener {
             setGridEnabled(!gridOn)
             swGrid.isChecked = gridOn
@@ -1745,6 +1869,7 @@ class MainActivity : AppCompatActivity() {
         updateZoomUi()
         updatePhotoGuidePill()
         updateVideoControls()
+        updatePhotoQualityUi()
     }
 
     /** 사진 측정 모드 1줄 안내 pill은 카메라가 준비됐을 때만 뷰파인더 위에 띄웁니다. */
@@ -1771,20 +1896,35 @@ class MainActivity : AppCompatActivity() {
         future.addListener({
             try {
                 val provider = future.get()
-                val preview = Preview.Builder().build().also {
-                    it.setSurfaceProvider(previewView.surfaceProvider)
-                }
-                val selector = ResolutionSelector.Builder()
+                // v0.5.3: 미리보기와 촬영 모두 4:3 센서 프레임으로 맞춥니다. 뷰파인더 프레임(3:4)이 저장 사진과 같은 비율이라
+                //        FILL_CENTER 크롭 없이 보이는 그대로 저장됩니다.
+                val previewSelector = ResolutionSelector.Builder()
+                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
                     .setResolutionStrategy(
                         ResolutionStrategy(
-                            Size(1600, 1200),
+                            Size(1280, 960),
+                            ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
+                        )
+                    )
+                    .build()
+                val preview = Preview.Builder()
+                    .setResolutionSelector(previewSelector)
+                    .build().also {
+                        it.setSurfaceProvider(previewView.surfaceProvider)
+                    }
+                // v0.5.3: 사진 화질(고화질·표준·절약)에 맞춰 ImageCapture 해상도를 요청합니다.
+                val captureSelector = ResolutionSelector.Builder()
+                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                    .setResolutionStrategy(
+                        ResolutionStrategy(
+                            Size(photoQuality.captureTargetWidth, photoQuality.captureTargetHeight),
                             ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER
                         )
                     )
                     .build()
                 val capture = ImageCapture.Builder()
                     .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                    .setResolutionSelector(selector)
+                    .setResolutionSelector(captureSelector)
                     .build()
                 val analysis = ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -1871,7 +2011,16 @@ class MainActivity : AppCompatActivity() {
                     currentZoomRatio = reset
                     try { cam.cameraControl.setZoomRatio(reset) } catch (_: Throwable) { }
                 } else {
-                    currentZoomRatio = state.zoomRatio
+                    // v0.5.3: 화질을 바꿔 카메라를 다시 붙일 때는 직전 줌 배율을 한 번 이어 줍니다.
+                    val keep = pendingApplyZoom
+                    if (keep != null) {
+                        pendingApplyZoom = null
+                        val clamped = ZoomControl.clamp(keep, state.minZoomRatio, state.maxZoomRatio)
+                        try { cam.cameraControl.setZoomRatio(clamped) } catch (_: Throwable) { }
+                        currentZoomRatio = clamped
+                    } else {
+                        currentZoomRatio = state.zoomRatio
+                    }
                 }
                 updateZoomUi()
             }
@@ -2030,6 +2179,7 @@ class MainActivity : AppCompatActivity() {
         val zone = ZoneId.systemDefault()
         val lang = language
         val shotStampSize = stampSize
+        val shotQuality = photoQuality
         val loc = locationSnapshot()
         val data = WatermarkData(
             template = shotTemplate,
@@ -2049,22 +2199,23 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val result = withContext(Dispatchers.Default) {
                 val bitmap = jpeg.decode() ?: return@withContext null
-                val stamped = try {
-                    WatermarkRenderer.render(bitmap, data, lang)
-                } finally {
-                    bitmap.recycle()
-                }
-                val bytes = ZipReportWriter.jpegBytes(stamped, 95)
-                val saved = PhotoStore.saveDatePair(this@MainActivity, jpeg.bytes, stamped)
+                // v0.5.3: 사진 화질 상한(고화질은 없음)에 맞춰 비율을 유지하며 줄인 뒤 그 위에 스탬프를 굽습니다.
+                val scaled = PhotoEncoder.scaleIfNeeded(bitmap, shotQuality)
+                if (scaled !== bitmap) bitmap.recycle()
+                val originalBytes = PhotoEncoder.originalJpegBytes(jpeg.bytes, scaled, scaled === bitmap, shotQuality)
+                val stamped = WatermarkRenderer.render(scaled, data, lang)
+                scaled.recycle()
+                val bytes = PhotoEncoder.encodeJpeg(stamped, shotQuality)
+                val saved = PhotoStore.saveDatePair(this@MainActivity, originalBytes, stamped, shotQuality.jpegQuality)
                 stamped.recycle()
-                bytes to saved
+                Triple(bytes, saved, originalBytes)
             }
             resetShutter()
             if (result == null) {
                 showSnack(getString(R.string.time_save_failed))
                 return@launch
             }
-            val (stampedBytes, saved) = result
+            val (stampedBytes, saved, originalBytes) = result
             if (saved == null) {
                 showSnack(getString(R.string.time_save_failed))
             }
@@ -2084,7 +2235,7 @@ class MainActivity : AppCompatActivity() {
                 longitude = loc?.longitude
             )
             assets[shot.id] = ShotAssets(
-                originalBytes = jpeg.bytes,
+                originalBytes = originalBytes,
                 stampedBytes = stampedBytes,
                 originalUri = saved?.originalUri,
                 stampedUri = saved?.stampUri

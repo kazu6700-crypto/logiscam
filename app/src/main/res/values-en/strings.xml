@@ -111,6 +111,7 @@
 
     <!-- More sheet -->
     <string name="more_title">More</string>
+    <string name="more_photo_quality">Photo quality</string>
     <string name="more_grid">3×3 grid</string>
     <string name="more_help">Help · how to use</string>
     <string name="more_tolerance">Accuracy note</string>
@@ -119,6 +120,16 @@
     <string name="pro_coming_soon">PRO is coming soon.</string>
     <string name="more_storage">Saved to: Pictures/LogiScam · Downloads/LogiScam</string>
     <string name="more_app_info">App info v%1$s</string>
+
+    <!-- v0.5.3 photo quality (resolution · JPEG quality) 3 levels -->
+    <string name="photo_quality_title">Photo quality</string>
+    <string name="photo_quality_chip">Quality %1$s</string>
+    <string name="photo_quality_desc">Photo quality · %1$s</string>
+    <string name="photo_quality_caption">Resolution and JPEG quality of saved photos. Photo measuring uses the same capture quality.</string>
+    <string name="photo_quality_high_desc">Original resolution · JPEG 95</string>
+    <string name="photo_quality_standard_desc">Up to 2560px · JPEG 85 (default)</string>
+    <string name="photo_quality_economy_desc">Up to 1920px · JPEG 72 · light files</string>
+    <string name="photo_quality_changed">Photo quality set to %1$s.</string>
 
     <!-- Help sheets -->
     <string name="help_photo_title">Why a reference is needed</string>

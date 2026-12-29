@@ -54,12 +54,48 @@
         </FrameLayout>
     </LinearLayout>
 
+    <!-- v0.5.3 사진 화질: 현재 화질을 보여 주고, 누르면 화질 선택 시트(고화질·표준·절약)를 엽니다. -->
+    <LinearLayout
+        android:id="@+id/rowMorePhotoQuality"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="4dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/more_photo_quality"
+            android:textColor="@color/text"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvMorePhotoQuality"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:textColor="@color/accent_soft"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right"
+            android:tint="@color/text3" />
+    </LinearLayout>
+
     <!-- 3×3 격자 토글 -->
     <LinearLayout
         android:id="@+id/rowMoreGrid"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:layout_marginTop="4dp"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"

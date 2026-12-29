@@ -111,6 +111,7 @@
 
     <!-- 더보기 시트 -->
     <string name="more_title">더보기</string>
+    <string name="more_photo_quality">사진 화질</string>
     <string name="more_grid">3×3 격자</string>
     <string name="more_help">도움말 · 사용법</string>
     <string name="more_tolerance">오차 안내</string>
@@ -119,6 +120,16 @@
     <string name="pro_coming_soon">PRO는 준비 중입니다.</string>
     <string name="more_storage">저장 위치: Pictures/LogiScam · 다운로드/LogiScam</string>
     <string name="more_app_info">앱 정보 v%1$s</string>
+
+    <!-- v0.5.3 사진 화질(해상도·JPEG 품질) 3단계 -->
+    <string name="photo_quality_title">사진 화질</string>
+    <string name="photo_quality_chip">화질 %1$s</string>
+    <string name="photo_quality_desc">사진 화질 · %1$s</string>
+    <string name="photo_quality_caption">저장되는 사진의 해상도와 JPEG 품질입니다. 사진 측정에도 같은 촬영 화질이 쓰입니다.</string>
+    <string name="photo_quality_high_desc">원본 해상도 · JPEG 95</string>
+    <string name="photo_quality_standard_desc">최대 2560px · JPEG 85 (기본)</string>
+    <string name="photo_quality_economy_desc">최대 1920px · JPEG 72 · 가벼운 용량</string>
+    <string name="photo_quality_changed">사진 화질을 %1$s로 바꿨습니다.</string>
 
     <!-- 도움말 시트 -->
     <string name="help_photo_title">기준물이 필요한 이유</string>

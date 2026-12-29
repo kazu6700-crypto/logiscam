@@ -7,22 +7,30 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * 역지오코딩([android.location.Geocoder]) 결과를 스탬프에 찍을 짧은 주소로 다듬는 순수 계산입니다. (v0.5.2)
+ * 역지오코딩([android.location.Geocoder]) 결과를 스탬프에 찍을 짧은 주소로 다듬는 순수 계산입니다. (v0.5.2 → v0.5.3)
  *
- * - 대표님 요청: "정확한 주소는 아니더라도 경기도 이천시 … 도림리까지는 나와 달라" — 번지·도로명 없이
+ * - 대표님 요청: "정확한 주소는 아니더라도 경기도 이천시 … 도립리까지는 나와 달라" — 번지·도로명 없이
  *   **행정구역(시·군·구 + 읍·면·동·리)** 수준까지만 남깁니다.
- *   예: `경기도 이천시 백사면 도림리`, `서울특별시 강남구 역삼동`
+ *   예: `경기도 이천시 백사면 도립리`, `서울특별시 강남구 역삼동`
+ * - v0.5.3: Google Geocoder는 시골 지역에서 `subLocality`에 읍·면까지만 넣고 리를 `thoroughfare`(도로명) 자리에
+ *   도로명으로 넣거나 `getAddressLine(0)` 한 줄에만 리까지 적기도 합니다. 그래서 [Parts.addressLine]에
+ *   주소 한 줄 원문을 함께 받아, 거기서 읍·면·동·리 조각만 안전하게 보탭니다.
+ *   (예: `대한민국 경기도 이천시 백사면 도립리 93` → `경기도 이천시 백사면 도립리`; 번지·도로명·우편번호·국가명 제외)
  * - 인터넷이 꺼져 있거나 역지오코딩이 실패하면 위경도(`위도 37.40712, 경도 127.53959`)로 안전하게 폴백합니다.
  * - 기기·언어가 바뀌어도 같은 규칙을 쓰도록 [WatermarkComposer]·[ExportPlan]가 이 객체를 함께 씁니다.
  */
 object AddressFormat {
 
-    /** Geocoder 구성 요소 중 주소에 쓰는 네 조각입니다. (번지·우편번호는 쓰지 않습니다) */
+    /**
+     * Geocoder 구성 요소 중 주소에 쓰는 조각입니다. (번지·우편번호는 쓰지 않습니다)
+     * [addressLine]은 `getAddressLine(0)` 원문입니다(예: `대한민국 경기도 이천시 백사면 도립리 93`). (v0.5.3)
+     */
     data class Parts(
         val adminArea: String? = null,
         val locality: String? = null,
         val subLocality: String? = null,
-        val thoroughfare: String? = null
+        val thoroughfare: String? = null,
+        val addressLine: String? = null
     )
 
     /** 국가 이름처럼 주소 앞에 붙어 나오는 불필요한 조각 */
@@ -36,19 +44,52 @@ object AddressFormat {
     /** 영어권 역지오코딩의 행정구역 끝글자 */
     private val ENGLISH_VILLAGE_ENDINGS = listOf("-dong", "-ri", "-eup", "-myeon", "-ga")
 
+    /** 시·도·시·군·구 조각의 한국어 끝글자 — addressLine만 있을 때 앞부분을 살리기 위해 */
+    private val KOREAN_ADMIN_ENDINGS = listOf("도", "시", "군", "구")
+
+    /** 영어 시·도·시·군·구 조각의 끝글자 */
+    private val ENGLISH_ADMIN_ENDINGS = listOf("-do", "-si", "-gun", "-gu")
+
     /** 숫자가 들어 있으면 번지·도로명이므로 행정구역이 아닌 조각으로 봅니다. */
     private fun hasDigit(text: String): Boolean = text.any { it.isDigit() }
 
+    /** 한국어 행정구역 조각은 한글로만 된 낱말이어야 합니다(예: `A동` 같은 동·호수 조각을 거르기 위해). */
+    private fun isHangulWord(text: String): Boolean =
+        text.isNotEmpty() && text.all { it in '\uAC00'..'\uD7A3' }
+
+    /** 영어 행정구역 조각은 영문 소문자와 하이픈으로만 된 낱말이어야 합니다. */
+    private fun isLatinWord(text: String): Boolean =
+        text.isNotEmpty() && text.all { it in 'a'..'z' || it == '-' }
+
     private fun isVillagePart(text: String, language: AppLanguage): Boolean {
         val t = text.trim()
+        if (t.length < 2) return false
         return when (language) {
-            AppLanguage.KOREAN -> KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }
+            AppLanguage.KOREAN -> isHangulWord(t) && KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }
             AppLanguage.ENGLISH -> {
                 val lower = t.lowercase(Locale.ROOT)
-                ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) }
+                isLatinWord(lower) && ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) }
             }
         }
     }
+
+    private fun isAdminPart(text: String, language: AppLanguage): Boolean {
+        val t = text.trim()
+        if (t.length < 2) return false
+        return when (language) {
+            AppLanguage.KOREAN -> isHangulWord(t) && KOREAN_ADMIN_ENDINGS.any { t.endsWith(it) }
+            AppLanguage.ENGLISH -> {
+                val lower = t.lowercase(Locale.ROOT)
+                isLatinWord(lower) && ENGLISH_ADMIN_ENDINGS.any { lower.endsWith(it) }
+            }
+        }
+    }
+
+    /** 주소 한 줄을 공백·쉼표로 나눕니다. 괄호·마침표처럼 끝에 붙는 기호는 뗍니다. */
+    private fun tokens(line: String): List<String> =
+        line.split(' ', ',', '\t', '\n')
+            .map { raw -> raw.trim().trim('.', ',', '(', ')') }
+            .filter { it.isNotEmpty() }
 
     /**
      * Geocoder 조각을 행정구역 수준의 짧은 주소로 만듭니다. 만들 수 없으면 null입니다.
@@ -57,22 +98,53 @@ object AddressFormat {
      * 1. 비어 있거나 국가 이름이면 버립니다.
      * 2. 앞의 조각(시·도 → 시·군·구)과 겹치거나 포함되면 버립니다.
      * 3. 번지·도로명(숫자 포함)은 버립니다.
-     * 4. 마지막 `thoroughfare`는 동·리·읍·면·가로 끝날 때만 남깁니다(도로명은 버림).
-     * 5. 한국어는 공백으로, 영어는 `, `로 이어 붙입니다.
+     * 4. `addressLine`이 있으면 그 안의 행정구역 조각(읍·면·동·리)을 겹치지 않게 보탭니다. (v0.5.3)
+     *    구성 요소가 모두 비었다면 `addressLine` 앞쪽의 시·도·시·군·구·읍·면·동·리만 차례로 줍습니다.
+     * 5. 마지막 `thoroughfare`는 동·리·읍·면·가로 끝날 때만 남깁니다(도로명은 버림).
+     * 6. 한국어는 공백으로, 영어는 `, `로 이어 붙입니다.
      */
     fun shortAddress(parts: Parts, language: AppLanguage = AppLanguage.KOREAN): String? {
-        val out = ArrayList<String>(4)
-        val heads = listOf(parts.adminArea, parts.locality, parts.subLocality)
-        for (raw in heads) {
+        val out = ArrayList<String>(5)
+
+        fun addIfNew(raw: String?) {
             val part = raw?.trim().orEmpty()
-            if (part.isEmpty() || part in DROPPED) continue
-            if (hasDigit(part)) continue
-            if (out.any { it == part || it.contains(part) || part.contains(it) }) continue
+            if (part.isEmpty() || part in DROPPED) return
+            if (hasDigit(part)) return
+            if (out.any { it == part || it.contains(part) || part.contains(it) }) return
             out += part
         }
+
+        val heads = listOf(parts.adminArea, parts.locality, parts.subLocality)
+        for (raw in heads) addIfNew(raw)
+
+        val lineTokens = parts.addressLine?.let { tokens(it) } ?: emptyList()
+        if (out.isEmpty()) {
+            // 구성 요소가 비었다면 getAddressLine(0)의 앞쪽 행정구역 조각만 이어 붙입니다.
+            // (국가명 `South Korea`처럼 두 낱말로 나뉜 앞머리는 행정구역이 시작되기 전까지 건너뜁니다)
+            var started = false
+            for (token in lineTokens) {
+                if (token in DROPPED) continue
+                if (hasDigit(token)) {
+                    if (started) break else continue
+                }
+                if (isAdminPart(token, language) || isVillagePart(token, language)) {
+                    addIfNew(token)
+                    started = true
+                } else if (started) {
+                    break
+                }
+            }
+        } else {
+            // 구성 요소에 리·동이 빠졌을 때를 대비해 주소 한 줄에서 행정구역 조각만 보탭니다(겹치면 건너뜀).
+            for (token in lineTokens) {
+                if (token in DROPPED || hasDigit(token)) continue
+                if (isAdminPart(token, language) || isVillagePart(token, language)) addIfNew(token)
+            }
+        }
+
         val tail = parts.thoroughfare?.trim().orEmpty()
         if (tail.isNotEmpty() && tail !in DROPPED && !hasDigit(tail) && isVillagePart(tail, language)) {
-            if (out.none { it == tail || it.contains(tail) || tail.contains(it) }) out += tail
+            addIfNew(tail)
         }
         if (out.isEmpty()) return null
         return out.joinToString(if (language == AppLanguage.KOREAN) " " else ", ")

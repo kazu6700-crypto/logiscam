@@ -19,7 +19,7 @@
     <!-- v0.5.2: 스탬프 주소를 만들기 위한 역지오코딩(Geocoder)에만 인터넷을 씁니다. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- v0.5.2: 스탬프에 촬영지 주소(경기도 이천시 백사면 도림리 등)를 찍기 위해 위치를 받습니다.
+    <!-- v0.5.2: 스탬프에 촬영지 주소(경기도 이천시 백사면 도립리 등)를 찍기 위해 위치를 받습니다.
          거부해도 촬영·저장은 그대로 되고, 스탬프의 주소 줄만 비워집니다. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

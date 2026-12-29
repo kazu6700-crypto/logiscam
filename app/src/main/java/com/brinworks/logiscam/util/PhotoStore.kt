@@ -22,11 +22,12 @@ object PhotoStore {
     private const val ALBUM = "LogiScam"
 
     /** Independent originals and derivatives; never compress into or overwrite the original. */
-    suspend fun saveDatePair(context: Context, original: ByteArray, stamped: Bitmap): SavedPhotoPair? =
+    suspend fun saveDatePair(context: Context, original: ByteArray, stamped: Bitmap, jpegQuality: Int = 95): SavedPhotoPair? =
         withContext(Dispatchers.IO) {
             val stem = "LOGISCAM_${UUID.randomUUID()}"
+            val quality = jpegQuality.coerceIn(40, 100)
             val originalWriter: (OutputStream) -> Boolean = { out -> out.write(original); true }
-            val stampedWriter: (OutputStream) -> Boolean = { out -> stamped.compress(Bitmap.CompressFormat.JPEG, 95, out) }
+            val stampedWriter: (OutputStream) -> Boolean = { out -> stamped.compress(Bitmap.CompressFormat.JPEG, quality, out) }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 saveMediaPair(context, stem, originalWriter, stampedWriter)
             } else {

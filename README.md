@@ -1,14 +1,44 @@
-# 린캠 (LIN CAM) — 시험본 v0.5.2
+# 린캠 (LIN CAM) — 시험본 v0.5.3 (로컬 빌드)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.2 배포본 — v0.5.1 포함)
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.2 배포본 — v0.5.3은 미리보기 확인 뒤 별도 승인으로 배포합니다)
 - APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.2.apk
 - SHA-256(배포본): `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef` (44,182,913바이트, versionCode 14)
-- 로컬 빌드 산출물: `app/build/outputs/apk/debug/app-debug.apk` (위 배포본과 같은 파일)
+- 로컬 빌드 산출물(v0.5.3, 미배포): `app/build/outputs/apk/debug/app-debug.apk` — 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3
+- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/`
 - 이전 배포본은 v0.5.0(`docs/logiscam-v0.5.0.apk`, 44,203,257바이트, SHA-256 `bfc368ed118fc4c0a50882579540eacef67714f50cba19cc7ec9f32d09783945`)입니다.
+
+## v0.5.3에서 달라진 점 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계 (versionCode 15, 로컬 커밋·미배포)
+
+### 1. 뷰파인더 = 저장 사진 비율·화각 1:1 (`core/PhotoFrame.kt`, `layout/activity_main.xml`, `MainActivity.applyViewfinderFrame`)
+- 저장 사진(ImageCapture 4:3 → 세로 3:4)과 같은 비율의 뷰파인더 프레임을 상단바와 하단 독 사이에 가장 크게 가운데 정렬합니다. 프레임 밖은 검은 여백입니다.
+- 미리보기(`Preview`)와 촬영(`ImageCapture`) 모두 `AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY`로 4:3 센서 프레임을 씁니다. 이전에는 화면 전체를 `FILL_CENTER`로 채워 중앙 부분만 확대돼 보였습니다.
+- 격자·수평계·사진 측정 네 모서리 브래킷(`CameraOverlayView.frameRect`)도 같은 프레임 안에 그립니다.
+
+### 2. 스탬프 미리보기 = 저장 스탬프 1:1 (`WatermarkPreviewView` 배치)
+- 스탬프 미리보기 뷰를 같은 3:4 프레임 크기·위치로 맞춰 `WatermarkRenderer.draw`가 저장 사진과 같은 비율(폭·높이) 기준으로 그려집니다. 왼쪽 3.5% 여백, 아래 3.5% 여백, 큰 시계 11.5% W, 파란 세로바 0.5% W, 주소 줄 3.0% W가 프리뷰와 저장 사진에서 같은 정규화 좌표로 겹칩니다(Robolectric 비교 테스트 ±1% 이내).
+- 동영상 모드 미리보기는 기존처럼 전체 화면 TextureView + 하단 독 높이 여백을 유지합니다.
+
+### 3. 주소에 리(도립리)까지 (`core/AddressFormat.kt`, `util/LocationAddressProvider.kt`)
+- `Geocoder.getAddressLine(0)` 원문을 `AddressFormat.Parts.addressLine`으로 함께 받아, 구성 요소에 리가 빠졌을 때(예: `subLocality=백사면`, `thoroughfare=이여로`) 주소 한 줄에서 읍·면·동·리 조각만 보탭니다. 예: `대한민국 경기도 이천시 백사면 도립리 93` → `경기도 이천시 백사면 도립리`.
+- 번지·도로명·우편번호·국가명·`A동` 같은 동·호수 조각은 버리고, 도로명 조각(`도립리길`)은 리로 착각하지 않습니다. 구성 요소가 모두 비어도 주소 한 줄만으로 시·도·시·군·구·읍·면·동·리까지 만듭니다.
+- 주석의 `도림리` 오타를 `도립리`로 고쳤습니다.
+
+### 4. 사진 화질 3단계 (`core/PhotoQuality.kt`, `util/PhotoEncoder.kt`, `layout/sheet_photo_quality.xml`, `ui/PhotoQualitySheetUi.kt`)
+- **고화질** 원본 해상도(카메라 최대 4:3) · JPEG 95 / **표준**(기본) 최대 2560px · JPEG 85 / **절약** 최대 1920px · JPEG 72.
+- 상단바 앱 이름 옆 유리 칩에 현재 화질(`화질 표준`)이 짧게 보이고, 누르면 화질 선택 시트가 열립니다. `⋮` 더보기 시트에도 `사진 화질` 행을 넣었습니다. 선택값은 `SharedPreferences("logiscam")`의 `photo_quality`에 이름(HIGH/STANDARD/ECONOMY)으로 저장됩니다.
+- 촬영 해상도는 ImageCapture에 `8000×6000`(고화질·기기 최대)/`2560×1920`(표준)/`1600×1200`(절약) 4:3을 요청하고, 그래도 상한을 넘으면 저장 전에 비율을 유지해 줄입니다. JPEG 품질은 저장본·워터마크 없는 원본 모두 95/85/72로 맞춥니다(고화질 원본은 카메라가 준 JPEG 바이트 그대로).
+- 화질을 바꾸면 카메라를 다시 붙이며 직전 줌 배율을 이어 갑니다. 사진 측정 모드에도 같은 촬영 화질이 쓰입니다(절약도 이전 기본 1600×1200 요청과 같은 수준이라 정확도가 낮아지지 않음).
+
+### 5. 테스트·버전 (v0.5.3)
+- `./gradlew testDebugUnitTest --offline` **392/392 통과(실패 0, 53개 클래스)** — v0.5.2 366개 + 신규 26개(`PhotoFrameTest` 5·`PhotoQualityTest` 5·`AddressFormatTest` +4·`V053FeaturesTest` 7·`V053PreviewTest` 5).
+- `versionCode = 15`, `versionName = "0.5.3"`, 같은 debug 서명(`CN=Android Debug`, SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.5.2 위에 덮어쓰기 업데이트됩니다. 패키지명·권한 변화 없음(광고·추적·결제 SDK 없음).
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **44,331,703바이트**, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3. **`docs/`·설치 페이지·GitHub Pages는 갱신하지 않음(미배포, 로컬 커밋만).**
+- 미리보기 PNG(`work/lincam/tmp/v053_robolectric/`): `v053_01_preview_frame.png`(3:4 뷰파인더 + 스탬프 미리보기 + `화질 표준` 칩), `v053_02_saved_photo_dorip.png`(1368×1824 저장 사진, `경기도 이천시 백사면 도립리`), `v053_03_compare_preview_saved.png`(프리뷰 vs 저장 1:1 비교), `v053_04_photo_quality_sheet_standard.png`·`v053_05_photo_quality_sheet_economy.png`(화질 선택 시트), `v053_06_preview_high_quality_chip.png`(`화질 고화질` 칩).
+- **실기기 미검증**: 실제 카메라 Preview가 4:3으로 열려 3:4 프레임에 크롭 없이 꽉 차는지, `PreviewView`(SurfaceView)를 작은 프레임으로 옮겼을 때 미리보기·줌·촬영 구도가 저장 사진과 1:1인지, 우측 줌 스택·격자·수평계가 프레임과 겹치지 않는지, Geocoder `getAddressLine(0)` 원문에서 `도립리`가 실제로 붙는지, 고화질(1200만 화소급) 촬영 뒤 저장 속도·메모리(앱이 죽지 않는지), 화질을 바꿀 때 카메라 재연결·줌 유지, 화질별 실제 파일 용량은 브린폰·대표님 폰 실기기 확인이 필요합니다.
 
 ## v0.5.1 · v0.5.2에서 달라진 점 — 주소 스탬프·목록 초기화·동영상 0.6× 초광각·측정 3단계 컨트롤 개편
 

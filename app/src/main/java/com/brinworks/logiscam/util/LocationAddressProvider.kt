@@ -24,7 +24,8 @@ import java.util.concurrent.TimeUnit
  * 스탬프에 찍을 위치·주소를 기기 안에서 모아 두는 공급자입니다. (v0.5.2)
  *
  * - 위치 권한이 있으면 `LocationManager`(GPS·네트워크·패시브)로 위치를 받아 두고,
- *   **역지오코딩(Geocoder)** 으로 `경기도 이천시 백사면 도림리` 같은 짧은 행정구역 주소로 다듬습니다([AddressFormat]).
+ *   **역지오코딩(Geocoder)** 으로 `경기도 이천시 백사면 도립리` 같은 짧은 행정구역 주소로 다듬습니다([AddressFormat]).
+ * - v0.5.3: 시골 지역에서 Geocoder가 리를 `getAddressLine(0)`에만 넣는 경우가 있어 주소 한 줄 원문도 함께 넘깁니다.
  * - 촬영을 막지 않도록 [current]는 언제나 즉시 돌려주는 캐시 스냅샷입니다. 위치·주소 갱신은 백그라운드에서 일어나고
  *   바뀌면 [onChanged]로 알립니다(메인 스레드).
  * - 같은 동네(100m 이내)·10분 안의 좌표는 직전 역지오코딩 결과를 재사용해 네트워크 호출과 지연을 줄입니다.
@@ -325,15 +326,24 @@ class LocationAddressProvider(
         }
     }
 
-    private fun shortFromAddress(address: Address): String? = AddressFormat.shortAddress(
-        AddressFormat.Parts(
-            adminArea = address.adminArea,
-            locality = address.locality,
-            subLocality = address.subLocality,
-            thoroughfare = address.thoroughfare
-        ),
-        currentLanguage()
-    )
+    private fun shortFromAddress(address: Address): String? {
+        // v0.5.3: 리(예: 도립리)가 구성 요소가 아니라 주소 한 줄(getAddressLine(0))에만 들어오는 경우를 보완합니다.
+        val line = try {
+            address.getAddressLine(0)
+        } catch (_: Throwable) {
+            null
+        }
+        return AddressFormat.shortAddress(
+            AddressFormat.Parts(
+                adminArea = address.adminArea,
+                locality = address.locality,
+                subLocality = address.subLocality,
+                thoroughfare = address.thoroughfare,
+                addressLine = line
+            ),
+            currentLanguage()
+        )
+    }
 
     private fun currentLanguage(): AppLanguage {
         val tag = try {

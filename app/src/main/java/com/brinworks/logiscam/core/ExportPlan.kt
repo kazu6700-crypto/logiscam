@@ -21,7 +21,7 @@ data class ExportItem(
     val measurement: PhotoMeasurement? = null,
     /** 워터마크 원본 사진을 기기에 함께 보관했는지입니다. */
     val hasOriginal: Boolean = true,
-    /** v0.5.2: 촬영 순간의 짧은 주소입니다. 예: 경기도 이천시 백사면 도림리 */
+    /** v0.5.2: 촬영 순간의 짧은 주소입니다. 예: 경기도 이천시 백사면 도립리 */
     val address: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null

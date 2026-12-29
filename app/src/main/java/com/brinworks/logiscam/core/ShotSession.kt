@@ -25,7 +25,7 @@ data class SessionShot(
     /** 사진 측정 결과가 있으면 치수·기준물·고지 오차입니다. */
     val measurement: PhotoMeasurement? = null,
     val selected: Boolean = true,
-    /** v0.5.2: 촬영 순간의 짧은 주소입니다. 예: 경기도 이천시 백사면 도림리 */
+    /** v0.5.2: 촬영 순간의 짧은 주소입니다. 예: 경기도 이천시 백사면 도립리 */
     val address: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null
@@ -241,7 +241,7 @@ object SessionExportPlan {
     fun pdfTitle(language: AppLanguage, appName: String): String =
         if (language == AppLanguage.KOREAN) "$appName 현장 보고서" else "$appName field report"
 
-    /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026.12.25 (금) 14:35 · 경기도 이천시 백사면 도림리 */
+    /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026.12.25 (금) 14:35 · 경기도 이천시 백사면 도립리 */
     fun shareCaption(shot: SessionShot, language: AppLanguage): String {
         val base = "${shot.title(language)} · ${ExportPlan.displayDateTime(shot.capturedAtMillis, shot.zone, language)}"
         val place = AddressFormat.locationLine(shot.address, shot.latitude, shot.longitude, language)

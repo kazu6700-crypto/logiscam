@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import com.brinworks.logiscam.core.PhotoFrame
 import kotlin.math.min
 
 /**
@@ -67,41 +68,56 @@ class CameraOverlayView @JvmOverloads constructor(
             invalidate()
         }
 
+    /**
+     * v0.5.3: 격자·수평계·모서리 브래킷을 그릴 사진 프레임 영역(화면 좌표)입니다.
+     * null이면 이 뷰 전체(동영상 모드의 전체 화면 등)를 씁니다.
+     */
+    var frameRect: PhotoFrame.Rect? = null
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val w = width.toFloat()
-        val h = height.toFloat()
+        if (width <= 0 || height <= 0) return
+        val frame = frameRect
+        val originX = frame?.left?.toFloat() ?: 0f
+        val originY = frame?.top?.toFloat() ?: 0f
+        val w = if (frame != null) frame.width.toFloat() else width.toFloat()
+        val h = if (frame != null) frame.height.toFloat() else height.toFloat()
         if (w <= 0f || h <= 0f) return
 
         if (photoMode) {
-            drawPhotoCorners(canvas, w, h)
+            drawPhotoCorners(canvas, originX, originY, w, h)
             return
         }
 
         if (showGrid) {
             for (i in 1..2) {
-                val x = w * i / 3f
-                val y = h * i / 3f
-                canvas.drawLine(x, 0f, x, h, gridPaint)
-                canvas.drawLine(0f, y, w, y, gridPaint)
+                val x = originX + w * i / 3f
+                val y = originY + h * i / 3f
+                canvas.drawLine(x, originY, x, originY + h, gridPaint)
+                canvas.drawLine(originX, y, originX + w, y, gridPaint)
             }
         }
 
         if (levelVisible) {
             levelPaint.color = if (levelAccent) 0xFF2F6FEB.toInt() else 0xFFFFB547.toInt()
             val half = 48f * density // 폭 96dp
-            val cy = h / 2f
-            canvas.drawLine(w / 2f - half, cy, w / 2f + half, cy, levelPaint)
+            val cy = originY + h / 2f
+            val cx = originX + w / 2f
+            canvas.drawLine(cx - half, cy, cx + half, cy, levelPaint)
         }
     }
 
-    private fun drawPhotoCorners(canvas: Canvas, w: Float, h: Float) {
+    private fun drawPhotoCorners(canvas: Canvas, originX: Float, originY: Float, w: Float, h: Float) {
         val inset = min(w, h) * 0.12f
         val length = 28f * density
-        val left = inset
-        val top = inset
-        val right = w - inset
-        val bottom = h - inset
+        val left = originX + inset
+        val top = originY + inset
+        val right = originX + w - inset
+        val bottom = originY + h - inset
 
         canvas.drawLine(left, top, left + length, top, cornerPaint)
         canvas.drawLine(left, top, left, top + length, cornerPaint)
