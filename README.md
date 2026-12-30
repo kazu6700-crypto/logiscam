@@ -1,4 +1,4 @@
-# 린캠 (LIN CAM) — 시험본 v0.5.3
+# 린캠 (LIN CAM) — 시험본 v0.5.4 (로컬 빌드 · 미배포)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
@@ -10,6 +10,26 @@
 - 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.5.3.apk` — 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3
 - 미리보기 PNG: `work/lincam/tmp/v053_robolectric/`
 - 이전 배포본은 v0.5.2(`docs/logiscam-v0.5.2.apk`, 44,182,913바이트, SHA-256 `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef`)입니다.
+- 로컬 v0.5.4(미배포): `app/build/outputs/apk/debug/app-debug.apk` — 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4. 설치 페이지(`docs/`)는 아직 v0.5.3입니다.
+
+## v0.5.4에서 달라진 점 — 위치 서비스가 켜진 기기의 실행 직후 크래시 수정 (로컬, 미배포 · versionCode 16)
+
+### 원인 (브린폰 실기기 스택으로 확정)
+- 위치 서비스(설정의 `위치` 스위치)가 **켜진** 기기에서 린캠을 열면 10~30초 뒤 앱이 종료됐습니다. 삼성 대화상자: `린캠의 캐시 파일을 삭제할까요? 린캠에 버그가 있어 앱을 종료했습니다.`
+- 스택: `java.lang.NullPointerException: Parameter specified as non-null is null: method com.brinworks.logiscam.util.LocationAddressProvider$requestSingleUpdate$1.accept, parameter location` → `LocationAddressProvider.kt:209` → `android.location.LocationManager$GetCurrentLocationTransport$1.operate` → `ActivityThread.main`(메인 스레드).
+- `LocationManager.getCurrentLocation(...)`은 위치를 받지 못하면(시간 초과·공급자 꺼짐) **`Consumer.accept(null)`을 부릅니다.** v0.5.3은 `override fun accept(location: Location)`으로 널 불가 타입을 받아, Kotlin이 넣는 널 검사에서 NPE가 나 메인 스레드가 종료됐습니다. 위치 스위치가 꺼진 기기(브린폰 초기 상태)에서는 위치 공급자를 시작하지 않아 이 콜백이 오지 않았습니다.
+
+### 수정 (`util/LocationAddressProvider.kt`, `util/CurrentLocationConsumer.java` 신규)
+- `getCurrentLocation` 콜백을 **Java**로 둔 `CurrentLocationConsumer`(`Consumer<Location>`, `accept(Location)`에서 `null`이면 조용히 무시)로 바꿔 Kotlin 널 검사 NPE를 없앴습니다.
+- 위치가 있을 때만 `LocationAddressProvider.onCurrentLocation(location)`(내부 try/catch) → `handleLocation`으로 넘깁니다.
+- 함께: `Geocoder.GeocodeListener.onGeocode(addresses)`(바인더 스레드 콜백)도 try/catch로 감싸 예외가 새지 않게 했습니다.
+- 회귀 테스트 `util/V054CrashFixTest`(3개): ① `Consumer.accept(null)` 예외 없음 ② `onCurrentLocation(null)` 무시 ③ 실제 위치는 스냅샷 갱신.
+
+### 테스트·버전 (v0.5.4)
+- `./gradlew testDebugUnitTest --offline` **395/395 통과** (v0.5.3 392 + 신규 3).
+- `versionCode = 16`, `versionName = "0.5.4"`, 같은 debug 서명 — v0.5.3 위에 덮어쓰기 업데이트됩니다. 패키지명·권한 변화 없음.
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **44,191,125바이트**, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4. (`docs/` 설치 페이지·GitHub Pages는 아직 v0.5.3 그대로 — 미배포·미푸시)
+- 브린폰 실기기 검증: 위치 서비스 ON 상태에서 v0.5.4 설치·실행 크래시 없음, 첫 화면·날짜/사진 측정/동영상/AR 전환·촬영·화질 시트 정상.
 
 ## v0.5.3에서 달라진 점 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계 (커밋 `aa27252`, versionCode 15)
 

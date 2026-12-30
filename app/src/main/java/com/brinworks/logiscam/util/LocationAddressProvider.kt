@@ -206,11 +206,7 @@ class LocationAddressProvider(
                     provider,
                     null,
                     ContextCompat.getMainExecutor(appContext),
-                    object : java.util.function.Consumer<Location> {
-                        override fun accept(location: Location) {
-                            handleLocation(location)
-                        }
-                    }
+                    currentLocationConsumer
                 )
             } else {
                 @Suppress("DEPRECATION")
@@ -219,6 +215,31 @@ class LocationAddressProvider(
         } catch (_: Throwable) {
         }
     }
+
+    /**
+     * v0.5.4: `LocationManager.getCurrentLocation()` 결과를 받아 처리합니다.
+     *
+     * 이 콜백은 위치를 받지 못하면(시간 초과·공급자 꺼짐 등) **`null`로 불릴 수 있습니다.**
+     * v0.5.3까지는 Kotlin의 `override fun accept(location: Location)`으로 널 불가 타입을 받아,
+     * Kotlin이 생성하는 널 검사에서 `NullPointerException: Parameter specified as non-null is null`이 나
+     * 메인 스레드가 종료됐습니다
+     * (브린폰 실기기 스택: LocationAddressProvider.kt:209 → LocationManager$GetCurrentLocationTransport).
+     * v0.5.4부터는 null이면 조용히 무시하고, 위치가 있을 때만 [handleLocation]으로 넘깁니다.
+     */
+    internal fun onCurrentLocation(location: Location?) {
+        if (location == null) return
+        try {
+            handleLocation(location)
+        } catch (_: Throwable) {
+        }
+    }
+
+    /**
+     * v0.5.4: `getCurrentLocation`에 넘기는 콜백입니다. null을 그대로 받을 수 있도록 Java
+     * [CurrentLocationConsumer]로 두었습니다(Kotlin으로 받으면 널 검사에서 NPE가 납니다).
+     */
+    internal val currentLocationConsumer: java.util.function.Consumer<Location> =
+        CurrentLocationConsumer { location -> onCurrentLocation(location) }
 
     private fun pickProvider(lm: LocationManager): String? = try {
         when {
@@ -307,8 +328,14 @@ class LocationAddressProvider(
                 var result: String? = null
                 geocoder.getFromLocation(lat, lon, 1, object : Geocoder.GeocodeListener {
                     override fun onGeocode(addresses: MutableList<Address>) {
-                        result = addresses.firstOrNull()?.let { shortFromAddress(it) }
-                        latch.countDown()
+                        // v0.5.4: 이 콜백은 바인더 스레드에서 불립니다. 예외가 밖으로 새면 앱이 종료되므로 여기서 막습니다.
+                        try {
+                            result = addresses?.firstOrNull()?.let { shortFromAddress(it) }
+                        } catch (_: Throwable) {
+                            result = null
+                        } finally {
+                            latch.countDown()
+                        }
                     }
 
                     override fun onError(errorMessage: String?) {

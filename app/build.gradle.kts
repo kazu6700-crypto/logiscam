@@ -11,8 +11,8 @@ android {
         applicationId = "com.brinworks.logiscam"
         minSdk = 26
         targetSdk = 34
-        versionCode = 15
-        versionName = "0.5.3"
+        versionCode = 16
+        versionName = "0.5.4"
 
         ndk {
             // 시험본 배포용으로 실제 휴대폰에서 쓰는 두 ABI만 담습니다.

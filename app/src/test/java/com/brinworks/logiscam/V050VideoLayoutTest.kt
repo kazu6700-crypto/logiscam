@@ -324,9 +324,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        assertEquals("0.5.3", info.versionName)
+        // v0.5.4: 크래시 수정 버전.
+        assertEquals("0.5.4", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(15, info.versionCode)
+        assertEquals(16, info.versionCode)
     }
 
     @Test
