@@ -20,8 +20,7 @@ import org.robolectric.annotation.Config
 
 /**
  * v0.4.1 회귀 테스트: 화면·시트 레이아웃과 코드의 findViewById 계약(뷰 존재·타입·구조)을 Robolectric으로 확인합니다.
- * v0.4.0에서 AR 하단 도구 3개가 TextView → FrameLayout으로 바뀌었는데 코드는 TextView 캐스팅을 그대로 둬
- * AR 진입 시 ClassCastException으로 앱이 죽었습니다(ArMeasureActivityLayoutTest가 이 회귀를 잡습니다).
+ * v0.6.0: AR 줄자 모드 제거로 `activity_ar_measure` 레이아웃과 AR 화면 계약 테스트 2개는 삭제했습니다.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -43,7 +42,7 @@ class UiLayoutContractTest {
         val view = inflate(R.layout.activity_main)
         assertViews(
             view, R.id.mainRoot, R.id.bottomDock, R.id.btnShutter, R.id.btnModeDate, R.id.btnModePhoto,
-            R.id.btnModeAr, R.id.btnStamp, R.id.btnMore, R.id.rightStack, R.id.btnQuickGrid, R.id.btnQuickStamp
+            R.id.btnStamp, R.id.btnMore, R.id.rightStack, R.id.btnQuickGrid, R.id.btnQuickStamp
         )
     }
 
@@ -123,22 +122,6 @@ class UiLayoutContractTest {
             view, R.id.tvWidth, R.id.tvWidthUnit, R.id.tvDepth, R.id.tvDepthUnit,
             R.id.tvHeight, R.id.tvHeightUnit, R.id.btnSaveResult, R.id.btnUndo, R.id.btnResetRef
         )
-    }
-
-    @Test
-    fun arToolButtonsAreContainersNotTextViews() {
-        val view = inflate(R.layout.activity_ar_measure)
-        for (id in listOf(R.id.btnArUndo, R.id.btnArClear, R.id.btnArSnapshot)) {
-            val v = view.findViewById<View>(id)
-            assertNotNull(v)
-            assertTrue("$id must be a FrameLayout container", v is android.widget.FrameLayout)
-        }
-    }
-
-    @Test
-    fun arErrorCardsHaveTechnicalCodeAndRetryViews() {
-        val view = inflate(R.layout.activity_ar_measure)
-        assertViews(view, R.id.tvArStateCode, R.id.tvArUnsupportedCode, R.id.btnArRetry, R.id.btnArStateRetry)
     }
 
     @Test

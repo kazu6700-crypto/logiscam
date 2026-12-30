@@ -2,7 +2,6 @@
 <resources>
     <!-- 린캠 디자인 토큰 v1 (work/lincam/ui_benchmark_v1.md §4.1) -->
     <color name="bg">#0B1220</color>
-    <color name="bg_ar">#050A12</color>
     <color name="surface">#151F2F</color>
     <color name="surface2">#1F2D42</color>
     <color name="line">#2B3B53</color>

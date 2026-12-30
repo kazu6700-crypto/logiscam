@@ -639,7 +639,7 @@
             </LinearLayout>
         </FrameLayout>
 
-        <!-- 모드 세그먼트 44dp: 동영상 | 날짜 | 사진 측정 | AR 줄자 -->
+        <!-- 모드 세그먼트 44dp: 동영상 | 날짜 | 사진 측정 (v0.6.0: AR 줄자 제거로 3탭) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="44dp"
@@ -687,20 +687,6 @@
                 android:gravity="center"
                 android:maxLines="1"
                 android:text="@string/mode_photo"
-                android:textColor="@color/dock_label"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/btnModeAr"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:ellipsize="end"
-                android:gravity="center"
-                android:maxLines="1"
-                android:text="@string/mode_ar"
                 android:textColor="@color/dock_label"
                 android:textSize="14sp" />
         </LinearLayout>

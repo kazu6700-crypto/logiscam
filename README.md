@@ -1,8 +1,8 @@
-# 린캠 (LIN CAM) — 시험본 v0.5.4 (로컬 빌드 · 미배포)
+# 린캠 (LIN CAM) — 시험본 v0.6.0 (로컬 빌드 · 미배포)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정), AR 줄자를 한 화면에서 씁니다.
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. **v0.6.0에서 AR 줄자 모드를 제거해 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다.**
 
 - 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.3 배포본)
 - APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.3.apk
@@ -10,7 +10,36 @@
 - 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.5.3.apk` — 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3
 - 미리보기 PNG: `work/lincam/tmp/v053_robolectric/`
 - 이전 배포본은 v0.5.2(`docs/logiscam-v0.5.2.apk`, 44,182,913바이트, SHA-256 `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef`)입니다.
-- 로컬 v0.5.4(미배포): `app/build/outputs/apk/debug/app-debug.apk` — 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4. 설치 페이지(`docs/`)는 아직 v0.5.3입니다.
+- 로컬 v0.6.0(미배포): `app/build/outputs/apk/debug/app-debug.apk` — 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`, versionCode 17 / versionName 0.6.0. 설치 페이지(`docs/`)는 아직 v0.5.3입니다.
+- 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.6.0에서 달라진 점 — AR 줄자 모드 제거 (로컬, 미배포 · versionCode 17)
+
+대표님 지시 `"AI 줄자는 접어. 삭제하고."`에 따라 린캠에서 AR 줄자 모드를 일체 삭제했습니다. v0.5.4의 위치 서비스 크래시 수정도 이 버전에 포함됩니다.
+
+### 1. 삭제한 파일 (15개)
+- 소스: `ARMeasureActivity.kt`, `ui/ArMeasureView.kt`(ArOverlayPainter 포함), `util/ArBackgroundRenderer.kt`, `util/ArSnapshot.kt`, `core/ArMeasure.kt`, `core/ArTrackingPolicy.kt`
+- 리소스: `res/layout/activity_ar_measure.xml`, AR 전용 drawable 5종(`bg_ar_state_card`·`bg_ar_tool`·`bg_ar_tool_primary`·`bg_ar_unsupported_card`·`bg_ar_value`), `Theme.LogiScam.Ar`, `color/bg_ar`, AR 전용 문자열(`mode_ar`, `ar_*` 한/영 전부, `ar_help_title`·`ar_help_body` 포함)
+- 테스트: `ArMeasureTest.kt`, `core/ArTrackingPolicyTest.kt`, `ArMeasureActivityLayoutTest.kt`
+
+### 2. 메인 화면·도움말 (`MainActivity.kt`, `activity_main.xml`, `strings.xml`·`values-en/strings.xml`)
+- 하단 모드 세그먼트를 **`동영상 | 날짜 | 사진 측정` 3탭**으로 정리합니다(세 탭 같은 가중치 1). `btnModeAr`·`openArRuler()`·`arLauncher`·`RESULT_SWITCH_TO_PHOTO` 처리·`styleSegmentButton(btnModeAr, …)`를 제거했습니다.
+- `help_usage_body`(도움말 · 사용법)에서 AR 단락을 빼고 `날짜 / 동영상 / 사진 측정` 세 단락만 남겼습니다. 기준물 안내·첫 실행 안내 문구에는 원래 AR 언급이 없어 그대로입니다.
+
+### 3. 매니페스트·의존성 (`AndroidManifest.xml`, `app/build.gradle.kts`, `themes.xml`, `colors.xml`)
+- 삭제: `<uses-feature android.hardware.camera.ar required=false>`, v0.4.3에서 ARCore 권장으로 넣었던 `glEsVersion 0x00020000 required=true`, `<meta-data com.google.ar.core value="optional">`, `.ARMeasureActivity` 선언, `Theme.LogiScam.Ar`, `color/bg_ar`.
+- `implementation("com.google.ar:core:1.45.0")` 제거. 다른 사용처가 없어 APK에서 ARCore 자바 라이브러리와 관련 dex가 빠졌습니다(확인: APK 엔트리·dex 7개에 `com/google/ar/core`·`ARMeasureActivity` 없음). **APK 44,191,125 → 43,621,385바이트(−569,740바이트, 약 556KB 감소).**
+- 권한 변화 없음(`CAMERA`, `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE(maxSdk 28)`, `ACCESS_NETWORK_STATE`, `INTERNET`, `ACCESS_COARSE_LOCATION`·`ACCESS_FINE_LOCATION` 그대로). 서명도 같은 `debug.keystore`(SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`)로 덮어쓰기 업데이트됩니다.
+
+### 4. 테스트·버전 (v0.6.0)
+- `./gradlew testDebugUnitTest --offline` **372/372 통과(실패 0, 52개 클래스)** — v0.5.4 395개에서 AR 테스트 27개 삭제(`ArMeasureTest` 13·`ArTrackingPolicyTest` 8·`ArMeasureActivityLayoutTest` 4·`UiLayoutContractTest`에서 AR 레이아웃 계약 2) + 신규 `V060RemoveArTest` 4개.
+- 갱신: `V050VideoLayoutTest` — 3탭 순서·가중치·384dp 폭 글자 맞춤 테스트 이름/기대값, 버전 `0.6.0`·`versionCode 17`. `UiLayoutContractTest`·`MainActivitySmokeTest`·`V052PreviewTest`·`V050VideoPreviewTest`에서 `btnModeAr` 참조 제거.
+- 신규 `V060RemoveArTest`(4개): ① 3탭만 존재·AR 탭 없음 ② AR 문자열·레이아웃 리소스 `getIdentifier == 0` ③ 매니페스트에 `ARMeasureActivity`·`com.google.ar.core` 메타데이터 없음, 권한 유지 ④ `help_usage_body`에 AR·줄자 없음.
+- `versionCode = 17`, `versionName = "0.6.0"`.
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **43,621,385바이트**, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`, versionCode 17 / versionName 0.6.0.
+- **브린폰(갤럭시 A33 5G · SM-A336N · Android 16) 실기기 검증**: v0.5.4 위에 v0.6.0 덮어쓰기 설치(Drive 경유, `logiscam-v0.6.0.apk`) → `더보기`에 `앱 정보 v0.6.0` 확인. ① 하단 모드 탭 3개(`동영상`·`날짜`·`사진 측정`)만 표시, AR 탭 없음 ② `날짜` 모드 촬영 → `촬영 결과` 시트(워터마크본·PDF/ZIP/카톡) 정상 ③ `사진 측정` 모드 → 촬영 후 `사이즈 측정` 화면(1·2·3단계·기준물 칩) 정상 ④ `동영상` 모드 → 촬영 00:06 → `동영상 저장 완료`(`LINCAM_20261230_195500.mp4`, 0.2MB, `Movies/LogiScam`) 정상 ⑤ `도움말 · 사용법` 본문에 AR 언급 없음. (야간·천장 촬영이라 미리보기 화면은 어둡게 보임 — v0.5.4 검증 때와 같은 조건)
+- 스크린샷: `work/lincam/tmp/v060_01_date.jpg`(날짜·3탭), `v060_02_photo.jpg`(사진 측정), `v060_03_video.jpg`(동영상), `v060_04_help.jpg`(사용법 시트), `v060_05_final.jpg`(최종 날짜 화면).
+- **미배포·미푸시**: `docs/` 설치 페이지·GitHub Pages는 아직 v0.5.3, 로컬 커밋까지만 진행합니다.
 
 ## v0.5.4에서 달라진 점 — 위치 서비스가 켜진 기기의 실행 직후 크래시 수정 (로컬, 미배포 · versionCode 16)
 
@@ -434,42 +463,41 @@
 ## 정확도와 한계 (시험본)
 - **사진 측정은 단일 평면 가정입니다.** 기준물의 네 모서리로 만든 호모그래피는 기준물과 같은 평면 위의 두 점 거리만 일관되게 계산합니다. 다른 면(옆면·윗면)에 있는 변은 오차가 커집니다.
 - 기준물에서 멀리 떨어진 곳을 잴수록 원근 외삽 때문에 오차가 커집니다. 0.5~1.0m 촬영 거리와 기준물 가까이를 권합니다.
-- **AR 줄자**는 ARCore 평면 추적에 의존합니다. 평면이 충분히 인식되기 전에는 점이 잡히지 않고, 반사·무늬 없는 바닥, 어두운 곳, 빠른 움직임에서는 추적이 끊길 수 있습니다. 시험본은 점 사이 직선 거리만 재며 면적·각도·깊이 보정은 하지 않습니다. 10m를 넘는 구간과 5mm 미만 구간은 무시합니다.
-- AR 측정 사진은 ARCore CPU 카메라 이미지(YUV)를 회전·가운데 자르기 해서 측정선을 다시 그려 굽습니다. 화면과 스냅샷의 구도가 미세하게 다를 수 있습니다.
+- v0.6.0에서 AR 줄자(ARCore) 모드를 제거했습니다.
 - 네트워크 시각은 OS가 받아 둔 동기화 값일 수 있고, 이번 촬영에서 NTP 패킷이 오갔거나 시계가 조작 불가임을 보증하지 않습니다.
 - 저조도·흔들림 기준값과 수평 판정 범위는 출발값이며, 창고 실사진과 실기기로 보정이 필요합니다.
-- **이 빌드 환경에는 실기기와 에뮬레이터가 없어** 카메라 미리보기, 워터마크 굽기, 저장(MediaStore·Android 9 경로), PDF·ZIP·공유 인텐트, 손전등·전후면 전환, ARCore 세션·평면 추적·스냅샷, 화면 배치를 직접 실행 검증하지 못했습니다. 순수 계산 로직만 단위 테스트로 검증했고, 레이아웃·문자열·리소스 참조는 정적 점검과 Robolectric 계약 테스트로 확인했습니다.
+- **초기 빌드 환경에는 실기기와 에뮬레이터가 없어** 카메라 미리보기, 워터마크 굽기, 저장(MediaStore·Android 9 경로), PDF·ZIP·공유 인텐트, 손전등·전후면 전환, 화면 배치를 직접 실행 검증하지 못했습니다. 순수 계산 로직만 단위 테스트로 검증했고, 레이아웃·문자열·리소스 참조는 정적 점검과 Robolectric 계약 테스트로 확인했습니다. (v0.4.4 이후는 브린폰 실기기로 확인하며, v0.6.0도 브린폰에서 확인했습니다.)
 - **v0.4.2의 실기기 미검증 항목**: 기기마다 실제로 노출되는 줌 배율(0.6x·2x·3x), 핀치 줌 체감, 위치 권한 창과 실제 지오코딩 주소, 새 측정 화면의 여백·가독성을 브린폰 실기기에서 확인하지 못했습니다.
 
 ## 권한과 개인정보
-- `CAMERA` — 촬영과 AR 줄자, 동영상 녹화에만 사용합니다.
+- `CAMERA` — 촬영과 동영상 녹화에만 사용합니다.
 - `RECORD_AUDIO` — v0.5.0 동영상 소리 녹음에만 사용합니다. 거부해도 무음 동영상 녹화는 됩니다.
 - `WRITE_EXTERNAL_STORAGE` (`maxSdkVersion=28`) — Android 9 이하에서 `Pictures/LogiScam`·`Movies/LogiScam`에 저장할 때만 사용합니다.
 - `ACCESS_NETWORK_STATE` — Android 13 이상에서 OS 네트워크 시각을 읽어도 되는 연결인지 확인할 때만 사용합니다.
 - `INTERNET` (v0.5.2) — 스탬프 주소를 만들 때 `Geocoder` 역지오코딩에만 사용합니다. 그 밖의 서버 호출은 없습니다.
 - `ACCESS_COARSE_LOCATION`·`ACCESS_FINE_LOCATION` (v0.5.2) — 스탬프 주소(시·군·구+읍·면·동·리)에만 사용합니다. 거부해도 촬영·저장은 정상이고 주소 줄만 빠집니다. v0.4.4에서 제거했었다가 v0.5.2에서 주소 스탬프용으로 다시 넣었습니다.
 - 연락처, 문자, 전체 저장소 접근 권한은 없습니다. 광고·추적·계정·서버도 없습니다.
-- ARCore(`com.google.ar:core`)는 기기에 설치된 Google Play 서비스 for AR을 사용합니다. ARCore 라이브러리가 합쳐지며 설치된 ARCore 앱의 `InstallActivity`가 매니페스트에 포함되지만, 앱이 인터넷 권한을 얻지는 않습니다.
+- ARCore(`com.google.ar:core`)는 **v0.6.0에서 제거**했습니다. 앱에 ARCore 라이브러리·`com.google.ar.core` 메타데이터·`ARMeasureActivity`가 없습니다.
 - 모든 계산과 보고서 생성은 기기 안에서만 합니다.
 
 ## 빌드
-요구 환경: JDK 17, Android SDK platform 34 + build-tools 34.0.0, Gradle 8.9(래퍼 포함). ARCore 의존성은 Google Maven에서 받습니다.
+요구 환경: JDK 17, Android SDK platform 34 + build-tools 34.0.0, Gradle 8.9(래퍼 포함).
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.5.3 배포분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.0 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리와 ARCore 자바 라이브러리가 담깁니다(v0.4.3 debug APK 약 44.3MB).
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → **43,621,385바이트**로 줄었습니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest` 결과 **392개 통과(실패 0)** (v0.5.3, 53개 테스트 클래스 — v0.5.2 366개 + v0.5.3 신규 26개).
+`./gradlew testDebugUnitTest --offline` 결과 **372개 통과(실패 0, 52개 테스트 클래스)** (v0.6.0 — v0.5.4 395개에서 AR 테스트 27개 삭제 + `V060RemoveArTest` 4개 추가).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
@@ -489,18 +517,18 @@ export ANDROID_HOME=/path/to/android-sdk
 | `VideoExportPlanTest` | 6 | `LINCAM_yyyyMMdd_HHmmss.mp4` 파일 이름·`Movies/LogiScam`·공유 문구·중복 이름 |
 | `WatermarkTextureLayoutTest` | 5 | 워터마크 텍스처 크기(62% 폭 비율)·위치·캔버스 이동·NDC 좌표·스탬프 갱신 키 |
 | `VideoPreviewTransformTest` | 3 | TextureView 가운데 크롭 배율·세로 버퍼 회전 크기 |
-| `V050VideoLayoutTest` | 10 | v0.5.0 4탭 세그먼트·384dp 폭 글자 맞춤·동영상 UI 기본 숨김·컨트롤 상태표(`VideoControlsUi`)·저장 시트·매니페스트 권한/버전(Robolectric) |
+| `V050VideoLayoutTest` | 10 | v0.5.0/v0.6.0 모드 세그먼트 3탭(`동영상`·`날짜`·`사진 측정`) 순서·가중치·384dp 폭 글자 맞춤·동영상 UI 기본 숨김·컨트롤 상태표(`VideoControlsUi`)·저장 시트·매니페스트 권한/버전 0.6.0(17)(Robolectric) |
 | `V050VideoPreviewTest` | 3 | v0.5.0 Robolectric NATIVE 렌더 미리보기 5장·텍스처 합성 픽셀 일치 검증 |
 | `LinearScaleMeasureTest` | 14 | v0.4.3 내 손 길이 입력 검증(3.0~30.0·빈 값·문자), 비례 계산, 0/음수/짧은 픽셀 방어, `약 XX.X cm`·칸 분리·한/영 라벨 |
 | `MeasureFlowHandTest` | 14 | v0.4.3 내 손 2탭+2탭 상태머신, 자동 3단계 전이, 너무 짧은 점 거부·재입력, 드래그 재계산, 되돌리기, 카드 4모서리 흐름 보존 |
 | `PhotoMeasurementHandTest` | 9 | 내 손 기준 라벨(`내 검지 기준 (추정) 7.8 cm`), `±5~10%`, `약 24.3 cm` 요약·PDF·CSV·시트 줄 |
-| `ArTrackingPolicyTest` | 8 | v0.4.3 AR 유예 시간(WARMUP/LOST)·추적 실패 사유 매핑·기술 코드·회전 각도 변환 |
+| `V060RemoveArTest` | 4 | v0.6.0 3탭만 존재·AR 탭 없음, AR 문자열/레이아웃 리소스 제거, `ARMeasureActivity`·`com.google.ar.core` 메타데이터 없음·권한 유지, `help_usage_body`에 AR 없음(Robolectric) |
+| `V054CrashFixTest` | 3 | v0.5.4 `Consumer.accept(null)` 예외 없음·`onCurrentLocation(null)` 무시·실제 위치 스냅샷 갱신 |
 | `HandReferenceStoreTest` | 4 | 내 손 길이 로컬 영구 저장·검증·손상 값 처리(Robolectric) |
-| `ArMeasureActivityLayoutTest` | 4 | `ARMeasureActivity` 생성·뷰 바인딩(v0.4.1 크래시 회귀), 원인 코드·`다시 시도` 계약(Robolectric) |
 | `MainActivitySmokeTest` | 5 | 메인 화면 생성·스탬프/더보기 시트 열기·오른쪽 스택 버튼 스모크 + v0.4.5 비활성 세그먼트 밝은 색 + v0.5.0 동영상 탭 전환(Robolectric) |
 | `V045UiPolishTest` | 3 | v0.4.5 좁은 화면 가이드 카드 내부 스크롤 실측·긴 화면 중앙 정렬·하단 독 라벨 흰 타일 위 렌더 대비(사진 11.9:1·스탬프 11.7:1) |
 | `MeasureActivitySmokeTest` | 3 | 측정 화면 1단계 스모크 + 내 손 저장/미저장 표시·수정 버튼·안내 문구(Robolectric) |
-| `UiLayoutContractTest` | 15 | 메인 하단 독·오른쪽 세로 줌 스택, 스탬프 편집 시트(미리보기·기록 종류·메모·현장명·크기 5단계), 3단계 배너·안내 카드·중앙 결과 뷰, AR 도구 타입·원인 코드·재시도, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼, v0.4.5 가이드 카드 스크롤 컨테이너·독 라벨 색·스크림 방향 |
+| `UiLayoutContractTest` | 13 | 메인 하단 독·오른쪽 세로 줌 스택, 스탬프 편집 시트(미리보기·기록 종류·메모·현장명·크기 5단계), 3단계 배너·안내 카드·중앙 결과 뷰, 내 손 칩·길이 입력 시트, 기준물 행 수정 버튼, v0.4.5 가이드 카드 스크롤 컨테이너·독 라벨 색·스크림 방향 (v0.6.0: AR 레이아웃 계약 2개 삭제) |
 | `ZoomControlTest` | 5 | 지원 배율 필터·클램프·표시 포맷 |
 | `MeasureFlowTest` | 14 | 3단계 전이, 자동 감지, 흐트러진 4모서리 정렬, 퇴화 사각형 거부, 2탭 값 계산, 높이 건너뛰기·되돌리기 |
 | `MeasureCellTextTest` | 5 | 측정값 숫자·단위 분리(mm/cm, 자동 축소) |
@@ -523,35 +551,32 @@ export ANDROID_HOME=/path/to/android-sdk
 | `PhotoMeasurementTest` | 8 | 측정값 요약, 기준물·오차 문구(한/영), PDF 설명 줄, 시트 한 줄, CSV 칸, 고지 문장 |
 | `LabelLayoutTest` | 5 | 치수 칩 겹침 방지 배치, 화면 밖 클램프, 기준점 정렬 |
 | `ShareConfirmTest` | 4 | 카톡 공유 전 사진 수·워터마크 사본 여부 확인 문구(한/영) |
-| `ArMeasureTest` | 13 | 3D 거리(m→mm), 유효 구간 경계, 길이·합계 표시, 중간점, view-projection 투영과 화면 밖·카메라 뒤 처리 |
 | `TimeTrustTest` | 7 | 시각 신뢰 등급(네트워크 확인·미확인·경고) 판정, 보고서용 `TimeSource` 매핑 |
 | `BeforeAfterPlanTest` | 7 | 전/후 사진 고르기, 파일명, 라벨·제목·설명 줄(초 없음) 한/영, 측정 사진 제목 |
 
-OpenCV 자동 사각형 검출과 ARCore·카메라·MediaStore·공유는 Android 기기 기능이라 JVM 단위 테스트에서 실행하지 못했습니다. 실기기에서 검증할 항목입니다.
+OpenCV 자동 사각형 검출과 카메라·MediaStore·공유는 Android 기기 기능이라 JVM 단위 테스트에서 실행하지 못했습니다. 실기기에서 검증할 항목입니다. (v0.6.0에서 ARCore 관련 코드·테스트를 삭제했습니다.)
 
 ## 구조
 ```
 app/src/main/java/com/brinworks/logiscam/
   core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, LinearScaleMeasure, DateStampFormatter,
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
-              WatermarkTemplate, ExportPlan, TimeSource, ShotSession, ArMeasure, ArTrackingPolicy, TimeTrust, BeforeAfterPlan,
+              WatermarkTemplate, ExportPlan, TimeSource, ShotSession, TimeTrust, BeforeAfterPlan,
               PhotoMeasurement, StampSize, LabelLayout, ShareConfirm,
               RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel, PhotoFrame, PhotoQuality (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
-  ui/         MeasureView, CameraOverlayView, ArMeasureView(+ArOverlayPainter), HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi
+  ui/         MeasureView, CameraOverlayView, HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi
   util/       DateStampRenderer, PhotoStore, PhotoEncoder, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,
-              ArBackgroundRenderer, ArSnapshot, BeforeAfterComposer,
+              BeforeAfterComposer,
               VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore, LocationAddressProvider
-  MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정),
-  ARMeasureActivity.kt (ARCore 실시간 줄자)
-app/src/test/  단위 테스트(392개, 53클래스)
+  MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정)
+app/src/test/  단위 테스트(372개, 52클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 
 ## 제3자 라이선스
 - OpenCV 4.9.0 for Android — Apache License 2.0. 자동 사각형 검출에만 사용합니다.
-- Google ARCore SDK for Android (`com.google.ar:core:1.45.0`) — ARCore Additional Terms of Service(https://developers.google.com/ar/develop/terms). AR 줄자에만 사용합니다.
 - AndroidX CameraX, Core/AppCompat — Apache License 2.0.
 - Material Components — Apache License 2.0.

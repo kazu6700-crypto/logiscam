@@ -41,13 +41,12 @@ class MainActivitySmokeTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    /** v0.4.5 (P3): 날짜 모드에서 비활성 세그먼트(`사진 측정`·`AR 줄자`)도 하단 스크림 위에서 밝게 보입니다. */
+    /** v0.4.5 (P3): 날짜 모드에서 비활성 세그먼트(`동영상`·`사진 측정`)도 하단 스크림 위에서 밝게 보입니다. */
     @Test
     fun inactiveModeSegmentsUseBrightDockLabelColor() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).create().get()
         val bright = ContextCompat.getColor(activity, R.color.dock_label)
         assertEquals(bright, activity.findViewById<TextView>(R.id.btnModePhoto).currentTextColor)
-        assertEquals(bright, activity.findViewById<TextView>(R.id.btnModeAr).currentTextColor)
         assertEquals(bright, activity.findViewById<TextView>(R.id.btnModeVideo).currentTextColor)
         // 선택된 `날짜` 세그먼트는 흰 글자 그대로입니다.
         assertEquals(ContextCompat.getColor(activity, R.color.white), activity.findViewById<TextView>(R.id.btnModeDate).currentTextColor)

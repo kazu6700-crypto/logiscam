@@ -369,7 +369,7 @@ class V052PreviewTest {
         videoTab.setTextColor(Color.WHITE)
         videoTab.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
         videoTab.paint.color = videoTab.currentTextColor
-        for (id in listOf(R.id.btnModeDate, R.id.btnModePhoto, R.id.btnModeAr)) {
+        for (id in listOf(R.id.btnModeDate, R.id.btnModePhoto)) {
             val tab = root.findViewById<TextView>(id)
             tab.background = null
             tab.setTextColor(dockColor)

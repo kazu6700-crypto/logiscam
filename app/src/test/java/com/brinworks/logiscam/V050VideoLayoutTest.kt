@@ -28,11 +28,12 @@ import org.robolectric.annotation.Config
 /**
  * v0.5.0 동영상 타임스탬프 녹화 — 레이아웃 계약·컨트롤 상태·권한 테스트(Robolectric).
  *
- * - 4탭 모드 세그먼트(`동영상 | 날짜 | 사진 측정 | AR 줄자`)와 384dp 폭에서 글자 잘림 없음
+ * - 모드 세그먼트(`동영상 | 날짜 | 사진 측정`, v0.6.0 AR 줄자 제거로 3탭)와 384dp 폭에서 글자 잘림 없음
  * - 동영상 모드 UI(TextureView 미리보기·빨간 녹화 버튼·일시정지/재개·경과 시간 배지·화질 칩)와 기본 숨김
  * - `VideoControlsUi.bind` 상태 전이(IDLE → RECORDING → PAUSED → FINISHING → 비동영상 모드)
  * - 동영상 저장 완료 시트 레이아웃(VideoView 미리보기·이름/메타·공유/닫기)
- * - 권한: RECORD_AUDIO 추가(v0.5.0) → v0.5.2에서 INTERNET·위치 권한 추가, 버전 0.5.2(14)
+ * - 권한: RECORD_AUDIO 추가(v0.5.0) → v0.5.2에서 INTERNET·위치 권한 추가, 검증 당시 버전 0.5.2(14)
+ * - v0.6.0: AR 줄자 제거 → 3탭, versionCode 17 / 0.6.0
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ko-rKR-w384dp-h780dp-xxhdpi")
@@ -57,22 +58,22 @@ class V050VideoLayoutTest {
     }
 
     @Test
-    fun modeSegmentHasFourTabsInVideoDatePhotoArOrder() {
+    fun modeSegmentHasThreeTabsInVideoDatePhotoOrder() {
         val root = inflate(R.layout.activity_main)
         val video = root.findViewById<TextView>(R.id.btnModeVideo)
         val date = root.findViewById<TextView>(R.id.btnModeDate)
         val photo = root.findViewById<TextView>(R.id.btnModePhoto)
-        val ar = root.findViewById<TextView>(R.id.btnModeAr)
         assertEquals("동영상", video.text.toString())
         assertEquals("날짜", date.text.toString())
         assertEquals("사진 측정", photo.text.toString())
-        assertEquals("AR 줄자", ar.text.toString())
 
         val segment = video.parent as LinearLayout
         assertNotNull(segment)
         val order = (0 until segment.childCount).map { segment.getChildAt(it).id }
-        assertEquals(listOf(R.id.btnModeVideo, R.id.btnModeDate, R.id.btnModePhoto, R.id.btnModeAr), order)
-        // 4탭 모두 같은 가중치(1)로 폭을 나눕니다.
+        // v0.6.0: AR 줄자 탭을 지워 3탭만 남습니다.
+        assertEquals(3, segment.childCount)
+        assertEquals(listOf(R.id.btnModeVideo, R.id.btnModeDate, R.id.btnModePhoto), order)
+        // 3탭 모두 같은 가중치(1)로 폭을 나눕니다.
         for (id in order) {
             val btn = root.findViewById<View>(id)
             val lp = btn.layoutParams as LinearLayout.LayoutParams
@@ -81,12 +82,12 @@ class V050VideoLayoutTest {
     }
 
     @Test
-    fun fourSegmentTabsFitOnA33WidthWithoutClippingText() {
+    fun threeSegmentTabsFitOnA33WidthWithoutClippingText() {
         val root = inflate(R.layout.activity_main)
         val ctx = root.context
         layoutAt(root, 384, 780, ctx)
         val segment = root.findViewById<View>(R.id.btnModeVideo).parent as LinearLayout
-        val tabIds = listOf(R.id.btnModeVideo, R.id.btnModeDate, R.id.btnModePhoto, R.id.btnModeAr)
+        val tabIds = listOf(R.id.btnModeVideo, R.id.btnModeDate, R.id.btnModePhoto)
         val widths = tabIds.map { root.findViewById<TextView>(it).width }
         assertTrue("all tabs must be laid out: $widths", widths.all { it > 0 })
         // 같은 가중치라 폭이 1px 이내로 같습니다.
@@ -324,10 +325,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        // v0.5.4: 크래시 수정 버전.
-        assertEquals("0.5.4", info.versionName)
+        // v0.6.0: AR 줄자 모드 제거 버전(v0.5.4 크래시 수정 포함).
+        assertEquals("0.6.0", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(16, info.versionCode)
+        assertEquals(17, info.versionCode)
     }
 
     @Test

@@ -178,7 +178,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnModeVideo: TextView
     private lateinit var btnModeDate: TextView
     private lateinit var btnModePhoto: TextView
-    private lateinit var btnModeAr: TextView
     private lateinit var tvPhotoHint: TextView
     private lateinit var btnThumb: View
     private lateinit var ivThumb: ImageView
@@ -494,29 +493,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val arLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        // v0.4.3: AR 화면에 카메라를 넘기려고 미리 풀어 둔 카메라를 다시 붙입니다.
-        if (result.resultCode == ARMeasureActivity.RESULT_SWITCH_TO_PHOTO) {
-            val wasVideo = mode == Mode.VIDEO
-            setMode(Mode.PHOTO)
-            if (!wasVideo && hasCameraPermission()) {
-                try { startCamera() } catch (_: Throwable) { }
-            }
-            showSnack(getString(R.string.ar_unsupported_toast))
-        } else if (mode == Mode.VIDEO) {
-            // 동영상 모드에서 AR을 다녀오면 Camera2 동영상 파이프라인을 다시 엽니다.
-            applyModeStyle()
-            if (hasCameraPermission()) startVideoMode()
-        } else {
-            if (hasCameraPermission()) {
-                try { startCamera() } catch (_: Throwable) { }
-            }
-            applyModeStyle()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -541,7 +517,6 @@ class MainActivity : AppCompatActivity() {
         btnModeVideo = findViewById(R.id.btnModeVideo)
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModePhoto = findViewById(R.id.btnModePhoto)
-        btnModeAr = findViewById(R.id.btnModeAr)
         tvPhotoHint = findViewById(R.id.tvPhotoHint)
         btnThumb = findViewById(R.id.btnThumb)
         ivThumb = findViewById(R.id.ivThumb)
@@ -600,7 +575,6 @@ class MainActivity : AppCompatActivity() {
         btnModeVideo.setOnClickListener { setMode(Mode.VIDEO) }
         btnModeDate.setOnClickListener { setMode(Mode.DATE) }
         btnModePhoto.setOnClickListener { setMode(Mode.PHOTO) }
-        btnModeAr.setOnClickListener { openArRuler() }
         btnQuickGrid.setOnClickListener {
             setGridEnabled(!gridOn)
             styleQuickGrid()
@@ -825,7 +799,6 @@ class MainActivity : AppCompatActivity() {
         styleSegmentButton(btnModeVideo, isVideo)
         styleSegmentButton(btnModeDate, isDate)
         styleSegmentButton(btnModePhoto, isPhoto)
-        styleSegmentButton(btnModeAr, false)
 
         previewView.visibility = if (isVideo) View.GONE else View.VISIBLE
         videoPreviewView.visibility = if (isVideo) View.VISIBLE else View.GONE
@@ -1239,32 +1212,6 @@ class MainActivity : AppCompatActivity() {
             button.setTextColor(ContextCompat.getColor(this, R.color.dock_label))
             button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
         }
-    }
-
-    private fun openArRuler() {
-        if (videoController?.timeline?.isActive == true) {
-            showSnack(getString(R.string.video_stop_before_mode))
-            return
-        }
-        // v0.4.3: ARCore가 카메라를 열기 전에 CameraX가 카메라를 놓아주도록 미리 풀어 둡니다.
-        // v0.5.0: 동영상 모드에서는 Camera2 세션도 함께 닫습니다(AR을 닫고 돌아오면 다시 열립니다).
-        try {
-            if (mode == Mode.VIDEO) {
-                videoController?.close()
-                videoConnected = false
-                videoStarting = false
-                recHandler.removeCallbacks(recTick)
-            }
-            cameraReady = false
-            val future = ProcessCameraProvider.getInstance(this)
-            if (future.isDone) future.get().unbindAll()
-        } catch (_: Throwable) { }
-        // ARCore 확인과 세션 생성은 ARMeasureActivity 안에서 합니다. 쓸 수 없으면 결과 코드로 사진 측정 모드를 엽니다.
-        styleSegmentButton(btnModeVideo, false)
-        styleSegmentButton(btnModeDate, false)
-        styleSegmentButton(btnModePhoto, false)
-        styleSegmentButton(btnModeAr, true)
-        arLauncher.launch(Intent(this, ARMeasureActivity::class.java))
     }
 
     // ------------------------------------------------------------------ 현장·메모·템플릿 (시트)

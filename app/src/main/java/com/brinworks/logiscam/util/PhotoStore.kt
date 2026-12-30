@@ -91,7 +91,7 @@ object PhotoStore {
         }
     }
 
-    /** AR 줄자 측정 사진 한 장을 Pictures/LogiScam에 저장합니다. Android 10 이상은 MediaStore, 이하는 파일 저장입니다. */
+    /** 사진 한 장을 Pictures/LogiScam에 저장합니다(전/후 비교 저장 등). Android 10 이상은 MediaStore, 이하는 파일 저장입니다. */
     suspend fun saveSingleImage(context: Context, bitmap: Bitmap, displayName: String): Boolean =
         withContext(Dispatchers.IO) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

@@ -39,7 +39,6 @@
     <string name="mode_video">Video</string>
     <string name="mode_date">Date</string>
     <string name="mode_photo">Photo measure</string>
-    <string name="mode_ar">AR ruler</string>
 
     <!-- v0.5.0 timestamped video recording -->
     <string name="video_record_desc">Start recording video</string>
@@ -135,9 +134,7 @@
     <string name="help_photo_title">Why a reference is needed</string>
     <string name="help_photo_body">A photo has no real-world scale, so LIN CAM uses the known size of a waybill, A4 sheet or card to work out scale. Place the reference on the same plane as the item and keep both in frame.\n\nWith a single reference the tolerance is about ±1–2 cm. All three sides are accurate only when they lie on the same plane as the reference.</string>
     <string name="help_usage_title">How to use</string>
-    <string name="help_usage_body">Date: pick a memo and text size in Stamp; shooting prints the memo above the big time, date and weekday at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nVideo: tap the red button and the same stamp is baked into the video frames in real time. Pause/resume and pick 540P, 720P or 1080P; if microphone access is denied it records silently.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.\n\nAR ruler: tap two points on a detected plane to lock a length. If tracking drops, switch to Photo measure.</string>
-    <string name="ar_help_title">How to use AR ruler</string>
-    <string name="ar_help_body">Move the device slowly until a floor or wall plane is found, then tap to place point A and tap again for point B to lock the length. Fix segments with Undo and Clear, and save the measured photo with lines and total burned in. If tracking drops or ARCore is unavailable, switch to Photo measure.</string>
+    <string name="help_usage_body">Date: pick a memo and text size in Stamp; shooting prints the memo above the big time, date and weekday at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nVideo: tap the red button and the same stamp is baked into the video frames in real time. Pause/resume and pick 540P, 720P or 1080P; if microphone access is denied it records silently.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.</string>
 
     <!-- Capture result sheet -->
     <string name="sheet_title">Capture result</string>
@@ -217,66 +214,6 @@
     <string name="measure_no_photo">Couldn\'t load the photo to measure. Returning to the camera.</string>
     <string name="measure_saved">Saved the measurement result. Export it as PDF, ZIP or share from the capture result sheet.</string>
     <string name="measure_save_failed">Couldn\'t save the measurement result. Try again.</string>
-
-    <!-- AR ruler -->
-    <string name="ar_title">AR ruler</string>
-    <string name="ar_status_searching">Looking for a plane. Move the device slowly.</string>
-    <string name="ar_status_ready">Tap to place the first point.</string>
-    <string name="ar_status_point_a">Point A placed. Move to point B to see the live length.</string>
-    <string name="ar_status_locked">Locked at %1$s. Keep going with the next segment.</string>
-    <string name="ar_status_paused">Tracking paused. Move the device slowly.</string>
-    <string name="ar_status_stopped">Could not start AR tracking. Try again.</string>
-    <string name="ar_state_paused_title">Tracking is paused</string>
-    <string name="ar_state_paused_desc">Move the device slowly. If it keeps happening, switch to Photo measure.</string>
-    <string name="ar_state_stopped_title">AR tracking stopped</string>
-    <string name="ar_hint_idle">Tap the screen when the centre dot touches the floor or wall.</string>
-    <string name="ar_hint_no_hit">No plane found. Move slowly toward the floor or wall.</string>
-    <string name="ar_live_title">Live length</string>
-    <string name="ar_btn_undo">Undo</string>
-    <string name="ar_btn_clear">Clear</string>
-    <string name="ar_btn_snapshot">Save measured photo</string>
-    <string name="ar_btn_back">Close</string>
-    <string name="ar_segment_count">%1$d segments</string>
-    <string name="ar_total_label">Total %1$s</string>
-    <string name="ar_unsupported_title">AR measure can\'t open on this device</string>
-    <string name="ar_unsupported_body">ARCore (Google Play Services for AR) isn\'t installed, or this device doesn\'t support AR.</string>
-    <string name="ar_to_photo">Switch to Photo measure</string>
-    <string name="ar_unsupported_toast">Switched to Photo measure mode. Shoot the reference together with the item.</string>
-    <string name="ar_permission_needed">AR ruler needs camera permission. Please allow it.</string>
-    <string name="ar_snapshot_saved">Saved the measured photo to Pictures/LogiScam.</string>
-    <string name="ar_snapshot_failed">Couldn\'t save the measured photo. Try again.</string>
-    <string name="ar_snapshot_footer">AR ruler · %1$s</string>
-    <string name="ar_checking">Checking ARCore…</string>
-    <string name="ar_install_declined">ARCore installation was cancelled. You can switch to Photo measure.</string>
-    <string name="ar_session_failed">Couldn\'t start the AR session. Please switch to Photo measure.</string>
-    <string name="ar_camera_unavailable">Couldn\'t open the camera. Check whether another app is using it.</string>
-    <string name="ar_undo_empty">Nothing to undo.</string>
-
-    <!-- v0.4.3 AR diagnostics and retry -->
-    <string name="ar_retry">Try again</string>
-    <string name="ar_error_code">Cause: %1$s · v%2$s(%3$d)</string>
-    <string name="ar_status_warmup">Getting AR ready. Point the camera at the floor or a wall and move slowly.</string>
-    <string name="ar_state_stopped_desc">AR tracking stopped. Close and reopen, or switch to Photo measure.</string>
-    <string name="ar_state_error_title">The AR view hit an error</string>
-    <string name="ar_session_error_title">Couldn\'t start the AR session</string>
-    <string name="ar_hint_dark_title">Too dark here</string>
-    <string name="ar_hint_dark_desc">Move to a brighter place or turn on the torch and point at the floor or wall.</string>
-    <string name="ar_hint_plain_title">A plain, patternless surface</string>
-    <string name="ar_hint_plain_desc">Point at a floor or wall with text, patterns or edges and move the device slowly.</string>
-    <string name="ar_hint_moving_title">The device moved too fast</string>
-    <string name="ar_hint_moving_desc">Move the device slowly in small steps to pick up a plane.</string>
-    <string name="ar_hint_internal_title">ARCore is in a bad state</string>
-    <string name="ar_hint_internal_desc">Update Google Play Services for AR in Google Play or restart the device.</string>
-    <string name="ar_hint_unknown_title">No plane found yet</string>
-    <string name="ar_hint_unknown_desc">Point the camera at the floor or wall and move slowly. If it keeps failing, switch to Photo measure.</string>
-    <string name="ar_camera_busy_title">Couldn\'t open the camera</string>
-    <string name="ar_install_needed_title">ARCore (Google Play Services for AR) needs to be installed</string>
-    <string name="ar_install_needed_body">After installing from the Google Play prompt, the app checks again automatically. If it is still not installed, tap \'Try again\'.</string>
-    <string name="ar_install_guide">Opened the ARCore install prompt. Come back after installing.</string>
-    <string name="ar_update_needed_title">ARCore needs an update</string>
-    <string name="ar_update_needed_body">Update Google Play Services for AR to the latest version in Google Play.</string>
-    <string name="ar_check_timeout_title">Couldn\'t check ARCore availability</string>
-    <string name="ar_check_timeout_body">Tap \'Try again\' in a moment, or switch to Photo measure.</string>
 
     <!-- v0.4.3 My hand (index finger / hand span) quick measure -->
     <string name="ref_hand_index">My hand (index)</string>

@@ -164,7 +164,7 @@ class V050VideoPreviewTest {
         videoTab.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
         // Robolectric NATIVE 렌더에서는 setTextColor 뒤 paint 색을 직접 맞춰 줘야 글자색이 반영됩니다(실기기는 프레임워크가 처리).
         videoTab.paint.color = videoTab.currentTextColor
-        for (id in listOf(R.id.btnModeDate, R.id.btnModePhoto, R.id.btnModeAr)) {
+        for (id in listOf(R.id.btnModeDate, R.id.btnModePhoto)) {
             val tab = root.findViewById<TextView>(id)
             tab.background = null
             tab.setTextColor(dockColor)

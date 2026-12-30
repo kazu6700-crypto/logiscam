@@ -150,7 +150,7 @@ object WatermarkComposer {
         AddressFormat.locationLine(data.address, data.latitude, data.longitude, language)
 
     /**
-     * 보고서용 시간 출처·시계 경고 문구입니다. (AR 줄자 스냅샷 아래줄·내부 기록용)
+     * 보고서용 시간 출처·시계 경고 문구입니다. (내부 기록용)
      * v0.5.2부터 사진·동영상 스탬프 줄에는 찍지 않습니다.
      */
     fun timeSourceLine(data: WatermarkData, language: AppLanguage): String? {

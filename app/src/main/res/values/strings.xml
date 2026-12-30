@@ -39,7 +39,6 @@
     <string name="mode_video">동영상</string>
     <string name="mode_date">날짜</string>
     <string name="mode_photo">사진 측정</string>
-    <string name="mode_ar">AR 줄자</string>
 
     <!-- v0.5.0 동영상 타임스탬프 녹화 -->
     <string name="video_record_desc">동영상 녹화 시작</string>
@@ -135,9 +134,7 @@
     <string name="help_photo_title">기준물이 필요한 이유</string>
     <string name="help_photo_body">사진엔 실제 크기가 없어서, 운송장·A4·카드의 비율로 크기를 잡습니다. 기준물과 잴 물건을 같은 평면에 두고 함께 담아야 정확합니다.\n\n기준물 1개로 추정하므로 오차는 ±1~2cm 정도입니다. 세 변이 모두 기준물과 같은 평면에 있을 때 정확합니다.</string>
     <string name="help_usage_title">사용법</string>
-    <string name="help_usage_body">날짜: 스탬프에서 메모와 글자 크기를 고르고 촬영하면 왼쪽 아래에 메모와 큰 시계·날짜·요일이 찍힙니다. 촬영 직후 결과 시트에서 PDF·ZIP 저장과 카톡 공유를 합니다.\n\n동영상: 빨간 버튼으로 녹화하면 영상 프레임 자체에 같은 스탬프가 실시간으로 구워집니다. 일시정지/재개와 540P·720P·1080P 화질을 고를 수 있고, 마이크를 거부해도 무음으로 녹화합니다.\n\n사진 측정: 기준물과 잴 물건을 촬영한 뒤 네 모서리로 축척을 잡고 두 점씩(가로·세로·높이) 재어 저장합니다.\n\nAR 줄자: 평면이 잡히면 두 점을 탭해 길이를 잡습니다. 추적이 끊기면 사진 측정으로 전환합니다.</string>
-    <string name="ar_help_title">AR 줄자 사용법</string>
-    <string name="ar_help_body">기기를 천천히 움직여 바닥·벽 평면이 잡히면 화면을 탭해 A점을 찍고, B점을 탭하면 길이가 고정됩니다. 되돌리기와 지우기로 구간을 고치고, 측정 사진 저장으로 선과 합계를 사진에 구워 보관합니다. 추적이 끊기거나 ARCore를 쓸 수 없으면 사진 측정으로 전환할 수 있습니다.</string>
+    <string name="help_usage_body">날짜: 스탬프에서 메모와 글자 크기를 고르고 촬영하면 왼쪽 아래에 메모와 큰 시계·날짜·요일이 찍힙니다. 촬영 직후 결과 시트에서 PDF·ZIP 저장과 카톡 공유를 합니다.\n\n동영상: 빨간 버튼으로 녹화하면 영상 프레임 자체에 같은 스탬프가 실시간으로 구워집니다. 일시정지/재개와 540P·720P·1080P 화질을 고를 수 있고, 마이크를 거부해도 무음으로 녹화합니다.\n\n사진 측정: 기준물과 잴 물건을 촬영한 뒤 네 모서리로 축척을 잡고 두 점씩(가로·세로·높이) 재어 저장합니다.</string>
 
     <!-- 촬영 결과 시트 -->
     <string name="sheet_title">촬영 결과</string>
@@ -217,66 +214,6 @@
     <string name="measure_no_photo">측정할 사진을 불러오지 못했습니다. 카메라 화면으로 돌아갑니다.</string>
     <string name="measure_saved">측정 결과를 저장했습니다. 촬영 결과 시트에서 PDF·ZIP·공유로 내보낼 수 있습니다.</string>
     <string name="measure_save_failed">측정 결과를 저장하지 못했습니다. 다시 시도해 주십시오.</string>
-
-    <!-- AR 줄자 -->
-    <string name="ar_title">AR 줄자</string>
-    <string name="ar_status_searching">평면을 찾고 있습니다. 기기를 천천히 움직여 주십시오.</string>
-    <string name="ar_status_ready">탭하여 첫 점을 찍습니다.</string>
-    <string name="ar_status_point_a">A점을 찍었습니다. B점으로 옮기면 실시간 길이가 표시됩니다.</string>
-    <string name="ar_status_locked">%1$s로 고정했습니다. 이어서 다음 구간을 잴 수 있습니다.</string>
-    <string name="ar_status_paused">추적이 잠시 끊겼습니다. 기기를 천천히 움직여 주십시오.</string>
-    <string name="ar_status_stopped">AR 추적을 시작하지 못했습니다. 다시 시도해 주십시오.</string>
-    <string name="ar_state_paused_title">추적이 잠시 끊겼습니다</string>
-    <string name="ar_state_paused_desc">기기를 천천히 움직여 주세요. 계속 끊기면 사진 측정으로 전환하세요.</string>
-    <string name="ar_state_stopped_title">AR 추적이 멈췄어요</string>
-    <string name="ar_hint_idle">화면 중앙의 점이 바닥이나 벽에 닿았을 때 화면을 탭합니다.</string>
-    <string name="ar_hint_no_hit">평면이 잡히지 않았습니다. 바닥이나 벽을 향해 천천히 움직여 주십시오.</string>
-    <string name="ar_live_title">실시간 길이</string>
-    <string name="ar_btn_undo">되돌리기</string>
-    <string name="ar_btn_clear">지우기</string>
-    <string name="ar_btn_snapshot">측정 사진 저장</string>
-    <string name="ar_btn_back">닫기</string>
-    <string name="ar_segment_count">%1$d개 구간</string>
-    <string name="ar_total_label">합계 %1$s</string>
-    <string name="ar_unsupported_title">이 기기에서 AR 측정을 열 수 없어요</string>
-    <string name="ar_unsupported_body">ARCore(Google Play 서비스 for AR)가 설치되어 있지 않거나 이 기기가 AR을 지원하지 않습니다.</string>
-    <string name="ar_to_photo">사진 측정으로 전환</string>
-    <string name="ar_unsupported_toast">사진 측정 모드로 전환했습니다. 기준물과 잴 물건을 함께 촬영해 주십시오.</string>
-    <string name="ar_permission_needed">AR 줄자에는 카메라 권한이 필요합니다. 권한을 허용해 주십시오.</string>
-    <string name="ar_snapshot_saved">Pictures/LogiScam에 측정 사진을 저장했습니다.</string>
-    <string name="ar_snapshot_failed">측정 사진을 저장하지 못했습니다. 다시 시도해 주십시오.</string>
-    <string name="ar_snapshot_footer">AR 줄자 · %1$s</string>
-    <string name="ar_checking">ARCore를 확인하고 있습니다…</string>
-    <string name="ar_install_declined">ARCore 설치를 취소하셨습니다. 사진 측정으로 전환할 수 있습니다.</string>
-    <string name="ar_session_failed">AR 세션을 시작하지 못했습니다. 사진 측정으로 전환해 주세요.</string>
-    <string name="ar_camera_unavailable">카메라를 열지 못했습니다. 다른 앱이 카메라를 쓰고 있는지 확인해 주십시오.</string>
-    <string name="ar_undo_empty">되돌릴 구간이 없습니다.</string>
-
-    <!-- v0.4.3 AR 진단·재시도 -->
-    <string name="ar_retry">다시 시도</string>
-    <string name="ar_error_code">원인 코드: %1$s · v%2$s(%3$d)</string>
-    <string name="ar_status_warmup">AR을 준비하고 있습니다. 바닥·벽에 카메라를 비추고 기기를 천천히 움직여 주세요.</string>
-    <string name="ar_state_stopped_desc">AR 추적이 멈췄어요. 닫았다가 다시 열거나 사진 측정으로 전환해 주세요.</string>
-    <string name="ar_state_error_title">AR 화면에 오류가 났어요</string>
-    <string name="ar_session_error_title">AR 세션을 시작하지 못했어요</string>
-    <string name="ar_hint_dark_title">주변이 너무 어두워요</string>
-    <string name="ar_hint_dark_desc">밝은 곳으로 옮기거나 손전등을 켜고 바닥·벽을 비춰 주세요.</string>
-    <string name="ar_hint_plain_title">무늬 없는 단색 면이에요</string>
-    <string name="ar_hint_plain_desc">글자·무늬·모서리가 있는 바닥이나 벽을 비추고 기기를 천천히 움직여 주세요.</string>
-    <string name="ar_hint_moving_title">기기를 너무 빨리 움직였어요</string>
-    <string name="ar_hint_moving_desc">기기를 천천히 조금씩 움직이며 평면을 잡아 주세요.</string>
-    <string name="ar_hint_internal_title">ARCore 내부 상태에 문제가 있어요</string>
-    <string name="ar_hint_internal_desc">Google Play에서 \'Google Play 서비스 for AR\'을 업데이트하거나 기기를 다시 시작해 주세요.</string>
-    <string name="ar_hint_unknown_title">평면을 찾지 못하고 있어요</string>
-    <string name="ar_hint_unknown_desc">바닥·벽에 카메라를 비추고 기기를 천천히 움직여 주세요. 계속 안 되면 사진 측정으로 전환하세요.</string>
-    <string name="ar_camera_busy_title">카메라를 열지 못했어요</string>
-    <string name="ar_install_needed_title">ARCore(Google Play 서비스 for AR) 설치가 필요해요</string>
-    <string name="ar_install_needed_body">Google Play 설치 안내에서 설치를 마치면 자동으로 다시 확인합니다. 설치가 안 됐다면 \'다시 시도\'를 눌러 주세요.</string>
-    <string name="ar_install_guide">ARCore 설치 안내로 이동했습니다. 설치를 마치고 돌아와 주세요.</string>
-    <string name="ar_update_needed_title">ARCore 업데이트가 필요해요</string>
-    <string name="ar_update_needed_body">Google Play에서 \'Google Play 서비스 for AR\'을 최신 버전으로 업데이트해 주세요.</string>
-    <string name="ar_check_timeout_title">ARCore 상태를 확인하지 못했어요</string>
-    <string name="ar_check_timeout_body">잠시 후 \'다시 시도\'를 누르거나, 사진 측정으로 전환해 주세요.</string>
 
     <!-- v0.4.3 내 손(검지 / 한 뼘) 빠른 측정 -->
     <string name="ref_hand_index">내 손 (검지)</string>
