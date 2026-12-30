@@ -155,6 +155,9 @@
     <string name="sheet_clear_confirm">Clear</string>
     <string name="sheet_clear_cancel">Cancel</string>
     <string name="sheet_cleared">Capture list cleared. Saved photo files are kept.</string>
+    <!-- v0.6.1: Back press resets the capture list right away -->
+    <string name="back_reset_cleared">Shot list cleared. Photos on your device are kept.</string>
+    <string name="back_reset_busy">Try again after the current capture or save finishes.</string>
     <string name="sheet_storage_line">Saved to: Downloads/LogiScam</string>
     <string name="sheet_nothing_selected">Select at least one photo first.</string>
     <string name="sheet_exported">Saved %1$s · %2$d photos.</string>

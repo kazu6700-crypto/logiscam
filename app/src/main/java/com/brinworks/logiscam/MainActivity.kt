@@ -35,6 +35,7 @@ import android.widget.MediaController
 import android.widget.TextView
 import android.widget.Toast
 import android.widget.VideoView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
@@ -58,6 +59,8 @@ import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.brinworks.logiscam.core.AppLanguage
+import com.brinworks.logiscam.core.BackAction
+import com.brinworks.logiscam.core.BackResetPolicy
 import com.brinworks.logiscam.core.BeforeAfterPlan
 import com.brinworks.logiscam.core.ClockReading
 import com.brinworks.logiscam.core.ClockSource
@@ -623,6 +626,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         updateSessionUi()
+        registerBackToResetCallback()
         AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
         setMode(Mode.DATE)
 
@@ -2296,6 +2300,52 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // ------------------------------------------------------------------ 뒤로가기 = 촬영 목록 초기화 (v0.6.1)
+
+    /**
+     * v0.6.1: 뒤로가기를 누르면 지금까지 찍은 촬영 목록(세션 묶음)을 확인 팝업 없이 즉시 초기화합니다.
+     * 앱을 껐다 켜야만 목록이 비워지던 것을, 뒤로가기 한 번으로 비울 수 있게 합니다.
+     * 기기에 이미 저장된 사진 파일(Pictures/LogiScam)은 그대로 두고, 앱도 종료하지 않습니다.
+     * - 촬영·저장·녹화가 진행 중이면 그 작업을 보호하려고 뒤로가기를 무시하고 안내만 합니다.
+     * - 촬영 목록이 비어 있을 때는 기본 뒤로가기(앱 종료)로 넘깁니다.
+     */
+    private fun registerBackToResetCallback() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when (BackResetPolicy.decide(busy = isCaptureBusy(), sessionEmpty = session.isEmpty)) {
+                    BackAction.IGNORE_BUSY -> showSnack(getString(R.string.back_reset_busy))
+                    BackAction.CLEAR_SESSION -> {
+                        clearCurrentSession()
+                        showSnack(getString(R.string.back_reset_cleared))
+                    }
+                    BackAction.EXIT -> {
+                        // 이 콜백을 잠시 끄고 기본 뒤로가기(앱 종료)를 다시 보냅니다. 끝나면 다시 켜 둡니다.
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            }
+        })
+    }
+
+    /** 촬영·저장·녹화처럼 화면을 벗어나면 곤란한 작업이 진행 중인지 알려 줍니다. */
+    private fun isCaptureBusy(): Boolean =
+        isCapturing || videoBusy || videoStarting ||
+            (mode == Mode.VIDEO && videoController?.timeline?.isActive == true)
+
+    /**
+     * 지금 촬영 목록(세션 묶음)만 통째로 비웁니다. (v0.5.2 `목록 초기화` 버튼·v0.6.1 뒤로가기에서 함께 씀)
+     * 앱 메모리에만 있는 목록·미리보기 캐시만 비우고 기기에 저장된 사진 파일은 건드리지 않습니다.
+     */
+    private fun clearCurrentSession() {
+        session.clear()
+        assets.clear()
+        thumbCache.values.forEach { runCatching { it.recycle() } }
+        thumbCache.clear()
+        updateSessionUi()
+    }
+
     private fun updateSessionUi() {
         refreshSessionBadge()
         val last = session.all().lastOrNull()
@@ -2740,11 +2790,7 @@ class MainActivity : AppCompatActivity() {
                 .setMessage(getString(R.string.sheet_clear_message, count))
                 .setNegativeButton(R.string.sheet_clear_cancel, null)
                 .setPositiveButton(R.string.sheet_clear_confirm) { _, _ ->
-                    session.clear()
-                    assets.clear()
-                    thumbCache.values.forEach { runCatching { it.recycle() } }
-                    thumbCache.clear()
-                    updateSessionUi()
+                    clearCurrentSession()
                     dialog.dismiss()
                     showSnack(getString(R.string.sheet_cleared))
                 }

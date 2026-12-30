@@ -34,6 +34,7 @@ import org.robolectric.annotation.Config
  * - 동영상 저장 완료 시트 레이아웃(VideoView 미리보기·이름/메타·공유/닫기)
  * - 권한: RECORD_AUDIO 추가(v0.5.0) → v0.5.2에서 INTERNET·위치 권한 추가, 검증 당시 버전 0.5.2(14)
  * - v0.6.0: AR 줄자 제거 → 3탭, versionCode 17 / 0.6.0
+ * - v0.6.1: 뒤로가기 시 촬영 목록 즉시 초기화, versionCode 18 / 0.6.1
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ko-rKR-w384dp-h780dp-xxhdpi")
@@ -325,10 +326,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        // v0.6.0: AR 줄자 모드 제거 버전(v0.5.4 크래시 수정 포함).
-        assertEquals("0.6.0", info.versionName)
+        // v0.6.1: 뒤로가기 시 촬영 목록 즉시 초기화 버전(v0.6.0 AR 줄자 제거 포함).
+        assertEquals("0.6.1", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(17, info.versionCode)
+        assertEquals(18, info.versionCode)
     }
 
     @Test

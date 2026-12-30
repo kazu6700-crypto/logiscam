@@ -155,6 +155,9 @@
     <string name="sheet_clear_confirm">비우기</string>
     <string name="sheet_clear_cancel">취소</string>
     <string name="sheet_cleared">촬영 목록을 비웠습니다. 저장된 사진 파일은 그대로 남아 있습니다.</string>
+    <!-- v0.6.1: 뒤로가기 = 촬영 목록 즉시 초기화 -->
+    <string name="back_reset_cleared">촬영 목록을 초기화했어요. 기기 사진은 유지됩니다.</string>
+    <string name="back_reset_busy">촬영·저장이 끝난 뒤 다시 눌러 주세요.</string>
     <string name="sheet_storage_line">저장 위치: 다운로드/LogiScam</string>
     <string name="sheet_nothing_selected">내보낼 사진을 먼저 선택해 주십시오.</string>
     <string name="sheet_exported">%1$s · 사진 %2$d장을 저장했습니다.</string>
