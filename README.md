@@ -1,19 +1,18 @@
-# 린캠 (LIN CAM) — 시험본 v0.6.0 (로컬 빌드 · 미배포)
+# 린캠 (LIN CAM) — 시험본 v0.6.0 (배포 · 2026-12-30)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
 **사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. **v0.6.0에서 AR 줄자 모드를 제거해 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (지금은 v0.5.3 배포본)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.5.3.apk
-- SHA-256(배포본): `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2` (44,331,703바이트, versionCode 15)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.5.3.apk` — 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`, versionCode 15 / versionName 0.5.3
-- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/`
-- 이전 배포본은 v0.5.2(`docs/logiscam-v0.5.2.apk`, 44,182,913바이트, SHA-256 `33486753d8962e62590a6c1bc5c567f770aff0a5a8681f716cc2b0493b3438ef`)입니다.
-- 로컬 v0.6.0(미배포): `app/build/outputs/apk/debug/app-debug.apk` — 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`, versionCode 17 / versionName 0.6.0. 설치 페이지(`docs/`)는 아직 v0.5.3입니다.
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.0)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.0.apk
+- SHA-256(배포본): `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc` (43,621,385바이트, versionCode 17)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.0.apk` — 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`, versionCode 17 / versionName 0.6.0
+- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷)
+- 이전 배포본은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`)입니다.
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
 
-## v0.6.0에서 달라진 점 — AR 줄자 모드 제거 (로컬, 미배포 · versionCode 17)
+## v0.6.0에서 달라진 점 — 위치 ON 크래시 수정(v0.5.4 포함), AR 줄자 모드 제거 (배포 · versionCode 17)
 
 대표님 지시 `"AI 줄자는 접어. 삭제하고."`에 따라 린캠에서 AR 줄자 모드를 일체 삭제했습니다. v0.5.4의 위치 서비스 크래시 수정도 이 버전에 포함됩니다.
 
@@ -39,9 +38,9 @@
 - 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **43,621,385바이트**, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`, versionCode 17 / versionName 0.6.0.
 - **브린폰(갤럭시 A33 5G · SM-A336N · Android 16) 실기기 검증**: v0.5.4 위에 v0.6.0 덮어쓰기 설치(Drive 경유, `logiscam-v0.6.0.apk`) → `더보기`에 `앱 정보 v0.6.0` 확인. ① 하단 모드 탭 3개(`동영상`·`날짜`·`사진 측정`)만 표시, AR 탭 없음 ② `날짜` 모드 촬영 → `촬영 결과` 시트(워터마크본·PDF/ZIP/카톡) 정상 ③ `사진 측정` 모드 → 촬영 후 `사이즈 측정` 화면(1·2·3단계·기준물 칩) 정상 ④ `동영상` 모드 → 촬영 00:06 → `동영상 저장 완료`(`LINCAM_20261230_195500.mp4`, 0.2MB, `Movies/LogiScam`) 정상 ⑤ `도움말 · 사용법` 본문에 AR 언급 없음. (야간·천장 촬영이라 미리보기 화면은 어둡게 보임 — v0.5.4 검증 때와 같은 조건)
 - 스크린샷: `work/lincam/tmp/v060_01_date.jpg`(날짜·3탭), `v060_02_photo.jpg`(사진 측정), `v060_03_video.jpg`(동영상), `v060_04_help.jpg`(사용법 시트), `v060_05_final.jpg`(최종 날짜 화면).
-- **미배포·미푸시**: `docs/` 설치 페이지·GitHub Pages는 아직 v0.5.3, 로컬 커밋까지만 진행합니다.
+- **배포 완료(2026-12-30)**: `docs/` 설치 페이지·GitHub Pages를 v0.6.0으로 갱신했습니다(`docs/logiscam-v0.6.0.apk`·`.sha256`·`docs/index.html`).
 
-## v0.5.4에서 달라진 점 — 위치 서비스가 켜진 기기의 실행 직후 크래시 수정 (로컬, 미배포 · versionCode 16)
+## v0.5.4에서 달라진 점 — 위치 서비스가 켜진 기기의 실행 직후 크래시 수정 (v0.6.0에 포함 배포 · versionCode 16)
 
 ### 원인 (브린폰 실기기 스택으로 확정)
 - 위치 서비스(설정의 `위치` 스위치)가 **켜진** 기기에서 린캠을 열면 10~30초 뒤 앱이 종료됐습니다. 삼성 대화상자: `린캠의 캐시 파일을 삭제할까요? 린캠에 버그가 있어 앱을 종료했습니다.`
@@ -57,7 +56,7 @@
 ### 테스트·버전 (v0.5.4)
 - `./gradlew testDebugUnitTest --offline` **395/395 통과** (v0.5.3 392 + 신규 3).
 - `versionCode = 16`, `versionName = "0.5.4"`, 같은 debug 서명 — v0.5.3 위에 덮어쓰기 업데이트됩니다. 패키지명·권한 변화 없음.
-- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **44,191,125바이트**, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4. (`docs/` 설치 페이지·GitHub Pages는 아직 v0.5.3 그대로 — 미배포·미푸시)
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **44,191,125바이트**, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4. (`docs/` 설치 페이지·GitHub Pages는 그때 v0.5.3 그대로였고, 이후 v0.6.0에 포함해 배포)
 - 브린폰 실기기 검증: 위치 서비스 ON 상태에서 v0.5.4 설치·실행 크래시 없음, 첫 화면·날짜/사진 측정/동영상/AR 전환·촬영·화질 시트 정상.
 
 ## v0.5.3에서 달라진 점 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계 (커밋 `aa27252`, versionCode 15)

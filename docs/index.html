@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.5.3 시험본 — 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소(경기도 이천시 백사면 도립리), 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정, AR 줄자." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.6.0 시험본 — 위치 켜진 기기 실행 크래시 수정, AR 줄자 제거·하단 3탭(동영상·날짜·사진 측정), 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소(경기도 이천시 백사면 도립리), 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -155,7 +155,7 @@
     .shutter i { display: block; width: 56px; height: 56px; border-radius: 50%; background: #fff; }
     .seg {
       margin-top: 10px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; height: 44px; padding: 3px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; height: 44px; padding: 3px;
       background: rgba(31,45,66,.85); border-radius: 22px; font-size: 11px; color: #A9BACF;
     }
     .seg span { display: flex; align-items: center; justify-content: center; border-radius: 19px; }
@@ -235,7 +235,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.5.3</span>
+      <span class="badge mono">PROTOTYPE v0.6.0</span>
     </header>
 
     <main>
@@ -247,6 +247,9 @@
             <li>물류센터에서 쓰는 카메라 앱입니다.</li>
             <li>뷰파인더는 화면 끝까지, 오른쪽 여백에는 투명한 줌·격자·스탬프 스택만.</li>
             <li>스탬프는 메모 위·큰 시계 <code>10:30</code> 옆에 파란 세로바, 날짜와 요일 두 줄. 글자 크기는 5단계.</li>
+            <li>v0.6.0 하단 3탭 — <code>동영상 | 날짜 | 사진 측정</code>. AR 줄자 모드를 접고 하단 모드를 세 탭으로 정리했습니다.</li>
+            <li>v0.6.0 AR 줄자 제거 — ARCore 라이브러리를 빼 APK가 약 556KB 줄었고(44,191,125 → 43,621,385바이트), 권한 변화는 없습니다.</li>
+            <li>v0.5.4 위치 ON 크래시 수정 — 위치 서비스가 켜진 기기에서 실행 직후 <code>NullPointerException</code>으로 종료되던 문제를 고쳤습니다.</li>
             <li>v0.5.3 뷰파인더 — 저장 사진과 같은 <code>3:4</code> 프레임에 가장 크게 맞춰 <b>보이는 그대로</b> 저장되고, 스탬프 미리보기도 저장 사진과 1:1입니다.</li>
             <li>v0.5.3 사진 화질 3단계 — <code>고화질</code>(원본·JPEG 95) · <code>표준</code>(최대 2560px·JPEG 85, 기본) · <code>절약</code>(최대 1920px·JPEG 72). 상단 칩이나 <code>⋮</code> 메뉴에서 바꾸고 설정은 저장됩니다.</li>
             <li>스탬프 — 초록색 시간 기준 줄 대신 촬영지 주소(<code>경기도 이천시 백사면 도립리</code>)를 찍고, 촬영 목록을 한 번에 비우며, 동영상은 0.6× 초광각으로 찍습니다.</li>
@@ -255,21 +258,21 @@
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 없고, 인터넷은 주소 변환에만 씁니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.5.3.apk" download>
-              APK 다운로드 <small>v0.5.3 · versionCode 15 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.6.0.apk" download>
+              APK 다운로드 <small>v0.6.0 · versionCode 17 · 42 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.5.3.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.6.0.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
-          <div class="meta mono">44,331,703 bytes · SHA-256 9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2</div>
+          <div class="meta mono">43,621,385 bytes · SHA-256 3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc</div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO ADS</div>
-          <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 전용) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · 광고·추적·결제 SDK 없음</div>
+          <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 전용) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · ARCore 의존성 제거(v0.6.0) · 광고·추적·결제 SDK 없음</div>
         </div>
 
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.5.3 UI</span>
+            <span>v0.6.0 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
@@ -302,7 +305,7 @@
               <div class="circwrap"><div class="circ">✎</div><em>스탬프</em></div>
             </div>
             <div class="seg">
-              <span class="on">동영상</span><span>날짜</span><span>사진 측정</span><span>AR 줄자</span>
+              <span class="on">동영상</span><span>날짜</span><span>사진 측정</span>
             </div>
           </div>
         </div>
@@ -311,7 +314,50 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>v0.5.3에 더한 것 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계</h2>
+          <h2>v0.6.0에 더한 것 — 위치 ON 크래시 수정, AR 줄자 제거·하단 3탭 정리</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <div class="idx mono">1</div>
+            <h3><span class="ver">v0.5.4</span> 위치 서비스 켜진 기기 실행 크래시 수정</h3>
+            <p>위치 서비스(설정의 <code>위치</code> 스위치)가 <b>켜진</b> 기기에서 린캠을 열면 10~30초 뒤 <code>린캠에 버그가 있어 앱을 종료했습니다.</code>로 닫히던 문제를 고쳤습니다. 원인은 <code>LocationManager.getCurrentLocation()</code>이 위치를 받지 못하면 콜백으로 <code>null</code>을 넘기는데, Kotlin 널 불가 콜백(<code>accept(location: Location)</code>)이 이를 받아 <code>NullPointerException</code>(<code>Parameter specified as non-null is null</code>)을 내고 메인 스레드가 종료된 것이었습니다. 콜백을 Java <code>CurrentLocationConsumer</code>로 바꿔 <code>null</code>은 조용히 무시하고 위치가 있을 때만 주소 스탬프 조회로 넘기며, <code>GeocodeListener.onGeocode</code> 콜백도 try/catch로 감쌌습니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">2</div>
+            <h3><span class="ver">v0.6.0</span> AR 줄자 모드 제거 — 하단 <code>동영상 | 날짜 | 사진 측정</code> 3탭</h3>
+            <p>AR 줄자 모드(ARCore)를 일체 삭제하고 하단 모드를 <b>3탭</b>으로 정리했습니다. <code>ARMeasureActivity</code>·<code>ArMeasureView</code>·AR 전용 레이아웃·drawable 5종·AR 문자열(한/영)·AR 테스트 3개 클래스를 지우고, <code>도움말 · 사용법</code>에서도 AR 단락을 뺐습니다. 하단 세그먼트는 <code>동영상</code>·<code>날짜</code>·<code>사진 측정</code> 같은 가중치 1의 세 탭입니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">3</div>
+            <h3><span class="ver">v0.6.0</span> ARCore 의존성 제거 — APK 약 556KB 감소</h3>
+            <p>매니페스트의 AR 기능·<code>com.google.ar.core</code> 메타데이터·<code>ARMeasureActivity</code> 선언을 빼고 <code>com.google.ar:core:1.45.0</code> 의존성을 제거했습니다. ARCore 라이브러리와 관련 dex가 APK에서 빠져 <b>44,191,125 → 43,621,385바이트(−569,740바이트, 약 556KB)</b>로 줄었습니다. <b>권한은 그대로</b>이고 패키지명·서명 키도 같아 v0.5.3 위에 덮어쓰기 설치됩니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">4</div>
+            <h3><span class="ver">v0.6.0</span> 테스트·버전</h3>
+            <p><code>./gradlew testDebugUnitTest</code> <b>372/372 통과(실패 0, 52개 클래스)</b> — v0.5.4 395개에서 AR 테스트 27개를 빼고 <code>V060RemoveArTest</code> 4개(3탭만 존재·AR 리소스 없음·AR 액티비티/메타데이터 없음·도움말에 AR 없음)를 더했습니다. v0.5.4에서 더한 크래시 회귀 테스트 <code>V054CrashFixTest</code> 3개도 들어 있습니다. <code>versionCode 17</code> / <code>versionName 0.6.0</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명(<code>CN=Android Debug</code>)입니다.</p>
+          </article>
+        </div>
+        <div class="notice">
+          <span class="mark">!</span>
+          <div>
+            <strong>브린폰 실기기 검증 완료 — 갤럭시 A33 5G(SM-A336N, Android 16)</strong>
+            <p>v0.6.0을 v0.5.4 위에 덮어쓰기 설치해 <code>더보기</code>의 <b>앱 정보 v0.6.0</b>을 확인했습니다. ① 하단 모드 탭 3개(<code>동영상</code>·<code>날짜</code>·<code>사진 측정</code>)만 표시, AR 탭 없음 ② <code>날짜</code> 촬영 → <code>촬영 결과</code> 시트(워터마크본·PDF·ZIP·카톡) 정상 ③ <code>사진 측정</code> 촬영 → <code>사이즈 측정</code> 화면(1·2·3단계·기준물 칩) 정상 ④ <code>동영상</code> 6초 녹화 → <code>동영상 저장 완료</code>(<code>LINCAM_20261230_195500.mp4</code>, Movies/LogiScam) 정상 ⑤ <code>도움말 · 사용법</code> 본문에 AR 언급 없음. 위치 서비스 ON 상태에서 v0.5.4·v0.6.0 모두 실행 크래시가 없었습니다. 대표님 폰에서는 아직 확인하지 않았습니다.</p>
+          </div>
+        </div>
+        <div class="notice">
+          <span class="mark">!</span>
+          <div>
+            <strong>권한 변화 없음 — v0.5.2와 동일합니다.</strong>
+            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, v0.6.0은 ARCore 의존성만 빼고 <b>광고·추적·결제 SDK는 없습니다.</b> 패키지명·서명 키도 같아 v0.5.3 위에 덮어쓰기 설치됩니다.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <span class="num mono">02</span>
+          <h2>v0.5.3에서 더한 것 — 뷰파인더·스탬프 1:1 일치, 도립리 주소, 사진 화질 3단계</h2>
         </div>
         <div class="steps">
           <article class="step">
@@ -334,62 +380,19 @@
             <h3><span class="ver">v0.5.3</span> 사진 화질 3단계 — 고화질·표준·절약</h3>
             <p><b>고화질</b> 원본 해상도(카메라 최대 4:3)·JPEG 95 / <b>표준</b>(기본) 최대 2560px·JPEG 85 / <b>절약</b> 최대 1920px·JPEG 72. <code>날짜</code>·<code>사진 측정</code> 모드 상단바 앱 이름 옆 칩에 현재 화질(<code>화질 표준</code>)이 보이고 누르면 선택 시트가 열리며, <code>⋮</code> 더보기 시트에 <code>사진 화질</code> 행도 있습니다. 선택값은 설정에 이름(HIGH/STANDARD/ECONOMY)으로 영구 저장됩니다. 사진 측정 모드에도 같은 촬영 화질이 쓰이며(절약도 이전 기본 1600×1200 요청과 같은 수준), 화질을 바꾸면 카메라를 다시 붙이며 직전 줌 배율을 이어 갑니다.</p>
           </article>
-          <article class="step">
-            <div class="idx mono">5</div>
-            <h3><span class="ver">v0.5.3</span> 테스트·버전</h3>
-            <p><code>./gradlew testDebugUnitTest</code> <b>392/392 통과(실패 0, 53개 클래스)</b> — v0.5.2 366개 + 신규 26개(<code>PhotoFrameTest</code> 5·<code>PhotoQualityTest</code> 5·<code>AddressFormatTest</code> +4·<code>V053FeaturesTest</code> 7·<code>V053PreviewTest</code> 5). <code>versionCode 15</code> / <code>versionName 0.5.3</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명(<code>CN=Android Debug</code>)이라 v0.5.2 위에 덮어쓰기 설치됩니다.</p>
-          </article>
-        </div>
-        <div class="notice">
-          <span class="mark">!</span>
-          <div>
-            <strong>실기기 미검증 — v0.5.3은 아직 실기기에서 검증하지 않았습니다.</strong>
-            <p>단위·Robolectric 테스트 392/392까지만 확인했습니다. <b>실제 4:3 프리뷰가 3:4 프레임에 크롭 없이 꽉 차는지·구도가 저장 사진과 1:1인지</b>, 우측 줌 스택·격자·수평계가 프레임과 겹치지 않는지, <b>실기기 <code>Geocoder</code> 원문에서 <code>도립리</code>가 실제로 붙는지</b>, <b>고화질 저장 속도·메모리</b>(1200만 화소급 촬영 뒤 앱이 죽지 않는지, 화질을 바꿀 때 카메라 재연결·줌 유지), <b>화질별 실파일 용량</b>, <b>동영상 회귀</b>는 브린폰·대표님 폰 실기기 확인이 필요합니다.</p>
-          </div>
-        </div>
-        <div class="notice">
-          <span class="mark">!</span>
-          <div>
-            <strong>권한 변화 없음 — v0.5.2와 동일합니다.</strong>
-            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, <b>광고·추적·결제 SDK는 없습니다.</b> 패키지명·서명 키도 같아 v0.5.2 위에 덮어쓰기 설치됩니다.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <span class="num mono">02</span>
-          <h2>v0.4.3에서 달라진 것 — 내 손 빠른 측정, AR 오류 원인 점검</h2>
-        </div>
-        <div class="steps">
-          <article class="step">
-            <div class="idx mono">1</div>
-            <h3>내 손(검지·한 뼘) 빠른 측정</h3>
-            <p>신용카드·A4·운송장이 없어도 <b>검지(또는 한 뼘) 길이를 1회 자로 재서 저장</b>해 두고 <code>2탭 + 2탭</code>으로 빠르게 추정합니다. 길이는 <code>3.0 ~ 30.0 cm</code>만 허용하고 0.1cm 단위로 반올림하며, 로컬에 영구 저장합니다. 흐름은 <code>① 기준물 선택</code> → <code>② 내 손 2탭 (0/2)</code>(손가락 시작점→끝점) → <code>③ 물체 재기</code>(물체 시작점→끝점) → 중앙 큰 결과 칩 <code>가로 약 24.3 cm</code> + <code>추정치 · 비스듬히 찍으면 ±5~10% 오차 가능</code>. 저장·PDF·CSV 라벨은 <code>내 검지 기준 (추정) 7.8 cm</code>입니다. 카드·A4 4모서리 원근 보정 흐름은 그대로입니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">2</div>
-            <h3>AR 줄자 오류 — 코드에서 확인한 원인 7건 수정</h3>
-            <p>① 화면을 벗어났다 돌아오면 <code>glView.onResume()</code> 누락으로 프레임이 멈춤 ② ARCore 정상 시작 상태(<code>PAUSED</code>)를 곧바로 <code>추적이 끊겼습니다</code> 오류 카드로 표시 → 유예 시간(세션 4초·끊김 1.5초) ③ <code>Session.update()</code> 예외를 조용히 삼켜 화면이 멈춤 ④ <code>setDisplayGeometry</code>에 회전 단위(0~3)를 그대로 넘겨 90° 이상에서 어긋남 ⑤ ARCore 설치를 취소하고 돌아오면 안내 없이 멈춤 ⑥ MainActivity CameraX가 카메라를 잡은 채 AR을 여는 경합 ⑦ 한 번 오류 카드가 뜨면 재시도 불가 → 일시 오류에 <code>다시 시도</code> 버튼. 추적 실패 사유별 안내(어두움·무늬 없는 단색·빠른 움직임·카메라 점유·내부 상태)를 띄웁니다.</p>
-          </article>
-          <article class="step">
-            <div class="idx mono">3</div>
-            <h3>오류 카드에 원인 코드 + 앱 버전</h3>
-            <p>오류 카드 맨 아래에 작은 기술 코드를 함께 표시합니다. 예: <code>원인 코드: CameraNotAvailableException · v0.4.3(9)</code>, <code>원인 코드: TrackingState=PAUSED · INSUFFICIENT_FEATURES · v0.4.3(9)</code>. <b>실기기 캡처 한 장으로 원인과 설치된 앱 버전이 동시에 특정됩니다.</b> v0.4.1의 <code>ClassCastException</code> 수정·방어 처리는 그대로 유지합니다.</p>
-          </article>
         </div>
       </section>
 
       <section class="section">
         <div class="section-head">
           <span class="num mono">03</span>
-          <h2>네 가지 모드</h2>
+          <h2>세 가지 모드</h2>
         </div>
         <div class="modes">
           <article class="mode">
             <div class="tag mono">MODE VIDEO · v0.5.2</div>
             <h3>동영상 타임스탬프</h3>
-            <p>4탭의 <code>동영상</code> 모드. 빨간 녹화 원을 누르면 영상 프레임에 사진과 같은 스탬프가 실시간으로 구워집니다. 녹화 중 <b>일시정지/재개</b>, <b>540/720/1080P</b> 화질, 마이크 권한을 거부했을 때 <b>무음 녹화</b>를 지원하고, v0.5.2부터 <b>0.6× 초광각</b>(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만)을 더했습니다. 끝나면 <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code>로 저장해 미리보기·공유 시트를 보여 줍니다. v0.5.3의 사진 화질 3단계는 사진 전용이고, 동영상 미리보기는 전처럼 전체 화면입니다.</p>
+            <p>하단 3탭 중 <code>동영상</code> 모드. 빨간 녹화 원을 누르면 영상 프레임에 사진과 같은 스탬프가 실시간으로 구워집니다. 녹화 중 <b>일시정지/재개</b>, <b>540/720/1080P</b> 화질, 마이크 권한을 거부했을 때 <b>무음 녹화</b>를 지원하고, v0.5.2부터 <b>0.6× 초광각</b>(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만)을 더했습니다. 끝나면 <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code>로 저장해 미리보기·공유 시트를 보여 줍니다. v0.5.3의 사진 화질 3단계는 사진 전용이고, 동영상 미리보기는 전처럼 전체 화면입니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE DATE · v0.5.3</div>
@@ -400,11 +403,6 @@
             <div class="tag mono">MODE PHOTO · v0.5.3</div>
             <h3>사진 측정</h3>
             <p>운송장·A4·신용카드, 그리고 <b>내 손(검지·한 뼘)</b> 기준물로 축척을 잡고 두 점씩(가로·세로·높이) 재어 mm·cm로 보여 줍니다. 3단계 안내(기준물 선택 → 네 모서리 또는 내 손 2탭 → 물체 재기)를 따라가면 되고, v0.5.1부터 가로·세로·높이 칸을 탭해 활성 축을 바꾸거나 다시 재고, 기준물을 한 줄로 접어 사진 영역을 넓히고, 핀치 줌(1~6×)·패닝·돋보기(3배)로 더 정밀하게 잽니다. v0.5.3부터 보이는 프레임(3:4) 그대로 저장되고 사진 측정에도 같은 촬영 화질(기본 표준)이 쓰입니다. 기준물 사진 측정은 0.5~1.0m에서 ±1~2cm, 내 손 빠른 측정은 비스듬히 찍으면 ±5~10% 오차입니다.</p>
-          </article>
-          <article class="mode">
-            <div class="tag mono">MODE AR</div>
-            <h3>AR 줄자</h3>
-            <p>ARCore로 바닥·벽 평면에 A점·B점을 찍어 실시간 cm/mm 길이를 잽니다. 되돌리기·지우기·측정 사진 저장을 지원합니다. v0.4.3에서 세션 재개·유예 시간·회전 각도·카메라 경합 등 원인 7건을 고쳤고, 열 수 없거나 일시 오류가 나면 원인 코드와 함께 안내 카드·<code>다시 시도</code>·<code>사진 측정으로 전환</code>을 보여 줍니다.</p>
           </article>
         </div>
         <div class="notice">
@@ -423,6 +421,11 @@
         </div>
         <div class="steps">
           <article class="step">
+            <div class="idx mono">v0.5.3</div>
+            <h3>v0.5.3</h3>
+            <p>뷰파인더·스탬프 미리보기를 저장 사진(세로 3:4)과 1:1로 맞추고, 주소에 리(<code>도립리</code>)까지 붙였습니다. 사진 화질 3단계(<code>고화질</code> 원본·JPEG 95 / <code>표준</code> 2560px·JPEG 85 / <code>절약</code> 1920px·JPEG 72).</p>
+          </article>
+          <article class="step">
             <div class="idx mono">v0.5.2</div>
             <h3>v0.5.2</h3>
             <p>스탬프 맨 아래 초록색 시간 기준 줄을 빼고 촬영지 주소(<code>경기도 이천시 백사면 도립리</code> 꼴)를 찍습니다. <code>INTERNET</code>·위치 권한 추가(주소 변환 전용, 광고 SDK 없음), 촬영 결과 시트 <code>목록 초기화</code>(갤러리 파일은 미삭제), 동영상 <code>0.6×</code> 초광각(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만, 미지원은 칩 숨김).</p>
@@ -435,7 +438,7 @@
           <article class="step">
             <div class="idx mono">v0.5.0</div>
             <h3>v0.5.0</h3>
-            <p>동영상 타임스탬프 녹화 — 하단 모드 4탭(<code>동영상 | 날짜 | 사진 측정 | AR 줄자</code>), 영상 프레임에 실시간으로 구워지는 GL 스탬프, 일시정지/재개, 540/720/1080P 화질, 마이크 거부 시 무음 녹화, <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code> 저장·공유 시트, <code>RECORD_AUDIO</code> 권한 추가.</p>
+            <p>동영상 타임스탬프 녹화 — 하단 모드 4탭(<code>동영상 | 날짜 | 사진 측정 | AR 줄자</code>, AR 줄자는 v0.6.0에서 제거), 영상 프레임에 실시간으로 구워지는 GL 스탬프, 일시정지/재개, 540/720/1080P 화질, 마이크 거부 시 무음 녹화, <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code> 저장·공유 시트, <code>RECORD_AUDIO</code> 권한 추가.</p>
           </article>
           <article class="step">
             <div class="idx mono">v0.4.5</div>
@@ -490,7 +493,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.6.0.apk.sha256">SHA-256 v0.6.0</a> · <a href="./logiscam-v0.6.0.apk">v0.6.0</a> · <a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>
