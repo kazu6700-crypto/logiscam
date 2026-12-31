@@ -1,16 +1,39 @@
-# 린캠 (LIN CAM) — 시험본 v0.6.0 (배포 · 2026-12-30)
+# 린캠 (LIN CAM) — 시험본 v0.6.2 (배포 · 2026-12-31)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. **v0.6.0에서 AR 줄자 모드를 제거해 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다.**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.0)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.0.apk
-- SHA-256(배포본): `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc` (43,621,385바이트, versionCode 17)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.0.apk` — 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`, versionCode 17 / versionName 0.6.0
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.2)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.2.apk
+- SHA-256(배포본): `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40` (43,622,465바이트, versionCode 19)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.2.apk` — 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`, versionCode 19 / versionName 0.6.2
 - 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷)
-- 이전 배포본은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`)입니다.
+- 이전 배포본은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`)입니다. 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.6.2에서 달라진 점 — 뒤로가기로 촬영 목록 초기화(v0.6.1), 워터마크 사진 1장만 저장 (배포 · versionCode 19)
+
+### 1. v0.6.1 — 뒤로가기 = 촬영 목록 즉시 초기화 (`MainActivity.registerBackToResetCallback`, `core/BackResetPolicy.kt` 신규)
+- 촬영 목록(이번 세션에 찍은 사진 묶음)이 있을 때 뒤로가기를 누르면 **확인 팝업 없이 목록을 즉시 비웁니다.** 스낵바 `촬영 목록을 초기화했어요. 기기 사진은 유지됩니다.` 안내. 기기에 이미 저장된 사진 파일(`Pictures/LogiScam`)은 그대로 두고, 앱도 종료하지 않습니다.
+- 촬영·저장·녹화가 진행 중이면(`isCaptureBusy`) 작업을 보호하려고 뒤로가기를 무시하고 `촬영·저장이 끝난 뒤 다시 눌러 주세요.` 안내만 띄웁니다.
+- 목록이 비어 있을 때만 기본 뒤로가기(앱 종료)로 넘어갑니다.
+- 순수 Kotlin 정책 `BackResetPolicy.decide(busy, sessionEmpty)` → `IGNORE_BUSY` / `CLEAR_SESSION` / `EXIT`. `목록 초기화` 버튼(v0.5.2)과 같은 `clearCurrentSession()`을 씁니다.
+- 문자열 추가(한/영): `back_reset_cleared`, `back_reset_busy`.
+- 신규 테스트 `V061BackResetTest` 9개: 정책 3분기·진행 중 보호·빈 목록 종료·목록 초기화·문자열 계약.
+
+### 2. v0.6.2 — 날짜(워터마크) 사진은 갤러리에 1장만 저장 (`util/PhotoStore.kt`, `MainActivity.kt`)
+- 날짜 모드 촬영 시 갤러리(`Pictures/LogiScam`)에 **워터마크를 구운 사진 1장(`LOGISCAM_<UUID>_stamp.jpg`)만** 저장합니다. `PhotoStore.saveDatePair` → `PhotoStore.saveDateStamp`로 바꿔 원본 파일(`_original.jpg`)은 아예 만들지 않습니다(Android 10+ MediaStore·Android 9 이하 파일 경로 둘 다 1장).
+- 원본 미리보기용 바이트는 앱 메모리(`originalBytes`)에만 두고, `SessionShot.hasOriginal = false`(결과 시트의 원본은 기기 파일이 아님).
+- 저장 실패 안내: `원본과 사본을 모두 저장하지 못했습니다…` → `워터마크 사진을 저장하지 못했습니다. 저장 공간을 확인한 뒤 다시 시도해 주세요.`(영문 동일 취지).
+- 신규 테스트 `V062StampOnlyTest` 5개: 워터마크 1장만 저장(`_stamp.jpg`)·원본 미저장·파일 이름·실패 안내 계약.
+
+### 3. 테스트·버전 (v0.6.2)
+- `./gradlew testDebugUnitTest` **386/386 통과(실패 0, 54개 클래스)** — v0.6.0 372개 + `V061BackResetTest` 9 + `V062StampOnlyTest` 5.
+- `versionCode = 19`, `versionName = "0.6.2"`, 패키지 `com.brinworks.logiscam`, 같은 debug 서명 — v0.6.0 위에 덮어쓰기 설치됩니다. 권한 변화 없음.
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **43,622,465바이트**, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`, versionCode 19 / versionName 0.6.2.
+- **브린폰 실기기 미검증**: v0.6.1 뒤로가기 목록 초기화·진행 중 안내·빈 목록 종료, v0.6.2 갤러리에 `_stamp.jpg` 1장만 생기는지·원본 미리보기·결과 시트(PDF·ZIP·카톡)는 브린폰(갤럭시 A33 5G)에서 아직 실행하지 않았습니다.
+- **배포 완료(2026-12-31)**: `docs/` 설치 페이지·GitHub Pages를 v0.6.2로 갱신했습니다(`docs/logiscam-v0.6.2.apk`·`.sha256`·`docs/index.html`).
 
 ## v0.6.0에서 달라진 점 — 위치 ON 크래시 수정(v0.5.4 포함), AR 줄자 모드 제거 (배포 · versionCode 17)
 
@@ -435,7 +458,7 @@
 ### 1. 날짜(워터마크) 모드
 - CameraX 프리뷰 위 라이브 워터마크를 1초마다 갱신합니다. 촬영하면 `WatermarkRenderer`가 사진 왼쪽 아래에 메모·시각·날짜/요일·현장명·시간 기준을 박습니다(v0.4.4 형식, 초 없음·요일 표시·위치 없음).
 - 스탬프는 스탬프 편집 시트에서 기록 종류·메모·현장명·글자 크기(5단계)를 바꿉니다. 기본 메모 `이상 없음`은 자동으로 박지 않으며, 비우면 메모 줄이 찍히지 않습니다. v0.4.2의 GPS 위치 줄은 v0.4.4에서 제거했습니다.
-- 원본 JPEG는 손대지 않고 `Pictures/LogiScam/LOGISCAM_<id>_original.jpg`와 `..._stamp.jpg`를 따로 저장합니다(Android 9 이하 저장 권한 별도 요청).
+- 원본 JPEG는 손대지 않고 v0.6.0까지는 `Pictures/LogiScam/LOGISCAM_<id>_original.jpg`와 `..._stamp.jpg`를 따로 저장했습니다. **v0.6.2부터는 워터마크를 구운 `LOGISCAM_<id>_stamp.jpg` 한 장만 저장**하고 원본 파일은 만들지 않습니다(원본 미리보기는 앱 메모리에만, Android 9 이하 저장 권한 별도 요청).
 - 시간은 Android 13 이상에서 인터넷 연결이 확인되면 OS 네트워크 시각을 쓰고, 오프라인·확인 불가 기기는 그 사실을 표시합니다. 세션 중 기기 시계가 2초 이상 뛰거나 네트워크 시각과 2초 이상 차이 나면 경고합니다. 앱이 별도 NTP 서버에 접속하지는 않습니다.
 - 중력 센서 수평 가이드, 카메라 분석 프레임 기반 저조도·과노출·흐림·흔들림 경고(촬영 버튼은 막지 않음).
 
@@ -486,20 +509,22 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.0 로컬분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.2 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → **43,621,385바이트**로 줄었습니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 **43,622,465바이트**입니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest --offline` 결과 **372개 통과(실패 0, 52개 테스트 클래스)** (v0.6.0 — v0.5.4 395개에서 AR 테스트 27개 삭제 + `V060RemoveArTest` 4개 추가).
+`./gradlew testDebugUnitTest --offline` 결과 **386개 통과(실패 0, 54개 테스트 클래스)** (v0.6.2 — v0.6.0 372개 + `V061BackResetTest` 9개 + `V062StampOnlyTest` 5개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `V061BackResetTest` | 9 | v0.6.1 뒤로가기 정책(`IGNORE_BUSY`/`CLEAR_SESSION`/`EXIT`)·진행 중 보호·빈 목록 종료·목록 초기화·스낵바 문자열 계약(Robolectric) |
+| `V062StampOnlyTest` | 5 | v0.6.2 날짜 사진 워터마크 1장만 저장(`_stamp.jpg`)·원본 미저장·파일 이름·실패 안내·버전 계약(Robolectric) |
 | `PhotoFrameTest` | 5 | v0.5.3 3:4 뷰파인더 프레임 계산(세로 화면 가장 큰 3:4 박스 가운데 정렬·상단바/하단 독 사이 여백) |
 | `PhotoQualityTest` | 5 | v0.5.3 고화질·표준·절약 3단계 해상도 상한·JPEG 품질·저장값 복원·한/영 라벨 |
 | `V053FeaturesTest` | 7 | v0.5.3 매니페스트 버전/권한 무변화·화질 칩 표시 모드·화질 시트·더보기 행·설정 저장 계약 |
@@ -571,7 +596,7 @@ app/src/main/java/com/brinworks/logiscam/
               BeforeAfterComposer,
               VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore, LocationAddressProvider
   MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정)
-app/src/test/  단위 테스트(372개, 52클래스)
+app/src/test/  단위 테스트(386개, 54클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 
