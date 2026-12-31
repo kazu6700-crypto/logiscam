@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.6.6 시험본 — v0.6.5 PRO 구독 게이트(상단 PRO 배지·안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금), v0.6.6 주소 언어 불일치 수정(스탬프 주소를 앱에서 고른 언어로)·EN 하단 탭 Measure, 중국어(간체) 지원·상단바 언어 선택 칩(한국어/EN/中文), 하단 3탭(동영상·날짜·사진 측정), 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소, 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.6.7 시험본 — 몽골어(Монгол) 4번째 언어·zh-CN/mn 무료 OSM Nominatim 보조 주소 조회·영문 주소 순서 수정, v0.6.5 PRO 구독 게이트(상단 PRO 배지·안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금), v0.6.6 주소 언어 불일치 수정(스탬프 주소를 앱에서 고른 언어로), 중국어(간체) 지원·상단바 언어 선택 칩(한국어/EN/中文/MN), 하단 3탭(동영상·날짜·사진 측정), 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소, 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -235,7 +235,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.6.6</span>
+      <span class="badge mono">PROTOTYPE v0.6.7</span>
     </header>
 
     <main>
@@ -247,10 +247,13 @@
             <li>물류센터에서 쓰는 카메라 앱입니다.</li>
             <li>뷰파인더는 화면 끝까지, 오른쪽 여백에는 투명한 줌·격자·스탬프 스택만.</li>
             <li>스탬프는 메모 위·큰 시계 <code>10:30</code> 옆에 파란 세로바, 날짜와 요일 두 줄. 글자 크기는 5단계.</li>
+            <li>v0.6.7 몽골어(<code>Монгол</code>) 4번째 언어 — 상단바 언어 칩이 <code>MN</code>으로 바뀌고, 화면 문구·워터마크·측정·PDF·CSV·공유까지 몽골어로 나옵니다(한국어·English·中文 (简体)·Монгол 4개 언어, 각 288키).</li>
+            <li>v0.6.7 주소 보완 — 중국어(<code>zh-CN</code>)·몽골어(<code>mn</code>) 화면에서는 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 한 번 더 불러 한자·키릴 주소를 받아옵니다. 실패하면 기존 Google 결과나 위경도로 안전하게 돌아갑니다.</li>
+            <li>v0.6.7 영문 주소 순서 수정 — 스탬프 주소가 <code>Gyeonggi-do Icheon Baeksa-myeon Mojeon-ri</code>처럼 도 → 시 → 면 → 리(큰 단위부터) 순서로 찍힙니다.</li>
             <li>v0.6.5 PRO 게이트 — 상단바 언어 칩 오른쪽 앰버 <code>PRO</code> 배지를 누르면 PRO 안내 시트가 열립니다. 무료에서는 PDF 보고서·ZIP 일괄 저장·CSV 내보내기·전·후 비교 합성이 잠기고, 자동 폴더 정리도 PRO 기능입니다. 결제(Google Play Billing)는 아직 연동하지 않았습니다.</li>
-            <li>v0.6.6 주소 언어 불일치 수정 — 스탬프 주소를 기기 언어가 아니라 <b>앱에서 고른 언어</b>(한국어/English/中文)로 받아옵니다. 언어를 바꾸면 이전 언어 주소를 버리고 바로 다시 받아오며, 중국어·영어 주소도 같은 규칙으로 다듬습니다.</li>
+            <li>v0.6.6 주소 언어 불일치 수정 — 스탬프 주소를 기기 언어가 아니라 <b>앱에서 고른 언어</b>(한국어/English/中文/Монгол)로 받아옵니다. 언어를 바꾸면 이전 언어 주소를 버리고 바로 다시 받아오며, 중국어·영어 주소도 같은 규칙으로 다듬습니다.</li>
             <li>v0.6.4 중국어 간체 지원 — 화면 문구를 한국어·English에 더해 중국어 간체(<code>中文 (简体)</code>, 260키)로 보여 줍니다. 기기 언어가 중국어(zh-CN·zh-Hans·zh-SG)면 처음부터 중국어로 열립니다.</li>
-            <li>v0.6.4 상단바 언어 칩 — 화질 칩 오른쪽의 <code>한국어 / EN / 中文</code> 칩을 누르면 언어 선택 시트가 열리고, 고르면 화면·워터마크·동영상·내보내기 언어가 바로 바뀝니다(촬영 목록·모드는 유지).</li>
+            <li>v0.6.4 상단바 언어 칩 — 화질 칩 오른쪽의 <code>한국어 / EN / 中文 / MN</code> 칩을 누르면 언어 선택 시트가 열리고, 고르면 화면·워터마크·동영상·내보내기 언어가 바로 바뀝니다(촬영 목록·모드는 유지).</li>
             <li>v0.6.3 날짜 촬영 직후 결과 시트 자동 열림 제거 — 저장 안내 스낵만 짧게 띄우고, 결과 시트는 썸네일이나 장수 배지를 누를 때만 엽니다.</li>
             <li>v0.6.2 워터마크 사진 1장만 저장 — 날짜 모드로 찍으면 갤러리(<code>Pictures/LogiScam</code>)에 워터마크를 구운 사진 한 장(<code>LOGISCAM_…_stamp.jpg</code>)만 남깁니다. 원본 파일은 만들지 않고 원본 미리보기는 앱 메모리에만 둡니다.</li>
             <li>v0.6.1 뒤로가기 = 촬영 목록 초기화 — 촬영 목록이 있을 때 뒤로가기를 누르면 확인 팝업 없이 목록을 즉시 비웁니다(기기에 저장된 사진 파일은 유지, 앱은 종료하지 않음).</li>
@@ -265,21 +268,21 @@
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 없고, 인터넷은 주소 변환에만 씁니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.6.6.apk" download>
-              APK 다운로드 <small>v0.6.6 · versionCode 23 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.6.7.apk" download>
+              APK 다운로드 <small>v0.6.7 · versionCode 24 · 42 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.6.6.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.6.7.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
-          <div class="meta mono">43,678,132 bytes · SHA-256 320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079</div>
+          <div class="meta mono">43,719,400 bytes · SHA-256 685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62</div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO ADS</div>
-          <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 전용) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · ARCore 의존성 제거(v0.6.0) · 광고·추적·결제 SDK 없음(v0.6.5 PRO는 잠금 게이트만, Google Play Billing 미연동)</div>
+          <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 전용 — v0.6.7 zh-CN·mn 보조 OSM 조회 포함) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · ARCore 의존성 제거(v0.6.0) · 광고·추적·결제 SDK 없음(v0.6.5 PRO는 잠금 게이트만, Google Play Billing 미연동)</div>
         </div>
 
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.6.6 UI</span>
+            <span>v0.6.7 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
@@ -321,33 +324,33 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>v0.6.6에 더한 것 — v0.6.5 PRO 구독 게이트, v0.6.6 주소 언어 불일치 수정</h2>
+          <h2>v0.6.7에 더한 것 — 몽골어(Монгол) 4번째 언어, zh-CN/mn OSM 주소 보완, 영문 주소 순서 수정</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3><span class="ver">v0.6.5</span> 상단 PRO 배지·PRO 안내 시트</h3>
-            <p>상단바 언어 칩 오른쪽에 앰버 <code>PRO</code> 알약(24dp·10sp)이 생겼습니다. 누르면 <b>PRO 안내 시트</b>가 열리고 무료와 PRO가 각각 할 수 있는 일을 나란히 보여 줍니다. <b>무료</b>는 날짜·시간·주소 스탬프 촬영, 언어 전환(한/영/중), 화질 3단계, 동영상 녹화, 기본 사진 측정, 촬영 목록 보기와 개별 공유. <b>PRO</b>는 자동 폴더 정리(날짜·현장명), PDF 보고서, ZIP 일괄 저장, CSV 내보내기, 전·후 비교 합성입니다. 시트에는 월 2,900원 · 연 19,000원 · 7일 무료체험이 적혀 있고, 그 아래에 <code>출시 예정입니다. 지금은 Google Play 결제가 연동되지 않았습니다.</code>라고 그대로 안내합니다. 구독 버튼을 누르면 <code>Google Play 결제 연동 준비 중</code> 안내만 뜹니다. 검수·실기기 테스트용 <b>PRO 상태 미리보기</b> 스위치로 실제 결제 없이 PRO 상태를 켜고 끌 수 있고(앱 설정에 저장, 계정·서버 호출 없음), 켜고 끄면 상단 배지와 열려 있는 촬영 결과 시트 배지가 바로 바뀝니다. 좁은 화면(384dp)에서도 상단바가 겹치지 않도록 제목·칩 여백을 압축하고 오른쪽 아이콘 터치 영역을 44dp로 맞췄습니다.</p>
+            <h3><span class="ver">v0.6.7</span> 몽골어(Монгол) 4번째 언어</h3>
+            <p>지원 언어에 몽골어(키릴 문자, <code>mn-MN</code>)를 더했습니다. 상단바 언어 칩은 <code>MN</code>으로 짧게 보이고, 언어 선택 시트에는 <code>한국어 · English · 中文 (简体) · Монгол</code> 4개 행이 나옵니다. 몽골어 문자열 <code>values-mn/strings.xml</code>은 한국어와 같은 <b>288키</b>로 키 개수·순서·형식 지정자·줄바꿈이 ko/en/zh-rCN과 모두 일치합니다. 화면 문구뿐 아니라 워터마크 3종과 요일(<code>Даваа</code>…<code>Ням</code>), 현장·시간 출처, 화질(<code>Өндөр</code>/<code>Стандарт</code>/<code>Хэмнэлттэй</code>), 기준물·내 손(<code>долоовор хуруу</code>/<code>алд</code>), 측정 변(<code>Өргөн</code>/<code>Гүн</code>/<code>Өндөр</code>), PDF·CSV·ZIP·전·후 비교, 동영상 캡션, 카카오톡 공유 확인, 안내 그림 라벨까지 몽골어로 바뀝니다. 384dp 좁은 화면 상단바 여유는 ko 58.7dp · en 32.3dp · zh 20.7dp · mn 23.3dp로 겹침이 없고, 언어를 바꿔도 촬영 목록·모드는 유지됩니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3><span class="ver">v0.6.5</span> 무료 잠금 게이트 — PDF·ZIP·CSV·전·후 비교·자동 폴더</h3>
-            <p>무료 상태에서는 촬영 결과 시트의 <b>PDF 보고서·ZIP 일괄 저장·CSV 내보내기·전·후 비교</b> 버튼 글자 끝에 작은 <code>PRO</code> 배지가 붙고, 누르면 실행 대신 이유 한 줄이 적힌 PRO 안내 시트가 열립니다. 더보기 시트의 <b>자동 폴더 정리</b> 행도 무료에서는 <code>PRO</code> 표시와 함께 PRO 안내 시트로 가고, PRO일 때만 스위치로 켜고 끕니다. PRO이면 배지가 사라지고 새로 생긴 <b>CSV 저장</b> 버튼(<code>Download/LogiScam/LINCAM_yyyyMMdd_HHmmss.csv</code>)까지 원래대로 동작합니다. 자동 폴더 정리를 켠 PRO는 날짜 사진을 <code>Pictures/LogiScam/{yyyyMMdd}_{현장명}</code> 하위 폴더에 저장하고(현장명이 없으면 <code>{yyyyMMdd}</code>, 경로 문자·예약 문자는 지우고 최대 24자), 무료이거나 스위치를 끄면 기존처럼 <code>Pictures/LogiScam</code>에 평면으로 저장합니다. PRO 문구는 한국어·English·중국어 3개 언어에 모두 들어갔습니다.</p>
+            <h3><span class="ver">v0.6.7</span> zh-CN·mn 무료 OSM Nominatim 보조 주소 조회</h3>
+            <p>실기기에서 Google Geocoder가 <code>zh-CN</code>·<code>mn</code> 로캘로 한국 주소를 한자·키릴로 돌려주지 않고 영문 로마자만 내놓는 것을 확인해, <b>중국어 화면은 Google 결과에 한자가 없을 때, 몽골어 화면은 키릴이 없을 때만</b> 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 한 번 더 부릅니다(<code>ko</code>·<code>en</code>은 호출하지 않음). 요청은 <code>format=jsonv2&amp;zoom=14&amp;accept-language=zh-CN|mn</code>이고, Nominatim 정책을 지켜 앱 이름·버전·연락처를 적은 User-Agent(<code>LinCam-TimestampCamera/0.6.7 (Android; contact: brinworks.dev)</code>), 최소 2초 간격, 연결·읽기 타임아웃 각 3.5초를 씁니다. 결과가 목표 문자(한자·키릴)를 담으면 채택하고, 실패·타임아웃·오프라인이면 기존 Google 결과를, 둘 다 없으면 현재 언어 위경도(<code>Өргөрөг …, Уртраг …</code> / <code>纬度 …, 经度 …</code>)를 유지합니다. 다만 실제 공개 OSM 응답(모전리 좌표)은 중국어 <code>京畿道 利川市 栢沙面 모전리</code>, 몽골어 <code>Кёнги аймаг, Ичонь, 백사면, 모전리</code>처럼 <b>작은 단위(면·리)에 한국어 지명이 섞여</b> 나옵니다(OSM에 해당 언어 지명이 없는 데이터 한계이며, 코드로 번역을 지어내지 않습니다).</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3><span class="ver">v0.6.6</span> 주소 언어 불일치 수정 — 스탬프 주소를 앱에서 고른 언어로</h3>
-            <p>상단 <code>EN</code>·시간·날짜는 영어인데 스탬프 주소만 <code>경기도 이천시 백사면 모전리</code> 한글로 나오던 문제를 고쳤습니다. 원인은 세 가지였습니다 — ① 주소 변환(Geocoder)을 기기 시스템 언어로 요청해 앱에서 고른 언어를 무시 ② 주소 캐시·재사용 조건에 언어 구분이 없어 언어를 바꿔도 이전 언어 주소를 그대로 재사용 ③ 주소 다듬기 규칙이 영어만 알고 중국어(한자) 주소는 버림. 이제 Geocoder를 앱 언어 로캘(<code>ko</code>/<code>en</code>/<code>zh-CN</code>)로 만들고, 캐시에 언어 태그를 붙여 같은 언어일 때만 재사용합니다. 언어를 바꾸면 이전 언어 주소는 버리고(좌표는 유지) 새 언어로 바로 다시 받아오며, 앱 언어를 바꾸면 기존 위치·주소 공급자를 정리하고 새 언어로 다시 시작합니다. 중국어 주소(<code>京畿道 利川市 柏沙面 毛田里</code> 꼴)와 영어 주소(<code>Gyeonggi-do, Icheon-si, Baeksa-myeon, Mojeon-ri</code> 꼴)도 같은 규칙으로 시·도·시·군·구와 읍·면·동·리만 남기고, <code>毛田里93</code>처럼 번호가 붙은 표기도 번호만 떼어 냅니다. 인터넷이 없으면 지금 언어의 위경도 표시로 안전하게 폴백합니다.</p>
+            <h3><span class="ver">v0.6.7</span> 영문 주소 순서 수정 — 큰 단위부터</h3>
+            <p>영문 주소 한 줄(<code>getAddressLine(0)</code>)은 서양식이라 작은 단위부터(<code>Mojeon-ri, Baeksa-myeon, Icheon-si, Gyeonggi-do</code>) 오는데, 그대로 뒤에 붙어 <code>Gyeonggi-do Icheon Mojeon-ri Baeksa-myeon</code>처럼 리가 면보다 먼저 찍히던 문제를 고쳤습니다. 행정구역 조각에 계층 순위(<code>hierarchyRank</code>: 도 0 · 시/군 1 · 구 2 · 읍/면 3 · 동/리 4 · 가 5)를 매겨 정렬하고 구성 요소 사이에도 제 자리에 끼워 넣어, 이제 <code>Gyeonggi-do Icheon Baeksa-myeon Mojeon-ri</code>(중국어, 공백) / <code>Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri</code>(영어·몽골어, 쉼표) 순서로 찍힙니다. 한국어·중국어 기존 주소 동작은 그대로입니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">4</div>
-            <h3><span class="ver">v0.6.6</span> EN 하단 탭 <code>Photo measure</code> → <code>Measure</code></h3>
-            <p>English 화면에서 하단 3탭 가운데 <code>Photo measure</code>가 좁은 화면(384dp)에서 <code>Photo meas…</code>로 잘리던 것을 <code>Measure</code>로 줄여 잘리지 않게 했습니다. 도움말 사용법의 머리말도 <code>Measure:</code>로 맞췄습니다. 한국어(<code>사진 측정</code>)·중국어(<code>照片测量</code>) 탭은 그대로입니다.</p>
+            <h3><span class="ver">v0.6.7</span> 테스트·버전</h3>
+            <p><code>./gradlew testDebugUnitTest</code> <b>466/466 통과(실패 0, 59개 클래스)</b> — v0.6.6의 431개에 새 <code>V067MongolianAndOsmTest</code> 34개(4개 언어 키·지정자·줄바꿈, 몽골어 전환·저장·목록 유지, 384dp 상단바 4개 언어, 영문 주소 순서·<code>hierarchyRank</code>, 실제 Nominatim 응답 파서·실패 폴백·2초 간격, 몽골어 core 문구, 소스 계약)와 <code>AppLanguageTest</code> 1개(4대 언어 순환)를 더했습니다. <code>versionCode 24</code> / <code>versionName 0.6.7</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명으로 v0.6.6 위에 덮어쓰기 설치됩니다. 권한 변화 없습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">5</div>
-            <h3><span class="ver">v0.6.6</span> 테스트·버전</h3>
-            <p><code>./gradlew testDebugUnitTest</code> <b>431/431 통과(실패 0, 58개 클래스)</b> — v0.6.4의 406개에 v0.6.5 <code>V065ProGateTest</code> 14개(권한 기본 무료·저장, 5기능 잠금 판정, 폴더 이름 정리, 무료 배지·잠금 시트, PRO CSV 저장, 3개 언어 문구, 384dp 상단바 겹침 실측, 결제 SDK 없음)와 v0.6.6 <code>V066AddressLocaleTest</code> 11개(영어·중국어 주소 포맷, 캐시 언어 태그, 언어별 위경도 폴백, 옛 캐시 재조회, EN 탭 384dp 잘림 없음)를 더했습니다. <code>versionCode 23</code> / <code>versionName 0.6.6</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명으로 v0.6.4 위에 덮어쓰기 설치됩니다. 권한 변화 없습니다.</p>
+            <h3><span class="ver">v0.6.6</span> 이전 배포 — v0.6.5 PRO 구독 게이트, 주소 언어 불일치 수정</h3>
+            <p>v0.6.5에서 상단 <code>PRO</code> 배지·PRO 안내 시트(월 2,900원 / 연 19,000원 · 7일 무료체험 · Google Play 결제 미연동 안내 · <code>PRO 상태 미리보기</code> 스위치)와 무료 잠금 게이트(PDF·ZIP·CSV·전·후 비교·자동 폴더 정리, PRO CSV 저장, <code>Pictures/LogiScam/{yyyyMMdd}_{현장명}</code> 폴더 저장)를 넣었고, v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 <code>Measure</code>). <code>docs/logiscam-v0.6.6.apk</code> — 43,678,132바이트, SHA-256 <code>320e23ac…b079</code>, versionCode 23.</p>
           </article>
           <article class="step">
             <div class="idx mono">6</div>
@@ -358,15 +361,15 @@
         <div class="notice">
           <span class="mark">!</span>
           <div>
-            <strong>v0.6.6·v0.6.5는 브린폰 실기기 미검증 — 단위 테스트 431/431 통과까지만 확인했습니다.</strong>
-            <p>v0.6.0까지는 브린폰(갤럭시 A33 5G · SM-A336N · Android 16)에서 설치·촬영을 확인했지만, v0.6.1~v0.6.6의 변경은 아직 실제 기기에서 실행하지 않았습니다. 특히 <b>v0.6.6 주소 언어 수정은 실제 기기의 Google Geocoder가 English·중국어(zh-CN) 로캘로 주소를 돌려주는지 확인하지 않았습니다</b>(단위 테스트는 가짜 Geocoder 응답으로만 검증). <b>실제 Google Play Billing은 연동되지 않았습니다</b> — 구독 버튼은 준비 중 안내만 띄우고, 검수용 미리보기 스위치로만 PRO 상태를 바꿉니다. 브린폰에 설치해 ① EN 모드에서 스탬프 주소가 영어(<code>Gyeonggi-do …</code>)로 나오는지 ② 中文 모드에서 중국어 주소로 나오는지 ③ 언어를 바꾼 직후 이전 언어 주소가 남지 않고 새 언어로 바뀌는지(오프라인이면 위경도 표시) ④ 상단 PRO 배지·PRO 안내 시트·무료 잠금 게이트(PDF/ZIP/CSV/전·후 비교의 <code>PRO</code> 배지)와 미리보기 스위치 ⑤ PRO일 때 CSV 저장·자동 폴더 저장(<code>Pictures/LogiScam/{yyyyMMdd}_{현장명}</code>) ⑥ EN 하단 탭 <code>Measure</code>가 잘리지 않는지 확인이 필요합니다. <b>중국어 현장 어휘 검수도 하지 않았습니다.</b></p>
+            <strong>v0.6.7은 브린폰 실기기 미검증 — 단위 테스트 466/466 통과까지만 확인했습니다.</strong>
+            <p>v0.6.0까지는 브린폰(갤럭시 A33 5G · SM-A336N · Android 16)에서 설치·촬영을 확인했지만, v0.6.1~v0.6.7의 변경은 아직 실제 기기에서 실행하지 않았습니다. 특히 <b>실제 기기의 Google Geocoder가 중국어(zh-CN)·몽골어(mn) 로캘로 주소를 한자·키릴로 돌려주는지, 실기기에서 Nominatim 보조 조회가 호출·표시되는지는 미확인</b>입니다(단위 테스트는 가짜 Geocoder·가짜 응답으로 검증). 실제 OSM 공개 API로 모전리 좌표를 직접 조회한 응답은 <code>京畿道 利川市 栢沙面 모전리</code>(zh-CN)·<code>Кёнги аймаг, Ичонь, 백사면, 모전리</code>(mn)처럼 면·리에 한국어 지명이 섞여 나왔습니다(OSM 데이터 한계). <b>몽골어 현장 어휘 원어민 검수는 하지 않았습니다.</b> <b>실제 Google Play Billing은 연동되지 않았습니다</b> — 구독 버튼은 준비 중 안내만 띄우고, 검수용 미리보기 스위치로만 PRO 상태를 바꿉니다. 브린폰에 설치해 ① 몽골어 <code>Монгол</code> 전환·<code>MN</code> 칩·몽골어 스탬프/측정 화면 ② zh-CN·mn 모드에서 Nominatim 보조 주소 표시 품질 ③ 영문 주소 <code>Baeksa-myeon Mojeon-ri</code> 순서 ④ 오프라인일 때 현재 언어 위경도 폴백 ⑤ 이전 v0.6.5·v0.6.6 확인 항목(PRO 배지·PRO 시트·무료 잠금 게이트·PRO CSV·자동 폴더 저장·EN 하단 탭 <code>Measure</code>)을 확인해야 합니다.</p>
           </div>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
             <strong>권한 변화 없음 — v0.5.2와 동일합니다.</strong>
-            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, v0.6.1~v0.6.6은 권한·패키지명·서명 키 변화 없이 덮어쓰기 설치됩니다. <b>광고·추적·결제 SDK는 없습니다</b> — v0.6.5의 PRO는 앱 안 잠금 게이트와 안내 시트뿐이고 Google Play Billing은 붙이지 않았습니다.</p>
+            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, v0.6.1~v0.6.7은 권한·패키지명·서명 키 변화 없이 덮어쓰기 설치됩니다. v0.6.7의 OSM Nominatim 보조 조회도 이미 있는 <code>INTERNET</code> 권한으로 zh-CN·mn일 때만 호출하는 무료 공개 API이며 새 권한이나 SDK를 더하지 않았습니다. <b>광고·추적·결제 SDK는 없습니다</b> — v0.6.5의 PRO는 앱 안 잠금 게이트와 안내 시트뿐이고 Google Play Billing은 붙이지 않았습니다.</p>
           </div>
         </div>
       </section>
@@ -412,9 +415,9 @@
             <p>하단 3탭 중 <code>동영상</code> 모드. 빨간 녹화 원을 누르면 영상 프레임에 사진과 같은 스탬프가 실시간으로 구워집니다. 녹화 중 <b>일시정지/재개</b>, <b>540/720/1080P</b> 화질, 마이크 권한을 거부했을 때 <b>무음 녹화</b>를 지원하고, v0.5.2부터 <b>0.6× 초광각</b>(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만)을 더했습니다. 끝나면 <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code>로 저장해 미리보기·공유 시트를 보여 줍니다. v0.5.3의 사진 화질 3단계는 사진 전용이고, 동영상 미리보기는 전처럼 전체 화면입니다.</p>
           </article>
           <article class="mode">
-            <div class="tag mono">MODE DATE · v0.6.6</div>
+            <div class="tag mono">MODE DATE · v0.6.7</div>
             <h3>날짜·워터마크</h3>
-            <p>스탬프 편집 시트에서 미리보기를 보며 기록 종류(입고검수·작업완료·불량기록)·메모·현장명·글자 크기(5단계)를 바로 바꿉니다. 스탬프는 메모 위·큰 시계·파란 세로바·날짜/요일 두 줄·현장명·주소이며 초 없음입니다. v0.5.2부터 맨 아래 초록색 시간 기준 줄을 빼고 그 자리에 촬영지 주소(예: <code>경기도 이천시 백사면 도립리</code>)를 찍습니다. v0.5.3부터 뷰파인더와 스탬프 미리보기가 저장 사진(세로 3:4)과 1:1로 맞춰지고, 상단바의 <code>화질</code> 칩이나 <code>⋮</code> 메뉴에서 사진 화질(고화질·표준·절약)을 고릅니다. 촬영하면 왼쪽 아래 스탬프가 사진에 그대로 찍히고, 결과 시트에서 <b>목록 초기화</b>·PDF·ZIP 저장과 카카오톡 공유를 합니다. v0.6.1부터 이 촬영 목록은 <b>뒤로가기 한 번으로 즉시 비워지고</b>, v0.6.2부터 갤러리(<code>Pictures/LogiScam</code>)에는 <b>워터마크 사진 1장만</b> 저장합니다(원본 파일 없음). v0.6.3부터 촬영 직후 결과 시트가 저절로 열리지 않고 저장 스낵만 뜨며, 결과 시트는 <b>썸네일이나 장수 배지</b>를 누를 때 열립니다. v0.6.4부터 상단바의 <b>언어 칩</b>(<code>한국어</code>/<code>EN</code>/<code>中文</code>)으로 한국어·English·중국어 간체를 바로 바꾸고, v0.6.6부터 스탬프 주소도 앱에서 고른 언어로 받아옵니다. v0.6.5부터 결과 시트의 PDF·ZIP·CSV·전·후 비교와 자동 폴더 정리는 PRO 기능이라 무료에서는 <code>PRO</code> 배지가 붙고 PRO 안내 시트가 열립니다(결제는 미연동).</p>
+            <p>스탬프 편집 시트에서 미리보기를 보며 기록 종류(입고검수·작업완료·불량기록)·메모·현장명·글자 크기(5단계)를 바로 바꿉니다. 스탬프는 메모 위·큰 시계·파란 세로바·날짜/요일 두 줄·현장명·주소이며 초 없음입니다. v0.5.2부터 맨 아래 초록색 시간 기준 줄을 빼고 그 자리에 촬영지 주소(예: <code>경기도 이천시 백사면 도립리</code>)를 찍습니다. v0.5.3부터 뷰파인더와 스탬프 미리보기가 저장 사진(세로 3:4)과 1:1로 맞춰지고, 상단바의 <code>화질</code> 칩이나 <code>⋮</code> 메뉴에서 사진 화질(고화질·표준·절약)을 고릅니다. 촬영하면 왼쪽 아래 스탬프가 사진에 그대로 찍히고, 결과 시트에서 <b>목록 초기화</b>·PDF·ZIP 저장과 카카오톡 공유를 합니다. v0.6.1부터 이 촬영 목록은 <b>뒤로가기 한 번으로 즉시 비워지고</b>, v0.6.2부터 갤러리(<code>Pictures/LogiScam</code>)에는 <b>워터마크 사진 1장만</b> 저장합니다(원본 파일 없음). v0.6.3부터 촬영 직후 결과 시트가 저절로 열리지 않고 저장 스낵만 뜨며, 결과 시트는 <b>썸네일이나 장수 배지</b>를 누를 때 열립니다. v0.6.4부터 상단바의 <b>언어 칩</b>(<code>한국어</code>/<code>EN</code>/<code>中文</code>/<code>MN</code>)으로 한국어·English·중국어 간체·몽골어를 바로 바꾸고, v0.6.6부터 스탬프 주소도 앱에서 고른 언어로 받아옵니다. v0.6.7부터 중국어·몽골어 화면에서는 무료 OSM Nominatim 보조 조회로 한자·키릴 주소를 보완하고, 영문 주소는 큰 단위부터(<code>Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri</code>) 찍습니다. v0.6.5부터 결과 시트의 PDF·ZIP·CSV·전·후 비교와 자동 폴더 정리는 PRO 기능이라 무료에서는 <code>PRO</code> 배지가 붙고 PRO 안내 시트가 열립니다(결제는 미연동).</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE PHOTO · v0.5.3</div>
@@ -437,6 +440,11 @@
           <h2>이전 시험본과 디자인 토큰</h2>
         </div>
         <div class="steps">
+          <article class="step">
+            <div class="idx mono">v0.6.6</div>
+            <h3>v0.6.6</h3>
+            <p>v0.6.5 PRO 구독 게이트(상단 PRO 배지·안내 시트·PDF/ZIP/CSV/전·후 비교/자동 폴더 잠금·미리보기 스위치), v0.6.6 주소 언어 불일치 수정(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 <code>Measure</code>). <code>docs/logiscam-v0.6.6.apk</code> — 43,678,132바이트, SHA-256 <code>320e23ac…b079</code>, versionCode 23, 431/431 통과. 브린폰 실기기 미검증.</p>
+          </article>
           <article class="step">
             <div class="idx mono">v0.6.4</div>
             <h3>v0.6.4</h3>
@@ -525,7 +533,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.6.6.apk.sha256">SHA-256 v0.6.6</a> · <a href="./logiscam-v0.6.6.apk">v0.6.6</a> · <a href="./logiscam-v0.6.4.apk.sha256">SHA-256 v0.6.4</a> · <a href="./logiscam-v0.6.4.apk">v0.6.4</a> · <a href="./logiscam-v0.6.2.apk.sha256">SHA-256 v0.6.2</a> · <a href="./logiscam-v0.6.2.apk">v0.6.2</a> · <a href="./logiscam-v0.6.0.apk.sha256">SHA-256 v0.6.0</a> · <a href="./logiscam-v0.6.0.apk">v0.6.0</a> · <a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.6.7.apk.sha256">SHA-256 v0.6.7</a> · <a href="./logiscam-v0.6.7.apk">v0.6.7</a> · <a href="./logiscam-v0.6.6.apk.sha256">SHA-256 v0.6.6</a> · <a href="./logiscam-v0.6.6.apk">v0.6.6</a> · <a href="./logiscam-v0.6.4.apk.sha256">SHA-256 v0.6.4</a> · <a href="./logiscam-v0.6.4.apk">v0.6.4</a> · <a href="./logiscam-v0.6.2.apk.sha256">SHA-256 v0.6.2</a> · <a href="./logiscam-v0.6.2.apk">v0.6.2</a> · <a href="./logiscam-v0.6.0.apk.sha256">SHA-256 v0.6.0</a> · <a href="./logiscam-v0.6.0.apk">v0.6.0</a> · <a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>

@@ -1,16 +1,44 @@
-# 린캠 (LIN CAM) — 시험본 v0.6.6 (배포 · 2026-12-31)
+# 린캠 (LIN CAM) — 시험본 v0.6.7 (배포 · 2027-01-01)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.6)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.6.apk
-- SHA-256(배포본): `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079` (43,678,132바이트, versionCode 23)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.6.apk` — 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23 / versionName 0.6.6
-- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷)
-- 이전 배포본은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.7)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.7.apk
+- SHA-256(배포본): `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62` (43,719,400바이트, versionCode 24)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.7.apk` — 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24 / versionName 0.6.7
+- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트)
+- 이전 배포본은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.6.7에서 달라진 점 — 몽골어(Монгол) 4번째 언어, zh-CN/mn OSM 주소 보완, 영문 주소 순서 수정 (배포 · versionCode 24)
+
+대표님 승인(`"린캠 v0.6.7 GitHub Pages 배포랑 슬랙 보고 진행해 주세요."`)으로 v0.6.7을 GitHub Pages에 배포했습니다. 앱 이름은 `린캠` 그대로입니다.
+
+### 1. 몽골어(`Монгол`) 4번째 언어 (`core/AppLanguage.kt`, `util/LocaleHelper.kt`, `ui/LanguageSheetUi.kt`, `layout/sheet_language.xml`, `values-mn/strings.xml` 신규)
+- `AppLanguage.MONGOLIAN("mn", "Монгол", "MN")` 추가 — 상단바 언어 칩은 `한국어 / EN / 中文 / MN`, 언어 선택 시트는 4개 행(`한국어 · English · 中文 (简体) · Монгол`)이고 언어 전환 순환도 한→영→중→몽→한입니다.
+- `values-mn/strings.xml` **288키** — ko/en/zh-rCN과 키 개수·순서·형식 지정자·줄바꿈이 모두 일치합니다. 화면 문구뿐 아니라 워터마크 3종·요일(`Даваа`…`Ням`/`Да`…`Ня`), 현장·시간 출처, 화질(`Өндөр`/`Стандарт`/`Хэмнэлттэй`), 기준물·내 손(`долоовор хуруу`/`алд`), 측정 변(`Өргөн`/`Гүн`/`Өндөр`), 모서리, PDF·CSV·ZIP·전·후 비교, 동영상 캡션, 카카오톡 공유 확인, 앱 이름, 안내 그림 라벨까지 몽골어로 바뀝니다.
+- `LocaleHelper.localeFor(MONGOLIAN)`은 `mn-MN`을 쓰고, 언어를 바꿔도 촬영 목록·모드는 `retainedForLanguage`로 유지됩니다. 384dp 좁은 화면 상단바 여유는 ko 58.7dp · en 32.3dp · zh 20.7dp · **mn 23.3dp**(겹침 없음).
+
+### 2. zh-CN·mn 무료 OSM Nominatim 보조 주소 조회 (`core/OsmAddress.kt`·`util/NominatimReverseFallback.kt` 신규, `util/LocationAddressProvider.kt`)
+- **배경**: 실기기 zh-CN 화면에서 Google Geocoder가 한국 주소를 한자로 주지 않고 영문 로마자만 돌려주는 것을 확인했습니다.
+- **동작**: `ko`·`en`은 기존 Google Geocoder만 씁니다(보조 조회 안 함). `zh-CN`은 Google 결과에 한자가 없을 때, `mn`은 키릴이 없을 때만 무료 OpenStreetMap Nominatim 역지오코딩을 한 번 더 부릅니다.
+- **요청**: `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=…&lon=…&accept-language=zh-CN|mn&zoom=14`, User-Agent `LinCam-TimestampCamera/0.6.7 (Android; contact: brinworks.dev)`(다른 서비스·제품 브랜드 이름 없음), 최소 간격 2초(공유 AtomicLong), 연결·읽기 타임아웃 각 3.5초. 외부 JSON 라이브러리 없이 순수 Kotlin 파서(`OsmAddress`)로 `address` 객체를 읽습니다.
+- **폴백**: Nominatim 결과가 목표 문자(한자·키릴)를 담으면 채택, 실패·타임아웃·오프라인이면 기존 Google 결과, 둘 다 없으면 현재 언어 위경도(`Өргөрөг …, Уртраг …` / `纬度 …, 经度 …`)를 유지합니다. 캐시 키는 `mn-MN`입니다.
+- **실제 OSM 응답 한계**: 공개 API로 모전리 좌표(37.30498, 127.47102)를 직접 조회 결과, `zh-CN`은 `京畿道 利川市 栢沙面 모전리`, `mn`은 `Кёнги аймаг, Ичонь, 백사면, 모전리`처럼 작은 단위(면·리)에 한국어 지명이 섞여 나옵니다. OSM에 해당 언어 지명이 없어서 생기는 데이터 한계이며, 코드로 번역을 지어내지 않습니다.
+
+### 3. 영문 주소 순서 수정 (`core/AddressFormat.kt`)
+- **증상**: zh-CN 실기기 화면에서 `Gyeonggi-do Icheon Mojeon-ri Baeksa-myeon`처럼 리가 면보다 먼저 찍힘.
+- **원인**: `getAddressLine(0)` 영문 주소 한 줄은 서양식이라 작은 단위부터(`Mojeon-ri, Baeksa-myeon, Icheon-si, Gyeonggi-do`) 오는데, 순서 그대로 뒤에 붙임.
+- **수정**: `AddressFormat.hierarchyRank`(도 0 · 시/군 1 · 구 2 · 읍/면 3 · 동/리 4 · 가 5)로 주소 한 줄 조각을 정렬하고 구성 요소 사이에도 제 자리에 끼워 넣음 → `Gyeonggi-do Icheon Baeksa-myeon Mojeon-ri`(중국어, 공백) / `Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`(영어·몽골어, 쉼표). 한국어·중국어 기존 동작 회귀 없음.
+
+### 4. 테스트·버전 (v0.6.7)
+- `./gradlew testDebugUnitTest` **466/466 통과(실패 0, 59개 클래스)** — v0.6.6의 431개에 `V067MongolianAndOsmTest` 34개 + `AppLanguageTest` 1개를 더했습니다.
+- `versionCode = 24`, `versionName = "0.6.7"`, 패키지 `com.brinworks.logiscam`, 같은 debug 서명(SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.6.6 위에 덮어쓰기 설치됩니다. 권한 변화 없음(광고·추적·결제 SDK 없음).
+- 배포 APK: `docs/logiscam-v0.6.7.apk` — **43,719,400바이트**, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24 / versionName 0.6.7.
+- **미확인**: 브린폰(갤럭시 A33 5G) 실기기 테스트 미실행, 실제 기기의 Google Geocoder가 zh-CN·mn 로캘로 주소를 한자·키릴로 돌려주는지 미확인(단위 테스트는 가짜 Geocoder 응답), 실기기에서 Nominatim 보조 조회 호출·표시 품질 미확인, 실제 OSM 응답의 면·리 한국어 혼재, 몽골어 현장 어휘 원어민 검수 미실행, 실제 Google Play Billing 미연동(PRO 안내 시트·미리보기 스위치뿐). 단위 테스트(JVM·Robolectric 466/466)까지만 확인했습니다.
+- **배포 완료(2027-01-01)**: `docs/logiscam-v0.6.7.apk`·`.sha256`·`docs/index.html`·README를 v0.6.7으로 갱신하고 GitHub Pages에 올렸습니다.
 
 ## v0.6.6에서 달라진 점 — v0.6.5 PRO 구독 게이트, v0.6.6 주소 언어 불일치 수정 (배포 · versionCode 23)
 
@@ -563,20 +591,21 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.6 로컬분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.7 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, **v0.6.6은 43,678,132바이트**입니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, v0.6.6은 43,678,132바이트, **v0.6.7은 43,719,400바이트**입니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest --offline` 결과 **431개 통과(실패 0, 58개 테스트 클래스)** (v0.6.6 — v0.6.4 406개 + `V065ProGateTest` 14개 + `V066AddressLocaleTest` 11개).
+`./gradlew testDebugUnitTest --offline` 결과 **466개 통과(실패 0, 59개 테스트 클래스)** (v0.6.7 — v0.6.6 431개 + `V067MongolianAndOsmTest` 34개 + `AppLanguageTest` 1개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `V067MongolianAndOsmTest` | 34 | v0.6.7 몽골어 288키·형식 지정자·줄바꿈 4개 언어 일치, `AppLanguage`·`LocaleHelper` `mn-MN`, 언어 선택 시트 4행, 몽골어 선택 저장·재생성·촬영 목록 유지, 384dp 상단바 4개 언어 겹침 실측(ko/en/zh/mn), 실기기 재현 영문 주소 순서 수정·`hierarchyRank`, `hasHan`/`hasCyrillic`, `needsSecondaryLookup`/`chooseAddress`, 실제 Nominatim 응답(모전리) 파서, 빈 값·잘못된 JSON·비해당 문자 폴백, 가짜 fetcher로 URL·User-Agent·2초 throttle·실패 안전성, 캐시 키 `mn-MN`·오프라인 폴백, 몽골어 core 문구 전수, 소스 계약(Robolectric) |
 | `V065ProGateTest` | 14 | v0.6.5 PRO 권한 기본 무료·저장/토글, 5기능 잠금 판정, 폴더 이름 정리(날짜·현장명·예약 문자), 무료 배지·잠금 시트(이유 문구), PRO CSV 저장(BOM·헤더·파일명·MIME·경로), PRO 시트 바인딩, 3개 언어 문구·키, 384dp 상단바 겹침 실측(ko/en/zh), 상단 PRO 배지→시트→스위치 저장, 더보기 PRO/자동 폴더 행, 미리보기 즉시 반영, 결제·광고 SDK 없음 소스 계약(Robolectric) |
 | `V066AddressLocaleTest` | 11 | v0.6.6 영어·중국어·혼용 주소 포맷, 빈 값 null, 언어별 위경도 폴백, 캐시 재사용 언어 태그, 로캘 태그 ko/en/zh-CN, 다른 언어 캐시 주소 폐기·좌표 유지, 옛 캐시(태그 없음) 재조회, 소스 계약, MainActivity가 현재 앱 언어로 공급자 시작, EN 하단 탭 384dp 잘림 없음(Robolectric) |
 | `V063NoAutoExportTest` | 5 | v0.6.3 날짜 촬영 직후 결과 시트 자동 열림 없음(저장 스낵만)·썸네일/장수 배지로 열기·도움말 문구·버전 계약(Robolectric) |
@@ -626,7 +655,7 @@ export ANDROID_HOME=/path/to/android-sdk
 | `SizingEvidenceGateTest` | 9 | 거리 0.5~1.0m 경계, 기준물 미확정·다른 상자, 같은 평면만 허용, 시점 부족·가림·깊이 실패 |
 | `LevelIndicatorTest` | 10 | 중력 벡터 → 롤·피치, 세로 0°·가로 ±90° 수평 판정, 허용 범위 경계, 평활화와 ±180° 처리 |
 | `ShotQualityTest` | 10 | 평균 밝기·어두운/과노출 비율·라플라시안 분산(흐림)·프레임 차이(흔들림) 경고 단계 |
-| `AppLanguageTest` | 7 | 언어 태그 해석(중국어 `zh-CN`·`zh-Hans`·`zh-SG` 포함), 저장 언어 우선, 시스템 언어 폴백, 한↔영↔중 전환 |
+| `AppLanguageTest` | 8 | 언어 태그 해석(중국어 `zh-CN`·`zh-Hans`·`zh-SG`·몽골어 `mn` 포함), 저장 언어 우선, 시스템 언어 폴백, 한↔영↔중↔몽 4순환·`MN` 칩 라벨 |
 | `WatermarkTemplateTest` | 8 | 템플릿 3종 제목, 줄 순서(메모→날짜·시간·요일→현장→시간 기준), 위치 줄 없음, 시간 출처 경고, 영문·시간대 |
 | `ExportPlanTest` | 16 | PDF·ZIP 파일명, ZIP 항목명(측정 사진 포함), CSV BOM·요일 포함 촬영시각·측정 칸(위치 열 제거), PDF 번호 줄·원본 보관 줄·측정 줄 |
 | `ShotSessionTest` | 17 | 세션 번호·선택·토글·삭제, 측정 사진 추가·제목·내보내기 매핑, ZIP 이름·CSV, 공유 문구, PDF 설명 줄 |
