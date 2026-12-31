@@ -13,14 +13,17 @@ import java.util.Locale
  * 설정 목록과 사진 표시가 같은 이 순서를 쓰기 때문에 표기 순서가 어긋나지 않습니다.
  * v0.5.2: 초록색 `● 시간 기준 · …` 줄을 빼고 그 자리에 주소([ADDRESS])를 찍습니다.
  */
-enum class WatermarkField(val labelKo: String, val labelEn: String) {
-    MEMO("메모", "Memo"),
-    DATE_TIME("날짜·시간", "Date and time"),
-    SITE("현장명", "Site name"),
-    ADDRESS("주소", "Address");
+enum class WatermarkField(val labelKo: String, val labelEn: String, val labelZh: String) {
+    MEMO("메모", "Memo", "备注"),
+    DATE_TIME("날짜·시간", "Date and time", "日期·时间"),
+    SITE("현장명", "Site name", "现场名称"),
+    ADDRESS("주소", "Address", "地址");
 
-    fun label(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) labelKo else labelEn
+    fun label(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> labelKo
+        AppLanguage.ENGLISH -> labelEn
+        AppLanguage.CHINESE -> labelZh
+    }
 }
 
 /**
@@ -32,14 +35,18 @@ enum class WatermarkField(val labelKo: String, val labelEn: String) {
 enum class WatermarkTemplate(
     val id: String,
     private val titleKo: String,
-    private val titleEn: String
+    private val titleEn: String,
+    private val titleZh: String
 ) {
-    INBOUND_CHECK("inbound_check", "입고검수", "Inbound check"),
-    WORK_DONE("work_done", "작업완료", "Work done"),
-    DEFECT("defect", "불량기록", "Defect log");
+    INBOUND_CHECK("inbound_check", "입고검수", "Inbound check", "入库检验"),
+    WORK_DONE("work_done", "작업완료", "Work done", "作业完成"),
+    DEFECT("defect", "불량기록", "Defect log", "不良记录");
 
-    fun title(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) titleKo else titleEn
+    fun title(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> titleKo
+        AppLanguage.ENGLISH -> titleEn
+        AppLanguage.CHINESE -> titleZh
+    }
 
     companion object {
         /** 모르는 id면 기본 템플릿(입고검수)으로 돌아갑니다. */
@@ -83,6 +90,8 @@ object WatermarkComposer {
 
     private val WEEKDAY_KO = arrayOf("월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일")
     private val WEEKDAY_KO_SHORT = arrayOf("월", "화", "수", "목", "금", "토", "일")
+    private val WEEKDAY_ZH = arrayOf("星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日")
+    private val WEEKDAY_ZH_SHORT = arrayOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
     /** 날짜 부분입니다. 예: 2026.12.28 */
     fun dateText(millis: Long, zone: ZoneId): String =
@@ -92,21 +101,23 @@ object WatermarkComposer {
     fun timeText(millis: Long, zone: ZoneId): String =
         timeFormatter.format(Instant.ofEpochMilli(millis).atZone(zone))
 
-    /** 요일 전체 이름입니다. 한국어 `월요일`, 영어 `Monday`. */
+    /** 요일 전체 이름입니다. 한국어 `월요일`, 영어 `Monday`, 중국어 `星期一`. */
     fun weekdayText(millis: Long, zone: ZoneId, language: AppLanguage): String {
         val day = Instant.ofEpochMilli(millis).atZone(zone).dayOfWeek
         return when (language) {
             AppLanguage.KOREAN -> WEEKDAY_KO[day.value - 1]
             AppLanguage.ENGLISH -> day.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+            AppLanguage.CHINESE -> WEEKDAY_ZH[day.value - 1]
         }
     }
 
-    /** 요일 짧은 이름입니다. 한국어 `월`, 영어 `Mon`. */
+    /** 요일 짧은 이름입니다. 한국어 `월`, 영어 `Mon`, 중국어 `周一`. */
     fun weekdayShortText(millis: Long, zone: ZoneId, language: AppLanguage): String {
         val day = Instant.ofEpochMilli(millis).atZone(zone).dayOfWeek
         return when (language) {
             AppLanguage.KOREAN -> WEEKDAY_KO_SHORT[day.value - 1]
             AppLanguage.ENGLISH -> day.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+            AppLanguage.CHINESE -> WEEKDAY_ZH_SHORT[day.value - 1]
         }
     }
 
@@ -138,7 +149,12 @@ object WatermarkComposer {
     fun siteLine(data: WatermarkData, language: AppLanguage): String? {
         val site = data.siteName?.trim().orEmpty()
         if (site.isEmpty()) return null
-        return (if (language == AppLanguage.KOREAN) "현장 " else "Site ") + site
+        val prefix = when (language) {
+            AppLanguage.KOREAN -> "현장 "
+            AppLanguage.ENGLISH -> "Site "
+            AppLanguage.CHINESE -> "现场 "
+        }
+        return prefix + site
     }
 
     /**
@@ -155,21 +171,41 @@ object WatermarkComposer {
      */
     fun timeSourceLine(data: WatermarkData, language: AppLanguage): String? {
         val source = data.timeSource ?: return null
-        val ko = language == AppLanguage.KOREAN
         val base = when (source) {
-            ClockSource.ANDROID_NETWORK ->
-                if (ko) "네트워크 기준(OS)" else "Network time (OS)"
-            ClockSource.DEVICE_OFFLINE ->
-                if (ko) "오프라인 · 기기 시간(미확인)" else "Offline · device time (unverified)"
-            ClockSource.DEVICE_NETWORK_UNAVAILABLE ->
-                if (ko) "기기 시간(네트워크 확인 불가)" else "Device time (network unavailable)"
+            ClockSource.ANDROID_NETWORK -> when (language) {
+                AppLanguage.KOREAN -> "네트워크 기준(OS)"
+                AppLanguage.ENGLISH -> "Network time (OS)"
+                AppLanguage.CHINESE -> "网络标准时间（系统）"
+            }
+            ClockSource.DEVICE_OFFLINE -> when (language) {
+                AppLanguage.KOREAN -> "오프라인 · 기기 시간(미확인)"
+                AppLanguage.ENGLISH -> "Offline · device time (unverified)"
+                AppLanguage.CHINESE -> "离线 · 设备时间（未确认）"
+            }
+            ClockSource.DEVICE_NETWORK_UNAVAILABLE -> when (language) {
+                AppLanguage.KOREAN -> "기기 시간(네트워크 확인 불가)"
+                AppLanguage.ENGLISH -> "Device time (network unavailable)"
+                AppLanguage.CHINESE -> "设备时间（无法联网确认）"
+            }
         }
         val flag = when {
-            data.wallClockChanged -> if (ko) "기기 시계 변경 감지" else "Device clock changed"
-            data.deviceClockDisagrees -> if (ko) "기기 시계와 차이 있음" else "Differs from device clock"
+            data.wallClockChanged -> when (language) {
+                AppLanguage.KOREAN -> "기기 시계 변경 감지"
+                AppLanguage.ENGLISH -> "Device clock changed"
+                AppLanguage.CHINESE -> "检测到设备时钟已更改"
+            }
+            data.deviceClockDisagrees -> when (language) {
+                AppLanguage.KOREAN -> "기기 시계와 차이 있음"
+                AppLanguage.ENGLISH -> "Differs from device clock"
+                AppLanguage.CHINESE -> "与设备时钟不一致"
+            }
             else -> null
         }
-        val prefix = if (ko) "시간 기준: " else "Time: "
+        val prefix = when (language) {
+            AppLanguage.KOREAN -> "시간 기준: "
+            AppLanguage.ENGLISH -> "Time: "
+            AppLanguage.CHINESE -> "时间基准："
+        }
         return prefix + listOfNotNull(base, flag).joinToString(" · ")
     }
 

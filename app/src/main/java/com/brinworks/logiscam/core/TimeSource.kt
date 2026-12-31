@@ -7,20 +7,22 @@ package com.brinworks.logiscam.core
 enum class TimeSource(
     val id: String,
     val labelKo: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelZh: String
 ) {
     /** OS 네트워크 시간으로 확인된 시각입니다. */
-    NETWORK_VERIFIED("network_verified", "네트워크 확인", "Network verified"),
+    NETWORK_VERIFIED("network_verified", "네트워크 확인", "Network verified", "网络已验证"),
 
     /** 네트워크로 확인하지 못한 기기 시계 시각입니다. */
-    DEVICE_UNVERIFIED("device_unverified", "미확인 기기 시간", "Unverified device time"),
+    DEVICE_UNVERIFIED("device_unverified", "미확인 기기 시간", "Unverified device time", "未确认的设备时间"),
 
     /** 촬영 중 기기 시계가 바뀐 것이 감지된 시각입니다. */
-    CLOCK_CHANGED("clock_changed", "기기 시계 변경 경고", "Device clock changed warning");
+    CLOCK_CHANGED("clock_changed", "기기 시계 변경 경고", "Device clock changed warning", "设备时钟变更警告");
 
     fun label(language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> labelKo
         AppLanguage.ENGLISH -> labelEn
+        AppLanguage.CHINESE -> labelZh
     }
 
     companion object {

@@ -22,6 +22,7 @@ data class PhotoSize(val width: Int, val height: Int) {
 enum class PhotoQuality(
     val labelKo: String,
     val labelEn: String,
+    val labelZh: String,
     /** 저장 JPEG 압축 품질(0~100) */
     val jpegQuality: Int,
     /** 저장 사진 장축의 최대 픽셀. null이면 제한 없음(원본 해상도) */
@@ -30,11 +31,15 @@ enum class PhotoQuality(
     val captureTargetWidth: Int,
     val captureTargetHeight: Int
 ) {
-    HIGH("고화질", "High", jpegQuality = 95, maxLongSidePx = null, captureTargetWidth = 8000, captureTargetHeight = 6000),
-    STANDARD("표준", "Standard", jpegQuality = 85, maxLongSidePx = 2560, captureTargetWidth = 2560, captureTargetHeight = 1920),
-    ECONOMY("절약", "Saver", jpegQuality = 72, maxLongSidePx = 1920, captureTargetWidth = 1600, captureTargetHeight = 1200);
+    HIGH("고화질", "High", "高清", jpegQuality = 95, maxLongSidePx = null, captureTargetWidth = 8000, captureTargetHeight = 6000),
+    STANDARD("표준", "Standard", "标准", jpegQuality = 85, maxLongSidePx = 2560, captureTargetWidth = 2560, captureTargetHeight = 1920),
+    ECONOMY("절약", "Saver", "经济", jpegQuality = 72, maxLongSidePx = 1920, captureTargetWidth = 1600, captureTargetHeight = 1200);
 
-    fun label(language: AppLanguage): String = if (language == AppLanguage.KOREAN) labelKo else labelEn
+    fun label(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> labelKo
+        AppLanguage.ENGLISH -> labelEn
+        AppLanguage.CHINESE -> labelZh
+    }
 
     /**
      * [width]×[height] 사진을 이 화질의 장축 상한에 맞춘 크기로 바꿉니다.

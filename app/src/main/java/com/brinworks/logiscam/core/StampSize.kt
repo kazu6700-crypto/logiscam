@@ -11,16 +11,20 @@ enum class StampSize(
     val step: Int,
     private val labelKo: String,
     private val labelEn: String,
+    private val labelZh: String,
     val scale: Float
 ) {
-    XSMALL(0, "아주 작게", "Tiny", 0.72f),
-    SMALL(1, "작게", "Small", 0.86f),
-    MEDIUM(2, "보통", "Normal", 1.0f),
-    LARGE(3, "크게", "Large", 1.15f),
-    XLARGE(4, "아주 크게", "Extra large", 1.32f);
+    XSMALL(0, "아주 작게", "Tiny", "极小", 0.72f),
+    SMALL(1, "작게", "Small", "小", 0.86f),
+    MEDIUM(2, "보통", "Normal", "普通", 1.0f),
+    LARGE(3, "크게", "Large", "大", 1.15f),
+    XLARGE(4, "아주 크게", "Extra large", "特大", 1.32f);
 
-    fun label(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) labelKo else labelEn
+    fun label(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> labelKo
+        AppLanguage.ENGLISH -> labelEn
+        AppLanguage.CHINESE -> labelZh
+    }
 
     companion object {
         const val PREFS_KEY = "wm_text_size"

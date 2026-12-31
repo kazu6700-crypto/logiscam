@@ -45,12 +45,18 @@ data class PhotoMeasurement(
 
     /** 표시용 거리 글자입니다(한국어 기본). */
     fun summaryText(language: AppLanguage): String? {
-        val ko = language == AppLanguage.KOREAN
         val parts = ArrayList<String>(3)
-        if (isValid(widthMm)) parts += (if (ko) "가로 " else "W ") + valueText(widthMm, language)
-        if (isValid(depthMm)) parts += (if (ko) "세로 " else "D ") + valueText(depthMm, language)
-        if (isValid(heightMm)) parts += (if (ko) "높이 " else "H ") + valueText(heightMm, language)
+        if (isValid(widthMm)) parts += sidePrefix(0, language) + valueText(widthMm, language)
+        if (isValid(depthMm)) parts += sidePrefix(1, language) + valueText(depthMm, language)
+        if (isValid(heightMm)) parts += sidePrefix(2, language) + valueText(heightMm, language)
         return if (parts.isEmpty()) null else parts.joinToString(" · ")
+    }
+
+    /** 요약 줄의 변 이름입니다. 한국어 `가로/세로/높이`, 영어 `W/D/H`, 중국어 `宽度/深度/高度`. */
+    private fun sidePrefix(pairIndex: Int, language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> listOf("가로 ", "세로 ", "높이 ")[pairIndex]
+        AppLanguage.ENGLISH -> listOf("W ", "D ", "H ")[pairIndex]
+        AppLanguage.CHINESE -> listOf("宽度 ", "深度 ", "高度 ")[pairIndex]
     }
 
     /** 기준물 이름과 규격입니다. 예: 운송장 100 × 150 mm / 내 검지 기준 (추정) 7.8 cm */
@@ -76,44 +82,66 @@ data class PhotoMeasurement(
 
     /** 측정 화면 아래 안내와 같은 고지 문장입니다. */
     fun noticeText(language: AppLanguage): String = if (isHandEstimate) {
-        if (language == AppLanguage.KOREAN) {
-            "추정치 · 비스듬히 찍으면 ±5~10% 오차 가능"
-        } else {
-            "Estimate · tilted shots may be off by ±5–10%"
+        when (language) {
+            AppLanguage.KOREAN -> "추정치 · 비스듬히 찍으면 ±5~10% 오차 가능"
+            AppLanguage.ENGLISH -> "Estimate · tilted shots may be off by ±5–10%"
+            AppLanguage.CHINESE -> "推算值 · 斜着拍摄可能产生 ±5–10% 误差"
         }
-    } else if (language == AppLanguage.KOREAN) {
-        "기준물 1개로 추정한 값입니다. 오차 ${toleranceText(language)} 정도입니다. " +
-            "세 변은 모두 기준물과 같은 평면에 있을 때 정확합니다."
     } else {
-        "Estimated from a single reference. Tolerance about ${toleranceText(language)}. " +
-            "All three sides are accurate only when they lie on the same plane as the reference."
+        when (language) {
+            AppLanguage.KOREAN ->
+                "기준물 1개로 추정한 값입니다. 오차 ${toleranceText(language)} 정도입니다. " +
+                    "세 변은 모두 기준물과 같은 평면에 있을 때 정확합니다."
+            AppLanguage.ENGLISH ->
+                "Estimated from a single reference. Tolerance about ${toleranceText(language)}. " +
+                    "All three sides are accurate only when they lie on the same plane as the reference."
+            AppLanguage.CHINESE ->
+                "这是用 1 个参照物推算的值。误差约为 ${toleranceText(language)}。" +
+                    "三条边都与参照物处于同一平面时才准确。"
+        }
     }
 
     /** 촬영 결과 시트에 보여 주는 한 줄입니다. */
     fun sheetLine(language: AppLanguage): String? {
         if (!hasAnyValue) return null
         val summary = summaryText(language) ?: return null
-        val ko = language == AppLanguage.KOREAN
-        val referencePrefix = if (ko && !isHandEstimate) "기준물 " else if (!ko) "Reference " else ""
+        val referencePrefix = when (language) {
+            AppLanguage.KOREAN -> if (isHandEstimate) "" else "기준물 "
+            AppLanguage.ENGLISH -> "Reference "
+            AppLanguage.CHINESE -> if (isHandEstimate) "" else "参照物 "
+        }
+        val tolerancePrefix = when (language) {
+            AppLanguage.KOREAN -> "오차 "
+            AppLanguage.ENGLISH -> "Tolerance "
+            AppLanguage.CHINESE -> "误差 "
+        }
         return listOf(
             summary,
             referencePrefix + referenceText(language),
-            (if (ko) "오차 " else "Tolerance ") + toleranceText(language)
+            tolerancePrefix + toleranceText(language)
         ).joinToString(" · ")
     }
 
     /** PDF 보고서 설명 줄에 넣는 측정 줄입니다. 값이 하나도 없으면 빈 목록입니다. */
     fun captionLines(language: AppLanguage): List<String> {
         if (!hasAnyValue) return emptyList()
-        val ko = language == AppLanguage.KOREAN
         val summary = summaryText(language) ?: return emptyList()
         val out = ArrayList<String>(2)
-        out += (if (ko) "측정 " else "Measure ") + summary
-        out += if (ko) {
-            val prefix = if (isHandEstimate) "측정 기준 " else "측정 기준물 "
-            "$prefix${referenceText(language)} · 오차 ${toleranceText(language)}"
-        } else {
-            "Reference ${referenceText(language)} · tolerance ${toleranceText(language)}"
+        out += when (language) {
+            AppLanguage.KOREAN -> "측정 "
+            AppLanguage.ENGLISH -> "Measure "
+            AppLanguage.CHINESE -> "测量 "
+        } + summary
+        out += when (language) {
+            AppLanguage.KOREAN -> {
+                val prefix = if (isHandEstimate) "측정 기준 " else "측정 기준물 "
+                "$prefix${referenceText(language)} · 오차 ${toleranceText(language)}"
+            }
+            AppLanguage.ENGLISH -> "Reference ${referenceText(language)} · tolerance ${toleranceText(language)}"
+            AppLanguage.CHINESE -> {
+                val prefix = if (isHandEstimate) "测量基准 " else "测量基准物 "
+                "$prefix${referenceText(language)} · 误差 ${toleranceText(language)}"
+            }
         }
         return out
     }
@@ -139,8 +167,11 @@ data class PhotoMeasurement(
         const val DEFAULT_TOLERANCE_MAX_MM = 20.0
 
         /** 측정 사진의 템플릿 자리 제목입니다. */
-        fun measureTitle(language: AppLanguage): String =
-            if (language == AppLanguage.KOREAN) "사진 측정" else "Photo measure"
+        fun measureTitle(language: AppLanguage): String = when (language) {
+            AppLanguage.KOREAN -> "사진 측정"
+            AppLanguage.ENGLISH -> "Photo measure"
+            AppLanguage.CHINESE -> "照片测量"
+        }
 
         /** ZIP 항목 이름에 쓰는 템플릿 id입니다. */
         const val KIND_ID = "photo_measure"

@@ -88,6 +88,24 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
+        <!-- v0.6.4 언어 선택 칩: 화질 칩 바로 오른쪽에 현재 언어를 짧게(한국어 / EN / 中文) 보여 주고,
+             누르면 언어 선택 시트(한국어·English·中文)를 엽니다. 같은 유리 필 스타일(bg_glass_pill · 28dp · 12sp bold). -->
+        <TextView
+            android:id="@+id/btnLanguage"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_glass_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
         <!-- 수익화 자리: 나중에 PRO 배지가 들어갈 곳 (지금은 숨김) -->
         <LinearLayout
             android:id="@+id/proBadgeSlot"

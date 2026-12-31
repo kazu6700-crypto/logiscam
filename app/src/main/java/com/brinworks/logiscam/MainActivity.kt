@@ -91,6 +91,7 @@ import com.brinworks.logiscam.core.WatermarkTemplate
 import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.HandLengthSheet
+import com.brinworks.logiscam.ui.LanguageSheetUi
 import com.brinworks.logiscam.ui.PhotoQualitySheetUi
 import com.brinworks.logiscam.ui.ShutterButton
 import com.brinworks.logiscam.ui.VideoControlsUi
@@ -153,10 +154,24 @@ class MainActivity : AppCompatActivity() {
         val stampedUri: Uri?
     )
 
+    /**
+     * v0.6.4: 언어를 바꿀 때 Activity를 다시 만들면서 촬영 목록·미리보기 캐시·모드를 이어 가는 임시 보관함입니다.
+     * [recreate]로 새 Activity가 만들어질 때 한 번만 꺼내 쓰고 비웁니다.
+     */
+    private data class LanguageRetainedState(
+        val session: ShotSession,
+        val assets: HashMap<Int, ShotAssets>,
+        val thumbs: HashMap<Int, Bitmap>,
+        val mode: Mode
+    )
+
     companion object {
         /** 경고 pill 표시 시간과 재판정 간격 (§5.1) */
         private const val WARN_SHOW_MS = 4_000L
         private const val WARN_EVERY_MS = 8_000L
+
+        /** v0.6.4: 언어 전환으로 recreate하는 동안만 옮겨 두는 상태입니다. */
+        private var retainedForLanguage: LanguageRetainedState? = null
     }
 
     // 상단바
@@ -168,6 +183,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnFlip: View
     private lateinit var btnMore: View
     private lateinit var btnPhotoQuality: TextView
+    private lateinit var btnLanguage: TextView
     // 뷰파인더
     private lateinit var previewView: PreviewView
     private lateinit var videoPreviewView: TextureView
@@ -274,8 +290,8 @@ class MainActivity : AppCompatActivity() {
     /** 화질 변경으로 카메라를 다시 붙일 때 직전 줌 배율을 이어 가기 위한 값 */
     private var pendingApplyZoom: Float? = null
 
-    /** 이번 실행(세션)에서 찍은 사진 목록과 실제 바이트입니다. 앱을 끄면 사라집니다. */
-    private val session = ShotSession()
+    /** 이번 실행(세션)에서 찍은 사진 목록과 실제 바이트입니다. 앱을 끄면 사라집니다. (v0.6.4: 언어 전환 recreate 때 이어감) */
+    private var session = ShotSession()
     private val assets = HashMap<Int, ShotAssets>()
     private val thumbCache = HashMap<Int, Bitmap>()
 
@@ -498,6 +514,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // v0.6.4: 언어를 바꿔 Activity가 다시 만들어지면 직전 촬영 목록·모드를 이어 받습니다.
+        var restoreMode = Mode.DATE
+        retainedForLanguage?.let { retained ->
+            session = retained.session
+            assets.putAll(retained.assets)
+            thumbCache.putAll(retained.thumbs)
+            restoreMode = retained.mode
+        }
+        retainedForLanguage = null
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContentView(R.layout.activity_main)
 
@@ -517,6 +542,7 @@ class MainActivity : AppCompatActivity() {
         btnFlip = findViewById(R.id.btnFlip)
         btnMore = findViewById(R.id.btnMore)
         btnPhotoQuality = findViewById(R.id.btnPhotoQuality)
+        btnLanguage = findViewById(R.id.btnLanguage)
         btnModeVideo = findViewById(R.id.btnModeVideo)
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModePhoto = findViewById(R.id.btnModePhoto)
@@ -568,12 +594,14 @@ class MainActivity : AppCompatActivity() {
         photoQuality = PhotoQuality.fromName(prefs.getString(PhotoQuality.PREFS_KEY, null))
 
         styleTorchButton()
+        updateLanguageUi()
         updatePermissionUi()
 
         btnTorch.setOnClickListener { toggleTorch() }
         btnFlip.setOnClickListener { flipCamera() }
         btnMore.setOnClickListener { openMoreSheet() }
         btnPhotoQuality.setOnClickListener { openPhotoQualitySheet() }
+        btnLanguage.setOnClickListener { onLanguageChipClicked() }
         btnGrantPerm.setOnClickListener { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) }
         btnModeVideo.setOnClickListener { setMode(Mode.VIDEO) }
         btnModeDate.setOnClickListener { setMode(Mode.DATE) }
@@ -628,7 +656,7 @@ class MainActivity : AppCompatActivity() {
         updateSessionUi()
         registerBackToResetCallback()
         AndroidCaptureClock.read(this) // Establish a session wall/monotonic anchor.
-        setMode(Mode.DATE)
+        setMode(restoreMode)
 
         // 첫 실행(날짜 모드): 코치마크 시트 1회 → 확인 후 카메라 권한 요청.
         if (!prefs.getBoolean("coach_date_v1", false)) {
@@ -1201,7 +1229,7 @@ class MainActivity : AppCompatActivity() {
     /** 사진 측정 모드 슬롯의 1줄 안내: 선택한 기준물 이름과 규격(예: 기준물 운송장 100 × 150 mm · 0.5–1.0 m에서 촬영).
      *  v0.4.3: 내 손 기준이면 저장해 둔 길이(cm)를 보여 줍니다. */
     private fun photoHintText(): String {
-        val size = refType.sizeTextFor(handStore.lengthCm(refType))
+        val size = refType.sizeTextFor(handStore.lengthCm(refType), language)
         return getString(R.string.photo_hint, refType.displayName(language) + " " + size)
     }
 
@@ -1431,11 +1459,53 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** v0.6.4: 상단바 언어 칩 — 현재 언어를 짧게(한국어 / EN / 中文) 보여 줍니다. */
+    private fun updateLanguageUi() {
+        if (!::btnLanguage.isInitialized) return
+        btnLanguage.text = language.chipLabel
+        btnLanguage.contentDescription = getString(R.string.language_chip_desc, language.displayName)
+    }
+
+    /** v0.6.4: 언어 칩을 누르면 녹화·촬영 중일 때는 안내만 하고, 아니면 언어 선택 시트를 엽니다. */
+    private fun onLanguageChipClicked() {
+        if (isCaptureBusy()) {
+            showSnack(getString(R.string.language_change_busy))
+            return
+        }
+        openLanguageSheet()
+    }
+
+    /** v0.6.4: 언어 선택 시트(한국어·English·中文 (简体)). 고르면 바로 저장하고 화면·워터마크·내보내기 언어를 바꿉니다. */
+    private fun openLanguageSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_language, null)
+        dialog.setContentView(view)
+        view.findViewById<View>(R.id.btnLanguageClose).setOnClickListener { dialog.dismiss() }
+        LanguageSheetUi.bind(view, language) { picked ->
+            dialog.dismiss()
+            setAppLanguage(picked)
+        }
+        showSheet(dialog)
+    }
+
+    /** v0.6.4: 고른 언어를 저장하고, 같은 촬영 목록·모드를 유지한 채 Activity를 다시 만들어 적용합니다. */
+    private fun setAppLanguage(picked: AppLanguage) {
+        if (picked == language) return
+        LocaleHelper.save(this, picked)
+        retainedForLanguage = LanguageRetainedState(
+            session = session,
+            assets = HashMap(assets),
+            thumbs = HashMap(thumbCache),
+            mode = mode
+        )
+        recreate()
+    }
+
     /** v0.5.3: 상단바 화질 칩(현재 화질 표시)을 모드·권한에 맞춰 보여 줍니다. */
     private fun updatePhotoQualityUi() {
         if (!::btnPhotoQuality.isInitialized) return
         val label = photoQuality.label(language)
-        btnPhotoQuality.text = getString(R.string.photo_quality_chip, label)
+        btnPhotoQuality.text = getString(R.string.photo_quality_chip_compact, label)
         btnPhotoQuality.contentDescription = getString(R.string.photo_quality_desc, label)
         val show = (mode == Mode.DATE || mode == Mode.PHOTO) && hasCameraPermission()
         btnPhotoQuality.visibility = if (show) View.VISIBLE else View.GONE
@@ -1479,7 +1549,7 @@ class MainActivity : AppCompatActivity() {
             val row = layoutInflater.inflate(R.layout.item_reference_row, rows, false)
             row.findViewById<TextView>(R.id.tvRefName).text = type.displayName(language)
             val savedCm = handStore.lengthCm(type)
-            row.findViewById<TextView>(R.id.tvRefSize).text = type.sizeTextFor(savedCm)
+            row.findViewById<TextView>(R.id.tvRefSize).text = type.sizeTextFor(savedCm, language)
             val selected = refType == type
             row.setBackgroundResource(if (selected) R.drawable.bg_stamp_row_sel else R.drawable.bg_stamp_row)
             row.findViewById<View>(R.id.ivRefCheck).visibility = if (selected) View.VISIBLE else View.GONE

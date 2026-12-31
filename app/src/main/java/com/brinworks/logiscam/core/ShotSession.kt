@@ -238,8 +238,11 @@ object SessionExportPlan {
     /**
      * PDF 보고서 제목입니다. 앱 이름은 화면에서 strings.xml의 app_name을 넘겨받아 씁니다(이름 변경 시 한 곳만 고침).
      */
-    fun pdfTitle(language: AppLanguage, appName: String): String =
-        if (language == AppLanguage.KOREAN) "$appName 현장 보고서" else "$appName field report"
+    fun pdfTitle(language: AppLanguage, appName: String): String = when (language) {
+        AppLanguage.KOREAN -> "$appName 현장 보고서"
+        AppLanguage.ENGLISH -> "$appName field report"
+        AppLanguage.CHINESE -> "$appName 现场报告"
+    }
 
     /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026.12.25 (금) 14:35 · 경기도 이천시 백사면 도립리 */
     fun shareCaption(shot: SessionShot, language: AppLanguage): String {
@@ -253,10 +256,10 @@ object SessionExportPlan {
         val first = shots.firstOrNull()?.let {
             ExportPlan.displayDateTime(it.capturedAtMillis, it.zone, language)
         }.orEmpty()
-        return if (language == AppLanguage.KOREAN) {
-            "$appName 사진 ${shots.size}장 · $first"
-        } else {
-            "$appName · ${shots.size} photos · $first"
+        return when (language) {
+            AppLanguage.KOREAN -> "$appName 사진 ${shots.size}장 · $first"
+            AppLanguage.ENGLISH -> "$appName · ${shots.size} photos · $first"
+            AppLanguage.CHINESE -> "$appName 照片 ${shots.size}张 · $first"
         }
     }
 }

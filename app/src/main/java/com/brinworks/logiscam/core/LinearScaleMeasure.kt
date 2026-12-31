@@ -15,22 +15,33 @@ enum class HandReference(
     val key: String,
     private val koShort: String,
     private val enShort: String,
-    private val enFull: String
+    private val enFull: String,
+    private val zhShort: String,
+    private val zhFull: String
 ) {
-    INDEX_FINGER("index_finger", "검지", "index finger", "My index finger"),
-    HAND_SPAN("hand_span", "한 뼘", "hand span", "My hand span");
+    INDEX_FINGER("index_finger", "검지", "index finger", "My index finger", "食指", "我的食指"),
+    HAND_SPAN("hand_span", "한 뼘", "hand span", "My hand span", "一拃", "我的一拃");
 
-    /** 기준물 목록·칩 표기: `내 손 (검지)` / `My hand (index finger)` */
-    fun displayName(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) "내 손 ($koShort)" else "My hand ($enShort)"
+    /** 기준물 목록·칩 표기: `내 손 (검지)` / `My hand (index finger)` / `我的手（食指）` */
+    fun displayName(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> "내 손 ($koShort)"
+        AppLanguage.ENGLISH -> "My hand ($enShort)"
+        AppLanguage.CHINESE -> "我的手（$zhShort）"
+    }
 
-    /** 안내 문구에 쓰는 짧은 이름: `검지` / `index finger` */
-    fun shortName(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) koShort else enShort
+    /** 안내 문구에 쓰는 짧은 이름: `검지` / `index finger` / `食指` */
+    fun shortName(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> koShort
+        AppLanguage.ENGLISH -> enShort
+        AppLanguage.CHINESE -> zhShort
+    }
 
-    /** 세션·PDF·CSV 라벨: `내 검지 기준 (추정)` / `My index finger reference (estimate)` */
-    fun basisLabel(language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) "내 $koShort 기준 (추정)" else "$enFull reference (estimate)"
+    /** 세션·PDF·CSV 라벨: `내 검지 기준 (추정)` / `My index finger reference (estimate)` / `以我的食指为基准（估算）` */
+    fun basisLabel(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> "내 $koShort 기준 (추정)"
+        AppLanguage.ENGLISH -> "$enFull reference (estimate)"
+        AppLanguage.CHINESE -> "以${zhFull}为基准（估算）"
+    }
 
     companion object {
         fun fromKey(key: String?): HandReference? = entries.firstOrNull { it.key == key }
@@ -132,13 +143,13 @@ object LinearScaleMeasure {
         return formatApproxCm(mm / 10.0)
     }
 
-    /** 언어별 대략 표기: 한국어 `약 24.3 cm`, 영어 `about 24.3 cm` */
+    /** 언어별 대략 표기: 한국어 `약 24.3 cm`, 영어 `about 24.3 cm`, 중국어 `约 24.3 cm` */
     fun formatApprox(cm: Double?, language: AppLanguage): String {
         if (cm == null || !cm.isFinite() || cm <= 0.0 || cm > MAX_ESTIMATE_CM) return "--"
-        return if (language == AppLanguage.KOREAN) {
-            String.format(Locale.ROOT, "약 %.1f cm", cm)
-        } else {
-            String.format(Locale.ROOT, "about %.1f cm", cm)
+        return when (language) {
+            AppLanguage.KOREAN -> String.format(Locale.ROOT, "약 %.1f cm", cm)
+            AppLanguage.ENGLISH -> String.format(Locale.ROOT, "about %.1f cm", cm)
+            AppLanguage.CHINESE -> String.format(Locale.ROOT, "约 %.1f cm", cm)
         }
     }
 

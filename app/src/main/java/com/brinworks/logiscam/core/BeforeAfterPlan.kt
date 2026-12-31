@@ -22,11 +22,17 @@ object BeforeAfterPlan {
     /**
      * 전/후 비교 제목입니다. 앱 이름은 화면에서 strings.xml의 app_name을 넘겨받아 씁니다(이름 변경 시 한 곳만 고침).
      */
-    fun title(language: AppLanguage, appName: String): String =
-        if (language == AppLanguage.KOREAN) "$appName 전/후 비교" else "$appName Before / After"
+    fun title(language: AppLanguage, appName: String): String = when (language) {
+        AppLanguage.KOREAN -> "$appName 전/후 비교"
+        AppLanguage.ENGLISH -> "$appName Before / After"
+        AppLanguage.CHINESE -> "$appName 前后对比"
+    }
 
-    fun labels(language: AppLanguage): Pair<String, String> =
-        if (language == AppLanguage.KOREAN) "전" to "후" else "Before" to "After"
+    fun labels(language: AppLanguage): Pair<String, String> = when (language) {
+        AppLanguage.KOREAN -> "전" to "후"
+        AppLanguage.ENGLISH -> "Before" to "After"
+        AppLanguage.CHINESE -> "前" to "后"
+    }
 
     /** 비교 사진 아래에 찍는 설명 줄입니다. 예: 전 14:35 (입고검수) → 후 14:36 (작업완료). v0.4.4부터 초 없음. */
     fun caption(pairing: Pairing, language: AppLanguage): String {
@@ -34,10 +40,10 @@ object BeforeAfterPlan {
         val afterTime = WatermarkComposer.timeText(pairing.after.capturedAtMillis, pairing.after.zone)
         val beforeTitle = pairing.before.title(language)
         val afterTitle = pairing.after.title(language)
-        return if (language == AppLanguage.KOREAN) {
-            "전 $beforeTime ($beforeTitle) → 후 $afterTime ($afterTitle)"
-        } else {
-            "Before $beforeTime ($beforeTitle) → After $afterTime ($afterTitle)"
+        return when (language) {
+            AppLanguage.KOREAN -> "전 $beforeTime ($beforeTitle) → 후 $afterTime ($afterTitle)"
+            AppLanguage.ENGLISH -> "Before $beforeTime ($beforeTitle) → After $afterTime ($afterTitle)"
+            AppLanguage.CHINESE -> "前 $beforeTime ($beforeTitle) → 后 $afterTime ($afterTitle)"
         }
     }
 }

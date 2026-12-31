@@ -30,10 +30,12 @@ object VideoExportPlan {
     /** 저장 위치 표시용 1줄: `Movies/LogiScam` */
     fun locationText(): String = RELATIVE_PATH
 
-    /** 카카오톡 등 공유 문구입니다. 예 `린캠 동영상 · 00:12` */
-    fun shareCaption(durationText: String, language: AppLanguage): String =
-        if (language == AppLanguage.KOREAN) "린캠 동영상 · $durationText"
-        else "LIN CAM video · $durationText"
+    /** 카카오톡 등 공유 문구입니다. 예 `린캠 동영상 · 00:12` / `LIN CAM 视频 · 00:12` */
+    fun shareCaption(durationText: String, language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> "린캠 동영상 · $durationText"
+        AppLanguage.ENGLISH -> "LIN CAM video · $durationText"
+        AppLanguage.CHINESE -> "LIN CAM 视频 · $durationText"
+    }
 
     /**
      * 같은 이름의 파일이 이미 있을 때(같은 초에 두 번 녹화 등) 충돌을 피하려고 `_2`, `_3`을 붙입니다.

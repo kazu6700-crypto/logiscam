@@ -372,14 +372,8 @@ class LocationAddressProvider(
         )
     }
 
-    private fun currentLanguage(): AppLanguage {
-        val tag = try {
-            appContext.resources.configuration.locales[0].language
-        } catch (_: Throwable) {
-            "ko"
-        }
-        return AppLanguage.fromTag(tag) ?: AppLanguage.KOREAN
-    }
+    /** v0.6.4: 시스템 언어만 보지 않고, 앱에서 고른 언어(저장값 → 시스템 → 한국어)를 따릅니다. */
+    private fun currentLanguage(): AppLanguage = LocaleHelper.current(appContext)
 
     private fun publish(address: String?, lat: Double?, lon: Double?, at: Long) {
         val cleanAddress = address?.trim()?.takeIf { it.isNotEmpty() }

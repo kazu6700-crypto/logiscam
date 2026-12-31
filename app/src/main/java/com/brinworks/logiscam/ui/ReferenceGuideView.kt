@@ -8,6 +8,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import com.brinworks.logiscam.core.AppLanguage
 
 /**
  * 사진 측정 1단계 안내 카드의 예시 그림입니다. (v0.4.2)
@@ -77,6 +78,28 @@ class ReferenceGuideView @JvmOverloads constructor(
             }
         }
 
+    /** v0.6.4: 예시 그림의 글자(상자·기준물·내 검지)도 화면 언어를 따라갑니다. */
+    private fun language(): AppLanguage =
+        AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
+
+    private fun labelBox(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> "상자"
+        AppLanguage.ENGLISH -> "Box"
+        AppLanguage.CHINESE -> "箱子"
+    }
+
+    private fun labelReference(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> "기준물"
+        AppLanguage.ENGLISH -> "Reference"
+        AppLanguage.CHINESE -> "参照物"
+    }
+
+    private fun labelMyFinger(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> "내 검지"
+        AppLanguage.ENGLISH -> "My index"
+        AppLanguage.CHINESE -> "我的食指"
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()
@@ -99,14 +122,14 @@ class ReferenceGuideView @JvmOverloads constructor(
         canvas.drawLine(box.left, tapeTop, box.right, tapeTop, boxStroke)
         canvas.drawLine(box.centerX(), box.top, box.centerX(), tapeTop, boxStroke)
         textPaint.textAlign = Paint.Align.CENTER
-        canvas.drawText("상자", box.centerX(), box.centerY() + textPaint.textSize * 0.35f, textPaint)
+        canvas.drawText(labelBox(language()), box.centerX(), box.centerY() + textPaint.textSize * 0.35f, textPaint)
 
         // 기준물(A4·카드·운송장)
         val card = RectF(w * 0.60f, h * 0.46f, w * 0.88f, floorY)
         canvas.drawRoundRect(card, 4f * density, 4f * density, guideFill)
         canvas.drawRoundRect(card, 4f * density, 4f * density, guideStroke)
         textPaint.color = 0xFFFFFFFF.toInt()
-        canvas.drawText("기준물", card.centerX(), card.centerY() + textPaint.textSize * 0.35f, textPaint)
+        canvas.drawText(labelReference(language()), card.centerX(), card.centerY() + textPaint.textSize * 0.35f, textPaint)
 
         // 네 모서리 번호 ① 왼쪽 위 → ② 오른쪽 위 → ③ 오른쪽 아래 → ④ 왼쪽 아래
         val corners = listOf(
@@ -153,7 +176,7 @@ class ReferenceGuideView @JvmOverloads constructor(
         canvas.drawLine(box.left, tapeTop, box.right, tapeTop, boxStroke)
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.color = 0xFFF5F8FC.toInt()
-        canvas.drawText("상자", box.centerX(), box.centerY() + textPaint.textSize * 0.35f, textPaint)
+        canvas.drawText(labelBox(language()), box.centerX(), box.centerY() + textPaint.textSize * 0.35f, textPaint)
 
         // 검지: 둥근 막대 + 양 끝 점
         val fingerTop = h * 0.30f
@@ -184,6 +207,6 @@ class ReferenceGuideView @JvmOverloads constructor(
         }
         canvas.drawLine(fingerCx + fingerHalf + 8f * density, fingerBottom, fingerCx + fingerHalf + 8f * density, fingerTop, dash)
         textPaint.color = 0xFF8CB8FF.toInt()
-        canvas.drawText("내 검지", w * 0.84f, h * 0.50f, textPaint)
+        canvas.drawText(labelMyFinger(language()), w * 0.84f, h * 0.50f, textPaint)
     }
 }

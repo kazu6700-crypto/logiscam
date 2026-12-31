@@ -105,6 +105,7 @@ object ExportPlan {
         return when (language) {
             AppLanguage.KOREAN -> "주소 $value"
             AppLanguage.ENGLISH -> "Address $value"
+            AppLanguage.CHINESE -> "地址 $value"
         }
     }
 
@@ -120,12 +121,14 @@ object ExportPlan {
         lines += when (language) {
             AppLanguage.KOREAN -> "촬영 시각 $whenText"
             AppLanguage.ENGLISH -> "Captured at $whenText"
+            AppLanguage.CHINESE -> "拍摄时间 $whenText"
         }
         val site = item.siteName?.trim().orEmpty()
         if (site.isNotEmpty()) {
             lines += when (language) {
                 AppLanguage.KOREAN -> "현장 $site"
                 AppLanguage.ENGLISH -> "Site $site"
+                AppLanguage.CHINESE -> "现场 $site"
             }
         }
         addressLine(item, language)?.let { lines += it }
@@ -134,6 +137,7 @@ object ExportPlan {
             lines += when (language) {
                 AppLanguage.KOREAN -> "메모 $memo"
                 AppLanguage.ENGLISH -> "Memo $memo"
+                AppLanguage.CHINESE -> "备注 $memo"
             }
         }
         item.measurement?.let { measurement ->
@@ -146,9 +150,21 @@ object ExportPlan {
 
     /** PDF 마지막 줄에 남기는 원본 보관 안내입니다. */
     fun originalLine(hasOriginal: Boolean, isMeasureShot: Boolean, language: AppLanguage): String = when {
-        hasOriginal -> if (language == AppLanguage.KOREAN) "원본 사진 함께 보관" else "Original photo kept"
-        isMeasureShot -> if (language == AppLanguage.KOREAN) "측정 결과 이미지만 보관" else "Measured image only"
-        else -> if (language == AppLanguage.KOREAN) "워터마크 사본만 보관" else "Watermarked copy only"
+        hasOriginal -> when (language) {
+            AppLanguage.KOREAN -> "원본 사진 함께 보관"
+            AppLanguage.ENGLISH -> "Original photo kept"
+            AppLanguage.CHINESE -> "原图一并保留"
+        }
+        isMeasureShot -> when (language) {
+            AppLanguage.KOREAN -> "측정 결과 이미지만 보관"
+            AppLanguage.ENGLISH -> "Measured image only"
+            AppLanguage.CHINESE -> "仅保留测量结果图"
+        }
+        else -> when (language) {
+            AppLanguage.KOREAN -> "워터마크 사본만 보관"
+            AppLanguage.ENGLISH -> "Watermarked copy only"
+            AppLanguage.CHINESE -> "仅保留水印副本"
+        }
     }
 
     /** 시간 출처 한 줄입니다. 출처를 모르면 "시간 출처 미상"으로 남겨 빈칸과 구분합니다. */
@@ -156,10 +172,12 @@ object ExportPlan {
         val label = source?.label(language) ?: when (language) {
             AppLanguage.KOREAN -> "미상"
             AppLanguage.ENGLISH -> "Unknown"
+            AppLanguage.CHINESE -> "未知"
         }
         return when (language) {
             AppLanguage.KOREAN -> "시간 기준 $label"
             AppLanguage.ENGLISH -> "Time source: $label"
+            AppLanguage.CHINESE -> "时间基准 $label"
         }
     }
 
@@ -174,6 +192,7 @@ object ExportPlan {
             when (language) {
                 AppLanguage.KOREAN -> "번호,템플릿,촬영시각,시간 출처,현장명,메모,가로(mm),세로(mm),높이(mm),기준물,오차,주소"
                 AppLanguage.ENGLISH -> "No,Template,Captured at,Time source,Site,Memo,Width (mm),Depth (mm),Height (mm),Reference,Tolerance,Address"
+                AppLanguage.CHINESE -> "编号,类型,拍摄时间,时间基准,现场名称,备注,宽度(mm),深度(mm),高度(mm),参照物,误差,地址"
             }
         )
         builder.append("\r\n")

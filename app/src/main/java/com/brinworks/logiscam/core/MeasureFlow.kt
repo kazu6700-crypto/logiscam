@@ -16,13 +16,17 @@ import kotlin.math.hypot
 enum class MeasureStep(val number: Int) { REFERENCE(1), CORNERS(2), HAND_REF(2), MEASURE(3) }
 
 /** 기준물 네 모서리를 찍는 순서입니다. */
-enum class CornerSlot(val number: Int, val ko: String, val en: String) {
-    TOP_LEFT(1, "왼쪽 위", "top-left"),
-    TOP_RIGHT(2, "오른쪽 위", "top-right"),
-    BOTTOM_RIGHT(3, "오른쪽 아래", "bottom-right"),
-    BOTTOM_LEFT(4, "왼쪽 아래", "bottom-left");
+enum class CornerSlot(val number: Int, val ko: String, val en: String, val zh: String) {
+    TOP_LEFT(1, "왼쪽 위", "top-left", "左上"),
+    TOP_RIGHT(2, "오른쪽 위", "top-right", "右上"),
+    BOTTOM_RIGHT(3, "오른쪽 아래", "bottom-right", "右下"),
+    BOTTOM_LEFT(4, "왼쪽 아래", "bottom-left", "左下");
 
-    fun label(language: AppLanguage): String = if (language == AppLanguage.KOREAN) ko else en
+    fun label(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> ko
+        AppLanguage.ENGLISH -> en
+        AppLanguage.CHINESE -> zh
+    }
 
     /** 순서를 나타내는 원숫자입니다. ①②③④ */
     fun marker(): String = CIRCLED[number - 1]
@@ -34,12 +38,16 @@ enum class CornerSlot(val number: Int, val ko: String, val en: String) {
 }
 
 /** 측정할 세 변입니다. pairIndex 는 [MeasureFlowState.values] 의 칸 번호와 같습니다. */
-enum class MeasureSide(val pairIndex: Int, val ko: String, val en: String) {
-    WIDTH(0, "가로", "Width"),
-    DEPTH(1, "세로", "Depth"),
-    HEIGHT(2, "높이", "Height");
+enum class MeasureSide(val pairIndex: Int, val ko: String, val en: String, val zh: String) {
+    WIDTH(0, "가로", "Width", "宽度"),
+    DEPTH(1, "세로", "Depth", "深度"),
+    HEIGHT(2, "높이", "Height", "高度");
 
-    fun label(language: AppLanguage): String = if (language == AppLanguage.KOREAN) ko else en
+    fun label(language: AppLanguage): String = when (language) {
+        AppLanguage.KOREAN -> ko
+        AppLanguage.ENGLISH -> en
+        AppLanguage.CHINESE -> zh
+    }
 }
 
 /** 화면에 쉬운 말로 보여 줄 오류입니다. */

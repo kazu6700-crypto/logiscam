@@ -124,6 +124,8 @@
     <!-- v0.5.3 photo quality (resolution · JPEG quality) 3 levels -->
     <string name="photo_quality_title">Photo quality</string>
     <string name="photo_quality_chip">Quality %1$s</string>
+    <!-- v0.6.4: compact top-bar label so it fits beside the language chip on a 384dp screen; the full wording stays in photo_quality_desc. -->
+    <string name="photo_quality_chip_compact">%1$s</string>
     <string name="photo_quality_desc">Photo quality · %1$s</string>
     <string name="photo_quality_caption">Resolution and JPEG quality of saved photos. Photo measuring uses the same capture quality.</string>
     <string name="photo_quality_high_desc">Original resolution · JPEG 95</string>
@@ -294,4 +296,13 @@
     <string name="measure_center_result">%1$s %2$s</string>
     <string name="measure_status_reference_selected">Reference %1$s · %2$s — tap Next.</string>
     <string name="measure_status_corners_ready">Four corners ready. Tap \'Next: measure width\'.</string>
+
+    <!-- v0.6.4 top-bar language chip · language picker sheet -->
+    <string name="language_chip_desc">Language · %1$s</string>
+    <string name="language_sheet_title">Choose language</string>
+    <string name="language_sheet_caption">The screen, watermark, video and export language change right away.</string>
+    <string name="language_option_ko">한국어</string>
+    <string name="language_option_en">English</string>
+    <string name="language_option_zh">中文 (简体)</string>
+    <string name="language_change_busy">You can change the language after recording or shooting finishes.</string>
 </resources>

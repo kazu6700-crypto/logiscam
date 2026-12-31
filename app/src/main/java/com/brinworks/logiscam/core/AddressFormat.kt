@@ -65,7 +65,8 @@ object AddressFormat {
         val t = text.trim()
         if (t.length < 2) return false
         return when (language) {
-            AppLanguage.KOREAN -> isHangulWord(t) && KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }
+            // 중국어 화면에서도 국내 주소(한글 행정구역)를 그대로 다듬으므로 한국어와 같은 규칙을 씁니다.
+            AppLanguage.KOREAN, AppLanguage.CHINESE -> isHangulWord(t) && KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }
             AppLanguage.ENGLISH -> {
                 val lower = t.lowercase(Locale.ROOT)
                 isLatinWord(lower) && ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) }
@@ -77,7 +78,7 @@ object AddressFormat {
         val t = text.trim()
         if (t.length < 2) return false
         return when (language) {
-            AppLanguage.KOREAN -> isHangulWord(t) && KOREAN_ADMIN_ENDINGS.any { t.endsWith(it) }
+            AppLanguage.KOREAN, AppLanguage.CHINESE -> isHangulWord(t) && KOREAN_ADMIN_ENDINGS.any { t.endsWith(it) }
             AppLanguage.ENGLISH -> {
                 val lower = t.lowercase(Locale.ROOT)
                 isLatinWord(lower) && ENGLISH_ADMIN_ENDINGS.any { lower.endsWith(it) }
@@ -147,10 +148,10 @@ object AddressFormat {
             addIfNew(tail)
         }
         if (out.isEmpty()) return null
-        return out.joinToString(if (language == AppLanguage.KOREAN) " " else ", ")
+        return out.joinToString(if (language == AppLanguage.ENGLISH) ", " else " ")
     }
 
-    /** 위경도 폴백 문구입니다. 예: `위도 37.40712, 경도 127.53959` / `Lat 37.40712, Lon 127.53959` */
+    /** 위경도 폴백 문구입니다. 예: `위도 37.40712, 경도 127.53959` / `Lat 37.40712, Lon 127.53959` / `纬度 37.40712, 经度 127.53959` */
     fun coordinateText(latitude: Double?, longitude: Double?, language: AppLanguage): String? {
         if (latitude == null || longitude == null) return null
         if (!latitude.isFinite() || !longitude.isFinite()) return null
@@ -161,6 +162,7 @@ object AddressFormat {
         return when (language) {
             AppLanguage.KOREAN -> "위도 $lat, 경도 $lon"
             AppLanguage.ENGLISH -> "Lat $lat, Lon $lon"
+            AppLanguage.CHINESE -> "纬度 $lat, 经度 $lon"
         }
     }
 

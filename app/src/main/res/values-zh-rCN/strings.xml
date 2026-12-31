@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v0.6.4 简体中文(zh-rCN)。应用名沿用英文版品牌名 LIN CAM。 -->
+    <string name="app_name">LIN CAM</string>
+    <string name="app_name_en">LIN CAM</string>
+    <string name="tagline">一张照片就能测出尺寸。</string>
+
+    <!-- 通用 -->
+    <string name="action_ok">确定</string>
+    <string name="action_apply">应用</string>
+    <string name="action_clear">清空</string>
+    <string name="camera_flip">切换前后摄像头</string>
+    <string name="torch_on">打开手电筒</string>
+    <string name="torch_off">关闭手电筒</string>
+    <string name="torch_unavailable">此设备（或此摄像头）没有手电筒。</string>
+    <string name="more_desc">更多</string>
+    <string name="close_desc">关闭</string>
+
+    <!-- 拍摄时间 -->
+    <string name="time_network_source">网络标准时间（系统）</string>
+    <string name="time_offline_source">离线 · 设备时间（未确认）</string>
+    <string name="time_unverified_source">设备时间（无法联网确认）</string>
+    <string name="time_clock_changed">检测到设备时钟已更改</string>
+    <string name="time_clock_differs">与设备时钟不一致</string>
+    <string name="time_save_failed">未能保存带水印的照片。请检查存储空间后重试。</string>
+
+    <!-- 条件警告 pill（1 行·4 秒） -->
+    <string name="warn_dark">太暗 · 请增加光线</string>
+    <string name="warn_tilt">倾斜 · 请保持水平</string>
+    <string name="warn_bright">太亮 · 请避开反光</string>
+    <string name="warn_shaky">晃动 · 请停稳后再拍摄</string>
+
+    <!-- 现场水印 -->
+    <string name="wm_template_inbound">入库检验</string>
+    <string name="wm_template_work">作业完成</string>
+    <string name="wm_template_defect">不良记录</string>
+
+    <!-- 模式段 -->
+    <string name="mode_video">视频</string>
+    <string name="mode_date">日期</string>
+    <string name="mode_photo">照片测量</string>
+
+    <!-- v0.5.0 视频时间戳录制 -->
+    <string name="video_record_desc">开始录制视频</string>
+    <string name="video_stop_desc">停止录制</string>
+    <string name="video_pause_desc">暂停录制</string>
+    <string name="video_resume_desc">继续录制</string>
+    <string name="video_pause_label">暂停</string>
+    <string name="video_resume_label">继续</string>
+    <string name="video_quality_desc">视频画质 · %1$s</string>
+    <string name="video_quality_changed">视频画质 %1$s</string>
+    <string name="video_quality_needs_stop">录制中无法更改画质。</string>
+    <string name="video_saved">已保存视频 · Movies/LogiScam/%1$s</string>
+    <string name="video_save_failed">未能保存视频。请检查存储空间。</string>
+    <string name="video_record_failed">未能开始录制。请重试。</string>
+    <string name="video_too_short">录制时间太短，未保存。</string>
+    <string name="video_mic_denied">没有麦克风权限，将静音录制。</string>
+    <string name="video_stop_before_mode">请先停止录制。</string>
+    <string name="video_stamp_locked">录制中无法更改印章。</string>
+    <string name="video_camera_failed">未能启动视频摄像头。请重试。</string>
+    <!-- v0.5.2 视频 0.6× 超广角 -->
+    <string name="video_zoom_locked">录制中无法在 0.6× 与 1× 之间切换摄像头。</string>
+    <string name="video_storage_needed">保存视频需要存储权限。</string>
+    <string name="video_processing">正在完成视频处理…</string>
+    <string name="video_result_title">视频保存完成</string>
+    <string name="video_result_meta">时长 %1$s · %2$s</string>
+    <string name="video_result_location">保存位置：Movies/LogiScam</string>
+    <string name="video_share">分享</string>
+    <string name="video_close">关闭</string>
+
+    <!-- 首屏 -->
+    <string name="shutter_desc_date">拍摄水印照片</string>
+    <string name="shutter_desc_photo">拍摄照片测量</string>
+    <string name="thumb_desc">最近照片</string>
+    <string name="stamp_desc">印章</string>
+    <string name="ref_desc">选择参照物</string>
+    <string name="count_badge">%1$d张</string>
+    <string name="photo_hint">参照物 %1$s · 在 0.5–1.0 m 处拍摄</string>
+    <string name="camera_perm_title">需要相机权限</string>
+    <string name="camera_perm_body">允许权限后即可直接拍摄。</string>
+    <string name="camera_perm_grant">允许权限</string>
+    <string name="camera_start_failed">未能启动相机。稍后将重试。</string>
+    <string name="capture_failed">拍摄失败。可以重试。</string>
+    <string name="storage_permission_needed">保存照片需要存储权限。</string>
+    <string name="capture_prepare_failed">未能准备照片。可以重试。</string>
+    <string name="date_saved">已保存照片。点击缩略图或张数徽标即可打开拍摄结果。</string>
+
+    <!-- 首次运行引导 -->
+    <string name="coach_title">时间会直接印在照片上</string>
+    <string name="coach_body">如下方预览所示，照片左下角会一同印上备注、日期·时间·星期、现场和地址。</string>
+
+    <!-- 印章面板 -->
+    <string name="stamp_sheet_title">印章</string>
+    <string name="stamp_keep_caption">更改记录类型后，备注和现场名称保持不变。</string>
+    <string name="stamp_editor_preview">预览</string>
+    <string name="stamp_template_label">记录类型</string>
+    <string name="stamp_template_caption">记录类型用于 PDF 第一行和 ZIP 文件名。</string>
+    <string name="stamp_size_label">文字大小</string>
+    <string name="stamp_memo_caption">留空则照片上不印备注行。</string>
+    <string name="stamp_site_optional">现场名称（选填）</string>
+    <string name="dock_thumb_label">照片</string>
+    <string name="dock_stamp_label">印章</string>
+    <string name="quick_grid_desc">开启/关闭网格</string>
+    <string name="quick_edit_desc">编辑印章</string>
+
+    <!-- 现场·备注面板 -->
+    <string name="label_site">现场名称</string>
+    <string name="label_memo">备注</string>
+    <string name="hint_site">例：利川保税仓库 A 栋</string>
+    <string name="hint_memo">例：入口检验完成</string>
+
+    <!-- 更多面板 -->
+    <string name="more_title">更多</string>
+    <string name="more_photo_quality">照片画质</string>
+    <string name="more_grid">3×3 网格</string>
+    <string name="more_help">帮助 · 使用方法</string>
+    <string name="more_tolerance">误差说明</string>
+    <string name="more_pro_title">PRO</string>
+    <string name="more_pro_desc">去除广告 · 去除品牌水印 · PDF 无限制</string>
+    <string name="pro_coming_soon">PRO 正在准备中。</string>
+    <string name="more_storage">保存位置：Pictures/LogiScam · Downloads/LogiScam</string>
+    <string name="more_app_info">应用信息 v%1$s</string>
+
+    <!-- v0.5.3 照片画质（分辨率·JPEG 质量）3 档 -->
+    <string name="photo_quality_title">照片画质</string>
+    <string name="photo_quality_chip">画质 %1$s</string>
+    <!-- v0.6.4：顶部同时放语言芯片，384dp 窄屏也不重叠的紧凑写法（英文版只用画质名称）。 -->
+    <string name="photo_quality_chip_compact">画质 %1$s</string>
+    <string name="photo_quality_desc">照片画质 · %1$s</string>
+    <string name="photo_quality_caption">保存照片的分辨率和 JPEG 质量。照片测量也使用同样的拍摄画质。</string>
+    <string name="photo_quality_high_desc">原始分辨率 · JPEG 95</string>
+    <string name="photo_quality_standard_desc">最大 2560px · JPEG 85（默认）</string>
+    <string name="photo_quality_economy_desc">最大 1920px · JPEG 72 · 文件更小</string>
+    <string name="photo_quality_changed">已将照片画质改为%1$s。</string>
+
+    <!-- 帮助面板 -->
+    <string name="help_photo_title">为什么需要参照物</string>
+    <string name="help_photo_body">照片本身没有实际尺寸，所以用运单·A4纸·银行卡的比例来推算大小。需要把参照物和被测物品放在同一平面上一起拍入。\n\n由于只用 1 个参照物推算，误差约为 ±1~2cm。三条边都与参照物处于同一平面时才准确。</string>
+    <string name="help_usage_title">使用方法</string>
+    <string name="help_usage_body">日期：在印章中选择备注和文字大小后拍摄，左下角会印上备注以及大时钟·日期·星期。拍摄结果可在点击缩略图或张数徽标打开的“拍摄结果”面板中保存 PDF·ZIP 或分享到 KakaoTalk。\n\n视频：点击红色按钮录制，同样的印章会实时烧录到视频帧里。可以暂停/继续，并选择 540P·720P·1080P 画质；即使拒绝麦克风权限也会静音录制。\n\n照片测量：拍摄参照物和被测物品后，用四个角确定比例尺，再每条边点两个点（宽度·深度·高度）测量并保存。</string>
+
+    <!-- 拍摄结果面板 -->
+    <string name="sheet_title">拍摄结果</string>
+    <string name="sheet_selected_count">已选 %1$d / %2$d张</string>
+    <string name="sheet_preview_stamped">水印版</string>
+    <string name="sheet_preview_original">原图</string>
+    <string name="sheet_preview_measured">测量结果</string>
+    <string name="sheet_pdf">保存 PDF</string>
+    <string name="sheet_zip">保存 ZIP</string>
+    <string name="sheet_kakao">分享到 KakaoTalk</string>
+    <string name="sheet_close">关闭</string>
+    <string name="sheet_select_all">全选</string>
+    <string name="sheet_select_none">全部取消</string>
+    <!-- v0.5.2：清空整个当前拍摄列表 -->
+    <string name="sheet_clear">清空列表</string>
+    <string name="sheet_clear_title">清空列表</string>
+    <string name="sheet_clear_message">要清空当前拍摄列表中的 %1$d 张照片吗？\n已保存在设备上的照片文件不会被删除。</string>
+    <string name="sheet_clear_confirm">清空</string>
+    <string name="sheet_clear_cancel">取消</string>
+    <string name="sheet_cleared">已清空拍摄列表。已保存的照片文件仍然保留。</string>
+    <!-- v0.6.1：按返回键立即重置拍摄列表 -->
+    <string name="back_reset_cleared">已重置拍摄列表。设备中的照片仍会保留。</string>
+    <string name="back_reset_busy">请在拍摄·保存结束后再按。</string>
+    <string name="sheet_storage_line">保存位置：Downloads/LogiScam</string>
+    <string name="sheet_nothing_selected">请先选择要导出的照片。</string>
+    <string name="sheet_exported">已保存 %1$s · 照片 %2$d张。</string>
+    <string name="sheet_exporting">正在保存…</string>
+    <string name="sheet_export_failed">未能保存。请检查存储空间。</string>
+    <string name="shot_original_missing">原图未在此设备上一并保留。</string>
+    <string name="shot_label">%1$02d · %2$s</string>
+    <string name="shot_number">%1$02d</string>
+    <string name="pdf_generated_at">生成 %1$s · 照片 %2$d张 · %3$s v%4$s</string>
+    <string name="pdf_footer">%1$s · %2$s · %3$d/%4$d</string>
+    <string name="before_after_button">前后对比</string>
+    <string name="before_after_need_two">前后对比需要选择 2 张以上照片才能创建。</string>
+    <string name="before_after_saved">已将前后对比照片保存到 Pictures/LogiScam。</string>
+    <string name="before_after_save">保存</string>
+    <string name="empty_title">还没有拍摄的照片</string>
+    <string name="empty_body">拍摄后可以在这里保存和分享。</string>
+    <string name="empty_action">去拍摄</string>
+
+    <!-- 导出·分享 -->
+    <string name="export_no_app">未找到可用于分享的应用。</string>
+
+    <!-- 尺寸测量画面 -->
+    <string name="sheet_reference_title">参照物</string>
+    <string name="measure_title">尺寸测量</string>
+    <string name="measure_retake">‹ 重新拍摄</string>
+    <string name="measure_help_desc">查看参照物说明</string>
+    <string name="ref_shipping">运单</string>
+    <string name="ref_a4">A4 纸</string>
+    <string name="ref_card">银行卡</string>
+    <string name="ref_orientation">长边 横向 ↔ 纵向</string>
+    <string name="measure_orientation_h">长边：横向</string>
+    <string name="measure_orientation_v">长边：纵向</string>
+    <string name="measure_disclaimer_short">单个参照物推算 · 误差 ±1~2cm · 以同一平面为准</string>
+    <string name="measure_start">开始测量</string>
+    <string name="measure_save_result">保存结果 · 添加到 PDF</string>
+    <string name="measure_skip_height">跳过高度</string>
+    <string name="measure_undo">撤销</string>
+    <string name="measure_manual">指定四个角</string>
+    <string name="measure_auto">自动识别</string>
+    <string name="measure_label_width">宽度</string>
+    <string name="measure_label_depth">深度</string>
+    <string name="measure_label_height">高度</string>
+    <string name="measure_empty_value">—</string>
+    <string name="measure_guide_start">依次点击要测量宽度的两个点。</string>
+    <string name="measure_guide_1">点击测量宽度的第二个点。点可以拖动。</string>
+    <string name="measure_guide_2">已算出宽度。依次点击要测量深度的两个点。</string>
+    <string name="measure_guide_3">点击测量深度的第二个点。点可以拖动。</string>
+    <string name="measure_guide_4">已算出深度。依次点击要测量高度的两个点。</string>
+    <string name="measure_guide_5">点击测量高度的第二个点。点可以拖动。</string>
+    <string name="measure_guide_done">三条边都测量完毕。可以拖动点来调整数值。</string>
+    <string name="measure_guide_skipped">已跳过高度。可以保存结果，或用撤销继续测量高度。</string>
+    <string name="measure_status_detecting">正在查找参照物…</string>
+    <string name="measure_status_auto_found">已找到参照物。确认标记的四个角后点击开始测量。</string>
+    <string name="measure_status_auto_calib_failed">参照物的角重叠，无法建立比例尺。请拖动角或重新指定。</string>
+    <string name="measure_status_manual_error">四个角重叠，未能构成四边形。请按 左上 → 右上 → 右下 → 左下 的顺序重新点击。(0/4)</string>
+    <string name="measure_status_manual">请按 左上 → 右上 → 右下 → 左下 的顺序点击参照物的四个角。(%1$d/4)</string>
+    <string name="measure_no_photo">未能加载要测量的照片。将返回相机画面。</string>
+    <string name="measure_saved">已保存测量结果。可在拍摄结果面板中以 PDF·ZIP·分享方式导出。</string>
+    <string name="measure_save_failed">未能保存测量结果。请重试。</string>
+
+    <!-- v0.4.3 我的手（食指 / 一拃）快速测量 -->
+    <string name="ref_hand_index">我的手（食指）</string>
+    <string name="ref_hand_span">我的手（一拃）</string>
+    <string name="hand_length_sheet_title">输入手的长度</string>
+    <string name="hand_index_hint">请用尺子量一次食指指尖到指根的长度并输入。(cm)</string>
+    <string name="hand_span_hint">请用尺子量一次一拃（拇指尖到小指尖）的长度并输入。(cm)</string>
+    <string name="hand_length_hint">例：7.8</string>
+    <string name="hand_length_range">只能保存 3.0 ~ 30.0 cm 之间的数字。</string>
+    <string name="hand_length_error_empty">请输入长度。</string>
+    <string name="hand_length_error_number">请只输入数字。（例：7.8）</string>
+    <string name="hand_length_error_range">请输入 3.0 ~ 30.0 cm 之间的数值。</string>
+    <string name="hand_length_save">保存</string>
+    <string name="hand_length_edit">修改</string>
+    <string name="hand_length_enter">输入</string>
+    <string name="hand_length_missing">需要输入长度</string>
+    <string name="hand_info_saved">我的%1$s %2$s</string>
+    <string name="hand_info_missing">请先输入%1$s的长度。</string>
+    <string name="measure_step2_chip_hand">② 我的手 点两下 (%1$d/2)</string>
+    <string name="measure_step2_headline_hand">第2步 · 点击照片中我的手的起点 → 终点 (%1$d/2)</string>
+    <string name="measure_next_hand_ref">下一步：点两下我的手</string>
+    <string name="measure_enter_hand_length">输入手的长度</string>
+    <string name="measure_status_reference_hand">如果照片中一起拍到了手指（或一拃），请点击“下一步：点两下我的手”。</string>
+    <string name="measure_status_reference_hand_missing">请先输入手的长度。</string>
+    <string name="measure_hand_ref_start">请点击照片中我的%1$s的一端。(1/2)</string>
+    <string name="measure_hand_ref_end">现在点击另一端。(2/2)</string>
+    <string name="measure_error_hand_ref_short">两点太近。请重新点击手指的起点和终点。</string>
+    <string name="measure_error_measure_short">两点太近。请重新点击物品的起点和终点。</string>
+    <string name="measure_disclaimer_hand">推算值 · 斜着拍摄可能产生 ±5~10% 误差</string>
+    <string name="measure_guide_title_hand">用照片中我的手快速测量</string>
+    <string name="measure_guide_body_hand">请把食指（或一拃）并排放在被测物品旁边拍摄。手指两端之间的长度只需输入一次。</string>
+    <string name="measure_guide_checklist_hand">✓ 手指两端都在照片内\n✓ 从正上方拍摄，不要倾斜\n✓ 与物品在同一平面</string>
+    <string name="measure_guide_missing_hand">食指长度用尺子量一次保存后，以后就能直接测量。</string>
+    <string name="measure_guide_illustration_desc_hand">把食指并排放在箱子旁的示例图</string>
+
+    <!-- v0.4.2 相机变焦 -->
+    <string name="zoom_desc">变焦倍数</string>
+    <string name="photo_guide_pill">① 在箱子旁放上银行卡/A4纸后拍摄</string>
+
+    <!-- v0.4.2 照片测量 3 步 -->
+    <string name="measure_step1_chip">① 选择参照物</string>
+    <string name="measure_step2_chip">② 四个角 (%1$d/4)</string>
+    <string name="measure_step3_chip">③ 测量物品</string>
+    <string name="measure_step1_headline">第1步 · 选择参照物</string>
+    <string name="measure_step2_headline">第2步 · 点击参照物四个角 (%1$d/4)</string>
+    <string name="measure_step3_headline">第3步 · 点击被测物品的起点到终点</string>
+    <string name="measure_guide_title">请选择照片中的参照物</string>
+    <string name="measure_guide_body">请在箱子旁的地上并排放一张银行卡（或 A4纸·运单）并垂直拍摄。</string>
+    <string name="measure_guide_checklist">✓ 参照物与被测物品在同一平面\n✓ 从正上方拍摄，不要倾斜\n✓ 四个角都在照片内</string>
+    <string name="measure_guide_missing">照片中没有参照物吗？请点左上角的“‹ 重新拍摄”重新拍摄。</string>
+    <string name="measure_guide_illustration_desc">把参照物并排放在箱子旁的示例图</string>
+    <string name="measure_status_reference">选择参照物后，请点击“下一步：点击四个角”。</string>
+    <string name="measure_next_corners">下一步：点击四个角</string>
+    <string name="measure_next_measure">下一步：测量物品宽度</string>
+    <string name="measure_confirm_save">确认尺寸 · 保存</string>
+    <string name="measure_corner_prompt">%1$s 请点击%2$s角  (%3$d/4)</string>
+    <string name="measure_error_corners">四个角太近或重叠。请重新点击。</string>
+    <string name="measure_status_manual_v2">请依次点击四个角。用手指按住时会出现放大镜。</string>
+    <string name="measure_status_auto_found_v2">已找到参照物的四个角。确认后请点击“下一步：测量物品宽度”。</string>
+    <string name="measure_prompt_start">%1$s：请点击起点。</string>
+    <string name="measure_prompt_end">%1$s：请点击终点。</string>
+    <string name="measure_status_all_done">三条边测量完毕。请点击“确认尺寸 · 保存”。</string>
+    <string name="measure_status_height_skipped_v2">已跳过高度。请点击“确认尺寸 · 保存”。</string>
+    <string name="measure_approx_prefix">约</string>
+    <string name="measure_ref_change">更改</string>
+    <string name="measure_ref_collapse">收起</string>
+    <string name="measure_ref_summary_hand">参照 %1$s · %2$s</string>
+    <string name="measure_ref_summary_card">参照 %1$s · 长边 %2$s</string>
+    <string name="measure_orientation_h_short">横向</string>
+    <string name="measure_orientation_v_short">纵向</string>
+    <string name="measure_status_side_selected">已选择%1$s · 拖动点可移动，或再点一次该格可重新测量。</string>
+    <string name="measure_zoom_reset">1×</string>
+    <string name="measure_zoom_reset_desc">重置倍数</string>
+    <string name="measure_center_result">%1$s %2$s</string>
+    <string name="measure_status_reference_selected">参照物 %1$s · %2$s — 请点击下一步。</string>
+    <string name="measure_status_corners_ready">已确认四个角。请点击“下一步：测量物品宽度”。</string>
+
+    <!-- v0.6.4 上端语言选择芯片·语言选择面板 -->
+    <string name="language_chip_desc">语言 · %1$s</string>
+    <string name="language_sheet_title">选择语言</string>
+    <string name="language_sheet_caption">选择后，界面、水印、视频和导出语言会立即切换。</string>
+    <string name="language_option_ko">한국어</string>
+    <string name="language_option_en">English</string>
+    <string name="language_option_zh">中文 (简体)</string>
+    <string name="language_change_busy">录制或拍摄结束后才能更改语言。</string>
+</resources>
