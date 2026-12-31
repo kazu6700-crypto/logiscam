@@ -1,16 +1,42 @@
-# 린캠 (LIN CAM) — 시험본 v0.6.4 (배포 · 2026-12-31)
+# 린캠 (LIN CAM) — 시험본 v0.6.6 (배포 · 2026-12-31)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.4)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.4.apk
-- SHA-256(배포본): `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb` (43,643,040바이트, versionCode 21)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.4.apk` — 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`, versionCode 21 / versionName 0.6.4
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.6)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.6.apk
+- SHA-256(배포본): `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079` (43,678,132바이트, versionCode 23)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.6.apk` — 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23 / versionName 0.6.6
 - 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷)
-- 이전 배포본은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`)입니다. 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
+- 이전 배포본은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.6.6에서 달라진 점 — v0.6.5 PRO 구독 게이트, v0.6.6 주소 언어 불일치 수정 (배포 · versionCode 23)
+
+대표님 승인(`"린캠 v0.6.5·v0.6.6 묶어서 GitHub Pages 배포랑 슬랙 보고 진행해 주세요."`)으로 v0.6.5·v0.6.6을 묶어 v0.6.6 단일 APK로 배포했습니다. 앱 이름은 `린캠` 그대로입니다.
+
+### 1. v0.6.5 — PRO 구독 게이트 (`core/ProEntitlement.kt`·`ui/ProSheetUi.kt`·`layout/sheet_pro.xml` 신규, `MainActivity.kt`, `util/PhotoStore.kt`, `core/ExportPlan.kt`)
+- **PRO 권한 모델**: `ProEntitlement` 인터페이스(`isPro`·`autoFolderEnabled`·`setTestPro`) + `LocalProEntitlement`(SharedPreferences `pro_preview` 기본 `false` = 무료, `pro_auto_folder` 기본 `true`). 결제·계정·서버 호출은 없습니다. 나중에 Google Play Billing을 붙일 때 이 구현만 교체합니다.
+- **잠금 대상 5기능** `ProFeature`: `PDF_REPORT`(PDF 보고서) · `ZIP_BUNDLE`(ZIP 일괄 저장) · `CSV_EXPORT`(CSV 내보내기) · `BEFORE_AFTER`(전·후 비교 합성) · `AUTO_FOLDER`(자동 폴더 정리). `ProGate.allows/isLocked/guard`가 화면과 테스트의 단일 판정입니다.
+- **상단 PRO 배지**: 언어 칩 오른쪽에 앰버 `PRO` 알약(`proBadgeSlot`·`tvProBadge`, 24dp·10sp, `bg_pro_pill.xml`). 누르면 PRO 안내 시트가 열립니다(무료·PRO 모두). 384dp 겹침 없음 — 제목·칩 여백 압축(패딩 12dp·칩 여백 6dp·마진 4/3/2dp), 오른쪽 아이콘 터치 영역 48→44dp, 3개 언어 실측 여유 ko 58.7dp · en 32.3dp · zh 20.7dp.
+- **PRO 안내 시트**: 무료 vs PRO 2단 요약(무료: 날짜·시간·주소 스탬프 촬영, 언어 전환, 화질 3단계, 동영상 녹화, 기본 사진 측정, 촬영 목록 보기와 개별 공유 / PRO: 자동 폴더 정리, PDF 보고서, ZIP 일괄 저장, CSV 내보내기, 전·후 비교 합성), 월 `2,900원` · 연 `19,000원` · `7일 무료체험`, `출시 예정입니다. 지금은 Google Play 결제가 연동되지 않았습니다.`, 구독 버튼은 `Google Play 결제 연동 준비 중` 스낵만, 검수·실기기 테스트용 **PRO 상태 미리보기** 스위치(켜고 끄면 상단 배지·열린 결과 시트 배지 즉시 갱신).
+- **무료 잠금 동작**: 촬영 결과 시트의 PDF·ZIP·CSV·전·후 비교 버튼 글자 끝에 작은 `PRO` 배지(`ProSheetUi.label`) → 누르면 실행 대신 이유 한 줄(`pro_gate_*`)이 적힌 PRO 안내 시트가 열립니다. PRO이면 배지 없이 기존과 같이 실행하고, 새 **CSV 저장** 버튼(`ExportPlan.csvName` + `SessionExportPlan.manifestCsv` → `Download/LogiScam/LINCAM_yyyyMMdd_HHmmss.csv`, MIME `text/csv`)이 동작합니다.
+- **더보기 시트**: `PRO` 행 → PRO 안내 시트, `자동 폴더 정리` 행(무료면 `PRO` 표시와 함께 PRO 시트로, PRO면 스위치로 켜고 끔).
+- **자동 폴더 정리(`ProFolderPolicy`)**: PRO이면 날짜 사진을 `Pictures/LogiScam/{yyyyMMdd}_{현장명}` 하위 폴더에 저장합니다(현장명이 없으면 `{yyyyMMdd}`, 경로 문자·예약 문자·제어 문자 제거, 공백은 `_`, 앞뒤 `_ . 공백` 제거, 최대 24자, `..`/`.` 같은 이름 불가). 무료이거나 스위치를 끄면 기존처럼 `Pictures/LogiScam` 평면 저장입니다.
+- **문구**: 한국어·English·중국어 간체에 PRO 문자열 추가(같은 키 순서).
+
+### 2. v0.6.6 — 주소 언어 불일치 수정 (`core/AddressFormat.kt`, `util/LocationAddressProvider.kt`, `MainActivity.kt`, `values-en/strings.xml`)
+- **증상**: 상단 `EN`·시간·날짜는 영어인데 스탬프 주소만 `경기도 이천시 백사면 모전리` 한글로 나옴.
+- **원인**: ① `LocationAddressProvider.geocodeSync`가 `Geocoder(appContext, Locale.getDefault())`로 기기 시스템 언어(ko_KR)를 사용 ② 캐시·재사용 조건(`canReuseCachedAddress`, `lastGeocoded*`, SharedPreferences)에 언어 구분이 없어 언어를 바꿔도 이전 언어 주소를 재사용 ③ `AddressFormat`이 중국어 간체 주소 조각을 버림.
+- **수정**: ① `LocationAddressProvider(context, language)`가 `LocaleHelper.localeFor(language)` 로캘(`ko`/`en`/`zh-CN`)로 `Geocoder` 생성, 주소 다듬기도 같은 `language` 사용 ② 캐시에 언어 태그(`Snapshot.languageTag`, SharedPreferences `loc_lang_v1`) 저장 — 같은 언어·100m·10분일 때만 재사용, 언어가 다르거나 옛 캐시(태그 없음)면 주소를 버리고(좌표는 유지, 현재 언어 위경도 폴백) 새 언어로 다시 역지오코딩 ③ `AddressFormat` 중국어 간체(道·市·郡·区·省 / 面·邑·洞·里·街·村)·로마자 혼용 지원, 번호 붙임(`毛田里93`) 분리, 국가명 `韩国` 제거 ④ `MainActivity.ensureLocationStarted()`가 현재 앱 언어를 넘기고 언어가 다른 공급자는 `shutdown()` 후 재생성, 앱 언어 전환(`recreate()`) 뒤 `onResume`에서 새 언어로 즉시 재조회 ⑤ English 하단 탭 `mode_photo` `Photo measure` → `Measure`(도움말 머리말 포함)로 384dp 잘림 해소.
+
+### 3. 테스트·버전 (v0.6.6)
+- `./gradlew testDebugUnitTest` **431/431 통과(실패 0, 58개 클래스)** — v0.6.4의 406개에 `V065ProGateTest` 14개 + `V066AddressLocaleTest` 11개를 더했습니다.
+- `versionCode = 23`, `versionName = "0.6.6"`, 패키지 `com.brinworks.logiscam`, 같은 debug 서명(SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.6.4 위에 덮어쓰기 설치됩니다. 권한 변화 없음(광고·추적·결제 SDK 없음).
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **43,678,132바이트**, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23 / versionName 0.6.6.
+- **미확인**: 브린폰(갤럭시 A33 5G) 실기기 테스트 미실행, 실제 기기의 Google Geocoder가 English·zh-CN 로캘로 주소를 돌려주는지 미확인(단위 테스트는 가짜 Geocoder 응답), 실제 Google Play Billing 미연동(PRO 안내 시트·미리보기 스위치뿐), 중국어 현장 어휘 검수 미실행. 단위 테스트(JVM·Robolectric 431/431)까지만 확인했습니다.
+- **배포 완료(2026-12-31)**: `docs/logiscam-v0.6.6.apk`·`.sha256`·`docs/index.html`·README를 v0.6.6으로 갱신하고 GitHub Pages에 올렸습니다.
 
 ## v0.6.4에서 달라진 점 — 중국어 간체·상단바 언어 선택 칩, 날짜 촬영 직후 결과 시트 자동 열림 제거 (배포 · versionCode 21)
 
@@ -537,20 +563,22 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.4 로컬분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.6 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, **v0.6.4는 43,643,040바이트**입니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, **v0.6.6은 43,678,132바이트**입니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest --offline` 결과 **406개 통과(실패 0, 56개 테스트 클래스)** (v0.6.4 — v0.6.2 386개 + `V063NoAutoExportTest` 5개 + `V064LanguageTest` 13개 + `AppLanguageTest` 2개).
+`./gradlew testDebugUnitTest --offline` 결과 **431개 통과(실패 0, 58개 테스트 클래스)** (v0.6.6 — v0.6.4 406개 + `V065ProGateTest` 14개 + `V066AddressLocaleTest` 11개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `V065ProGateTest` | 14 | v0.6.5 PRO 권한 기본 무료·저장/토글, 5기능 잠금 판정, 폴더 이름 정리(날짜·현장명·예약 문자), 무료 배지·잠금 시트(이유 문구), PRO CSV 저장(BOM·헤더·파일명·MIME·경로), PRO 시트 바인딩, 3개 언어 문구·키, 384dp 상단바 겹침 실측(ko/en/zh), 상단 PRO 배지→시트→스위치 저장, 더보기 PRO/자동 폴더 행, 미리보기 즉시 반영, 결제·광고 SDK 없음 소스 계약(Robolectric) |
+| `V066AddressLocaleTest` | 11 | v0.6.6 영어·중국어·혼용 주소 포맷, 빈 값 null, 언어별 위경도 폴백, 캐시 재사용 언어 태그, 로캘 태그 ko/en/zh-CN, 다른 언어 캐시 주소 폐기·좌표 유지, 옛 캐시(태그 없음) 재조회, 소스 계약, MainActivity가 현재 앱 언어로 공급자 시작, EN 하단 탭 384dp 잘림 없음(Robolectric) |
 | `V063NoAutoExportTest` | 5 | v0.6.3 날짜 촬영 직후 결과 시트 자동 열림 없음(저장 스낵만)·썸네일/장수 배지로 열기·도움말 문구·버전 계약(Robolectric) |
 | `V064LanguageTest` | 13 | v0.6.4 중국어 문자열 260키·형식 자리표시자·워터마크/측정/CSV 문구, `zh-CN` 리소스, 언어 칩 위치·384dp 겹침, 언어 시트, 촬영 중 차단·촬영 목록 유지(Robolectric) |
 | `V061BackResetTest` | 9 | v0.6.1 뒤로가기 정책(`IGNORE_BUSY`/`CLEAR_SESSION`/`EXIT`)·진행 중 보호·빈 목록 종료·목록 초기화·스낵바 문자열 계약(Robolectric) |
@@ -617,16 +645,16 @@ app/src/main/java/com/brinworks/logiscam/
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
               WatermarkTemplate, ExportPlan, TimeSource, ShotSession, TimeTrust, BeforeAfterPlan,
               PhotoMeasurement, StampSize, LabelLayout, ShareConfirm,
-              RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel, PhotoFrame, PhotoQuality (순수 Kotlin)
+              RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel, PhotoFrame, PhotoQuality, ProEntitlement (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
-  ui/         MeasureView, CameraOverlayView, HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi, LanguageSheetUi
+  ui/         MeasureView, CameraOverlayView, HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi, LanguageSheetUi, ProSheetUi
   util/       DateStampRenderer, PhotoStore, PhotoEncoder, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,
               BeforeAfterComposer,
               VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore, LocationAddressProvider
   MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정)
-app/src/test/  단위 테스트(406개, 56클래스)
+app/src/test/  단위 테스트(431개, 58클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 
