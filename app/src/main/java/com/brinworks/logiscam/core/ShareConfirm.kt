@@ -40,5 +40,16 @@ object ShareConfirm {
                 cancel = "取消"
             )
         }
+        // v0.6.7: 몽골어(키릴)
+        AppLanguage.MONGOLIAN -> {
+            val kind = if (watermarked) "усан тэмдэгтэй хуулбар" else "эх хувь"
+            Copy(
+                title = "KakaoTalk-аар хуваалцахыг баталгаажуулах",
+                message = "Сонгосон $photoCount зураг ($kind)-ыг KakaoTalk руу илгээнэ.\n" +
+                    "Сүүлийн ажлын чат биш эсэхээ KakaoTalk дэлгэц дээр заавал шалгана уу.",
+                confirm = "KakaoTalk-аар хуваалцах",
+                cancel = "Цуцлах"
+            )
+        }
     }
 }

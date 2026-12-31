@@ -7,7 +7,7 @@ import com.brinworks.logiscam.core.AppLanguage
 import java.util.Locale
 
 /**
- * 한/영/중 전환 헬퍼입니다. 시스템 언어 설정은 건드리지 않고, 앱 안에서 고른 언어로
+ * 한/영/중/몽 전환 헬퍼입니다. 시스템 언어 설정은 건드리지 않고, 앱 안에서 고른 언어로
  * 리소스(strings.xml)를 읽도록 Context를 감싸 줍니다.
  *
  * 사용법:
@@ -50,10 +50,12 @@ object LocaleHelper {
     /**
      * 리소스를 읽을 때 쓸 [Locale]입니다.
      * 중국어는 지역이 없는 `zh` 대신 간체 지역을 명시한 `zh-CN`을 써서 `values-zh-rCN` 리소스가
-     * 언제나 확실히 골라지게 합니다.
+     * 언제나 확실히 골라지게 합니다. v0.6.7: 몽골어는 `mn-MN`(언어 `mn`, 지역 `MN`)을 써서
+     * `values-mn` 리소스와 캐시 언어 태그(`mn-MN`)가 확실히 정해지게 합니다.
      */
     fun localeFor(language: AppLanguage): Locale = when (language) {
         AppLanguage.CHINESE -> Locale.SIMPLIFIED_CHINESE
+        AppLanguage.MONGOLIAN -> Locale.forLanguageTag("mn-MN")
         else -> Locale.forLanguageTag(language.tag)
     }
 

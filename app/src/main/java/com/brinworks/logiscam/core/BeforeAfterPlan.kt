@@ -26,12 +26,14 @@ object BeforeAfterPlan {
         AppLanguage.KOREAN -> "$appName 전/후 비교"
         AppLanguage.ENGLISH -> "$appName Before / After"
         AppLanguage.CHINESE -> "$appName 前后对比"
+        AppLanguage.MONGOLIAN -> "$appName Өмнө / дараа"
     }
 
     fun labels(language: AppLanguage): Pair<String, String> = when (language) {
         AppLanguage.KOREAN -> "전" to "후"
         AppLanguage.ENGLISH -> "Before" to "After"
         AppLanguage.CHINESE -> "前" to "后"
+        AppLanguage.MONGOLIAN -> "Өмнө" to "Дараа"
     }
 
     /** 비교 사진 아래에 찍는 설명 줄입니다. 예: 전 14:35 (입고검수) → 후 14:36 (작업완료). v0.4.4부터 초 없음. */
@@ -44,6 +46,7 @@ object BeforeAfterPlan {
             AppLanguage.KOREAN -> "전 $beforeTime ($beforeTitle) → 후 $afterTime ($afterTitle)"
             AppLanguage.ENGLISH -> "Before $beforeTime ($beforeTitle) → After $afterTime ($afterTitle)"
             AppLanguage.CHINESE -> "前 $beforeTime ($beforeTitle) → 后 $afterTime ($afterTitle)"
+            AppLanguage.MONGOLIAN -> "Өмнө $beforeTime ($beforeTitle) → Дараа $afterTime ($afterTitle)"
         }
     }
 }

@@ -331,10 +331,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        // v0.6.6: 주소 언어 불일치 수정(v0.6.5 PRO 구독 게이트·v0.6.4 중국어·언어 칩… 모두 포함).
-        assertEquals("0.6.6", info.versionName)
+        // v0.6.7: 몽골어(Монгол) 4번째 언어·zh-CN/mn OSM Nominatim 보조 조회·영문 주소 순서 수정(앞 버전 기능 모두 포함).
+        assertEquals("0.6.7", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(23, info.versionCode)
+        assertEquals(24, info.versionCode)
     }
 
     @Test

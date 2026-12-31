@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v0.6.4 언어 선택 시트: 한국어 / English / 中文 (简体) 3행. 행을 누르면 바로 저장되고 화면·워터마크·내보내기 언어가 바뀝니다. -->
+<!-- v0.6.4 언어 선택 시트: 한국어 / English / 中文 (简体) 3행. v0.6.7에서 4번째 행 Монгол(몽골어)을 더했습니다.
+     행을 누르면 바로 저장되고 화면·워터마크·내보내기 언어가 바뀝니다. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/languageSheetRoot"
     android:layout_width="match_parent"
@@ -162,6 +163,42 @@
 
         <ImageView
             android:id="@+id/ivLanguageZhCheck"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:background="@drawable/bg_count_circle"
+            android:importantForAccessibility="no"
+            android:padding="4dp"
+            android:src="@drawable/ic_check"
+            android:tint="@color/white"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Монгол (몽골어, v0.6.7) -->
+    <LinearLayout
+        android:id="@+id/rowLanguageMn"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_stamp_row"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/tvLanguageMn"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/language_option_mn"
+            android:textColor="@color/text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/ivLanguageMnCheck"
             android:layout_width="20dp"
             android:layout_height="20dp"
             android:background="@drawable/bg_count_circle"

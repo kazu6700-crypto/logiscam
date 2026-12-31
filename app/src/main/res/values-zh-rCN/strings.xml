@@ -304,6 +304,7 @@
     <string name="language_option_ko">한국어</string>
     <string name="language_option_en">English</string>
     <string name="language_option_zh">中文 (简体)</string>
+    <string name="language_option_mn">Монгол</string>
     <string name="language_change_busy">录制或拍摄结束后才能更改语言。</string>
 
     <!-- v0.6.5 PRO 订阅门槛（顶部 PRO 徽标·说明面板·批量报告/自动文件夹锁定） -->
@@ -312,7 +313,7 @@
     <string name="pro_sheet_title">LIN CAM PRO</string>
     <string name="pro_sheet_caption">包含批量报告和自动文件夹整理的高级功能。</string>
     <string name="pro_free_title">免费</string>
-    <string name="pro_free_list">日期·时间·地址水印拍摄 · 语言切换（韩/英/中）· 3 档画质 · 视频录制 · 基础照片测量 · 查看拍摄列表与单张分享</string>
+    <string name="pro_free_list">日期·时间·地址水印拍摄 · 语言切换（韩/英/中/蒙）· 3 档画质 · 视频录制 · 基础照片测量 · 查看拍摄列表与单张分享</string>
     <string name="pro_pro_title">PRO</string>
     <string name="pro_pro_list">自动文件夹整理（日期·现场）· PDF 报告 · ZIP 批量保存 · CSV 导出 · 前后对比合成</string>
     <string name="pro_price_monthly">每月 2,900 韩元</string>

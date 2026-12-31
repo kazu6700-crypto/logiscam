@@ -19,7 +19,11 @@ import kotlin.math.sqrt
  * - v0.6.6: 영어(`Gyeonggi-do, Icheon-si, Baeksa-myeon, Mojeon-ri`)·중국어 간체(`京畿道 利川市 柏沙面 毛田里`)로
  *   역지오코딩한 주소도 같은 규칙으로 다듬습니다. 중국어 화면에서는 한자 조각을 쓰되, 이전 캐시의 한글·로마자 조각이
  *   와도 버리지 않습니다(기존 한글 동작 회귀 방지). 번호가 글자에 붙은 중국어 주소 한 줄(`毛田里93`)은 번호만 떼어 냅니다.
- * - 인터넷이 꺼져 있거나 역지오코딩이 실패하면 위경도(`위도 37.40712, 경도 127.53959`)로 안전하게 폴백합니다.
+ * - v0.6.7: ① 영문 주소 한 줄(`getAddressLine(0)`)은 서양식이라 **작은 단위부터**(`Mojeon-ri, Baeksa-myeon, Icheon-si, Gyeonggi-do`)이지만,
+ *   스탬프 주소는 **큰 단위부터**(도 → 시·군 → 구 → 읍·면 → 동·리)여야 합니다. 그래서 주소 한 줄에서 줍는 행정구역 조각을
+ *   계층 순위([hierarchyRank])로 정렬해 끼워 넣습니다. (v0.6.6 실기기 zh-CN 화면에서 `Gyeonggi-do Icheon Mojeon-ri Baeksa-myeon`로
+ *   리가 면보다 먼저 찍히던 문제를 고칩니다) ② 몽골어(`Монгол`) 분기 — 키릴 문자 행정구역 조각과 로마자 Geocoder 응답을 함께 받고 `, `로 잇습니다.
+ * - 인터넷이 꺼져 있거나 역지오코딩이 실패하면 위경도(`위도 37.40712, 경도 127.53959` / `Өргөрөг 37.40712, Уртраг 127.53959`)로 안전하게 폴백합니다.
  * - 기기·언어가 바뀌어도 같은 규칙을 쓰도록 [WatermarkComposer]·[ExportPlan]가 이 객체를 함께 씁니다.
  */
 object AddressFormat {
@@ -39,7 +43,9 @@ object AddressFormat {
     /** 국가 이름처럼 주소 앞에 붙어 나오는 불필요한 조각 */
     private val DROPPED = setOf(
         "대한민국", "한국", "KR", "KOR", "South Korea", "Republic of Korea", "Korea",
-        "韩国", "南韩", "大韩民国"
+        "韩国", "南韩", "大韩民国",
+        // v0.6.7: 몽골어 표기 국가명
+        "Өмнөд Солонгос", "Солонгос", "БНСУ"
     )
 
     /** 마지막 조각(통·리·동 등)으로 쓸 수 있는 한국어 행정구역 끝글자 */
@@ -60,6 +66,15 @@ object AddressFormat {
     /** v0.6.6: 중국어 간체 시·도·시·군·구 끝글자 (예: 京畿道·利川市) */
     private val CHINESE_ADMIN_ENDINGS = listOf("道", "市", "郡", "区", "省")
 
+    /** v0.6.7: 몽골어(키릴) 읍·면·동·리 조각 끝말 — баг·хороо·тосгон (예: 1-р баг, 5-р хороо) */
+    private val MONGOLIAN_VILLAGE_ENDINGS = listOf("баг", "хороо", "тосгон", "хүрээ")
+
+    /** v0.6.7: 몽골어(키릴) 시·도·시·군·구 조각 끝말 — аймаг(도)·хот(시)·сум(군)·дүүрэг(구) */
+    private val MONGOLIAN_ADMIN_ENDINGS = listOf("аймаг", "хот", "сум", "дүүрэг")
+
+    /** 계층 순위를 모르는 조각(예: 접미사가 없는 로마자 `Icheon`)입니다. */
+    const val UNKNOWN_RANK = 99
+
     /** 번호 묶음(93, 93-1)을 떼어 낸 뒤의 조각으로 주소 한 줄을 나눕니다. (v0.6.6: `毛田里93` 같은 붙임 표기 대비) */
     private val DIGIT_RUN = Regex("\\d+")
 
@@ -78,6 +93,13 @@ object AddressFormat {
     private fun isLatinWord(text: String): Boolean =
         text.isNotEmpty() && text.all { it in 'a'..'z' || it == '-' }
 
+    /**
+     * v0.6.7: 몽골어(키릴) 행정구역 조각은 키릴 문자(Ө·Ү·Ё 포함 U+0400~U+04FF)와 띄어쓰기·하이픈으로만 된 낱말이어야 합니다.
+     * (예: `Кёнги аймаг`, `Улаанбаатар хот`) 로마자·한글·숫자가 섞이면 버립니다.
+     */
+    private fun isCyrillicWord(text: String): Boolean =
+        text.isNotEmpty() && text.all { it in '\u0400'..'\u04FF' || it == ' ' || it == '-' }
+
     private fun isVillagePart(text: String, language: AppLanguage): Boolean {
         val t = text.trim()
         if (t.length < 2) return false
@@ -91,6 +113,10 @@ object AddressFormat {
                 (isHangulWord(t) && KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }) ||
                     (isChineseWord(t) && CHINESE_VILLAGE_ENDINGS.any { t.endsWith(it) }) ||
                     (isLatinWord(lower) && ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) })
+            // v0.6.7: 몽골어 화면 — Google Geocoder가 로마자로 답하면 로마자 조각을, 키릴 응답이면 키릴 조각을 씁니다.
+            AppLanguage.MONGOLIAN ->
+                (isLatinWord(lower) && ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) }) ||
+                    (isCyrillicWord(t) && MONGOLIAN_VILLAGE_ENDINGS.any { lower.endsWith(it) })
         }
     }
 
@@ -105,15 +131,52 @@ object AddressFormat {
                 (isHangulWord(t) && KOREAN_ADMIN_ENDINGS.any { t.endsWith(it) }) ||
                     (isChineseWord(t) && CHINESE_ADMIN_ENDINGS.any { t.endsWith(it) }) ||
                     (isLatinWord(lower) && ENGLISH_ADMIN_ENDINGS.any { lower.endsWith(it) })
+            AppLanguage.MONGOLIAN ->
+                (isLatinWord(lower) && ENGLISH_ADMIN_ENDINGS.any { lower.endsWith(it) }) ||
+                    (isCyrillicWord(t) && MONGOLIAN_ADMIN_ENDINGS.any { lower.endsWith(it) })
         }
     }
 
-    /** 주소 한 줄을 공백·쉼표(전각 포함)로 나눕니다. 번호 묶음과 괄호·마침표 같은 끝 기호는 뗍니다. */
-    private fun tokens(line: String): List<String> =
-        line.replace(DIGIT_RUN, " ")
+    /**
+     * v0.6.7: 행정구역 조각의 계층 순위입니다(작을수록 큰 단위).
+     * 0 도·성(道/省) · 1 시·군(市) · 2 구(区/郡) · 3 읍·면(邑/面) · 4 동·리(洞/里/村) · 5 가(街).
+     * 접미사가 없어 순위를 모르면 [UNKNOWN_RANK]입니다. 영문 주소 한 줄(작은 단위 → 큰 단위)을 큰 단위부터로
+     * 다시 세울 때 씁니다.
+     */
+    fun hierarchyRank(text: String): Int {
+        val t = text.trim()
+        if (t.isEmpty()) return UNKNOWN_RANK
+        val lower = t.lowercase(Locale.ROOT)
+        return when {
+            t.endsWith("도") || t.endsWith("道") || t.endsWith("省") || lower.endsWith("-do") -> 0
+            t.endsWith("시") || t.endsWith("군") || t.endsWith("市") ||
+                lower.endsWith("-si") || lower.endsWith("-gun") -> 1
+            t.endsWith("구") || t.endsWith("郡") || t.endsWith("区") || lower.endsWith("-gu") -> 2
+            t.endsWith("읍") || t.endsWith("면") || t.endsWith("邑") || t.endsWith("面") ||
+                lower.endsWith("-eup") || lower.endsWith("-myeon") -> 3
+            t.endsWith("동") || t.endsWith("리") || t.endsWith("洞") || t.endsWith("里") ||
+                t.endsWith("街") || t.endsWith("村") || lower.endsWith("-dong") || lower.endsWith("-ri") -> 4
+            t.endsWith("가") || lower.endsWith("-ga") -> 5
+            else -> UNKNOWN_RANK
+        }
+    }
+
+    /**
+     * 주소 한 줄을 공백·쉼표(전각 포함)로 나눕니다. 번호 묶음과 괄호·마침표 같은 끝 기호는 뗍니다.
+     * v0.6.7: 몽골어(키릴) 행정구역 이름은 띄어쓰기를 포함하므로(`Кёнги аймаг`, `Ичонь хот`)
+     * 쉼표로 구분된 덩어리 단위로 읽습니다. 쉼표가 없는 한 줄(로마자 응답)은 공백으로 나눕니다.
+     */
+    private fun tokens(line: String, language: AppLanguage = AppLanguage.KOREAN): List<String> {
+        if (language == AppLanguage.MONGOLIAN && (line.contains(',') || line.contains('，'))) {
+            return line.split(',', '，', ';', '\t', '\n')
+                .map { raw -> raw.replace(DIGIT_RUN, " ").trim().trim('.', ',', '，', '、', '。') }
+                .filter { it.isNotEmpty() }
+        }
+        return line.replace(DIGIT_RUN, " ")
             .split(' ', ',', '\t', '\n', '，', '、', '·')
             .map { raw -> raw.trim().trim('.', ',', '(', ')', '，', '、', '。', '-') }
             .filter { it.isNotEmpty() }
+    }
 
     /**
      * Geocoder 조각을 행정구역 수준의 짧은 주소로 만듭니다. 만들 수 없으면 null입니다.
@@ -124,8 +187,11 @@ object AddressFormat {
      * 3. 번지·도로명(숫자 포함)은 버립니다.
      * 4. `addressLine`이 있으면 그 안의 행정구역 조각(읍·면·동·리)을 겹치지 않게 보탭니다. (v0.5.3)
      *    구성 요소가 모두 비었다면 `addressLine` 앞쪽의 시·도·시·군·구·읍·면·동·리만 차례로 줍습니다.
+     *    v0.6.7: 영문 주소 한 줄은 작은 단위부터 오므로(`Mojeon-ri, Baeksa-myeon, Icheon-si, Gyeonggi-do`)
+     *    주소 한 줄에서 줍는 조각을 [hierarchyRank] 순으로 정렬하고, 구성 요소에서 온 조각 사이에도
+     *    제 계층 자리에 끼워 넣어 언제나 큰 단위부터(도 → 시·군 → 구 → 읍·면 → 동·리) 찍습니다.
      * 5. 마지막 `thoroughfare`는 동·리·읍·면·가로 끝날 때만 남깁니다(도로명은 버림).
-     * 6. 한국어·중국어는 공백으로, 영어는 `, `로 이어 붙입니다.
+     * 6. 한국어·중국어는 공백으로, 영어·몽골어는 `, `로 이어 붙입니다.
      */
     fun shortAddress(parts: Parts, language: AppLanguage = AppLanguage.KOREAN): String? {
         val out = ArrayList<String>(5)
@@ -135,35 +201,51 @@ object AddressFormat {
             if (part.isEmpty() || part in DROPPED) return
             if (hasDigit(part)) return
             if (out.any { it == part || it.contains(part) || part.contains(it) }) return
-            out += part
+            // v0.6.7: 계층 순위를 아는 조각은 제 자리에 끼워 넣습니다(큰 단위가 앞).
+            val rank = hierarchyRank(part)
+            var insertAt = out.size
+            if (rank != UNKNOWN_RANK) {
+                for (i in out.indices) {
+                    val existing = hierarchyRank(out[i])
+                    if (existing != UNKNOWN_RANK && existing > rank) {
+                        insertAt = i
+                        break
+                    }
+                }
+            }
+            out.add(insertAt, part)
         }
 
         val heads = listOf(parts.adminArea, parts.locality, parts.subLocality)
         for (raw in heads) addIfNew(raw)
 
-        val lineTokens = parts.addressLine?.let { tokens(it) } ?: emptyList()
+        val lineTokens = parts.addressLine?.let { tokens(it, language) } ?: emptyList()
         if (out.isEmpty()) {
             // 구성 요소가 비었다면 getAddressLine(0)의 앞쪽 행정구역 조각만 이어 붙입니다.
             // (국가명 `South Korea`처럼 두 낱말로 나뉜 앞머리는 행정구역이 시작되기 전까지 건너뜁니다)
             var started = false
+            val collected = ArrayList<String>()
             for (token in lineTokens) {
                 if (token in DROPPED) continue
                 if (hasDigit(token)) {
                     if (started) break else continue
                 }
                 if (isAdminPart(token, language) || isVillagePart(token, language)) {
-                    addIfNew(token)
+                    collected += token
                     started = true
                 } else if (started) {
                     break
                 }
             }
+            // v0.6.7: 영문 주소 한 줄(작은 단위 → 큰 단위)도 큰 단위부터 다시 세워 찍습니다.
+            for (token in collected.sortedBy { hierarchyRank(it) }) addIfNew(token)
         } else {
             // 구성 요소에 리·동이 빠졌을 때를 대비해 주소 한 줄에서 행정구역 조각만 보탭니다(겹치면 건너뜀).
-            for (token in lineTokens) {
-                if (token in DROPPED || hasDigit(token)) continue
-                if (isAdminPart(token, language) || isVillagePart(token, language)) addIfNew(token)
-            }
+            // v0.6.7: 영문 주소 한 줄은 작은 단위부터 오므로 계층 순위로 정렬한 뒤 끼워 넣습니다.
+            val extras = lineTokens
+                .filter { it !in DROPPED && !hasDigit(it) && (isAdminPart(it, language) || isVillagePart(it, language)) }
+                .sortedBy { hierarchyRank(it) }
+            for (token in extras) addIfNew(token)
         }
 
         val tail = parts.thoroughfare?.trim().orEmpty()
@@ -171,10 +253,12 @@ object AddressFormat {
             addIfNew(tail)
         }
         if (out.isEmpty()) return null
-        return out.joinToString(if (language == AppLanguage.ENGLISH) ", " else " ")
+        return out.joinToString(
+            if (language == AppLanguage.ENGLISH || language == AppLanguage.MONGOLIAN) ", " else " "
+        )
     }
 
-    /** 위경도 폴백 문구입니다. 예: `위도 37.40712, 경도 127.53959` / `Lat 37.40712, Lon 127.53959` / `纬度 37.40712, 经度 127.53959` */
+    /** 위경도 폴백 문구입니다. 예: `위도 37.40712, 경도 127.53959` / `Lat 37.40712, Lon 127.53959` / `纬度 37.40712, 经度 127.53959` / `Өргөрөг 37.40712, Уртраг 127.53959` */
     fun coordinateText(latitude: Double?, longitude: Double?, language: AppLanguage): String? {
         if (latitude == null || longitude == null) return null
         if (!latitude.isFinite() || !longitude.isFinite()) return null
@@ -186,6 +270,7 @@ object AddressFormat {
             AppLanguage.KOREAN -> "위도 $lat, 경도 $lon"
             AppLanguage.ENGLISH -> "Lat $lat, Lon $lon"
             AppLanguage.CHINESE -> "纬度 $lat, 经度 $lon"
+            AppLanguage.MONGOLIAN -> "Өргөрөг $lat, Уртраг $lon"
         }
     }
 

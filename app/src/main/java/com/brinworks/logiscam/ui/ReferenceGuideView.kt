@@ -86,18 +86,21 @@ class ReferenceGuideView @JvmOverloads constructor(
         AppLanguage.KOREAN -> "상자"
         AppLanguage.ENGLISH -> "Box"
         AppLanguage.CHINESE -> "箱子"
+        AppLanguage.MONGOLIAN -> "Хайрцаг"
     }
 
     private fun labelReference(language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> "기준물"
         AppLanguage.ENGLISH -> "Reference"
         AppLanguage.CHINESE -> "参照物"
+        AppLanguage.MONGOLIAN -> "Жишиг"
     }
 
     private fun labelMyFinger(language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> "내 검지"
         AppLanguage.ENGLISH -> "My index"
         AppLanguage.CHINESE -> "我的食指"
+        AppLanguage.MONGOLIAN -> "Миний долоовор"
     }
 
     override fun onDraw(canvas: Canvas) {

@@ -8,16 +8,18 @@ enum class ReferenceType(
     val longMm: Double,
     val labelEn: String,
     val labelZh: String,
+    /** v0.6.7: 몽골어(키릴) 기준물 이름 */
+    val labelMn: String,
     /** 내 손 빠른 측정 기준이면 [HandReference], 카드·A4·운송장이면 null 입니다. */
     val hand: HandReference? = null
 ) {
-    SHIPPING_LABEL("운송장", 100.0, 150.0, "Waybill", "运单"),
-    A4("A4 용지", 210.0, 297.0, "A4 sheet", "A4纸"),
-    CARD("신용카드", 53.98, 85.6, "Card", "银行卡"),
+    SHIPPING_LABEL("운송장", 100.0, 150.0, "Waybill", "运单", "Хүргэлтийн хуудас"),
+    A4("A4 용지", 210.0, 297.0, "A4 sheet", "A4纸", "A4 цаас"),
+    CARD("신용카드", 53.98, 85.6, "Card", "银行卡", "Банкны карт"),
 
     // v0.4.3: 카드·A4 없이 몸에 있는 검지(또는 한 뼘) 길이를 한 번 저장해 두고 2탭+2탭으로 빠르게 추정합니다.
-    MY_INDEX_FINGER("내 손 (검지)", 0.0, 0.0, "My hand (index)", "我的手（食指）", HandReference.INDEX_FINGER),
-    MY_HAND_SPAN("내 손 (한 뼘)", 0.0, 0.0, "My hand (span)", "我的手（一拃）", HandReference.HAND_SPAN);
+    MY_INDEX_FINGER("내 손 (검지)", 0.0, 0.0, "My hand (index)", "我的手（食指）", "Миний гар (долоовор хуруу)", HandReference.INDEX_FINGER),
+    MY_HAND_SPAN("내 손 (한 뼘)", 0.0, 0.0, "My hand (span)", "我的手（一拃）", "Миний гар (алд)", HandReference.HAND_SPAN);
 
     /** 내 손 빠른 측정 기준인지 여부입니다. true면 네 모서리 대신 손가락 2탭 + 물체 2탭 흐름을 씁니다. */
     val isHand: Boolean get() = hand != null
@@ -27,6 +29,7 @@ enum class ReferenceType(
         hand != null -> hand.displayName(language)
         language == AppLanguage.KOREAN -> label
         language == AppLanguage.CHINESE -> labelZh
+        language == AppLanguage.MONGOLIAN -> labelMn
         else -> labelEn
     }
 
@@ -56,6 +59,7 @@ fun missingLengthText(language: AppLanguage): String = when (language) {
     AppLanguage.KOREAN -> "길이 입력 필요"
     AppLanguage.ENGLISH -> "Length needed"
     AppLanguage.CHINESE -> "需要输入长度"
+    AppLanguage.MONGOLIAN -> "Урт оруулах шаардлагатай"
 }
 
 /** 사진에서 기준물의 긴 변이 가로 방향으로 보이는지 추정합니다. */

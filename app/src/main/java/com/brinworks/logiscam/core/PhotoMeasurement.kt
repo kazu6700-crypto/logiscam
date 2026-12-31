@@ -52,11 +52,12 @@ data class PhotoMeasurement(
         return if (parts.isEmpty()) null else parts.joinToString(" · ")
     }
 
-    /** 요약 줄의 변 이름입니다. 한국어 `가로/세로/높이`, 영어 `W/D/H`, 중국어 `宽度/深度/高度`. */
+    /** 요약 줄의 변 이름입니다. 한국어 `가로/세로/높이`, 영어 `W/D/H`, 중국어 `宽度/深度/高度`, 몽골어 `Өргөн/Гүн/Өндөр`. */
     private fun sidePrefix(pairIndex: Int, language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> listOf("가로 ", "세로 ", "높이 ")[pairIndex]
         AppLanguage.ENGLISH -> listOf("W ", "D ", "H ")[pairIndex]
         AppLanguage.CHINESE -> listOf("宽度 ", "深度 ", "高度 ")[pairIndex]
+        AppLanguage.MONGOLIAN -> listOf("Өргөн ", "Гүн ", "Өндөр ")[pairIndex]
     }
 
     /** 기준물 이름과 규격입니다. 예: 운송장 100 × 150 mm / 내 검지 기준 (추정) 7.8 cm */
@@ -86,6 +87,7 @@ data class PhotoMeasurement(
             AppLanguage.KOREAN -> "추정치 · 비스듬히 찍으면 ±5~10% 오차 가능"
             AppLanguage.ENGLISH -> "Estimate · tilted shots may be off by ±5–10%"
             AppLanguage.CHINESE -> "推算值 · 斜着拍摄可能产生 ±5–10% 误差"
+            AppLanguage.MONGOLIAN -> "Тооцоолол · хазайж авбал ±5~10% алдаа гарах боломжтой"
         }
     } else {
         when (language) {
@@ -98,6 +100,9 @@ data class PhotoMeasurement(
             AppLanguage.CHINESE ->
                 "这是用 1 个参照物推算的值。误差约为 ${toleranceText(language)}。" +
                     "三条边都与参照物处于同一平面时才准确。"
+            AppLanguage.MONGOLIAN ->
+                "Нэг жишигээр тооцоолсон утга. Алдаа ${toleranceText(language)} орчим. " +
+                    "Гурван тал бүгд жишигтэй нэг хавтгайд байх үед л зөв болно."
         }
     }
 
@@ -109,11 +114,13 @@ data class PhotoMeasurement(
             AppLanguage.KOREAN -> if (isHandEstimate) "" else "기준물 "
             AppLanguage.ENGLISH -> "Reference "
             AppLanguage.CHINESE -> if (isHandEstimate) "" else "参照物 "
+            AppLanguage.MONGOLIAN -> if (isHandEstimate) "" else "Жишиг "
         }
         val tolerancePrefix = when (language) {
             AppLanguage.KOREAN -> "오차 "
             AppLanguage.ENGLISH -> "Tolerance "
             AppLanguage.CHINESE -> "误差 "
+            AppLanguage.MONGOLIAN -> "Алдаа "
         }
         return listOf(
             summary,
@@ -131,6 +138,7 @@ data class PhotoMeasurement(
             AppLanguage.KOREAN -> "측정 "
             AppLanguage.ENGLISH -> "Measure "
             AppLanguage.CHINESE -> "测量 "
+            AppLanguage.MONGOLIAN -> "Хэмжилт "
         } + summary
         out += when (language) {
             AppLanguage.KOREAN -> {
@@ -141,6 +149,10 @@ data class PhotoMeasurement(
             AppLanguage.CHINESE -> {
                 val prefix = if (isHandEstimate) "测量基准 " else "测量基准物 "
                 "$prefix${referenceText(language)} · 误差 ${toleranceText(language)}"
+            }
+            AppLanguage.MONGOLIAN -> {
+                val prefix = if (isHandEstimate) "Хэмжилтийн жишиг " else "Хэмжилтийн жишиг зүйл "
+                "$prefix${referenceText(language)} · алдаа ${toleranceText(language)}"
             }
         }
         return out
@@ -171,6 +183,7 @@ data class PhotoMeasurement(
             AppLanguage.KOREAN -> "사진 측정"
             AppLanguage.ENGLISH -> "Photo measure"
             AppLanguage.CHINESE -> "照片测量"
+            AppLanguage.MONGOLIAN -> "Зураг хэмжилт"
         }
 
         /** ZIP 항목 이름에 쓰는 템플릿 id입니다. */

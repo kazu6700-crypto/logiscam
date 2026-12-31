@@ -53,10 +53,23 @@ class AppLanguageTest {
     }
 
     @Test
-    fun toggle_cyclesKoreanEnglishAndChinese() {
+    fun toggle_cyclesKoreanEnglishChineseAndMongolian() {
         assertEquals(AppLanguage.ENGLISH, AppLanguage.toggle(AppLanguage.KOREAN))
         assertEquals(AppLanguage.CHINESE, AppLanguage.toggle(AppLanguage.ENGLISH))
-        assertEquals(AppLanguage.KOREAN, AppLanguage.toggle(AppLanguage.CHINESE))
+        // v0.6.7: 몽골어(Монгол)가 4번째 언어로 들어와 중국어 다음은 몽골어, 몽골어 다음은 한국어입니다.
+        assertEquals(AppLanguage.MONGOLIAN, AppLanguage.toggle(AppLanguage.CHINESE))
+        assertEquals(AppLanguage.KOREAN, AppLanguage.toggle(AppLanguage.MONGOLIAN))
+    }
+
+    @Test
+    fun fromTag_mapsMongolianTagsToMongolian() {
+        // v0.6.7: 몽골어(mn) — mn, mn-MN, mn_Cyrl 등 지역·문자 표기가 달라도 모두 MONGOLIAN입니다.
+        assertEquals(AppLanguage.MONGOLIAN, AppLanguage.fromTag("mn"))
+        assertEquals(AppLanguage.MONGOLIAN, AppLanguage.fromTag("mn-MN"))
+        assertEquals(AppLanguage.MONGOLIAN, AppLanguage.fromTag("mn_MN"))
+        assertEquals(AppLanguage.MONGOLIAN, AppLanguage.fromTag(" MN "))
+        assertEquals(AppLanguage.MONGOLIAN, AppLanguage.resolve(null, "mn-MN"))
+        assertEquals(AppLanguage.MONGOLIAN, AppLanguage.resolve("mn", "ko-KR"))
     }
 
     @Test
@@ -71,5 +84,9 @@ class AppLanguageTest {
         assertEquals("한국어", AppLanguage.KOREAN.chipLabel)
         assertEquals("EN", AppLanguage.ENGLISH.chipLabel)
         assertEquals("中文", AppLanguage.CHINESE.chipLabel)
+        // v0.6.7: 몽골어 — 자기 이름 `Монгол`, 상단바 칩은 짧게 `MN`
+        assertEquals("mn", AppLanguage.MONGOLIAN.tag)
+        assertEquals("Монгол", AppLanguage.MONGOLIAN.displayName)
+        assertEquals("MN", AppLanguage.MONGOLIAN.chipLabel)
     }
 }

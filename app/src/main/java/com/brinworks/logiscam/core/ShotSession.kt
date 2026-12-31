@@ -242,6 +242,7 @@ object SessionExportPlan {
         AppLanguage.KOREAN -> "$appName 현장 보고서"
         AppLanguage.ENGLISH -> "$appName field report"
         AppLanguage.CHINESE -> "$appName 现场报告"
+        AppLanguage.MONGOLIAN -> "$appName талбайн тайлан"
     }
 
     /** 카카오톡 공유에 붙이는 한 줄 설명입니다. 예: 입고검수 · 2026.12.25 (금) 14:35 · 경기도 이천시 백사면 도립리 */
@@ -260,6 +261,7 @@ object SessionExportPlan {
             AppLanguage.KOREAN -> "$appName 사진 ${shots.size}장 · $first"
             AppLanguage.ENGLISH -> "$appName · ${shots.size} photos · $first"
             AppLanguage.CHINESE -> "$appName 照片 ${shots.size}张 · $first"
+            AppLanguage.MONGOLIAN -> "$appName · ${shots.size} зураг · $first"
         }
     }
 }

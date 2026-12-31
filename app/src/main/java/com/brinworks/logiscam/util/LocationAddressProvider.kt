@@ -15,6 +15,7 @@ import android.os.Looper
 import androidx.core.content.ContextCompat
 import com.brinworks.logiscam.core.AddressFormat
 import com.brinworks.logiscam.core.AppLanguage
+import com.brinworks.logiscam.core.OsmAddress
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -33,12 +34,18 @@ import java.util.concurrent.TimeUnit
  *   그 언어 태그를 캐시 키에 넣습니다. 언어를 바꾸면 이전 언어 주소는 버리고(좌표는 유지) 새 언어로 다시 받습니다.
  * - 인터넷이 꺼져 있거나 Geocoder가 실패하면 주소 없이 위경도만 남기고(스탬프에선 위경도 폴백),
  *   위치 자체를 못 얻으면 빈 값입니다. 어떤 경우에도 예외를 밖으로 던지지 않습니다.
+ * - v0.6.7: 중국어(zh-CN)·몽골어(mn) 화면에서 Google `Geocoder`가 해당 문자(한자/키릴)를 담은 주소를 주지 못하면
+ *   **보조로 무료 OpenStreetMap Nominatim**([OsmReverseFallback] → 기본 [NominatimReverseFallback])을 한 번 더 부릅니다.
+ *   Nominatim이 실패·타임아웃·비해당 문자가면 기존 Google 결과를 그대로 유지합니다(오프라인이면 위경도 폴백).
+ *   `ko`·`en`은 기존 Google `Geocoder`만 씁니다.
  * - 마지막 스냅샷은 SharedPreferences에 저장해 두어 앱을 다시 열어도 30분 안이면 바로 주소를 보여 줍니다.
  */
 class LocationAddressProvider(
     context: Context,
-    /** v0.6.6: 스탬프 주소를 받을 앱 언어입니다(ko/en/zh-CN). */
+    /** v0.6.6: 스탬프 주소를 받을 앱 언어입니다(ko/en/zh-CN/mn-MN). */
     val language: AppLanguage = LocaleHelper.current(context),
+    /** v0.6.7: 중국어·몽골어 보조 조회(Nominatim) — 테스트에서는 가짜 구현을 주입합니다. */
+    private val osmFallback: OsmReverseFallback = NominatimReverseFallback(),
     private val onChanged: () -> Unit
 ) {
 
@@ -48,7 +55,7 @@ class LocationAddressProvider(
         val latitude: Double? = null,
         val longitude: Double? = null,
         val updatedAtMillis: Long = 0L,
-        /** v0.6.6: [address]를 받은 언어 태그입니다(예: `ko`·`en`·`zh-CN`). 주소가 없으면 null입니다. */
+        /** v0.6.6: [address]를 받은 언어 태그입니다(예: `ko`·`en`·`zh-CN`·`mn-MN`). 주소가 없으면 null입니다. */
         val languageTag: String? = null
     ) {
         val hasCoordinates: Boolean
@@ -96,7 +103,7 @@ class LocationAddressProvider(
     /** v0.6.6: 기기 시스템 언어가 아니라 앱에서 고른 언어의 로캘로 역지오코딩합니다. */
     private val geocoderLocale: Locale = LocaleHelper.localeFor(language)
 
-    /** v0.6.6: 캐시·재사용 판단에 쓰는 언어 태그입니다(ko / en / zh-CN). */
+    /** v0.6.6: 캐시·재사용 판단에 쓰는 언어 태그입니다(ko / en / zh-CN / mn-MN). */
     private val languageTag: String = geocoderLocale.toLanguageTag()
 
     @Volatile
@@ -360,8 +367,32 @@ class LocationAddressProvider(
         }
     }
 
-    /** 백그라운드 스레드에서 역지오코딩합니다(Android 13+ 비동기 콜백도 짧게 기다려 같은 결과로 맞춥니다). */
+    /**
+     * 백그라운드 스레드에서 역지오코딩합니다(Android 13+ 비동기 콜백도 짧게 기다려 같은 결과로 맞춥니다).
+     * v0.6.7: Google 결과가 없거나 다른 문자(로마자)뿐인 중국어·몽골어 화면에서는 Nominatim 보조 조회를 거칩니다.
+     */
     private fun geocodeSync(lat: Double, lon: Double): String? {
+        val primary = geocodeWithGoogle(lat, lon)
+        return resolveWithOsmFallback(lat, lon, primary)
+    }
+
+    /**
+     * v0.6.7: Google Geocoder 결과 [primary]를 받아, 필요한 경우에만 Nominatim 보조 결과로 바꿉니다.
+     * - 중국어·몽골어가 아니거나(ko/en) Google 결과가 이미 해당 문자를 담고 있으면 [osmFallback]을 부르지 않습니다.
+     * - 보조 조회가 실패·타임아웃·비해당 문자면 [primary]를 그대로 돌려줍니다(오프라인이면 null → 위경도 폴백).
+     */
+    internal fun resolveWithOsmFallback(lat: Double, lon: Double, primary: String?): String? {
+        if (!OsmAddress.needsSecondaryLookup(language, primary)) return primary
+        val secondary = try {
+            osmFallback.reverse(lat, lon, language)
+        } catch (_: Throwable) {
+            null
+        }
+        return OsmAddress.chooseAddress(language, primary, secondary)
+    }
+
+    /** 기존 Google Geocoder 역지오코딩(언제나 앱 언어 로캘로 요청). */
+    private fun geocodeWithGoogle(lat: Double, lon: Double): String? {
         return try {
             if (!Geocoder.isPresent()) return null
             // v0.6.6: 기기 시스템 언어(Locale.getDefault())가 아니라 앱에서 고른 언어의 로캘로 요청합니다.

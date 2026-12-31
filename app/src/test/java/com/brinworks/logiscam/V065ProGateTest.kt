@@ -97,6 +97,8 @@ class V065ProGateTest {
             AppLanguage.KOREAN -> Locale.KOREAN
             AppLanguage.ENGLISH -> Locale.ENGLISH
             AppLanguage.CHINESE -> Locale.SIMPLIFIED_CHINESE
+            // v0.6.7: 몽골어(Монгол) 4번째 언어
+            AppLanguage.MONGOLIAN -> Locale.forLanguageTag("mn-MN")
         }
         val config = Configuration(base.resources.configuration).apply { setLocale(locale) }
         return ContextThemeWrapper(base.createConfigurationContext(config), R.style.Theme_LogiScam_Dark)

@@ -304,6 +304,7 @@
     <string name="language_option_ko">한국어</string>
     <string name="language_option_en">English</string>
     <string name="language_option_zh">中文 (简体)</string>
+    <string name="language_option_mn">Монгол</string>
     <string name="language_change_busy">You can change the language after recording or shooting finishes.</string>
 
     <!-- v0.6.5 PRO subscription gate (top PRO badge · guide sheet · batch report / auto folder lock) -->
@@ -312,7 +313,7 @@
     <string name="pro_sheet_title">LIN CAM PRO</string>
     <string name="pro_sheet_caption">Paid features for batch reports and automatic folder sorting.</string>
     <string name="pro_free_title">Free</string>
-    <string name="pro_free_list">Date, time and address stamp photos · Language switch (KO/EN/ZH) · 3 quality levels · Video recording · Basic photo measuring · Shot list view and single-photo sharing</string>
+    <string name="pro_free_list">Date, time and address stamp photos · Language switch (KO/EN/ZH/MN) · 3 quality levels · Video recording · Basic photo measuring · Shot list view and single-photo sharing</string>
     <string name="pro_pro_title">PRO</string>
     <string name="pro_pro_list">Auto folder sorting (date · site) · PDF report · ZIP batch save · CSV export · Before / After composition</string>
     <string name="pro_price_monthly">₩2,900 / month</string>

@@ -305,6 +305,7 @@
     <string name="language_option_ko">한국어</string>
     <string name="language_option_en">English</string>
     <string name="language_option_zh">中文 (简体)</string>
+    <string name="language_option_mn">Монгол</string>
     <string name="language_change_busy">녹화·촬영이 끝난 뒤에 언어를 바꿀 수 있습니다.</string>
 
     <!-- v0.6.5 PRO 구독 게이트(상단 PRO 배지·안내 시트·일괄 보고서/자동 폴더 잠금) -->
@@ -313,7 +314,7 @@
     <string name="pro_sheet_title">린캠 PRO</string>
     <string name="pro_sheet_caption">일괄 보고서와 자동 폴더 정리를 묶은 유료 기능입니다.</string>
     <string name="pro_free_title">무료</string>
-    <string name="pro_free_list">날짜·시간·주소 스탬프 촬영 · 언어 전환(한/영/중) · 화질 3단계 · 동영상 녹화 · 기본 사진 측정 · 촬영 목록 보기와 개별 공유</string>
+    <string name="pro_free_list">날짜·시간·주소 스탬프 촬영 · 언어 전환(한/영/중/몽) · 화질 3단계 · 동영상 녹화 · 기본 사진 측정 · 촬영 목록 보기와 개별 공유</string>
     <string name="pro_pro_title">PRO</string>
     <string name="pro_pro_list">자동 폴더 정리(날짜·현장명) · PDF 보고서 · ZIP 일괄 저장 · CSV 내보내기 · 전·후 비교 합성</string>
     <string name="pro_price_monthly">월 2,900원</string>

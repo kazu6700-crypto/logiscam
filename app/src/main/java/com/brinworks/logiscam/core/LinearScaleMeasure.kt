@@ -17,30 +17,36 @@ enum class HandReference(
     private val enShort: String,
     private val enFull: String,
     private val zhShort: String,
-    private val zhFull: String
+    private val zhFull: String,
+    /** v0.6.7: 몽골어(키릴) 짧은 이름·긴 이름 — долоовор хуруу(검지)·алд(한 뼘) */
+    private val mnShort: String,
+    private val mnFull: String
 ) {
-    INDEX_FINGER("index_finger", "검지", "index finger", "My index finger", "食指", "我的食指"),
-    HAND_SPAN("hand_span", "한 뼘", "hand span", "My hand span", "一拃", "我的一拃");
+    INDEX_FINGER("index_finger", "검지", "index finger", "My index finger", "食指", "我的食指", "долоовор хуруу", "Миний долоовор хуруу"),
+    HAND_SPAN("hand_span", "한 뼘", "hand span", "My hand span", "一拃", "我的一拃", "алд", "Миний алд");
 
-    /** 기준물 목록·칩 표기: `내 손 (검지)` / `My hand (index finger)` / `我的手（食指）` */
+    /** 기준물 목록·칩 표기: `내 손 (검지)` / `My hand (index finger)` / `我的手（食指）` / `Миний гар (долоовор хуруу)` */
     fun displayName(language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> "내 손 ($koShort)"
         AppLanguage.ENGLISH -> "My hand ($enShort)"
         AppLanguage.CHINESE -> "我的手（$zhShort）"
+        AppLanguage.MONGOLIAN -> "Миний гар ($mnShort)"
     }
 
-    /** 안내 문구에 쓰는 짧은 이름: `검지` / `index finger` / `食指` */
+    /** 안내 문구에 쓰는 짧은 이름: `검지` / `index finger` / `食指` / `долоовор хуруу` */
     fun shortName(language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> koShort
         AppLanguage.ENGLISH -> enShort
         AppLanguage.CHINESE -> zhShort
+        AppLanguage.MONGOLIAN -> mnShort
     }
 
-    /** 세션·PDF·CSV 라벨: `내 검지 기준 (추정)` / `My index finger reference (estimate)` / `以我的食指为基准（估算）` */
+    /** 세션·PDF·CSV 라벨: `내 검지 기준 (추정)` / `My index finger reference (estimate)` / `以我的食指为基准（估算）` / `Жишиг: Миний долоовор хуруу (тооцоолол)` */
     fun basisLabel(language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> "내 $koShort 기준 (추정)"
         AppLanguage.ENGLISH -> "$enFull reference (estimate)"
         AppLanguage.CHINESE -> "以${zhFull}为基准（估算）"
+        AppLanguage.MONGOLIAN -> "Жишиг: $mnFull (тооцоолол)"
     }
 
     companion object {
@@ -150,6 +156,7 @@ object LinearScaleMeasure {
             AppLanguage.KOREAN -> String.format(Locale.ROOT, "약 %.1f cm", cm)
             AppLanguage.ENGLISH -> String.format(Locale.ROOT, "about %.1f cm", cm)
             AppLanguage.CHINESE -> String.format(Locale.ROOT, "约 %.1f cm", cm)
+            AppLanguage.MONGOLIAN -> String.format(Locale.ROOT, "ойролцоогоор %.1f cm", cm)
         }
     }
 
