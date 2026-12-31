@@ -29,12 +29,16 @@ import java.util.concurrent.TimeUnit
  * - 촬영을 막지 않도록 [current]는 언제나 즉시 돌려주는 캐시 스냅샷입니다. 위치·주소 갱신은 백그라운드에서 일어나고
  *   바뀌면 [onChanged]로 알립니다(메인 스레드).
  * - 같은 동네(100m 이내)·10분 안의 좌표는 직전 역지오코딩 결과를 재사용해 네트워크 호출과 지연을 줄입니다.
+ * - v0.6.6: Geocoder를 **앱에서 고른 언어**(`AppLanguage` → `LocaleHelper.localeFor(language)`)로 만들고
+ *   그 언어 태그를 캐시 키에 넣습니다. 언어를 바꾸면 이전 언어 주소는 버리고(좌표는 유지) 새 언어로 다시 받습니다.
  * - 인터넷이 꺼져 있거나 Geocoder가 실패하면 주소 없이 위경도만 남기고(스탬프에선 위경도 폴백),
  *   위치 자체를 못 얻으면 빈 값입니다. 어떤 경우에도 예외를 밖으로 던지지 않습니다.
  * - 마지막 스냅샷은 SharedPreferences에 저장해 두어 앱을 다시 열어도 30분 안이면 바로 주소를 보여 줍니다.
  */
 class LocationAddressProvider(
     context: Context,
+    /** v0.6.6: 스탬프 주소를 받을 앱 언어입니다(ko/en/zh-CN). */
+    val language: AppLanguage = LocaleHelper.current(context),
     private val onChanged: () -> Unit
 ) {
 
@@ -43,7 +47,9 @@ class LocationAddressProvider(
         val address: String? = null,
         val latitude: Double? = null,
         val longitude: Double? = null,
-        val updatedAtMillis: Long = 0L
+        val updatedAtMillis: Long = 0L,
+        /** v0.6.6: [address]를 받은 언어 태그입니다(예: `ko`·`en`·`zh-CN`). 주소가 없으면 null입니다. */
+        val languageTag: String? = null
     ) {
         val hasCoordinates: Boolean
             get() = latitude != null && longitude != null &&
@@ -57,6 +63,9 @@ class LocationAddressProvider(
         private const val KEY_LAT = "loc_lat_bits_v1"
         private const val KEY_LON = "loc_lon_bits_v1"
         private const val KEY_AT = "loc_at_v1"
+
+        /** v0.6.6: 저장된 주소를 받은 언어 태그(캐시 키) */
+        private const val KEY_LANGUAGE = "loc_lang_v1"
 
         /** 앱을 다시 열었을 때 저장된 스냅샷을 바로 보여 줄 최대 나이 */
         const val CACHE_TTL_MS = 30 * 60 * 1000L
@@ -84,15 +93,26 @@ class LocationAddressProvider(
     private val worker = Executors.newSingleThreadExecutor()
     private val locationManager = appContext.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
 
+    /** v0.6.6: 기기 시스템 언어가 아니라 앱에서 고른 언어의 로캘로 역지오코딩합니다. */
+    private val geocoderLocale: Locale = LocaleHelper.localeFor(language)
+
+    /** v0.6.6: 캐시·재사용 판단에 쓰는 언어 태그입니다(ko / en / zh-CN). */
+    private val languageTag: String = geocoderLocale.toLanguageTag()
+
     @Volatile
     private var snapshot: Snapshot = loadCachedSnapshot()
 
     @Volatile
     private var started = false
 
+    /** v0.6.6: shutdown() 뒤에 늦게 도착한 콜백이 저장값을 덮어쓰지 않게 합니다. */
+    @Volatile
+    private var closed = false
+
     private var lastGeocodedLat: Double? = null
     private var lastGeocodedLon: Double? = null
     private var lastGeocodedAt: Long = 0L
+    private var lastGeocodedLanguageTag: String? = null
     private var geocodeInFlight = false
     private var pendingLat: Double? = null
     private var pendingLon: Double? = null
@@ -113,6 +133,11 @@ class LocationAddressProvider(
             lastGeocodedLat = cached.latitude
             lastGeocodedLon = cached.longitude
             lastGeocodedAt = cached.updatedAtMillis
+            lastGeocodedLanguageTag = cached.languageTag
+        } else if (cached.hasCoordinates) {
+            // v0.6.6: 언어가 바뀌어 다른 언어 주소를 버렀거나 이전에 주소를 못 받은 캐시입니다.
+            // 좌표만 남긴 저장값으로 정리하고, start()에서 현재 언어로 바로 다시 역지오코딩합니다.
+            saveSnapshot(cached)
         }
     }
 
@@ -148,6 +173,12 @@ class LocationAddressProvider(
         }
         primeFromLastKnown(lm)
         requestSingleUpdate(lm)
+        // v0.6.6: 저장된 좌표만 있고 주소가 없으면(언어 변경 등) 위치 응답을 기다리지 않고
+        // 지금 언어로 즉시 역지오코딩을 시작합니다. 오프라인이면 위경도 폴백을 보여 줍니다.
+        val cached = snapshot
+        if (cached.address == null && cached.hasCoordinates) {
+            requestGeocode(cached.latitude!!, cached.longitude!!)
+        }
     }
 
     /** 위치 갱신을 멈춥니다(화면이 백그라운드로 갈 때). 캐시 스냅샷은 남습니다. */
@@ -167,6 +198,7 @@ class LocationAddressProvider(
 
     /** 공급자를 모두 정리합니다(Activity 소멸 시). */
     fun shutdown() {
+        closed = true
         stop()
         try {
             worker.shutdownNow()
@@ -260,23 +292,30 @@ class LocationAddressProvider(
         val previous = snapshot
         val sameArea = previous.hasCoordinates &&
             AddressFormat.distanceMeters(previous.latitude!!, previous.longitude!!, lat, lon) <= REUSE_RADIUS_METERS
+        val sameLanguage = previous.address != null && previous.languageTag == languageTag
 
-        // 직전 역지오코딩 주소를 그대로 쓸 수 있으면 네트워크 호출 없이 확정합니다.
-        if (previous.address != null && AddressFormat.canReuseCachedAddress(
+        // 직전 역지오코딩 주소를 같은 언어로 그대로 쓸 수 있으면 네트워크 호출 없이 확정합니다.
+        if (sameLanguage && AddressFormat.canReuseCachedAddress(
                 lastGeocodedLat, lastGeocodedLon, lastGeocodedAt, lat, lon, now,
-                REUSE_RADIUS_METERS, REUSE_MAX_AGE_MS
+                REUSE_RADIUS_METERS, REUSE_MAX_AGE_MS, lastGeocodedLanguageTag, languageTag
             )
         ) {
-            publish(previous.address, lat, lon, now)
+            publish(previous.address, lat, lon, now, previous.languageTag)
             return
         }
 
-        // 좌표를 먼저 반영합니다. 다른 동네로 멀어졌으면 낡은 주소는 지웁니다(위경도 폴백).
-        publish(if (sameArea) previous.address else null, lat, lon, now)
+        // 좌표를 먼저 반영합니다. 같은 동네라도 다른 언어 주소면 지우고(위경도 폴백) 새로 받습니다.
+        val keepAddress = sameArea && sameLanguage
+        publish(
+            if (keepAddress) previous.address else null,
+            lat, lon, now,
+            if (keepAddress) previous.languageTag else null
+        )
         requestGeocode(lat, lon)
     }
 
     private fun requestGeocode(lat: Double, lon: Double) {
+        if (closed) return
         if (geocodeInFlight) {
             pendingLat = lat
             pendingLon = lon
@@ -287,24 +326,27 @@ class LocationAddressProvider(
             worker.execute {
                 val found = geocodeSync(lat, lon)
                 mainHandler.post {
+                    if (closed) return@post
                     geocodeInFlight = false
                     val now = System.currentTimeMillis()
                     if (found != null) {
                         lastGeocodedLat = lat
                         lastGeocodedLon = lon
                         lastGeocodedAt = now
-                        publish(found, lat, lon, now)
+                        lastGeocodedLanguageTag = languageTag
+                        publish(found, lat, lon, now, languageTag)
                     } else {
                         // 실패(오프라인·Geocoder 없음): 30초 뒤 같은 시도가 또 오면 다시 해 봅니다.
                         lastGeocodedLat = lat
                         lastGeocodedLon = lon
                         lastGeocodedAt = now - (REUSE_MAX_AGE_MS - RETRY_AFTER_FAILURE_MS)
+                        lastGeocodedLanguageTag = null
                         val cur = snapshot
                         val keep = cur.address?.takeIf {
-                            cur.hasCoordinates &&
+                            cur.hasCoordinates && cur.languageTag == languageTag &&
                                 AddressFormat.distanceMeters(cur.latitude!!, cur.longitude!!, lat, lon) <= REUSE_RADIUS_METERS
                         }
-                        publish(keep, lat, lon, now)
+                        publish(keep, lat, lon, now, if (keep != null) languageTag else null)
                     }
                     val nextLat = pendingLat
                     val nextLon = pendingLon
@@ -322,7 +364,8 @@ class LocationAddressProvider(
     private fun geocodeSync(lat: Double, lon: Double): String? {
         return try {
             if (!Geocoder.isPresent()) return null
-            val geocoder = Geocoder(appContext, Locale.getDefault())
+            // v0.6.6: 기기 시스템 언어(Locale.getDefault())가 아니라 앱에서 고른 언어의 로캘로 요청합니다.
+            val geocoder = Geocoder(appContext, geocoderLocale)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 val latch = CountDownLatch(1)
                 var result: String? = null
@@ -368,20 +411,26 @@ class LocationAddressProvider(
                 thoroughfare = address.thoroughfare,
                 addressLine = line
             ),
-            currentLanguage()
+            // v0.6.6: 기기 시스템 언어가 아니라 이 공급자의 앱 언어로 다듬습니다.
+            language
         )
     }
 
-    /** v0.6.4: 시스템 언어만 보지 않고, 앱에서 고른 언어(저장값 → 시스템 → 한국어)를 따릅니다. */
-    private fun currentLanguage(): AppLanguage = LocaleHelper.current(appContext)
-
-    private fun publish(address: String?, lat: Double?, lon: Double?, at: Long) {
+    private fun publish(
+        address: String?,
+        lat: Double?,
+        lon: Double?,
+        at: Long,
+        addressLanguageTag: String? = null
+    ) {
+        if (closed) return
         val cleanAddress = address?.trim()?.takeIf { it.isNotEmpty() }
-        val next = Snapshot(cleanAddress, lat, lon, at)
+        val next = Snapshot(cleanAddress, lat, lon, at, if (cleanAddress != null) addressLanguageTag else null)
         if (next == snapshot) return
         snapshot = next
         saveSnapshot(next)
         mainHandler.post {
+            if (closed) return@post
             try {
                 onChanged()
             } catch (_: Throwable) {
@@ -393,6 +442,7 @@ class LocationAddressProvider(
         try {
             prefs.edit()
                 .putString(KEY_ADDRESS, value.address)
+                .putString(KEY_LANGUAGE, value.languageTag)
                 .putLong(KEY_LAT, (value.latitude ?: Double.NaN).toRawBits())
                 .putLong(KEY_LON, (value.longitude ?: Double.NaN).toRawBits())
                 .putLong(KEY_AT, value.updatedAtMillis)
@@ -409,7 +459,18 @@ class LocationAddressProvider(
             val lat = Double.fromBits(prefs.getLong(KEY_LAT, Double.NaN.toRawBits())).takeIf { it.isFinite() }
             val lon = Double.fromBits(prefs.getLong(KEY_LON, Double.NaN.toRawBits())).takeIf { it.isFinite() }
             val address = prefs.getString(KEY_ADDRESS, null)?.trim()?.takeIf { it.isNotEmpty() }
-            if (lat == null || lon == null) Snapshot() else Snapshot(address, lat, lon, at)
+            if (lat == null || lon == null) return Snapshot()
+            // v0.6.6: 저장된 주소의 언어 태그가 지금 앱 언어와 다르거나(또는 옛 버전 캐시처럼 태그가 없거나)
+            // 태그가 없으면 주소는 버리고 좌표만 남깁니다. 현재 언어로 다시 역지오코딩하게 하기 위해서입니다.
+            val storedTag = prefs.getString(KEY_LANGUAGE, null)
+            val keepAddress = address != null && storedTag != null && storedTag == languageTag
+            return Snapshot(
+                address = if (keepAddress) address else null,
+                latitude = lat,
+                longitude = lon,
+                updatedAtMillis = at,
+                languageTag = if (keepAddress) storedTag else null
+            )
         } catch (_: Throwable) {
             Snapshot()
         }

@@ -1933,7 +1933,13 @@ class MainActivity : AppCompatActivity() {
     /** 위치 갱신을 시작합니다. 위치·주소가 바뀌면 라이브 스탬프를 다시 그립니다. */
     private fun ensureLocationStarted() {
         if (!hasLocationPermission()) return
-        val provider = locationProvider ?: LocationAddressProvider(applicationContext) {
+        // v0.6.6: 앱 언어를 바꾸면 이전 언어 공급자를 정리하고, 현재 앱 언어(ko/en/zh-CN)로
+        // 새 공급자를 만들어 바로 다시 역지오코딩합니다.
+        locationProvider?.takeIf { it.language != language }?.let { stale ->
+            stale.shutdown()
+            locationProvider = null
+        }
+        val provider = locationProvider ?: LocationAddressProvider(applicationContext, language) {
             runOnUiThread { refreshLiveWatermark() }
         }.also { locationProvider = it }
         provider.start()

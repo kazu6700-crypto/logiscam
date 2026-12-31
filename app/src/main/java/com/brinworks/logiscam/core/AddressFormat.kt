@@ -16,6 +16,9 @@ import kotlin.math.sqrt
  *   도로명으로 넣거나 `getAddressLine(0)` 한 줄에만 리까지 적기도 합니다. 그래서 [Parts.addressLine]에
  *   주소 한 줄 원문을 함께 받아, 거기서 읍·면·동·리 조각만 안전하게 보탭니다.
  *   (예: `대한민국 경기도 이천시 백사면 도립리 93` → `경기도 이천시 백사면 도립리`; 번지·도로명·우편번호·국가명 제외)
+ * - v0.6.6: 영어(`Gyeonggi-do, Icheon-si, Baeksa-myeon, Mojeon-ri`)·중국어 간체(`京畿道 利川市 柏沙面 毛田里`)로
+ *   역지오코딩한 주소도 같은 규칙으로 다듬습니다. 중국어 화면에서는 한자 조각을 쓰되, 이전 캐시의 한글·로마자 조각이
+ *   와도 버리지 않습니다(기존 한글 동작 회귀 방지). 번호가 글자에 붙은 중국어 주소 한 줄(`毛田里93`)은 번호만 떼어 냅니다.
  * - 인터넷이 꺼져 있거나 역지오코딩이 실패하면 위경도(`위도 37.40712, 경도 127.53959`)로 안전하게 폴백합니다.
  * - 기기·언어가 바뀌어도 같은 규칙을 쓰도록 [WatermarkComposer]·[ExportPlan]가 이 객체를 함께 씁니다.
  */
@@ -35,7 +38,8 @@ object AddressFormat {
 
     /** 국가 이름처럼 주소 앞에 붙어 나오는 불필요한 조각 */
     private val DROPPED = setOf(
-        "대한민국", "한국", "KR", "KOR", "South Korea", "Republic of Korea", "Korea"
+        "대한민국", "한국", "KR", "KOR", "South Korea", "Republic of Korea", "Korea",
+        "韩国", "南韩", "大韩民国"
     )
 
     /** 마지막 조각(통·리·동 등)으로 쓸 수 있는 한국어 행정구역 끝글자 */
@@ -50,12 +54,25 @@ object AddressFormat {
     /** 영어 시·도·시·군·구 조각의 끝글자 */
     private val ENGLISH_ADMIN_ENDINGS = listOf("-do", "-si", "-gun", "-gu")
 
+    /** v0.6.6: 중국어 간체 역지오코딩의 읍·면·동·리 끝글자 (예: 柏沙面·毛田里) */
+    private val CHINESE_VILLAGE_ENDINGS = listOf("面", "邑", "洞", "里", "街", "村")
+
+    /** v0.6.6: 중국어 간체 시·도·시·군·구 끝글자 (예: 京畿道·利川市) */
+    private val CHINESE_ADMIN_ENDINGS = listOf("道", "市", "郡", "区", "省")
+
+    /** 번호 묶음(93, 93-1)을 떼어 낸 뒤의 조각으로 주소 한 줄을 나눕니다. (v0.6.6: `毛田里93` 같은 붙임 표기 대비) */
+    private val DIGIT_RUN = Regex("\\d+")
+
     /** 숫자가 들어 있으면 번지·도로명이므로 행정구역이 아닌 조각으로 봅니다. */
     private fun hasDigit(text: String): Boolean = text.any { it.isDigit() }
 
     /** 한국어 행정구역 조각은 한글로만 된 낱말이어야 합니다(예: `A동` 같은 동·호수 조각을 거르기 위해). */
     private fun isHangulWord(text: String): Boolean =
         text.isNotEmpty() && text.all { it in '\uAC00'..'\uD7A3' }
+
+    /** v0.6.6: 중국어 행정구역 조각은 한자(간체)로만 된 낱말이어야 합니다. */
+    private fun isChineseWord(text: String): Boolean =
+        text.isNotEmpty() && text.all { it in '\u4E00'..'\u9FFF' }
 
     /** 영어 행정구역 조각은 영문 소문자와 하이픈으로만 된 낱말이어야 합니다. */
     private fun isLatinWord(text: String): Boolean =
@@ -64,32 +81,38 @@ object AddressFormat {
     private fun isVillagePart(text: String, language: AppLanguage): Boolean {
         val t = text.trim()
         if (t.length < 2) return false
+        val lower = t.lowercase(Locale.ROOT)
         return when (language) {
-            // 중국어 화면에서도 국내 주소(한글 행정구역)를 그대로 다듬으므로 한국어와 같은 규칙을 씁니다.
-            AppLanguage.KOREAN, AppLanguage.CHINESE -> isHangulWord(t) && KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }
-            AppLanguage.ENGLISH -> {
-                val lower = t.lowercase(Locale.ROOT)
-                isLatinWord(lower) && ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) }
-            }
+            AppLanguage.KOREAN -> isHangulWord(t) && KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }
+            AppLanguage.ENGLISH -> isLatinWord(lower) && ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) }
+            // v0.6.6: 중국어 화면에서는 중국어(한자) Geocoder 응답을 쓰되,
+            // 이전 캐시의 한글 조각이나 로마자 조각이 와도 버리지 않습니다.
+            AppLanguage.CHINESE ->
+                (isHangulWord(t) && KOREAN_VILLAGE_ENDINGS.any { t.endsWith(it) }) ||
+                    (isChineseWord(t) && CHINESE_VILLAGE_ENDINGS.any { t.endsWith(it) }) ||
+                    (isLatinWord(lower) && ENGLISH_VILLAGE_ENDINGS.any { lower.endsWith(it) })
         }
     }
 
     private fun isAdminPart(text: String, language: AppLanguage): Boolean {
         val t = text.trim()
         if (t.length < 2) return false
+        val lower = t.lowercase(Locale.ROOT)
         return when (language) {
-            AppLanguage.KOREAN, AppLanguage.CHINESE -> isHangulWord(t) && KOREAN_ADMIN_ENDINGS.any { t.endsWith(it) }
-            AppLanguage.ENGLISH -> {
-                val lower = t.lowercase(Locale.ROOT)
-                isLatinWord(lower) && ENGLISH_ADMIN_ENDINGS.any { lower.endsWith(it) }
-            }
+            AppLanguage.KOREAN -> isHangulWord(t) && KOREAN_ADMIN_ENDINGS.any { t.endsWith(it) }
+            AppLanguage.ENGLISH -> isLatinWord(lower) && ENGLISH_ADMIN_ENDINGS.any { lower.endsWith(it) }
+            AppLanguage.CHINESE ->
+                (isHangulWord(t) && KOREAN_ADMIN_ENDINGS.any { t.endsWith(it) }) ||
+                    (isChineseWord(t) && CHINESE_ADMIN_ENDINGS.any { t.endsWith(it) }) ||
+                    (isLatinWord(lower) && ENGLISH_ADMIN_ENDINGS.any { lower.endsWith(it) })
         }
     }
 
-    /** 주소 한 줄을 공백·쉼표로 나눕니다. 괄호·마침표처럼 끝에 붙는 기호는 뗍니다. */
+    /** 주소 한 줄을 공백·쉼표(전각 포함)로 나눕니다. 번호 묶음과 괄호·마침표 같은 끝 기호는 뗍니다. */
     private fun tokens(line: String): List<String> =
-        line.split(' ', ',', '\t', '\n')
-            .map { raw -> raw.trim().trim('.', ',', '(', ')') }
+        line.replace(DIGIT_RUN, " ")
+            .split(' ', ',', '\t', '\n', '，', '、', '·')
+            .map { raw -> raw.trim().trim('.', ',', '(', ')', '，', '、', '。', '-') }
             .filter { it.isNotEmpty() }
 
     /**
@@ -102,7 +125,7 @@ object AddressFormat {
      * 4. `addressLine`이 있으면 그 안의 행정구역 조각(읍·면·동·리)을 겹치지 않게 보탭니다. (v0.5.3)
      *    구성 요소가 모두 비었다면 `addressLine` 앞쪽의 시·도·시·군·구·읍·면·동·리만 차례로 줍습니다.
      * 5. 마지막 `thoroughfare`는 동·리·읍·면·가로 끝날 때만 남깁니다(도로명은 버림).
-     * 6. 한국어는 공백으로, 영어는 `, `로 이어 붙입니다.
+     * 6. 한국어·중국어는 공백으로, 영어는 `, `로 이어 붙입니다.
      */
     fun shortAddress(parts: Parts, language: AppLanguage = AppLanguage.KOREAN): String? {
         val out = ArrayList<String>(5)
@@ -196,6 +219,8 @@ object AddressFormat {
     /**
      * 직전에 역지오코딩한 주소를 다시 써도 되는지 판단합니다.
      * 같은 동네(기본 100m 이내)이고 오래되지 않았으면(기본 10분) 네트워크 호출을 건너뜁니다.
+     * v0.6.6: [languageTag]를 넘기면 캐시를 받은 언어([cachedLanguageTag])와 같을 때만 재사용합니다.
+     * 언어가 바뀌었거나 캐시에 언어 태그가 없으면(옛 버전 캐시) 다시 역지오코딩합니다.
      */
     fun canReuseCachedAddress(
         cachedLat: Double?,
@@ -205,8 +230,11 @@ object AddressFormat {
         newLon: Double,
         nowMillis: Long,
         radiusMeters: Double = 100.0,
-        maxAgeMillis: Long = 10 * 60 * 1000L
+        maxAgeMillis: Long = 10 * 60 * 1000L,
+        cachedLanguageTag: String? = null,
+        languageTag: String? = null
     ): Boolean {
+        if (languageTag != null && cachedLanguageTag != languageTag) return false
         if (cachedLat == null || cachedLon == null) return false
         if (!cachedLat.isFinite() || !cachedLon.isFinite()) return false
         val age = nowMillis - cachedAtMillis
