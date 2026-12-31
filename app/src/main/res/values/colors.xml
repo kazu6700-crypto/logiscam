@@ -32,4 +32,8 @@
     <!-- 보조 토큰 -->
     <color name="handle">#3A4B63</color>
     <color name="brand_blue">#5B7FAE</color>
+
+    <!-- v0.6.5: PRO 배지 알약(앰버 바탕 + 어두운 글자) — 상단바·내보내기 버튼 배지 공용 -->
+    <color name="pro_badge_bg">#FFB547</color>
+    <color name="pro_badge_text">#201600</color>
 </resources>

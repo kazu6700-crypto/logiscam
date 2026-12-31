@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 촬영 결과 시트 v0.4.1 (ui_benchmark_v1.md §5.6)
-     구조: 헤더(고정) + 가운데(미리보기·측정값·세그먼트·썸네일: NestedScrollView, 화면이 작을 때만 스크롤) + 하단 액션(고정: PDF 저장 52dp · ZIP 48dp · 카톡 48dp · 저장 위치 1줄).
-     v0.4.1: 시트를 STATE_EXPANDED·skipCollapsed로 열고, 하단 액션을 고정해 처음 열 때 PDF·ZIP·카톡 버튼이 잘리지 않게 했습니다. -->
+     구조: 헤더(고정) + 가운데(미리보기·측정값·세그먼트·썸네일: NestedScrollView, 화면이 작을 때만 스크롤) + 하단 액션(고정: PDF 저장 52dp · ZIP/CSV 48dp · 카톡 48dp · 저장 위치 1줄).
+     v0.4.1: 시트를 STATE_EXPANDED·skipCollapsed로 열고, 하단 액션을 고정해 처음 열 때 PDF·ZIP·카톡 버튼이 잘리지 않게 했습니다.
+     v0.6.5: PDF·ZIP·CSV·전·후 비교는 PRO 잠금 버튼이라 무료일 때 코드가 글자 끝에 작은 `PRO` 알약 배지를 붙입니다. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/exportSheetRoot"
     android:layout_width="match_parent"
@@ -248,7 +249,7 @@
         android:textSize="15sp"
         android:textStyle="bold" />
 
-    <!-- 보조 버튼 2개: ZIP 48% · 카톡 52% -->
+    <!-- 보조 버튼 1줄: ZIP 50% · CSV 50%(v0.6.5) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -259,25 +260,50 @@
             android:id="@+id/btnSheetZip"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="48"
+            android:layout_weight="50"
             android:background="@drawable/bg_btn_secondary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:maxLines="1"
             android:text="@string/sheet_zip"
             android:textColor="@color/text"
             android:textSize="14sp" />
+
+        <!-- v0.6.5: 촬영 목록 CSV(manifest.csv와 같은 내용)를 따로 저장하는 PRO 버튼 -->
+        <TextView
+            android:id="@+id/btnSheetCsv"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="50"
+            android:background="@drawable/bg_btn_secondary"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@string/sheet_csv"
+            android:textColor="@color/text"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- 카톡 공유 1줄(전체 너비): 3버튼을 한 줄에 넣으면 중국어 라벨이 잘려서 자기 줄에 둘니다. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/btnSheetKakao"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:layout_weight="52"
+            android:layout_weight="1"
             android:background="@drawable/bg_btn_kakao"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
+            android:maxLines="1"
             android:text="@string/sheet_kakao"
             android:textColor="@color/kakao_text"
             android:textSize="15sp"

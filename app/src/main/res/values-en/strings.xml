@@ -116,7 +116,7 @@
     <string name="more_help">Help · how to use</string>
     <string name="more_tolerance">Accuracy note</string>
     <string name="more_pro_title">PRO</string>
-    <string name="more_pro_desc">Remove ads · remove watermark brand · unlimited PDF</string>
+    <string name="more_pro_desc">Auto folders · PDF/ZIP/CSV export · Before/After</string>
     <string name="pro_coming_soon">PRO is coming soon.</string>
     <string name="more_storage">Saved to: Pictures/LogiScam · Downloads/LogiScam</string>
     <string name="more_app_info">App info v%1$s</string>
@@ -305,4 +305,33 @@
     <string name="language_option_en">English</string>
     <string name="language_option_zh">中文 (简体)</string>
     <string name="language_change_busy">You can change the language after recording or shooting finishes.</string>
+
+    <!-- v0.6.5 PRO subscription gate (top PRO badge · guide sheet · batch report / auto folder lock) -->
+    <string name="pro_badge">PRO</string>
+    <string name="pro_badge_desc">PRO features</string>
+    <string name="pro_sheet_title">LIN CAM PRO</string>
+    <string name="pro_sheet_caption">Paid features for batch reports and automatic folder sorting.</string>
+    <string name="pro_free_title">Free</string>
+    <string name="pro_free_list">Date, time and address stamp photos · Language switch (KO/EN/ZH) · 3 quality levels · Video recording · Basic photo measuring · Shot list view and single-photo sharing</string>
+    <string name="pro_pro_title">PRO</string>
+    <string name="pro_pro_list">Auto folder sorting (date · site) · PDF report · ZIP batch save · CSV export · Before / After composition</string>
+    <string name="pro_price_monthly">₩2,900 / month</string>
+    <string name="pro_price_yearly">₩19,000 / year</string>
+    <string name="pro_trial">7-day free trial</string>
+    <string name="pro_billing_note">Coming soon. Google Play billing is not connected yet.</string>
+    <string name="pro_subscribe_pending">Google Play billing coming soon</string>
+    <string name="pro_pending_snack">Google Play billing is not connected yet.</string>
+    <string name="pro_preview_title">Preview PRO state</string>
+    <string name="pro_preview_caption">For QA and device testing only. Not linked to real billing.</string>
+    <string name="pro_state_free">Current state: Free (default)</string>
+    <string name="pro_state_pro">Current state: PRO (preview)</string>
+    <string name="pro_preview_on">PRO preview is on.</string>
+    <string name="pro_preview_off">Back to the Free state.</string>
+    <string name="pro_gate_pdf">PDF reports are a PRO feature.</string>
+    <string name="pro_gate_zip">ZIP batch save is a PRO feature.</string>
+    <string name="pro_gate_csv">CSV export is a PRO feature.</string>
+    <string name="pro_gate_before_after">Before / After composition is a PRO feature.</string>
+    <string name="pro_gate_auto_folder">Auto folder sorting is a PRO feature.</string>
+    <string name="sheet_csv">Save CSV</string>
+    <string name="more_auto_folder">Auto folder sorting</string>
 </resources>

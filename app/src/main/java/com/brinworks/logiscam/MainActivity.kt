@@ -68,9 +68,13 @@ import com.brinworks.logiscam.core.ExportPlan
 import com.brinworks.logiscam.core.LevelGuide
 import com.brinworks.logiscam.core.LevelIndicator
 import com.brinworks.logiscam.core.LevelReading
+import com.brinworks.logiscam.core.LocalProEntitlement
 import com.brinworks.logiscam.core.PhotoFrame
 import com.brinworks.logiscam.core.PhotoMeasurement
 import com.brinworks.logiscam.core.PhotoQuality
+import com.brinworks.logiscam.core.ProFeature
+import com.brinworks.logiscam.core.ProFolderPolicy
+import com.brinworks.logiscam.core.ProGate
 import com.brinworks.logiscam.core.RecordingState
 import com.brinworks.logiscam.core.RecordingTimeline
 import com.brinworks.logiscam.core.ReferenceType
@@ -93,6 +97,7 @@ import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.LanguageSheetUi
 import com.brinworks.logiscam.ui.PhotoQualitySheetUi
+import com.brinworks.logiscam.ui.ProSheetUi
 import com.brinworks.logiscam.ui.ShutterButton
 import com.brinworks.logiscam.ui.VideoControlsUi
 import com.brinworks.logiscam.ui.VideoShutterButton
@@ -141,7 +146,9 @@ import kotlin.math.min
  * - 뷰파인더가 화면 끝까지 차지하고, 상단바 56dp(앱 이름 + 아이콘 3개), 하단 독(세그먼트 44 + 슬롯 48 + 셔터 줄 88).
  * - 상시 안내문 0줄. 경고는 조건부 pill 1개(4초), 장수 배지는 1장 이상일 때만.
  * - 템플릿(스탬프)·현장/메모는 시트로 옮겼고, ⋮ 시트에 격자 토글·도움말·오차 안내·PRO 진입점이 있습니다.
- * - 수익화 자리: 레이아웃의 proBadgeSlot·adSlot 은 지금 숨김이며, 결제·광고 SDK·서버 호출은 없습니다.
+ * - 수익화 자리: v0.6.5부터 상단 `PRO` 배지·PRO 안내 시트(sheet_pro)·내보내기 잠금 게이트를 씁니다.
+ *   결제(Google Play Billing) SDK·광고 SDK·서버 호출은 아직 없습니다.
+ * - adSlot 은 지금도 숨김입니다.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -184,6 +191,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnMore: View
     private lateinit var btnPhotoQuality: TextView
     private lateinit var btnLanguage: TextView
+    // v0.6.5: 상단바 PRO 배지(sheet_pro 안내 시트 진입점)
+    private lateinit var proBadgeSlot: View
+    private lateinit var tvProBadge: TextView
     // 뷰파인더
     private lateinit var previewView: PreviewView
     private lateinit var videoPreviewView: TextureView
@@ -299,6 +309,12 @@ class MainActivity : AppCompatActivity() {
         get() = AppLanguage.fromTag(resources.configuration.locales[0].language) ?: AppLanguage.KOREAN
 
     private val prefs by lazy { getSharedPreferences("logiscam", MODE_PRIVATE) }
+
+    /** v0.6.5: PRO 권한 상태(기본 FREE). 지금은 SharedPreferences + 검수용 미리보기 스위치만 있습니다. */
+    private val proEntitlement by lazy { LocalProEntitlement(prefs) }
+
+    /** v0.6.5: PRO 안내 시트에서 미리보기를 켜고 끄면, 열려 있는 촬영 결과 시트의 PRO 배지를 다시 칠합니다. */
+    private var exportSheetRefresh: (() -> Unit)? = null
 
     /** v0.4.3: 내 손(검지 / 한 뼘) 길이(cm) 로컬 저장소입니다. */
     private val handStore by lazy { HandReferenceStore(prefs) }
@@ -543,6 +559,8 @@ class MainActivity : AppCompatActivity() {
         btnMore = findViewById(R.id.btnMore)
         btnPhotoQuality = findViewById(R.id.btnPhotoQuality)
         btnLanguage = findViewById(R.id.btnLanguage)
+        proBadgeSlot = findViewById(R.id.proBadgeSlot)
+        tvProBadge = findViewById(R.id.tvProBadge)
         btnModeVideo = findViewById(R.id.btnModeVideo)
         btnModeDate = findViewById(R.id.btnModeDate)
         btnModePhoto = findViewById(R.id.btnModePhoto)
@@ -595,6 +613,7 @@ class MainActivity : AppCompatActivity() {
 
         styleTorchButton()
         updateLanguageUi()
+        updateProUi()
         updatePermissionUi()
 
         btnTorch.setOnClickListener { toggleTorch() }
@@ -602,6 +621,8 @@ class MainActivity : AppCompatActivity() {
         btnMore.setOnClickListener { openMoreSheet() }
         btnPhotoQuality.setOnClickListener { openPhotoQualitySheet() }
         btnLanguage.setOnClickListener { onLanguageChipClicked() }
+        // v0.6.5: 상단 PRO 배지를 누르면 PRO 안내 시트를 엽니다(무료·PRO 모두).
+        proBadgeSlot.setOnClickListener { openProSheet() }
         btnGrantPerm.setOnClickListener { cameraPermissionLauncher.launch(Manifest.permission.CAMERA) }
         btnModeVideo.setOnClickListener { setMode(Mode.VIDEO) }
         btnModeDate.setOnClickListener { setMode(Mode.DATE) }
@@ -1501,6 +1522,59 @@ class MainActivity : AppCompatActivity() {
         recreate()
     }
 
+    // ------------------------------------------------------------------ v0.6.5 PRO 구독 게이트
+
+    /** 상단 PRO 배지를 현재 PRO 상태에 맞춰 칠합니다. 배지는 무료에서는 안내 시트 진입점, PRO에서는 상태 표시입니다. */
+    private fun updateProUi() {
+        if (!::proBadgeSlot.isInitialized) return
+        val pro = proEntitlement.isPro
+        proBadgeSlot.visibility = View.VISIBLE
+        proBadgeSlot.contentDescription = getString(
+            if (pro) R.string.pro_state_pro else R.string.pro_badge_desc
+        )
+        tvProBadge.setTextColor(
+            ContextCompat.getColor(this, R.color.pro_badge_text)
+        )
+    }
+
+    /**
+     * 기능을 쓰기 전에 PRO 잠금을 확인합니다.
+     * 잠겨 있으면 실행하지 않고 [reasonRes]를 띄운 PRO 안내 시트를 연 뒤 false를 돌려줍니다.
+     */
+    private fun proAllowed(feature: ProFeature, reasonRes: Int): Boolean =
+        ProGate.guard(feature, proEntitlement.isPro) { openProSheet(reasonRes) }
+
+    /**
+     * v0.6.5 PRO 안내 바텀시트(sheet_pro): 무료 vs PRO 비교, 월 2,900원 / 연 19,000원(7일 무료체험),
+     * "Google Play 결제 연동 준비 중" 표기, 검수/실기기 테스트용 "PRO 상태 미리보기" 스위치.
+     * [reasonRes]가 있으면 어느 버튼 때문에 열렸는지 한 줄로 보여 줍니다.
+     */
+    private fun openProSheet(reasonRes: Int? = null) {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_pro, null)
+        dialog.setContentView(view)
+        if (reasonRes != null) {
+            view.findViewById<TextView>(R.id.tvProGateReason).apply {
+                text = getString(reasonRes)
+                visibility = View.VISIBLE
+            }
+        }
+        ProSheetUi.bind(
+            view = view,
+            isPro = proEntitlement.isPro,
+            onTogglePro = { enabled ->
+                proEntitlement.setTestPro(enabled)
+                updateProUi()
+                // 열려 있는 촬영 결과 시트의 버튼 배지(ZIP·PDF·CSV·전·후 비교)를 바로 다시 칠합니다.
+                exportSheetRefresh?.invoke()
+                showSnack(getString(if (enabled) R.string.pro_preview_on else R.string.pro_preview_off))
+            },
+            onPendingClick = { showSnack(getString(R.string.pro_pending_snack)) },
+            onClose = { dialog.dismiss() }
+        )
+        showSheet(dialog, expand = true)
+    }
+
     /** v0.5.3: 상단바 화질 칩(현재 화질 표시)을 모드·권한에 맞춰 보여 줍니다. */
     private fun updatePhotoQualityUi() {
         if (!::btnPhotoQuality.isInitialized) return
@@ -1613,6 +1687,24 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
             openPhotoQualitySheet()
         }
+        // v0.6.5: 자동 폴더 정리(PRO 전용). 무료에서는 누르면 PRO 안내 시트를 열고, PRO에서는 켜고 끕니다.
+        val swAutoFolder = view.findViewById<SwitchCompat>(R.id.swAutoFolder)
+        val tvAutoFolderPro = view.findViewById<TextView>(R.id.tvMoreAutoFolderPro)
+        fun renderAutoFolder() {
+            val pro = proEntitlement.isPro
+            swAutoFolder.isChecked = pro && proEntitlement.autoFolderEnabled
+            tvAutoFolderPro.visibility = if (pro) View.GONE else View.VISIBLE
+        }
+        renderAutoFolder()
+        view.findViewById<View>(R.id.rowMoreAutoFolder).setOnClickListener {
+            if (!proEntitlement.isPro) {
+                dialog.dismiss()
+                openProSheet(R.string.pro_gate_auto_folder)
+            } else {
+                proEntitlement.autoFolderEnabled = !proEntitlement.autoFolderEnabled
+                renderAutoFolder()
+            }
+        }
         view.findViewById<View>(R.id.rowMoreGrid).setOnClickListener {
             setGridEnabled(!gridOn)
             swGrid.isChecked = gridOn
@@ -1625,10 +1717,10 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
             showHelpSheet(R.string.help_photo_title, R.string.help_photo_body)
         }
-        // 수익화 진입점: v0.4.0에서는 "준비 중" 안내만 합니다(결제·계정·서버 호출 없음).
+        // v0.6.5: PRO 진입점 — PRO 안내 시트(sheet_pro)를 엽니다. 결제·계정·서버 호출은 없습니다.
         view.findViewById<View>(R.id.rowMorePro).setOnClickListener {
             dialog.dismiss()
-            showSnack(getString(R.string.pro_coming_soon))
+            openProSheet()
         }
         view.findViewById<TextView>(R.id.tvAppInfo).text =
             getString(R.string.more_app_info, appVersionName())
@@ -2201,6 +2293,14 @@ class MainActivity : AppCompatActivity() {
         val lang = language
         val shotStampSize = stampSize
         val shotQuality = photoQuality
+        // v0.6.5: 자동 폴더 정리(PRO 전용). 무료이거나 스위치를 끈 경우 null → 기존 Pictures/LogiScam 평면 저장입니다.
+        val autoFolder = ProFolderPolicy.subFolder(
+            isPro = proEntitlement.isPro,
+            epochMs = clock.epochMs,
+            zone = zone,
+            siteName = shotSite,
+            autoFolderOn = proEntitlement.autoFolderEnabled
+        )
         val loc = locationSnapshot()
         val data = WatermarkData(
             template = shotTemplate,
@@ -2228,7 +2328,8 @@ class MainActivity : AppCompatActivity() {
                 scaled.recycle()
                 val bytes = PhotoEncoder.encodeJpeg(stamped, shotQuality)
                 // v0.6.2: 갤러리에는 워터마크 사진 1장만 저장합니다(원본 파일은 만들지 않음).
-                val saved = PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality)
+                // v0.6.5: PRO 자동 폴더 정리이면 Pictures/LogiScam/{yyyyMMdd}_{현장명} 하위 폴더에 저장합니다.
+                val saved = PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality, autoFolder)
                 stamped.recycle()
                 Triple(bytes, saved, originalBytes)
             }
@@ -2485,6 +2586,7 @@ class MainActivity : AppCompatActivity() {
         val shotStrip = view.findViewById<LinearLayout>(R.id.shotStrip)
         val btnSheetPdf = view.findViewById<TextView>(R.id.btnSheetPdf)
         val btnSheetZip = view.findViewById<TextView>(R.id.btnSheetZip)
+        val btnSheetCsv = view.findViewById<TextView>(R.id.btnSheetCsv)
         val btnSheetKakao = view.findViewById<TextView>(R.id.btnSheetKakao)
 
         var previewId = focusShotId ?: session.all().last().id
@@ -2636,10 +2738,16 @@ class MainActivity : AppCompatActivity() {
 
             val hasSelection = selected.isNotEmpty()
             val active = hasSelection && !busy
-            listOf(btnSheetPdf, btnSheetZip, btnSheetKakao).forEach {
+            listOf(btnSheetPdf, btnSheetZip, btnSheetCsv, btnSheetKakao).forEach {
                 it.isEnabled = active
                 it.alpha = if (active) 1f else 0.5f
             }
+            // v0.6.5: 무료(FREE)일 때 일괄 보고서·전후 비교 버튼에 작은 `PRO` 배지를 붙입니다. PRO이면 원래 글자만 보입니다.
+            val locked = !proEntitlement.isPro
+            btnSheetPdf.text = ProSheetUi.label(this@MainActivity, R.string.sheet_pdf, locked)
+            btnSheetZip.text = ProSheetUi.label(this@MainActivity, R.string.sheet_zip, locked)
+            btnSheetCsv.text = ProSheetUi.label(this@MainActivity, R.string.sheet_csv, locked)
+            btnBeforeAfter.text = ProSheetUi.label(this@MainActivity, R.string.before_after_button, locked)
         }
 
         fun setBusy(value: Boolean) {
@@ -2733,6 +2841,25 @@ class MainActivity : AppCompatActivity() {
                     ExportStore.writeReport(this@MainActivity, name, "application/zip") { out -> out.write(bytes) }
                 }
                 finishExport(uri, "ZIP", shots.size)
+            }
+        }
+
+        fun exportCsv() {
+            val shots = session.selected()
+            if (shots.isEmpty()) {
+                showSnack(getString(R.string.sheet_nothing_selected))
+                return
+            }
+            val zone = ZoneId.systemDefault()
+            val lang = language
+            val name = SessionExportPlan.baseTime(shots)?.let { ExportPlan.csvName(it, zone) } ?: return
+            setBusy(true)
+            lifecycleScope.launch {
+                val uri = withContext(Dispatchers.IO) {
+                    val bytes = SessionExportPlan.manifestCsv(shots, zone, lang).toByteArray(Charsets.UTF_8)
+                    ExportStore.writeReport(this@MainActivity, name, "text/csv") { out -> out.write(bytes) }
+                }
+                finishExport(uri, "CSV", shots.size)
             }
         }
 
@@ -2841,6 +2968,8 @@ class MainActivity : AppCompatActivity() {
         }
         btnBeforeAfter.setOnClickListener {
             if (busy) return@setOnClickListener
+            // v0.6.5: 전·후 비교 합성은 PRO 전용입니다. 무료이면 실행 대신 PRO 안내 시트를 엽니다.
+            if (!proAllowed(ProFeature.BEFORE_AFTER, R.string.pro_gate_before_after)) return@setOnClickListener
             if (session.selected().size < 2) {
                 showSnack(getString(R.string.before_after_need_two))
             } else {
@@ -2870,10 +2999,21 @@ class MainActivity : AppCompatActivity() {
                 }
                 .show()
         }
-        btnSheetPdf.setOnClickListener { if (!busy) exportPdf() }
-        btnSheetZip.setOnClickListener { if (!busy) exportZip() }
+        // v0.6.5: PDF·ZIP·CSV 일괄 내보내기는 PRO 전용입니다. 무료이면 실행 대신 PRO 안내 시트를 엽니다.
+        btnSheetPdf.setOnClickListener {
+            if (!busy && proAllowed(ProFeature.PDF_REPORT, R.string.pro_gate_pdf)) exportPdf()
+        }
+        btnSheetZip.setOnClickListener {
+            if (!busy && proAllowed(ProFeature.ZIP_BUNDLE, R.string.pro_gate_zip)) exportZip()
+        }
+        btnSheetCsv.setOnClickListener {
+            if (!busy && proAllowed(ProFeature.CSV_EXPORT, R.string.pro_gate_csv)) exportCsv()
+        }
         btnSheetKakao.setOnClickListener { if (!busy) confirmShareSelection() }
         btnSheetClose.setOnClickListener { dialog.dismiss() }
+        // PRO 안내 시트에서 미리보기 스위치를 켜고 끄면 이 시트의 버튼 배지를 바로 다시 칠합니다.
+        exportSheetRefresh = { refresh() }
+        dialog.setOnDismissListener { exportSheetRefresh = null }
 
         // v0.4.0에서는 기본 위치(접힘)로 열려 하단 PDF·ZIP·카톡 버튼이 화면 밖으로 잘렸습니다.
         showSheet(dialog, expand = true)

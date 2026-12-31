@@ -38,6 +38,7 @@ import org.robolectric.annotation.Config
  * - v0.6.2: 날짜(워터마크) 사진은 갤러리에 1장만 저장, versionCode 19 / 0.6.2
  * - v0.6.3: 날짜 촬영 직후 촬영 결과 시트 자동 열림 제거(저장 스낵만), versionCode 20 / 0.6.3
  * - v0.6.4: 중국어(간체) 지원·상단바 언어 선택 칩, versionCode 21 / 0.6.4
+ * - v0.6.5: PRO 구독 게이트(상단 PRO 배지·안내 시트·일괄 보고서/자동 폴더 잠금), versionCode 22 / 0.6.5
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ko-rKR-w384dp-h780dp-xxhdpi")
@@ -329,10 +330,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        // v0.6.4: 중국어(간체) 지원·상단 언어 칩(v0.6.3 자동 열림 제거·v0.6.2 저장 1장·v0.6.1 뒤로가기·v0.6.0 AR 제거 포함).
-        assertEquals("0.6.4", info.versionName)
+        // v0.6.5: PRO 구독 게이트(v0.6.4 중국어·언어 칩, v0.6.3 자동 열림 제거·v0.6.2 저장 1장·v0.6.1 뒤로가기·v0.6.0 AR 제거 포함).
+        assertEquals("0.6.5", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(21, info.versionCode)
+        assertEquals(22, info.versionCode)
     }
 
     @Test

@@ -116,7 +116,7 @@
     <string name="more_help">帮助 · 使用方法</string>
     <string name="more_tolerance">误差说明</string>
     <string name="more_pro_title">PRO</string>
-    <string name="more_pro_desc">去除广告 · 去除品牌水印 · PDF 无限制</string>
+    <string name="more_pro_desc">自动文件夹整理 · PDF/ZIP/CSV 批量导出 · 前后对比</string>
     <string name="pro_coming_soon">PRO 正在准备中。</string>
     <string name="more_storage">保存位置：Pictures/LogiScam · Downloads/LogiScam</string>
     <string name="more_app_info">应用信息 v%1$s</string>
@@ -305,4 +305,33 @@
     <string name="language_option_en">English</string>
     <string name="language_option_zh">中文 (简体)</string>
     <string name="language_change_busy">录制或拍摄结束后才能更改语言。</string>
+
+    <!-- v0.6.5 PRO 订阅门槛（顶部 PRO 徽标·说明面板·批量报告/自动文件夹锁定） -->
+    <string name="pro_badge">PRO</string>
+    <string name="pro_badge_desc">PRO 功能</string>
+    <string name="pro_sheet_title">LIN CAM PRO</string>
+    <string name="pro_sheet_caption">包含批量报告和自动文件夹整理的高级功能。</string>
+    <string name="pro_free_title">免费</string>
+    <string name="pro_free_list">日期·时间·地址水印拍摄 · 语言切换（韩/英/中）· 3 档画质 · 视频录制 · 基础照片测量 · 查看拍摄列表与单张分享</string>
+    <string name="pro_pro_title">PRO</string>
+    <string name="pro_pro_list">自动文件夹整理（日期·现场）· PDF 报告 · ZIP 批量保存 · CSV 导出 · 前后对比合成</string>
+    <string name="pro_price_monthly">每月 2,900 韩元</string>
+    <string name="pro_price_yearly">每年 19,000 韩元</string>
+    <string name="pro_trial">7 天免费试用</string>
+    <string name="pro_billing_note">即将推出。目前尚未接入 Google Play 结算。</string>
+    <string name="pro_subscribe_pending">Google Play 结算接入准备中</string>
+    <string name="pro_pending_snack">尚未接入 Google Play 结算。</string>
+    <string name="pro_preview_title">预览 PRO 状态</string>
+    <string name="pro_preview_caption">仅用于检查和真机测试，不与实际结算关联。</string>
+    <string name="pro_state_free">当前状态：免费（默认）</string>
+    <string name="pro_state_pro">当前状态：PRO（预览）</string>
+    <string name="pro_preview_on">已开启 PRO 预览。</string>
+    <string name="pro_preview_off">已恢复免费状态。</string>
+    <string name="pro_gate_pdf">PDF 报告是 PRO 功能。</string>
+    <string name="pro_gate_zip">ZIP 批量保存是 PRO 功能。</string>
+    <string name="pro_gate_csv">CSV 导出是 PRO 功能。</string>
+    <string name="pro_gate_before_after">前后对比合成是 PRO 功能。</string>
+    <string name="pro_gate_auto_folder">自动文件夹整理是 PRO 功能。</string>
+    <string name="sheet_csv">保存 CSV</string>
+    <string name="more_auto_folder">自动文件夹整理</string>
 </resources>

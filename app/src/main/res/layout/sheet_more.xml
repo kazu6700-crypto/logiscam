@@ -91,6 +91,50 @@
             android:tint="@color/text3" />
     </LinearLayout>
 
+    <!-- v0.6.5 자동 폴더 정리(PRO 전용): 날짜_현장명 하위 폴더로 저장합니다. 무료에서는 누르면 PRO 안내 시트를 엽니다. -->
+    <LinearLayout
+        android:id="@+id/rowMoreAutoFolder"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/more_auto_folder"
+            android:textColor="@color/text"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/tvMoreAutoFolderPro"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_pro_pill"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:text="@string/pro_badge"
+            android:textColor="@color/pro_badge_text"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/swAutoFolder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            app:thumbTint="@color/switch_thumb"
+            app:trackTint="@color/switch_track" />
+    </LinearLayout>
+
     <!-- 3×3 격자 토글 -->
     <LinearLayout
         android:id="@+id/rowMoreGrid"
@@ -173,7 +217,7 @@
             android:tint="@color/text3" />
     </LinearLayout>
 
-    <!-- PRO 진입점: v0.4.0에서는 안내만 하고 결제·계정·서버 호출은 없습니다. -->
+    <!-- PRO 진입점: v0.6.5부터 PRO 안내 시트(sheet_pro)를 엽니다. 결제·계정·서버 호출은 없습니다. -->
     <LinearLayout
         android:id="@+id/rowMorePro"
         android:layout_width="match_parent"

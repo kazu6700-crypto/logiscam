@@ -66,6 +66,9 @@ object ExportPlan {
 
     fun pdfName(millis: Long, zone: ZoneId): String = "LINCAM_${timestamp(millis, zone)}.pdf"
 
+    /** v0.6.5: 촬영 목록 CSV를 따로 저장할 때의 파일 이름입니다. 예: LINCAM_20261231_162000.csv */
+    fun csvName(millis: Long, zone: ZoneId): String = "LINCAM_${timestamp(millis, zone)}.csv"
+
     /** ZIP 안에 넣을 사진 이름입니다. 예: 01_inbound_check_20261224_174312.jpg, 01_photo_measure_...jpg */
     fun entryName(index: Int, item: ExportItem, zone: ZoneId): String {
         val extension = item.fileName.substringAfterLast('.', "jpg").lowercase(Locale.ROOT)

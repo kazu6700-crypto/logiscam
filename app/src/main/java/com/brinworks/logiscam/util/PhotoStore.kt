@@ -26,27 +26,56 @@ object PhotoStore {
      * v0.6.2: 날짜(워터마크) 촬영 사진은 Pictures/LogiScam에 워터마크를 구운 사진 1장(`LOGISCAM_…_stamp.jpg`)만 저장합니다.
      * 원본 파일은 만들지 않습니다(원본 미리보기는 앱 메모리에만 보관).
      * 저장에 성공하면 originalUri는 항상 null입니다.
+     *
+     * v0.6.5: [subFolder]는 PRO 자동 폴더 정리에서 넘기는 하위 폴더 이름 하나입니다(예: `20261231_도립리_창고`).
+     * null이면 기존처럼 `Pictures/LogiScam` 평면 저장입니다. 경로 구분자나 `..`가 섞인 값은 무시합니다.
      */
-    suspend fun saveDateStamp(context: Context, stamped: Bitmap, jpegQuality: Int = 95): SavedPhotoPair? =
+    suspend fun saveDateStamp(
+        context: Context,
+        stamped: Bitmap,
+        jpegQuality: Int = 95,
+        subFolder: String? = null
+    ): SavedPhotoPair? =
         withContext(Dispatchers.IO) {
             val stem = "LOGISCAM_${UUID.randomUUID()}"
             val quality = jpegQuality.coerceIn(40, 100)
+            val safeFolder = safeSubFolder(subFolder)
             val stampedWriter: (OutputStream) -> Boolean = { out ->
                 stamped.compress(Bitmap.CompressFormat.JPEG, quality, out)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveMediaStamp(context, stem, stampedWriter)
+                saveMediaStamp(context, stem, stampedWriter, safeFolder)
             } else {
-                saveLegacyStamp(context, stem, stampedWriter)
+                saveLegacyStamp(context, stem, stampedWriter, safeFolder)
             }
         }
 
-    private fun saveMediaStamp(context: Context, stem: String, write: (OutputStream) -> Boolean): SavedPhotoPair? {
+    /** v0.6.5: 하위 폴더 이름은 한 토막만 허용합니다. 경로 구분자·`..`·제어 문자가 있으면 null(평면 저장)입니다. */
+    private fun safeSubFolder(subFolder: String?): String? {
+        val trimmed = subFolder?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        if (trimmed == "." || trimmed == "..") return null
+        if (trimmed.contains('/') || trimmed.contains('\\') || trimmed.contains("..")) return null
+        if (trimmed.any { it.isISOControl() }) return null
+        return trimmed
+    }
+
+    private fun saveMediaStamp(
+        context: Context,
+        stem: String,
+        write: (OutputStream) -> Boolean,
+        subFolder: String?
+    ): SavedPhotoPair? {
         val resolver = context.contentResolver
+        val relativePath = if (subFolder == null) {
+            "${Environment.DIRECTORY_PICTURES}/$ALBUM"
+        } else {
+            "${Environment.DIRECTORY_PICTURES}/$ALBUM/$subFolder"
+        }
         val item = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, "${stem}_${STAMP_SUFFIX}.jpg")
             put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$ALBUM")
+            put(MediaStore.Images.Media.RELATIVE_PATH, relativePath)
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
         val uri = try {
@@ -70,8 +99,14 @@ object PhotoStore {
     }
 
     @Suppress("DEPRECATION")
-    private fun saveLegacyStamp(context: Context, stem: String, write: (OutputStream) -> Boolean): SavedPhotoPair? {
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), ALBUM)
+    private fun saveLegacyStamp(
+        context: Context,
+        stem: String,
+        write: (OutputStream) -> Boolean,
+        subFolder: String?
+    ): SavedPhotoPair? {
+        val base = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), ALBUM)
+        val dir = if (subFolder == null) base else File(base, subFolder)
         val file = File(dir, "${stem}_${STAMP_SUFFIX}.jpg")
         var complete = false
         try {

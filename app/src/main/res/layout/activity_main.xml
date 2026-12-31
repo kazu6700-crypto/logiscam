@@ -5,7 +5,7 @@
        ② 오른쪽 여백의 투명 세로 스택(줌 0.6x·1x·2x·3x + 격자 + 스탬프 편집)
        ③ 하단 독(그라데이션 스크림: 썸네일·셔터·스탬프 줄 + 모드 세그먼트)
      가 떠 있는 구조입니다. 현장·메모 입력 행은 스탬프 편집 시트로 옮겨 첫 화면에서 뺐습니다.
-     수익화 자리: proBadgeSlot(상단바) · adSlot(하단 독 맨 아래)은 지금 gone 이며, 광고·유료 띠를 넣지 않습니다. -->
+     수익화 자리: v0.6.5부터 proBadgeSlot 은 누르면 PRO 안내 시트(sheet_pro)가 열리는 앰버 `PRO` 알약이고, adSlot 은 지금도 숨김(광고 없음)입니다. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/mainRoot"
     android:layout_width="match_parent"
@@ -58,8 +58,8 @@
         android:background="@drawable/bg_top_scrim"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="4dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="0dp">
 
         <TextView
             android:id="@+id/tvTitle"
@@ -75,14 +75,14 @@
             android:id="@+id/btnPhotoQuality"
             android:layout_width="wrap_content"
             android:layout_height="28dp"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="4dp"
             android:background="@drawable/bg_glass_pill"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -94,25 +94,44 @@
             android:id="@+id/btnLanguage"
             android:layout_width="wrap_content"
             android:layout_height="28dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="3dp"
             android:background="@drawable/bg_glass_pill"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
             android:textColor="@color/white"
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <!-- 수익화 자리: 나중에 PRO 배지가 들어갈 곳 (지금은 숨김) -->
+        <!-- v0.6.5: PRO 배지 알약(짧은 `PRO`) — 누르면 PRO 안내 시트가 열립니다.
+             좁은 화면(384dp)에서도 겹치지 않도록 제목·칩 여백을 압축하고(아이콘 터치 영역 44dp) 이 알약은 10sp·6dp 여백으로 짧게 둡니다. -->
         <LinearLayout
             android:id="@+id/proBadgeSlot"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:visibility="gone" />
+            android:layout_height="24dp"
+            android:layout_marginStart="2dp"
+            android:background="@drawable/bg_pro_pill"
+            android:clickable="true"
+            android:contentDescription="@string/pro_badge_desc"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp">
+
+            <TextView
+                android:id="@+id/tvProBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:text="@string/pro_badge"
+                android:textColor="@color/pro_badge_text"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <Space
             android:layout_width="0dp"
@@ -121,8 +140,8 @@
 
         <FrameLayout
             android:id="@+id/btnTorch"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/torch_on"
@@ -142,8 +161,8 @@
 
         <FrameLayout
             android:id="@+id/btnFlip"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/camera_flip"
@@ -162,8 +181,8 @@
 
         <FrameLayout
             android:id="@+id/btnMore"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:clickable="true"
             android:contentDescription="@string/more_desc"
