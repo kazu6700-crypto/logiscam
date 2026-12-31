@@ -1,16 +1,44 @@
-# 린캠 (LIN CAM) — 시험본 v0.6.2 (배포 · 2026-12-31)
+# 린캠 (LIN CAM) — 시험본 v0.6.4 (배포 · 2026-12-31)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.2)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.2.apk
-- SHA-256(배포본): `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40` (43,622,465바이트, versionCode 19)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.2.apk` — 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`, versionCode 19 / versionName 0.6.2
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.4)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.4.apk
+- SHA-256(배포본): `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb` (43,643,040바이트, versionCode 21)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.4.apk` — 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`, versionCode 21 / versionName 0.6.4
 - 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷)
-- 이전 배포본은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`)입니다. 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
+- 이전 배포본은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`)입니다. 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.6.4에서 달라진 점 — 중국어 간체·상단바 언어 선택 칩, 날짜 촬영 직후 결과 시트 자동 열림 제거 (배포 · versionCode 21)
+
+대표님 지시로 v0.6.3(자동 열림 제거)과 v0.6.4(중국어 간체·언어 칩)를 묶어 v0.6.4 단일 APK로 배포했습니다. 앱 이름은 `린캠` 그대로입니다.
+
+### 1. v0.6.3 — 날짜 촬영 직후 촬영 결과 시트 자동 열림 제거 (`MainActivity.kt`)
+- 날짜 모드로 촬영한 뒤 `openExportSheet(focusShotId)`를 부르지 않고, 저장에 성공하면 스낵 `사진을 저장했습니다. 썸네일이나 장수 배지를 누르면 촬영 결과를 엽니다.`(`date_saved`)만 띄웁니다.
+- 결과 시트는 썸네일(`btnThumb`)·장수 배지(`btnCountBadge`)를 눌렀을 때만 열립니다.
+- 도움말 `help_usage_body`의 날짜 단락도 "썸네일이나 장수 배지를 누르면 열리는 촬영 결과 시트"로 고쳤습니다(한/영/중).
+- 신규 테스트 `V063NoAutoExportTest` 5개.
+
+### 2. v0.6.4 — 중국어(간체) 지원 (`values-zh-rCN/strings.xml` 신규, `core/AppLanguage.kt`, `util/LocaleHelper.kt`)
+- 지원 언어가 `한국어` · `English` · `中文 (简体)` 3개가 됐습니다. 중국어 문자열은 한국어와 같은 키 **260개**를 모두 채웠고(형식 자리표시자·줄바꿈 수 일치, `language_option_ko`만 원어 표기), 워터마크의 요일·날짜·현장 줄, 기준물 이름·치수, 사진 측정 안내, CSV·공유 문구까지 중국어로 바뀝니다.
+- `AppLanguage.CHINESE`(`zh`)는 `zh-CN`·`zh-Hans`·`zh-SG` 태그를 모두 중국어로 묶고, `LocaleHelper`가 `zh-rCN` 리소스를 씁니다. 저장한 언어가 있으면 시스템 언어보다 우선하고, 없으면 시스템 언어 → 한국어 순으로 고릅니다.
+- 워터마크·내보내기·측정 요약 등 `language`를 받는 순수 Kotlin 함수들(`WatermarkTemplate`·`ExportPlan`·`PhotoMeasurement`·`ReferenceSpec`·`ShareConfirm` 등)에 중국어 분기를 더했습니다.
+
+### 3. v0.6.4 — 상단바 언어 선택 칩 (`activity_main.xml` `btnLanguage`, `ui/LanguageSheetUi.kt`, `layout/sheet_language.xml` 신규)
+- 화질 칩 바로 오른쪽에 현재 언어를 짧게 보여 주는 유리 필 칩(`한국어` / `EN` / `中文`)을 두었습니다. 누르면 언어 선택 시트(한국어 · English · 中文 (简体))가 열리고, 고르면 `LocaleHelper.save` 뒤 Activity만 다시 만들어 적용하며 **촬영 목록·미리보기 캐시·모드는 `retainedForLanguage`로 이어 갑니다**.
+- 녹화·촬영 중(`isCaptureBusy`)에는 시트를 열지 않고 `녹화·촬영이 끝난 뒤에 언어를 바꿀 수 있습니다.` 안내만 띄웁니다.
+- 384dp 좁은 화면에서 제목·화질 칩·언어 칩·오른쪽 아이콘 3개가 겹치지 않도록 영어 화질 칩은 `Quality`를 뺀 짧은 표기(`photo_quality_chip_compact` = `%1$s`)로 보여 줍니다(한국어·중국어는 `화질 %s`·`画质 %s` 그대로).
+- 신규 `V064LanguageTest` 13개, `AppLanguageTest` 5→7개.
+
+### 4. 테스트·버전 (v0.6.4)
+- `./gradlew testDebugUnitTest` **406/406 통과(실패 0, 56개 클래스)** — v0.6.2 386개 + `V063NoAutoExportTest` 5 + `V064LanguageTest` 13 + `AppLanguageTest` 2.
+- `versionCode = 21`, `versionName = "0.6.4"`, 패키지 `com.brinworks.logiscam`, 같은 debug 서명(SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.6.2 위에 덮어쓰기 설치됩니다. 권한 변화 없음.
+- 로컬 APK: `app/build/outputs/apk/debug/app-debug.apk` — **43,643,040바이트**, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`, versionCode 21 / versionName 0.6.4.
+- **미확인**: 브린폰(갤럭시 A33 5G) 실기기 테스트 미실행, 중국어 현장 어휘 검수 미실행. 단위 테스트(JVM·Robolectric 406/406)까지만 확인했습니다.
+- **배포 완료(2026-12-31)**: `docs/logiscam-v0.6.4.apk`·`.sha256`·`docs/index.html`·README를 v0.6.4로 갱신하고 GitHub Pages에 올렸습니다.
 
 ## v0.6.2에서 달라진 점 — 뒤로가기로 촬영 목록 초기화(v0.6.1), 워터마크 사진 1장만 저장 (배포 · versionCode 19)
 
@@ -414,7 +442,7 @@
 - 3분할 모드 막대를 첫 화면에 크게 두었습니다: **`날짜` | `사진 측정` | `AR 줄자`**.
 
 ### 2. 촬영 직후 내보내기 — PDF · ZIP · 카카오톡 공유
-- 날짜 모드로 촬영하면 바로 **촬영 결과 시트**가 열립니다. 이번 세션에 찍은 사진이 메모리 목록에 쌓이고, 썸네일 줄에서 골라 내보낼 수 있습니다.
+- 날짜 모드로 촬영하면 저장 스낵만 뜨고(v0.6.3부터), **촬영 결과 시트**는 썸네일·장수 배지나 메인 화면 버튼으로 엽니다. 이번 세션에 찍은 사진이 메모리 목록에 쌓이고, 썸네일 줄에서 골라 내보낼 수 있습니다.
   - 썸네일을 누르면 **선택/해제**(고른 사진만 내보냄), 길게 누르면 이번 세션에서 뺍니다(이미 저장된 파일은 그대로). `전체 선택/전체 해제` 버튼.
   - **원본 ↔ 워터마크 사본** 전환 미리보기.
   - **PDF 저장**: 선택한 사진을 A4 한 쪽씩 담고, 사진 아래에 템플릿·촬영 시각·현장·메모·위치·시간 기준을 적은 현장 보고서. v0.3.1부터 마지막 줄에 시간 출처(`네트워크 확인` / `미확인 기기 시간` / `기기 시계 변경 경고`)가 들어갑니다.
@@ -509,20 +537,22 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.2 로컬분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.4 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 **43,622,465바이트**입니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, **v0.6.4는 43,643,040바이트**입니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest --offline` 결과 **386개 통과(실패 0, 54개 테스트 클래스)** (v0.6.2 — v0.6.0 372개 + `V061BackResetTest` 9개 + `V062StampOnlyTest` 5개).
+`./gradlew testDebugUnitTest --offline` 결과 **406개 통과(실패 0, 56개 테스트 클래스)** (v0.6.4 — v0.6.2 386개 + `V063NoAutoExportTest` 5개 + `V064LanguageTest` 13개 + `AppLanguageTest` 2개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `V063NoAutoExportTest` | 5 | v0.6.3 날짜 촬영 직후 결과 시트 자동 열림 없음(저장 스낵만)·썸네일/장수 배지로 열기·도움말 문구·버전 계약(Robolectric) |
+| `V064LanguageTest` | 13 | v0.6.4 중국어 문자열 260키·형식 자리표시자·워터마크/측정/CSV 문구, `zh-CN` 리소스, 언어 칩 위치·384dp 겹침, 언어 시트, 촬영 중 차단·촬영 목록 유지(Robolectric) |
 | `V061BackResetTest` | 9 | v0.6.1 뒤로가기 정책(`IGNORE_BUSY`/`CLEAR_SESSION`/`EXIT`)·진행 중 보호·빈 목록 종료·목록 초기화·스낵바 문자열 계약(Robolectric) |
 | `V062StampOnlyTest` | 5 | v0.6.2 날짜 사진 워터마크 1장만 저장(`_stamp.jpg`)·원본 미저장·파일 이름·실패 안내·버전 계약(Robolectric) |
 | `PhotoFrameTest` | 5 | v0.5.3 3:4 뷰파인더 프레임 계산(세로 화면 가장 큰 3:4 박스 가운데 정렬·상단바/하단 독 사이 여백) |
@@ -568,7 +598,7 @@ export ANDROID_HOME=/path/to/android-sdk
 | `SizingEvidenceGateTest` | 9 | 거리 0.5~1.0m 경계, 기준물 미확정·다른 상자, 같은 평면만 허용, 시점 부족·가림·깊이 실패 |
 | `LevelIndicatorTest` | 10 | 중력 벡터 → 롤·피치, 세로 0°·가로 ±90° 수평 판정, 허용 범위 경계, 평활화와 ±180° 처리 |
 | `ShotQualityTest` | 10 | 평균 밝기·어두운/과노출 비율·라플라시안 분산(흐림)·프레임 차이(흔들림) 경고 단계 |
-| `AppLanguageTest` | 5 | 언어 태그 해석, 저장 언어 우선, 시스템 언어 폴백, 한↔영 전환 |
+| `AppLanguageTest` | 7 | 언어 태그 해석(중국어 `zh-CN`·`zh-Hans`·`zh-SG` 포함), 저장 언어 우선, 시스템 언어 폴백, 한↔영↔중 전환 |
 | `WatermarkTemplateTest` | 8 | 템플릿 3종 제목, 줄 순서(메모→날짜·시간·요일→현장→시간 기준), 위치 줄 없음, 시간 출처 경고, 영문·시간대 |
 | `ExportPlanTest` | 16 | PDF·ZIP 파일명, ZIP 항목명(측정 사진 포함), CSV BOM·요일 포함 촬영시각·측정 칸(위치 열 제거), PDF 번호 줄·원본 보관 줄·측정 줄 |
 | `ShotSessionTest` | 17 | 세션 번호·선택·토글·삭제, 측정 사진 추가·제목·내보내기 매핑, ZIP 이름·CSV, 공유 문구, PDF 설명 줄 |
@@ -589,14 +619,14 @@ app/src/main/java/com/brinworks/logiscam/
               PhotoMeasurement, StampSize, LabelLayout, ShareConfirm,
               RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel, PhotoFrame, PhotoQuality (순수 Kotlin)
   detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
-  ui/         MeasureView, CameraOverlayView, HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi
+  ui/         MeasureView, CameraOverlayView, HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi, LanguageSheetUi
   util/       DateStampRenderer, PhotoStore, PhotoEncoder, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
               PdfReportWriter, ZipReportWriter, ExportStore, ShareHelper,
               BeforeAfterComposer,
               VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore, LocationAddressProvider
   MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정)
-app/src/test/  단위 테스트(386개, 54클래스)
+app/src/test/  단위 테스트(406개, 56클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 

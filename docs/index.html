@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.6.2 시험본 — 뒤로가기로 촬영 목록 즉시 초기화, 날짜(워터마크) 사진은 갤러리에 1장만 저장(원본 중복 저장 제거), 하단 3탭(동영상·날짜·사진 측정), 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소(경기도 이천시 백사면 도립리), 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.6.4 시험본 — 중국어(간체) 지원·상단바 언어 선택 칩(한국어/EN/中文), 날짜 촬영 직후 촬영 결과 시트 자동 열림 제거, 뒤로가기로 촬영 목록 즉시 초기화, 날짜(워터마크) 사진은 갤러리에 1장만 저장, 하단 3탭(동영상·날짜·사진 측정), 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소(경기도 이천시 백사면 도립리), 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -235,7 +235,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.6.2</span>
+      <span class="badge mono">PROTOTYPE v0.6.4</span>
     </header>
 
     <main>
@@ -247,6 +247,9 @@
             <li>물류센터에서 쓰는 카메라 앱입니다.</li>
             <li>뷰파인더는 화면 끝까지, 오른쪽 여백에는 투명한 줌·격자·스탬프 스택만.</li>
             <li>스탬프는 메모 위·큰 시계 <code>10:30</code> 옆에 파란 세로바, 날짜와 요일 두 줄. 글자 크기는 5단계.</li>
+            <li>v0.6.4 중국어 간체 지원 — 화면 문구를 한국어·English에 더해 중국어 간체(<code>中文 (简体)</code>, 260키)로 보여 줍니다. 기기 언어가 중국어(zh-CN·zh-Hans·zh-SG)면 처음부터 중국어로 열립니다.</li>
+            <li>v0.6.4 상단바 언어 칩 — 화질 칩 오른쪽의 <code>한국어 / EN / 中文</code> 칩을 누르면 언어 선택 시트가 열리고, 고르면 화면·워터마크·동영상·내보내기 언어가 바로 바뀝니다(촬영 목록·모드는 유지).</li>
+            <li>v0.6.3 날짜 촬영 직후 결과 시트 자동 열림 제거 — 저장 안내 스낵만 짧게 띄우고, 결과 시트는 썸네일이나 장수 배지를 누를 때만 엽니다.</li>
             <li>v0.6.2 워터마크 사진 1장만 저장 — 날짜 모드로 찍으면 갤러리(<code>Pictures/LogiScam</code>)에 워터마크를 구운 사진 한 장(<code>LOGISCAM_…_stamp.jpg</code>)만 남깁니다. 원본 파일은 만들지 않고 원본 미리보기는 앱 메모리에만 둡니다.</li>
             <li>v0.6.1 뒤로가기 = 촬영 목록 초기화 — 촬영 목록이 있을 때 뒤로가기를 누르면 확인 팝업 없이 목록을 즉시 비웁니다(기기에 저장된 사진 파일은 유지, 앱은 종료하지 않음).</li>
             <li>v0.6.0 하단 3탭 — <code>동영상 | 날짜 | 사진 측정</code>. AR 줄자 모드를 접고 하단 모드를 세 탭으로 정리했습니다.</li>
@@ -260,13 +263,13 @@
             <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 없고, 인터넷은 주소 변환에만 씁니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.6.2.apk" download>
-              APK 다운로드 <small>v0.6.2 · versionCode 19 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.6.4.apk" download>
+              APK 다운로드 <small>v0.6.4 · versionCode 21 · 42 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.6.2.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.6.4.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
-          <div class="meta mono">43,622,465 bytes · SHA-256 2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40</div>
+          <div class="meta mono">43,643,040 bytes · SHA-256 1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb</div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO ADS</div>
           <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 전용) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · ARCore 의존성 제거(v0.6.0) · 광고·추적·결제 SDK 없음</div>
         </div>
@@ -274,12 +277,12 @@
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.6.2 UI</span>
+            <span>v0.6.4 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
             <div class="parcel"></div>
-            <div class="tbar"><span>린캠 <span class="qchip">화질 표준</span></span><span class="icons">LIGHT · FLIP · ⋮</span></div>
+            <div class="tbar"><span>린캠 <span class="qchip">화질 표준</span><span class="qchip">한국어</span></span><span class="icons">LIGHT · FLIP · ⋮</span></div>
             <div class="badge-count mono">2장</div>
             <div class="rstack mono">
               <span class="g">3x</span>
@@ -316,26 +319,36 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>v0.6.2에 더한 것 — 뒤로가기로 촬영 목록 초기화, 워터마크 사진 1장만 저장</h2>
+          <h2>v0.6.4에 더한 것 — 중국어 간체·상단 언어 칩, 날짜 촬영 직후 결과 시트 자동 열림 제거</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3><span class="ver">v0.6.1</span> 뒤로가기 = 촬영 목록 즉시 초기화</h3>
-            <p>촬영 목록(이번 세션에 찍은 사진 묶음)이 있을 때 뒤로가기를 누르면 <b>확인 팝업 없이 목록을 바로 비웁니다</b>. 기기에 이미 저장된 사진 파일(<code>Pictures/LogiScam</code>)은 그대로 두고, 앱도 종료하지 않습니다. 촬영·저장·녹화가 진행 중이면 작업을 보호하려고 뒤로가기를 무시하고 <code>촬영·저장이 끝난 뒤 다시 눌러 주세요.</code> 안내만 띄우며, 목록이 비어 있을 때만 기본 뒤로가기(앱 종료)로 넘어갑니다. 동작 규칙은 순수 Kotlin 정책 <code>BackResetPolicy</code>로 분리해 단위 테스트로 검증합니다.</p>
+            <h3><span class="ver">v0.6.4</span> 중국어 간체 지원 — <code>中文 (简体)</code></h3>
+            <p>화면 문구를 한국어·English에 더해 <b>중국어 간체</b>로도 보여 줍니다. 중국어 문자열은 한국어와 같은 키 <b>260개</b>(<code>values-zh-rCN/strings.xml</code>)를 모두 채웠고, 형식 자리표시자(<code>%1$s</code> 등)와 줄바꿈 수가 한국어와 같은지 테스트로 확인합니다. 기기 언어가 중국어(zh-CN·zh-Hans·zh-SG)면 처음부터 중국어로 열리고, 앱에서 고른 언어는 앱을 껐다 켜도 유지됩니다. 워터마크의 요일·날짜·현장 줄, 기준물 이름과 치수 문구, 사진 측정 안내, CSV·공유 문구까지 중국어로 바뀝니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3><span class="ver">v0.6.2</span> 날짜(워터마크) 사진은 갤러리에 1장만 저장</h3>
-            <p>날짜 모드로 찍으면 갤러리(<code>Pictures/LogiScam</code>)에 <b>워터마크를 구운 사진 한 장</b>(<code>LOGISCAM_&lt;id&gt;_stamp.jpg</code>)만 저장합니다. 이전에는 같은 사진을 원본(<code>_original.jpg</code>)과 워터마크본(<code>_stamp.jpg</code>) 두 파일로 저장해 갤러리에 같은 장면이 두 장씩 보였는데, 이제 원본 파일은 만들지 않습니다. 원본 미리보기용 이미지는 앱 메모리에만 두며, 저장 실패 안내도 <code>워터마크 사진을 저장하지 못했습니다.</code>로 바꿨습니다. 결과 시트(워터마크본·PDF·ZIP·카톡 공유)는 그대로입니다.</p>
+            <h3><span class="ver">v0.6.4</span> 상단바 언어 선택 칩 — 화질 칩 오른쪽</h3>
+            <p>상단바의 화질 칩 바로 오른쪽에 현재 언어를 짧게 보여 주는 유리 필 칩(<code>한국어</code> / <code>EN</code> / <code>中文</code>)을 두었습니다. 누르면 언어 선택 시트(한국어 · English · 中文 (简体))가 열리고, 고르면 바로 저장하면서 화면·워터마크·동영상·내보내기 언어를 바꿉니다. 언어를 바꿀 때 Activity만 다시 만들고 <b>촬영 목록·미리보기·모드는 그대로 이어 갑니다</b>. 녹화·촬영 중에는 <code>녹화·촬영이 끝난 뒤에 언어를 바꿀 수 있습니다.</code> 안내만 띄웁니다. 좁은 화면(384dp)에서도 제목·화질 칩·언어 칩·오른쪽 아이콘 3개가 겹치지 않도록 영어 화질 칩은 <code>Quality</code>를 뺀 짧은 표기로 보여 줍니다(한국어·중국어는 <code>화질 표준</code>·<code>画质 标准</code> 그대로).</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3><span class="ver">v0.6.2</span> 테스트·버전</h3>
-            <p><code>./gradlew testDebugUnitTest</code> <b>386/386 통과(실패 0)</b> — v0.6.0 372개에 v0.6.1 <code>V061BackResetTest</code> 9개(뒤로가기 정책·진행 중 보호·빈 목록 종료·목록 초기화·스낵바)와 v0.6.2 <code>V062StampOnlyTest</code> 5개(워터마크 1장만 저장·원본 미저장·파일 이름·실패 안내)를 더했습니다. <code>versionCode 19</code> / <code>versionName 0.6.2</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명으로 v0.6.0 위에 덮어쓰기 설치됩니다. 권한 변화 없습니다.</p>
+            <h3><span class="ver">v0.6.3</span> 날짜 촬영 직후 촬영 결과 시트 자동 열림 제거</h3>
+            <p>날짜 모드로 찍으면 이제 <b>촬영 결과 시트가 저절로 열리지 않습니다.</b> 저장 안내 스낵(<code>사진을 저장했습니다. 썸네일이나 장수 배지를 누르면 촬영 결과를 엽니다.</code>)만 짧게 띄우고, 결과 시트(PDF·ZIP 저장·카카오톡 공유)는 <b>썸네일이나 장수 배지를 눌렀을 때만</b> 엽니다. 여러 장을 연달아 찍을 때 시트가 매번 화면을 가리던 불편을 없앴고, 도움말의 사용법 문구도 함께 고쳤습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">4</div>
+            <h3><span class="ver">v0.6.4</span> 테스트·버전</h3>
+            <p><code>./gradlew testDebugUnitTest</code> <b>406/406 통과(실패 0, 56개 클래스)</b> — v0.6.2의 386개에 v0.6.3 <code>V063NoAutoExportTest</code>와 v0.6.4 <code>V064LanguageTest</code>(중국어 문자열 260키·형식 자리표시자, 언어 시트, 언어 칩 동작, 384dp 겹침)를 더했습니다. <code>versionCode 21</code> / <code>versionName 0.6.4</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명으로 v0.6.2 위에 덮어쓰기 설치됩니다. 권한 변화 없습니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">5</div>
+            <h3><span class="ver">v0.6.2 · v0.6.1</span> 이전 배포 — 뒤로가기로 촬영 목록 초기화, 워터마크 사진 1장만 저장</h3>
+            <p>v0.6.1부터 촬영 목록(이번 세션에 찍은 사진 묶음)이 있을 때 뒤로가기를 누르면 확인 팝업 없이 목록을 즉시 비웁니다. 기기에 이미 저장된 사진 파일(<code>Pictures/LogiScam</code>)은 그대로 두고 앱도 종료하지 않으며, 촬영·저장·녹화가 진행 중이면 뒤로가기를 무시하고 안내만 띄웁니다. v0.6.2부터 날짜 모드로 찍으면 갤러리(<code>Pictures/LogiScam</code>)에 <b>워터마크를 구운 사진 한 장</b>(<code>LOGISCAM_&lt;id&gt;_stamp.jpg</code>)만 저장하고 원본 파일(<code>_original.jpg</code>)은 만들지 않습니다. 결과 시트(워터마크본·PDF·ZIP·카톡 공유)는 그대로입니다.</p>
+          </article>
+          <article class="step">
+            <div class="idx mono">6</div>
             <h3><span class="ver">v0.6.0</span> 위치 ON 크래시 수정(v0.5.4 포함), AR 줄자 제거·하단 3탭</h3>
             <p>AR 줄자 모드(ARCore)를 일체 삭제하고 하단 모드를 <code>동영상 | 날짜 | 사진 측정</code> <b>3탭</b>으로 정리했습니다. ARCore 의존성을 빼 APK가 44,191,125 → 43,621,385바이트(−약 556KB)로 줄었고, 위치 서비스가 켜진 기기에서 실행 직후 <code>NullPointerException</code>으로 종료되던 문제(v0.5.4)도 함께 고쳤습니다.</p>
           </article>
@@ -343,15 +356,15 @@
         <div class="notice">
           <span class="mark">!</span>
           <div>
-            <strong>v0.6.2는 브린폰 실기기 미검증 — 단위 테스트 386/386 통과까지만 확인했습니다.</strong>
-            <p>v0.6.0까지는 브린폰(갤럭시 A33 5G · SM-A336N · Android 16)에서 설치·촬영을 확인했지만, v0.6.1의 뒤로가기 목록 초기화와 v0.6.2의 워터마크 1장 저장은 아직 실제 기기에서 실행하지 않았습니다. 브린폰에 설치해 ① 촬영 목록이 있을 때 뒤로가기를 누르면 확인 팝업 없이 목록이 비워지고 기기 사진은 남는지 ② 날짜 모드 촬영 뒤 갤러리 <code>Pictures/LogiScam</code>에 <code>_stamp.jpg</code> 한 장만 생기는지 ③ 결과 시트(워터마크본·PDF·ZIP·카톡)가 그대로 동작하는지 확인이 필요합니다.</p>
+            <strong>v0.6.4는 브린폰 실기기 미검증 — 단위 테스트 406/406 통과까지만 확인했습니다.</strong>
+            <p>v0.6.0까지는 브린폰(갤럭시 A33 5G · SM-A336N · Android 16)에서 설치·촬영을 확인했지만, v0.6.1~v0.6.4의 변경(뒤로가기 목록 초기화, 워터마크 1장 저장, 촬영 직후 결과 시트 자동 열림 제거, 중국어 간체·상단 언어 칩)은 아직 실제 기기에서 실행하지 않았습니다. <b>중국어 현장 어휘 검수도 하지 않았습니다.</b> 브린폰에 설치해 ① 날짜 촬영 직후 결과 시트가 열리지 않고 저장 스낵만 뜨는지 ② 상단 언어 칩을 눌러 <code>中文</code>으로 바꿨을 때 화면·스탬프·내보내기 문구가 바뀌고 384dp 화면에서 겹치지 않는지 ③ 언어를 바꿔도 촬영 목록·모드가 유지되는지 ④ 뒤로가기 목록 초기화·워터마크 1장 저장이 그대로인지 확인이 필요합니다.</p>
           </div>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
             <strong>권한 변화 없음 — v0.5.2와 동일합니다.</strong>
-            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, v0.6.1·v0.6.2는 권한·패키지명·서명 키 변화 없이 v0.6.0 위에 덮어쓰기 설치됩니다. <b>광고·추적·결제 SDK는 없습니다.</b></p>
+            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, v0.6.1~v0.6.4는 권한·패키지명·서명 키 변화 없이 v0.6.0 위에 덮어쓰기 설치됩니다. <b>광고·추적·결제 SDK는 없습니다.</b></p>
           </div>
         </div>
       </section>
@@ -397,9 +410,9 @@
             <p>하단 3탭 중 <code>동영상</code> 모드. 빨간 녹화 원을 누르면 영상 프레임에 사진과 같은 스탬프가 실시간으로 구워집니다. 녹화 중 <b>일시정지/재개</b>, <b>540/720/1080P</b> 화질, 마이크 권한을 거부했을 때 <b>무음 녹화</b>를 지원하고, v0.5.2부터 <b>0.6× 초광각</b>(논리 멀티카메라 기기는 녹화 중에도, 물리 카메라 전환 기기는 대기 중에만)을 더했습니다. 끝나면 <code>Movies/LogiScam/LINCAM_yyyyMMdd_HHmmss.mp4</code>로 저장해 미리보기·공유 시트를 보여 줍니다. v0.5.3의 사진 화질 3단계는 사진 전용이고, 동영상 미리보기는 전처럼 전체 화면입니다.</p>
           </article>
           <article class="mode">
-            <div class="tag mono">MODE DATE · v0.6.2</div>
+            <div class="tag mono">MODE DATE · v0.6.4</div>
             <h3>날짜·워터마크</h3>
-            <p>스탬프 편집 시트에서 미리보기를 보며 기록 종류(입고검수·작업완료·불량기록)·메모·현장명·글자 크기(5단계)를 바로 바꿉니다. 스탬프는 메모 위·큰 시계·파란 세로바·날짜/요일 두 줄·현장명·주소이며 초 없음입니다. v0.5.2부터 맨 아래 초록색 시간 기준 줄을 빼고 그 자리에 촬영지 주소(예: <code>경기도 이천시 백사면 도립리</code>)를 찍습니다. v0.5.3부터 뷰파인더와 스탬프 미리보기가 저장 사진(세로 3:4)과 1:1로 맞춰지고, 상단바의 <code>화질</code> 칩이나 <code>⋮</code> 메뉴에서 사진 화질(고화질·표준·절약)을 고릅니다. 촬영하면 왼쪽 아래 스탬프가 사진에 그대로 찍히고, 결과 시트에서 <b>목록 초기화</b>·PDF·ZIP 저장과 카카오톡 공유를 합니다. v0.6.1부터 이 촬영 목록은 <b>뒤로가기 한 번으로 즉시 비워지고</b>, v0.6.2부터 갤러리(<code>Pictures/LogiScam</code>)에는 <b>워터마크 사진 1장만</b> 저장합니다(원본 파일 없음).</p>
+            <p>스탬프 편집 시트에서 미리보기를 보며 기록 종류(입고검수·작업완료·불량기록)·메모·현장명·글자 크기(5단계)를 바로 바꿉니다. 스탬프는 메모 위·큰 시계·파란 세로바·날짜/요일 두 줄·현장명·주소이며 초 없음입니다. v0.5.2부터 맨 아래 초록색 시간 기준 줄을 빼고 그 자리에 촬영지 주소(예: <code>경기도 이천시 백사면 도립리</code>)를 찍습니다. v0.5.3부터 뷰파인더와 스탬프 미리보기가 저장 사진(세로 3:4)과 1:1로 맞춰지고, 상단바의 <code>화질</code> 칩이나 <code>⋮</code> 메뉴에서 사진 화질(고화질·표준·절약)을 고릅니다. 촬영하면 왼쪽 아래 스탬프가 사진에 그대로 찍히고, 결과 시트에서 <b>목록 초기화</b>·PDF·ZIP 저장과 카카오톡 공유를 합니다. v0.6.1부터 이 촬영 목록은 <b>뒤로가기 한 번으로 즉시 비워지고</b>, v0.6.2부터 갤러리(<code>Pictures/LogiScam</code>)에는 <b>워터마크 사진 1장만</b> 저장합니다(원본 파일 없음). v0.6.3부터 촬영 직후 결과 시트가 저절로 열리지 않고 저장 스낵만 뜨며, 결과 시트는 <b>썸네일이나 장수 배지</b>를 누를 때 열립니다. v0.6.4부터 상단바의 <b>언어 칩</b>(<code>한국어</code>/<code>EN</code>/<code>中文</code>)으로 한국어·English·중국어 간체를 바로 바꿉니다.</p>
           </article>
           <article class="mode">
             <div class="tag mono">MODE PHOTO · v0.5.3</div>
@@ -422,6 +435,11 @@
           <h2>이전 시험본과 디자인 토큰</h2>
         </div>
         <div class="steps">
+          <article class="step">
+            <div class="idx mono">v0.6.2</div>
+            <h3>v0.6.2</h3>
+            <p>뒤로가기로 촬영 목록 즉시 초기화(v0.6.1), 날짜(워터마크) 사진은 갤러리에 워터마크본 1장(<code>_stamp.jpg</code>)만 저장 — 원본 중복 저장 제거(v0.6.2). <code>docs/logiscam-v0.6.2.apk</code> — 43,622,465바이트, versionCode 19. 브린폰 실기기 미검증.</p>
+          </article>
           <article class="step">
             <div class="idx mono">v0.6.0</div>
             <h3>v0.6.0</h3>
@@ -500,7 +518,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.6.2.apk.sha256">SHA-256 v0.6.2</a> · <a href="./logiscam-v0.6.2.apk">v0.6.2</a> · <a href="./logiscam-v0.6.0.apk.sha256">SHA-256 v0.6.0</a> · <a href="./logiscam-v0.6.0.apk">v0.6.0</a> · <a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.6.4.apk.sha256">SHA-256 v0.6.4</a> · <a href="./logiscam-v0.6.4.apk">v0.6.4</a> · <a href="./logiscam-v0.6.2.apk.sha256">SHA-256 v0.6.2</a> · <a href="./logiscam-v0.6.2.apk">v0.6.2</a> · <a href="./logiscam-v0.6.0.apk.sha256">SHA-256 v0.6.0</a> · <a href="./logiscam-v0.6.0.apk">v0.6.0</a> · <a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>
