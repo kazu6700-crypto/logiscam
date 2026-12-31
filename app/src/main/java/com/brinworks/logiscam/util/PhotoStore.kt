@@ -15,79 +15,78 @@ import java.io.IOException
 import java.io.OutputStream
 import java.util.UUID
 
-/** Pictures/LogiScam에 저장한 원본·사본의 주소입니다. Android 9 이하에서는 주소가 없어 null입니다. */
+/** Pictures/LogiScam에 저장한 워터마크 사진의 주소입니다. Android 9 이하에서는 주소가 없어 null입니다. */
 data class SavedPhotoPair(val originalUri: Uri?, val stampUri: Uri?)
 
 object PhotoStore {
     private const val ALBUM = "LogiScam"
+    private const val STAMP_SUFFIX = "stamp"
 
-    /** Independent originals and derivatives; never compress into or overwrite the original. */
-    suspend fun saveDatePair(context: Context, original: ByteArray, stamped: Bitmap, jpegQuality: Int = 95): SavedPhotoPair? =
+    /**
+     * v0.6.2: 날짜(워터마크) 촬영 사진은 Pictures/LogiScam에 워터마크를 구운 사진 1장(`LOGISCAM_…_stamp.jpg`)만 저장합니다.
+     * 원본 파일은 만들지 않습니다(원본 미리보기는 앱 메모리에만 보관).
+     * 저장에 성공하면 originalUri는 항상 null입니다.
+     */
+    suspend fun saveDateStamp(context: Context, stamped: Bitmap, jpegQuality: Int = 95): SavedPhotoPair? =
         withContext(Dispatchers.IO) {
             val stem = "LOGISCAM_${UUID.randomUUID()}"
             val quality = jpegQuality.coerceIn(40, 100)
-            val originalWriter: (OutputStream) -> Boolean = { out -> out.write(original); true }
-            val stampedWriter: (OutputStream) -> Boolean = { out -> stamped.compress(Bitmap.CompressFormat.JPEG, quality, out) }
+            val stampedWriter: (OutputStream) -> Boolean = { out ->
+                stamped.compress(Bitmap.CompressFormat.JPEG, quality, out)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveMediaPair(context, stem, originalWriter, stampedWriter)
+                saveMediaStamp(context, stem, stampedWriter)
             } else {
-                saveLegacyPair(context, stem, originalWriter, stampedWriter)
+                saveLegacyStamp(context, stem, stampedWriter)
             }
         }
 
-    private fun saveMediaPair(context: Context, stem: String, original: (OutputStream) -> Boolean,
-                              stamped: (OutputStream) -> Boolean): SavedPhotoPair? {
+    private fun saveMediaStamp(context: Context, stem: String, write: (OutputStream) -> Boolean): SavedPhotoPair? {
         val resolver = context.contentResolver
-        val uris = mutableListOf<Uri>()
+        val item = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "${stem}_${STAMP_SUFFIX}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$ALBUM")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val uri = try {
+            resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, item)
+        } catch (_: RuntimeException) {
+            null
+        } ?: return null
         var complete = false
         try {
-            for ((suffix, write) in listOf("original" to original, "stamp" to stamped)) {
-                val item = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, "${stem}_${suffix}.jpg")
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/$ALBUM")
-                    put(MediaStore.Images.Media.IS_PENDING, 1)
-                }
-                val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, item) ?: return null
-                uris += uri
-                if (resolver.openOutputStream(uri)?.use(write) != true) return null
-            }
+            if (resolver.openOutputStream(uri)?.use(write) != true) return null
             val ready = ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }
-            complete = uris.all { resolver.update(it, ready, null, null) == 1 }
-            return if (complete) SavedPhotoPair(uris.getOrNull(0), uris.getOrNull(1)) else null
+            complete = resolver.update(uri, ready, null, null) == 1
+            return if (complete) SavedPhotoPair(originalUri = null, stampUri = uri) else null
         } catch (_: IOException) {
             return null
         } catch (_: RuntimeException) {
             return null
         } finally {
-            if (!complete) uris.forEach { runCatching { resolver.delete(it, null, null) } }
+            if (!complete) runCatching { resolver.delete(uri, null, null) }
         }
     }
 
     @Suppress("DEPRECATION")
-    private fun saveLegacyPair(context: Context, stem: String, original: (OutputStream) -> Boolean,
-                                stamped: (OutputStream) -> Boolean): SavedPhotoPair? {
+    private fun saveLegacyStamp(context: Context, stem: String, write: (OutputStream) -> Boolean): SavedPhotoPair? {
         val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), ALBUM)
-        val files = mutableListOf<File>()
+        val file = File(dir, "${stem}_${STAMP_SUFFIX}.jpg")
         var complete = false
         try {
             if (!dir.exists() && !dir.mkdirs()) return null
-            for ((suffix, write) in listOf("original" to original, "stamp" to stamped)) {
-                val file = File(dir, "${stem}_${suffix}.jpg")
-                if (!file.createNewFile()) return null
-                files += file
-                if (!file.outputStream().use(write)) return null
-            }
-            MediaScannerConnection.scanFile(context, files.map { it.absolutePath }.toTypedArray(),
-                arrayOf("image/jpeg", "image/jpeg"), null)
+            if (!file.createNewFile()) return null
+            if (!file.outputStream().use(write)) return null
+            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/jpeg"), null)
             complete = true
-            return SavedPhotoPair(null, null)
+            return SavedPhotoPair(originalUri = null, stampUri = null)
         } catch (_: IOException) {
             return null
         } catch (_: RuntimeException) {
             return null
         } finally {
-            if (!complete) files.forEach { runCatching { it.delete() } }
+            if (!complete) runCatching { file.delete() }
         }
     }
 

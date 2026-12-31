@@ -2157,7 +2157,8 @@ class MainActivity : AppCompatActivity() {
                 val stamped = WatermarkRenderer.render(scaled, data, lang)
                 scaled.recycle()
                 val bytes = PhotoEncoder.encodeJpeg(stamped, shotQuality)
-                val saved = PhotoStore.saveDatePair(this@MainActivity, originalBytes, stamped, shotQuality.jpegQuality)
+                // v0.6.2: 갤러리에는 워터마크 사진 1장만 저장합니다(원본 파일은 만들지 않음).
+                val saved = PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality)
                 stamped.recycle()
                 Triple(bytes, saved, originalBytes)
             }
@@ -2180,7 +2181,8 @@ class MainActivity : AppCompatActivity() {
                 timeSource = clock.source,
                 wallClockChanged = clock.wallClockChanged,
                 deviceClockDisagrees = clock.deviceClockDisagrees,
-                hasOriginal = true,
+                // v0.6.2: 원본은 갤러리에 저장하지 않습니다(앱 메모리 미리보기용 originalBytes만 유지).
+                hasOriginal = false,
                 address = loc?.address,
                 latitude = loc?.latitude,
                 longitude = loc?.longitude

@@ -22,7 +22,7 @@
     <string name="time_unverified_source">Device time (network unavailable)</string>
     <string name="time_clock_changed">Device clock changed</string>
     <string name="time_clock_differs">Differs from device clock</string>
-    <string name="time_save_failed">Could not save the original and copy. Check free storage and try again.</string>
+    <string name="time_save_failed">Could not save the watermarked photo. Check free storage and try again.</string>
 
     <!-- Conditional warning pill (one line, 4 s) -->
     <string name="warn_dark">Too dark · add more light</string>

@@ -189,12 +189,13 @@ class V061BackResetTest {
     }
 
     @Test
-    fun appVersion_isV061() {
+    // v0.6.2에서 버전이 19 / 0.6.2로 올라갔습니다(뒤로가기 초기화 기능은 그대로).
+    fun appVersion_isV062() {
         val gradle = File("build.gradle.kts")
         assertTrue("app/build.gradle.kts not found", gradle.isFile)
         val text = gradle.readText()
-        assertTrue(text.contains("versionCode = 18"))
-        assertTrue(text.contains("versionName = \"0.6.1\""))
+        assertTrue(text.contains("versionCode = 19"))
+        assertTrue(text.contains("versionName = \"0.6.2\""))
         assertTrue("패키지명은 유지되어야 합니다", text.contains("applicationId = \"com.brinworks.logiscam\""))
     }
 }
