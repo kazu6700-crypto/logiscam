@@ -83,6 +83,7 @@
     <string name="capture_failed">Capture failed. You can try again.</string>
     <string name="storage_permission_needed">Storage permission is needed to save photos.</string>
     <string name="capture_prepare_failed">Couldn\'t prepare the photo. You can try again.</string>
+    <string name="date_saved">Photo saved. Tap the thumbnail or the count badge to open the capture result.</string>
 
     <!-- First-run coach -->
     <string name="coach_title">The time is printed on the photo</string>
@@ -134,7 +135,7 @@
     <string name="help_photo_title">Why a reference is needed</string>
     <string name="help_photo_body">A photo has no real-world scale, so LIN CAM uses the known size of a waybill, A4 sheet or card to work out scale. Place the reference on the same plane as the item and keep both in frame.\n\nWith a single reference the tolerance is about ±1–2 cm. All three sides are accurate only when they lie on the same plane as the reference.</string>
     <string name="help_usage_title">How to use</string>
-    <string name="help_usage_body">Date: pick a memo and text size in Stamp; shooting prints the memo above the big time, date and weekday at the bottom-left. Save PDF/ZIP or share to KakaoTalk from the result sheet.\n\nVideo: tap the red button and the same stamp is baked into the video frames in real time. Pause/resume and pick 540P, 720P or 1080P; if microphone access is denied it records silently.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.</string>
+    <string name="help_usage_body">Date: pick a memo and text size in Stamp; shooting prints the memo above the big time, date and weekday at the bottom-left. Tap the thumbnail or the count badge to open the capture result sheet, where you can save PDF/ZIP or share to KakaoTalk.\n\nVideo: tap the red button and the same stamp is baked into the video frames in real time. Pause/resume and pick 540P, 720P or 1080P; if microphone access is denied it records silently.\n\nPhoto measure: shoot the reference with the item, confirm its four corners, then tap two points per side (width, depth, height) and save.</string>
 
     <!-- Capture result sheet -->
     <string name="sheet_title">Capture result</string>

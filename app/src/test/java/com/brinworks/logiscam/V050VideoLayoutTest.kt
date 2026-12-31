@@ -36,6 +36,7 @@ import org.robolectric.annotation.Config
  * - v0.6.0: AR 줄자 제거 → 3탭, versionCode 17 / 0.6.0
  * - v0.6.1: 뒤로가기 시 촬영 목록 즉시 초기화, versionCode 18 / 0.6.1
  * - v0.6.2: 날짜(워터마크) 사진은 갤러리에 1장만 저장, versionCode 19 / 0.6.2
+ * - v0.6.3: 날짜 촬영 직후 촬영 결과 시트 자동 열림 제거(저장 스낵만), versionCode 20 / 0.6.3
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ko-rKR-w384dp-h780dp-xxhdpi")
@@ -327,10 +328,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        // v0.6.2: 워터마크 단독 저장 버전(v0.6.1 뒤로가기 초기화·v0.6.0 AR 줄자 제거 포함).
-        assertEquals("0.6.2", info.versionName)
+        // v0.6.3: 날짜 촬영 결과 자동 열림 제거(v0.6.2 워터마크 단독 저장·v0.6.1 뒤로가기 초기화·v0.6.0 AR 줄자 제거 포함).
+        assertEquals("0.6.3", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(19, info.versionCode)
+        assertEquals(20, info.versionCode)
     }
 
     @Test

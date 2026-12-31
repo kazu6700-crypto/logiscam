@@ -83,6 +83,7 @@
     <string name="capture_failed">촬영에 실패했습니다. 다시 시도할 수 있습니다.</string>
     <string name="storage_permission_needed">사진을 저장하려면 저장 권한이 필요합니다.</string>
     <string name="capture_prepare_failed">사진을 준비하지 못했습니다. 다시 시도할 수 있습니다.</string>
+    <string name="date_saved">사진을 저장했습니다. 썸네일이나 장수 배지를 누르면 촬영 결과를 엽니다.</string>
 
     <!-- 첫 실행 코치마크 -->
     <string name="coach_title">사진에 시각이 그대로 찍힙니다</string>
@@ -134,7 +135,7 @@
     <string name="help_photo_title">기준물이 필요한 이유</string>
     <string name="help_photo_body">사진엔 실제 크기가 없어서, 운송장·A4·카드의 비율로 크기를 잡습니다. 기준물과 잴 물건을 같은 평면에 두고 함께 담아야 정확합니다.\n\n기준물 1개로 추정하므로 오차는 ±1~2cm 정도입니다. 세 변이 모두 기준물과 같은 평면에 있을 때 정확합니다.</string>
     <string name="help_usage_title">사용법</string>
-    <string name="help_usage_body">날짜: 스탬프에서 메모와 글자 크기를 고르고 촬영하면 왼쪽 아래에 메모와 큰 시계·날짜·요일이 찍힙니다. 촬영 직후 결과 시트에서 PDF·ZIP 저장과 카톡 공유를 합니다.\n\n동영상: 빨간 버튼으로 녹화하면 영상 프레임 자체에 같은 스탬프가 실시간으로 구워집니다. 일시정지/재개와 540P·720P·1080P 화질을 고를 수 있고, 마이크를 거부해도 무음으로 녹화합니다.\n\n사진 측정: 기준물과 잴 물건을 촬영한 뒤 네 모서리로 축척을 잡고 두 점씩(가로·세로·높이) 재어 저장합니다.</string>
+    <string name="help_usage_body">날짜: 스탬프에서 메모와 글자 크기를 고르고 촬영하면 왼쪽 아래에 메모와 큰 시계·날짜·요일이 찍힙니다. 촬영 결과는 썸네일이나 장수 배지를 누르면 열리는 촬영 결과 시트에서 PDF·ZIP 저장과 카톡 공유를 합니다.\n\n동영상: 빨간 버튼으로 녹화하면 영상 프레임 자체에 같은 스탬프가 실시간으로 구워집니다. 일시정지/재개와 540P·720P·1080P 화질을 고를 수 있고, 마이크를 거부해도 무음으로 녹화합니다.\n\n사진 측정: 기준물과 잴 물건을 촬영한 뒤 네 모서리로 축척을 잡고 두 점씩(가로·세로·높이) 재어 저장합니다.</string>
 
     <!-- 촬영 결과 시트 -->
     <string name="sheet_title">촬영 결과</string>

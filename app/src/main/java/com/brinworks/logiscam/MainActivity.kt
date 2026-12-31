@@ -2194,7 +2194,9 @@ class MainActivity : AppCompatActivity() {
                 stampedUri = saved?.stampUri
             )
             updateSessionUi()
-            openExportSheet(focusShotId = shot.id)
+            // v0.6.3: 촬영 직후 촬영 결과 시트를 자동으로 열지 않습니다. 저장 안내만 짧게 띄우고,
+            // 결과 시트는 썸네일(btnThumb)·장수 배지(btnCountBadge)를 눌렀을 때만 엽니다.
+            if (saved != null) showSnack(getString(R.string.date_saved))
         }
     }
 
