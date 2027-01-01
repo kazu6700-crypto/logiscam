@@ -1,16 +1,53 @@
-# 린캠 (LIN CAM) — 시험본 v0.8.0 (배포 · 2027-01-01)
+# 린캠 (LIN CAM) — 시험본 v0.9.0 (배포 · 2027-01-01)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.** **v0.7.0에서 워터마크 편집 시트(6칸 템플릿 격자·항목 토글 6개·스탬프 크기 5단계)·6종 템플릿(입고검수·작업완료·불량기록·출퇴근·학습기록·일상·식단)·4개 언어 310키·온디바이스 AI 스마트 보정(끄기·자연스럽게·선명하게·화사하게, 원본↔보정 비교, 촬영 분석 안내)을 더했습니다.** **v0.8.0에서 자동 파일명·넘버링(`현장명_001_점검자.jpg`, 필 탭 1초 수정)·`DCIM/LINCAM/{분류}` 자동 폴더 정리·현장보드(표) 오버레이·볼륨키 촬영·터치 잠금·촬영 번호 TTS·공유 EXIF GPS 제거(기본 ON)·100장 분할 안내를 더했습니다.**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.** **v0.7.0에서 워터마크 편집 시트(6칸 템플릿 격자·항목 토글 6개·스탬프 크기 5단계)·6종 템플릿(입고검수·작업완료·불량기록·출퇴근·학습기록·일상·식단)·4개 언어 310키·온디바이스 AI 스마트 보정(끄기·자연스럽게·선명하게·화사하게, 원본↔보정 비교, 촬영 분석 안내)을 더했습니다.** **v0.8.0에서 자동 파일명·넘버링(`현장명_001_점검자.jpg`, 필 탭 1초 수정)·`DCIM/LINCAM/{분류}` 자동 폴더 정리·현장보드(표) 오버레이·볼륨키 촬영·터치 잠금·촬영 번호 TTS·공유 EXIF GPS 제거(기본 ON)·100장 분할 안내를 더했습니다.** **v0.9.0에서 출근온 스타일 첫 화면 인트로(`intro_hero.jpg` 720×720, 최초 1회 노출·더보기에서 `인트로 다시 보기`)·`Google로 시작하기`/`로그인 없이 바로 촬영하기`·구글 로그인(`drive.file` 최소 권한·PKCE·state 검증, 외부 SDK 없음)·구글 드라이브 특정 폴더 연동(폴더 선택·새 폴더 만들기·현장별/날짜별/단일 폴더·Wi-Fi에서만 업로드·자동 백업·지금 동기화·오프라인 안전 큐)을 더했습니다. OAuth 클라이언트 ID는 아직 미등록이라 지금은 안내창만 표시합니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.8.0)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.8.0.apk
-- SHA-256(배포본): `0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f` (43,837,578바이트, versionCode 26)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.8.0.apk` — 43,837,578바이트, SHA-256 `0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f`, versionCode 26 / versionName 0.8.0
-- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트), `work/lincam/v070_preview/` (v0.7.0 스탬프 편집 시트·AI 보정 시트·워터마크 전체 항목·보정 전후), `work/logiscam/app/build/v080_preview/` (v0.8.0 현장 촬영 설정 시트·현장보드 표·현장 필; `browser/lincam-v080_01~03*.png`)
-- 이전 배포본은 v0.7.0(`docs/logiscam-v0.7.0.apk`, 43,768,652바이트, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25)입니다. 그 전은 v0.6.7(`docs/logiscam-v0.6.7.apk`, 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24)입니다. 그 전은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.9.0)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.9.0.apk
+- SHA-256(배포본): `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e` (43,996,629바이트, versionCode 27)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.9.0.apk` — 43,996,629바이트, SHA-256 `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e`, versionCode 27 / versionName 0.9.0
+- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트), `work/lincam/v070_preview/` (v0.7.0 스탬프 편집 시트·AI 보정 시트·워터마크 전체 항목·보정 전후), `work/logiscam/app/build/v080_preview/` (v0.8.0 현장 촬영 설정 시트·현장보드 표·현장 필; `browser/lincam-v080_01~03*.png`), `work/logiscam/app/build/v090_preview/` (v0.9.0 인트로·구글 드라이브 연동 시트; `browser/lincam-v090_01_intro_ko.png`·`browser/lincam-v090_02_drive_sheet_ko.png`)
+- 이전 배포본은 v0.8.0(`docs/logiscam-v0.8.0.apk`, 43,837,578바이트, SHA-256 `0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f`, versionCode 26)입니다. 그 전은 v0.7.0(`docs/logiscam-v0.7.0.apk`, 43,768,652바이트, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25)입니다. 그 전은 v0.6.7(`docs/logiscam-v0.6.7.apk`, 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24)입니다. 그 전은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.9.0에서 달라진 점 — 출근온 스타일 인트로, 구글 로그인, 구글 드라이브 특정 폴더 연동 (배포 · versionCode 27)
+
+대표님이 승인(2027-01-01 19:56, 피클 앱 승인 버튼)한 v0.9.0(출근온 스타일 친근한 인트로 + 구글 로그인·구글 드라이브 특정 폴더 연동)을 GitHub Pages에 배포했습니다. 앱 이름은 `린캠` 그대로입니다. 로컬 구현 커밋 `7a573cd`, 백업 브랜치 `backup/pre-v090-intro-drive`(`943a3d4`, v0.8.0 배포 지점).
+
+### 1. 첫 화면 인트로 (`IntroActivity.kt` 신규, `layout/activity_intro.xml`, `res/drawable-nodpi/intro_hero.jpg`)
+- `IntroActivity`가 런처(`MAIN`/`LAUNCHER`)가 되고 `MainActivity`는 `exported=false`로 내부 화면이 됩니다.
+- 딥 블루 그라데이션 배경(`#1E3A6E`~`#25477F`), 상단 캡슐 배지 `현장 기록 · 자동 백업`, 2줄 슬로건 `찍으면 정리되고, 드라이브에 쏙.`, 앱 이름 `@string/app_name`, 1줄 부제, 둥근 네모 일러스트 `intro_hero.jpg`(720×720 JPEG 59,002 B, 글자 없는 1:1 따뜻한 일러스트), `Google로 시작하기`(화이트 버튼 + `ic_google_g` 벡터), `로그인 없이 바로 촬영하기`(반투명 아웃라인), 하단 `v0.9.0`.
+- 최초 실행에만 노출 → 로그인/건너뛰기 완료 시 `SharedPreferences("logiscam").intro_seen = true` → 다음 실행부터 곧바로 카메라(`MainActivity`)로 진입.
+- 더보기 시트(`sheet_more.xml`)에 `rowMoreDrive`(구글 드라이브 연동)·`rowMoreIntro`(인트로 다시 보기 — `EXTRA_FORCE` + `EXTRA_RETURN_TO_CALLER`로 기존 카메라 화면으로 복귀) 추가. 4개 언어 문구.
+
+### 2. 구글 로그인 — `drive.file` 최소 권한·PKCE·외부 SDK 없음 (`core/DriveConfig.kt`, `util/GoogleAuthManager.kt`, `OAuthRedirectActivity.kt` 신규)
+- Gradle 캐시에 `play-services-auth`가 없어 의존성을 더하지 않고 표준 Android/Java + `HttpURLConnection` 어댑터로 구현(오프라인 빌드 안전).
+- `DriveConfig`: `OAUTH_CLIENT_ID = ""`(미등록), 요청 범위는 `https://www.googleapis.com/auth/drive.file` **하나뿐**, 리다이렉트 `com.brinworks.logiscam:/oauth2redirect`, 상수만 두고 시크릿·토큰 저장 없음.
+- `GoogleAuthManager`: PKCE S256·`state` 생성, 인증 URL 조립, 코드→토큰 교환, 액세스 토큰 갱신(`refreshIfNeeded`), `GoogleSignInFlow.parseRedirect`/`completeSignIn`, `HttpURLFormTransport`.
+- `OAuthRedirectActivity`(투명·`singleTask`·`noHistory`): `com.brinworks.logiscam:/oauth2redirect` 리다이렉트를 받아 state 검증 → 코드 교환 → 계정 이메일 조회 → 연결 상태 저장.
+- **클라이언트 ID가 비어 있으면** 어떤 요청도 시작하지 않고 “Google Cloud Console 설정이 필요합니다(클라이언트 ID 미등록)” 안내 대화상자만 띄웁니다. 가짜 로그인 성공을 만들지 않습니다.
+
+### 3. 구글 드라이브 특정 폴더 연동 (`util/GoogleDriveRestClient.kt`, `core/DriveFolderPolicy.kt`, `core/DriveSyncQueue.kt`, `util/DriveSyncWorker.kt` 신규)
+- `GoogleDriveRestClient`: about(계정 이메일), files.list(앱이 만든 폴더), files.create(폴더 생성), 업로드 `multipart/related` + Bearer 헤더, 401은 `DriveApiException(statusCode)`.
+- `DriveFolderPolicy`: 하위 정리 `DriveSubfolderMode` — 현장별(기본)·날짜별(`YYYYMMDD`)·단일 폴더, 폴더 이름 안전 처리·48자 제한, `DriveSettingsStore` 기본값 `folderId=root`·`wifiOnly=true`·`autoBackup=true`, `DriveSubfolderCache`.
+- `DriveSyncQueue`: SharedPreferences `drive_queue_v1`에 JSON 영속, 중복 방지, `attempts`·`lastError`·`nextAttemptAtMs` 백오프 1→2→4→8→16분(최대 30분), 최대 5회 뒤 포기, `waitingCount`/`failedCount`/`readyItems`.
+- `DriveSyncWorker`: `NetworkInfo`/`AndroidNetworkInfo` — 미등록·미연결·오프라인·Wi-Fi 전용인데 요금 연결·로그인 만료면 건너뛰기, 하위 폴더 확보·캐시, 성공 시 큐에서 제거·실패 시 기록, 401이면 중단, `DriveFileReader`, `DriveSyncCoordinator.enqueuePhoto/enqueueVideo/sync`.
+- `MainActivity`: 사진(`handleDateCapture` 저장 성공 직후)·동영상(`handleVideoRecordingFinished`) 저장 뒤 대기열에 넣고 `maybeAutoSyncDrive()`로 조건이 맞을 때만 조용히 동기화.
+
+### 4. 구글 드라이브 연동 시트 (`layout/sheet_drive.xml`, `ui/DriveSheetUi.kt` 신규)
+- 연결 상태(`미연결`/`연결됨: 이메일`), `Google로 시작하기`/`연결 해제`, 클라이언트 ID 미등록 안내 카드.
+- 저장 폴더: 현재 폴더·경로 미리보기, 폴더 목록(내 드라이브 + 앱이 만든 폴더), `새 폴더 만들기` 입력 대화상자, `폴더 목록 새로고침`.
+- 하위 정리 칩 3개(현장별·날짜별·단일 폴더), `Wi-Fi에서만 업로드`·`자동 백업` 스위치, `대기 N건 · 실패 M건`·마지막 오류, `지금 동기화`.
+
+### 5. 테스트·버전 (v0.9.0)
+- `./gradlew testDebugUnitTest` **532/532 통과(실패 0, 62개 클래스)** — v0.8.0의 512개에 새 `V090IntroDriveTest` 20개를 더했습니다(DriveConfig 미등록·범위, 폴더 정책·이름 안전·표시 경로, 설정 기본값·저장, 큐 영속·중복·실패/백오프/포기·깨진 JSON, 작업자 건너뛰기·Wi-Fi 제한·업로드·날짜 폴더 캐시·단일 폴더·실패 기록·401 중단, PKCE RFC 벡터·인증 URL 최소 범위·토큰 교환/갱신·리다이렉트 state·연결 저장, REST about/files/create/multipart·401 예외, 시트 UI 바인딩·콜백·상태 전환, 384dp 4개 언어 레이아웃, 인트로 최초·재실행·다시 보기·미등록 안내(가짜 로그인 없음), 더보기→드라이브 시트·인트로 다시 보기, 대기열 자동 백업 설정·미등록 동기화, 4개 언어 417키, 미리보기 PNG 2장, 소스 계약(권한 7개 그대로·외부 SDK 없음·시크릿/토큰 로그 없음)). 기존 5개 테스트는 버전·키 수 단언만 갱신했습니다.
+- 4개 언어 ko/en/zh-rCN/mn 각 **417키**(356 + 신규 61), `versionCode 27` / `versionName 0.9.0`, 패키지 `com.brinworks.logiscam`, 같은 debug 서명(SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`). 권한·SDK 변화 없음. `OsmAddress.USER_AGENT` 0.9.0.
+- 배포 APK: `docs/logiscam-v0.9.0.apk` — **43,996,629바이트**, SHA-256 `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e`, versionCode 27 / versionName 0.9.0.
+- **미확인**: 브린폰(갤럭시 A33 5G) 실기기 테스트 미실행. **OAuth 클라이언트 ID가 미등록**이라 실제 구글 로그인·드라이브 API 업로드·폴더 목록·새 폴더 만들기·하위 폴더 캐시·토큰 갱신은 실행 불가(지금은 안내창만 표시), 실기기 인트로 일러스트 둥근 모서리 클리핑·크롭, 4개 언어 인트로·시트 폰트 렌더(몽골어 키릴 포함), 브라우저 리다이렉트 복귀, Wi-Fi 전용·자동 백업의 실제 네트워크 동작도 미검증입니다. 단위 테스트(JVM·Robolectric 532/532)까지만 확인했습니다.
+- **실기기 Google 로그인·업로드를 위해 대표님이 할 1회 설정**: ① Google Cloud Console에서 `Google Drive API` 사용 설정 ② `OAuth 동의 화면`(External, 테스트 사용자에 본인 Gmail 추가) ③ `사용자 인증 정보 만들기 → Android OAuth 클라이언트`(패키지 `com.brinworks.logiscam`, SHA-1 `1B:B8:25:7E:72:6A:C4:36:CC:A3:80:79:C2:53:F2:ED:8B:6E:57:C0`) → 생성된 클라이언트 ID를 `core/DriveConfig.kt`의 `OAUTH_CLIENT_ID`에 넣고 재빌드.
+- **배포 완료(2027-01-01)**: `docs/logiscam-v0.9.0.apk`·`.sha256`·`docs/index.html`·README를 v0.9.0으로 갱신하고 GitHub Pages에 올렸습니다.
 
 ## v0.8.0에서 달라진 점 — 현장카메라 3종 벤치마킹: 자동 파일명·번호, DCIM/LINCAM 분류, 현장보드 표, 볼륨키 촬영·터치 잠금·번호 TTS, 안심 공유 (배포 · versionCode 26)
 
@@ -655,20 +692,21 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.8.0 로컬분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.9.0 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, v0.6.6은 43,678,132바이트, v0.6.7은 43,719,400바이트, v0.7.0은 43,768,652바이트, **v0.8.0은 43,837,578바이트**입니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, v0.6.6은 43,678,132바이트, v0.6.7은 43,719,400바이트, v0.7.0은 43,768,652바이트, v0.8.0은 43,837,578바이트, **v0.9.0은 43,996,629바이트**입니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest --offline` 결과 **512개 통과(실패 0, 61개 테스트 클래스)** (v0.8.0 — v0.7.0 487개 + `V080FieldCamTest` 25개).
+`./gradlew testDebugUnitTest --offline` 결과 **532개 통과(실패 0, 62개 테스트 클래스)** (v0.9.0 — v0.8.0 512개 + `V090IntroDriveTest` 20개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `V090IntroDriveTest` | 20 | v0.9.0 DriveConfig 미등록·범위, 폴더 정책·이름 안전·표시 경로, 설정 기본값·저장, 큐 영속·중복·백오프·포기·깨진 JSON, 작업자 건너뛰기·Wi-Fi 제한·업로드·날짜 폴더 캐시·401 중단, PKCE RFC 벡터·인증 URL 최소 범위·토큰 교환/갱신·리다이렉트 state, REST about/files/create/multipart, 시트 UI 바인딩, 384dp 4개 언어 레이아웃, 인트로 최초·재실행·다시 보기·미등록 안내, 더보기→드라이브 시트, 4개 언어 417키, 미리보기 PNG 2장, 소스 계약(Robolectric) |
 | `V080FieldCamTest` | 25 | v0.8.0 자동 파일명·특수문자·길이·번호 파싱·분류 경로·주소→현장명, 카운터 증가·수정·범위, 설정 기본값·저장, 현장보드 4개 언어·빈 값·토글·stampKey, 렌더러 보드 픽셀·미리보기 일치, PhotoStore 파일명·DCIM 분류·안전 폴백, TTS 문구, 현장 필·번호 수정 대화상자, 터치 잠금·볼륨키 소비, 더보기→현장 설정 저장, 384dp 4개 언어 칩 맞춤·상단바 유지, EXIF GPS 제거 LE/BE·XMP·손상 입력, ShareSplit·100장 분할 대화상자, 4개 언어 356키, 소스 계약(Robolectric) |
 | `V070WatermarkAiTest` | 21 | v0.7.0 항목 토글 6개 기본값·prefs 저장/로드, 6종 템플릿 4개 언어·`fromId`, 4개 언어 310키 일치, composer 토글·좌표 줄·stampKey, 렌더러 토글별 픽셀·모두 끄면 원본 동일·DateStampRenderer·WatermarkPreviewView 실시간, 편집 시트 UI 바인딩·콜백·384dp 4개 언어 칩 맞춤, 보정 4모드 라벨·분석(역광/어두움/밝음)·WB·노출/대비/채도·극단 입력 안전, Bitmap 보정, 결과 시트 칩·비교 스위치·모드 저장, 384dp 상단바, 보정→워터마크 순서·금지 SDK 없음 소스 계약(Robolectric) |
 | `V067MongolianAndOsmTest` | 34 | v0.6.7 몽골어 288키·형식 지정자·줄바꿈 4개 언어 일치, `AppLanguage`·`LocaleHelper` `mn-MN`, 언어 선택 시트 4행, 몽골어 선택 저장·재생성·촬영 목록 유지, 384dp 상단바 4개 언어 겹침 실측(ko/en/zh/mn), 실기기 재현 영문 주소 순서 수정·`hierarchyRank`, `hasHan`/`hasCyrillic`, `needsSecondaryLookup`/`chooseAddress`, 실제 Nominatim 응답(모전리) 파서, 빈 값·잘못된 JSON·비해당 문자 폴백, 가짜 fetcher로 URL·User-Agent·2초 throttle·실패 안전성, 캐시 키 `mn-MN`·오프라인 폴백, 몽골어 core 문구 전수, 소스 계약(Robolectric) |

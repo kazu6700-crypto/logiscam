@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#0B1220" />
   <title>린캠 시험본 — LIN CAM</title>
-  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.8.0 시험본 — 자동 파일명·넘버링(현장명_001_점검자.jpg)·DCIM/LINCAM 자동 분류·현장보드 표·볼륨키 촬영·터치 잠금·번호 TTS·공유 EXIF GPS 제거·100장 분할, v0.7.0 워터마크 편집 시트·항목 토글 6개·6종 템플릿·온디바이스 AI 스마트 보정, v0.6.7 몽골어(Монгол) 4번째 언어·zh-CN/mn 무료 OSM 주소 보조·영문 주소 순서 수정, v0.6.5 PRO 구독 게이트(상단 PRO 배지·안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금), 중국어(간체) 지원·상단바 언어 선택 칩(한국어/EN/中文/MN), 하단 3탭(동영상·날짜·사진 측정), 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소, 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정." />
+  <meta name="description" content="사진 한 장으로 치수가 나옵니다. 물류센터용 카메라 앱 린캠(LIN CAM) v0.9.0 시험본 — 출근온 스타일 첫 화면 인트로(intro_hero.jpg 720×720, 최초 1회 노출·더보기에서 다시 보기), Google로 시작하기·로그인 없이 바로 촬영하기, 구글 로그인(drive.file 최소 권한·PKCE·state 검증), 구글 드라이브 특정 폴더 연동(폴더 선택·새 폴더 만들기·현장별/날짜별/단일 폴더·Wi-Fi에서만 업로드·자동 백업·지금 동기화·오프라인 안전 큐), v0.8.0 자동 파일명·넘버링(현장명_001_점검자.jpg)·DCIM/LINCAM 자동 분류·현장보드 표·볼륨키 촬영·터치 잠금·번호 TTS·공유 EXIF GPS 제거·100장 분할, v0.7.0 워터마크 편집 시트·항목 토글 6개·6종 템플릿·온디바이스 AI 스마트 보정, v0.6.7 몽골어(Монгол) 4번째 언어·zh-CN/mn 무료 OSM 주소 보조·영문 주소 순서 수정, v0.6.5 PRO 구독 게이트, 중국어(간체) 지원·상단바 언어 선택 칩(한국어/EN/中文/MN), 하단 3탭(동영상·날짜·사진 측정), 뷰파인더·스탬프 1:1 일치(3:4), 촬영지 주소, 사진 화질 3단계(고화질·표준·절약), 동영상 타임스탬프 녹화, 사이즈 측정." />
   <style>
     :root {
       --bg: #f1f4f9;
@@ -235,7 +235,7 @@
         <span class="en mono">LIN CAM</span>
         <span class="ko">린캠</span>
       </div>
-      <span class="badge mono">PROTOTYPE v0.8.0</span>
+      <span class="badge mono">PROTOTYPE v0.9.0</span>
     </header>
 
     <main>
@@ -247,6 +247,10 @@
             <li>물류센터에서 쓰는 카메라 앱입니다.</li>
             <li>뷰파인더는 화면 끝까지, 오른쪽 여백에는 투명한 줌·격자·스탬프 스택만.</li>
             <li>스탬프는 메모 위·큰 시계 <code>10:30</code> 옆에 파란 세로바, 날짜와 요일 두 줄. 글자 크기는 5단계.</li>
+            <li>v0.9.0 첫 화면 인트로(출근온 스타일) — 앱을 처음 열면 딥 블루 그라데이션 배경(<code>#1E3A6E</code>~<code>#25477F</code>), 캡슐 배지 <code>현장 기록 · 자동 백업</code>, 2줄 슬로건 <code>찍으면 정리되고, 드라이브에 쏙.</code>, 둥근 네모 일러스트(<code>intro_hero.jpg</code> 720×720·글자 없음), <code>Google로 시작하기</code>·<code>로그인 없이 바로 촬영하기</code> 버튼이 먼저 보입니다. 한 번 지나가면 다음 실행부터는 곧바로 카메라로 열리고, 더보기의 <code>인트로 다시 보기</code>로 언제든 다시 볼 수 있습니다.</li>
+            <li>v0.9.0 구글 로그인 — <code>Google로 시작하기</code>를 누르면 구글 계정으로 로그인해 린캠이 고른 드라이브 폴더에 사진을 올립니다. 요청 권한은 <code>drive.file</code>(앱이 만들거나 고른 파일만) 하나뿐이고 PKCE·<code>state</code> 검증을 씁니다. 외부 SDK 없이 표준 Android/Java + <code>HttpURLConnection</code>으로 만들었습니다.</li>
+            <li>v0.9.0 구글 드라이브 특정 폴더 연동 — 더보기 → <code>구글 드라이브 연동</code> 시트에서 저장할 폴더를 고르거나 <code>새 폴더 만들기</code>로 만들고, 하위 정리(<code>현장별</code> 기본 · <code>날짜별</code> · <code>단일 폴더</code>), <code>Wi-Fi에서만 업로드</code>(기본 켜짐), <code>자동 백업</code>(기본 켜짐), <code>지금 동기화</code>를 씁니다. 촬영 저장 직후 오프라인 안전 큐에 넣고 조건이 맞을 때만 조용히 올립니다(대기·실패 건수, 실패 시 재시도 백오프 1→2→4→8→16분·최대 5회).</li>
+            <li>v0.9.0 OAuth 클라이언트 ID 미등록 안내 — 아직 Google Cloud Console에 클라이언트를 등록하지 않아, 지금 <code>Google로 시작하기</code>를 누르면 “Google Cloud Console 설정이 필요합니다(클라이언트 ID 미등록)” 안내만 뜹니다. 가짜 로그인 성공을 만들지 않습니다.</li>
             <li>v0.8.0 자동 파일명·넘버링 — 날짜 모드로 찍으면 사진 이름이 <code>현장명_001_점검자.jpg</code>로 저장됩니다(빈 값은 깔끔히 생략, 쓸 수 없는 문자는 <code>_</code>로, 현장명 24자·점검자 16자 제한). 메인 왼쪽의 작은 <code>도립리 창고 · No.007</code> 필을 누르면 숫자 키패드로 번호를 1초에 고치고 다음 번호는 그 번호부터 이어집니다(현장마다 새로 시작이 기본, 전체 하나 선택 가능).</li>
             <li>v0.8.0 DCIM/LINCAM 자동 폴더 정리 — 사진이 <code>DCIM/LINCAM/{분류}</code>(현장별·날짜별·점검자별·기본 앨범)에 자동으로 나뉘어 저장됩니다. <code>현재 주소로 현장명 채우기</code> 버튼을 누르면 역지오코딩 주소 끝 토막(예: <code>도립리</code>)이 현장명이 됩니다.</li>
             <li>v0.8.0 현장보드(표) 오버레이 — 스탬프 편집 시트의 <code>현장보드(표)</code> 토글을 켜면 사진 위쪽 가운데에 <b>현장명 · 위치 · 내용 · 일자</b> 4줄 표가 반투명 다크 카드로 얹힙니다(기본 꺼짐, 4개 언어 라벨, 빈 값은 <code>-</code>).</li>
@@ -271,24 +275,24 @@
             <li>스탬프 — 초록색 시간 기준 줄 대신 촬영지 주소(<code>경기도 이천시 백사면 도립리</code>)를 찍고, 촬영 목록을 한 번에 비우며, 동영상은 0.6× 초광각으로 찍습니다.</li>
             <li>사진 측정 — 가로·세로·높이 값 칸이 잘리지 않고, 기준물이 한 줄로 접혀 사진 영역이 넓어지고, 핀치 줌·돋보기로 더 정밀하게 잽니다.</li>
             <li>사진 측정은 내 손(검지·한 뼘) 빠른 측정과 카드·A4 3단계 안내를 따릅니다.</li>
-            <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 없고, 인터넷은 주소 변환에만 씁니다.</li>
+            <li>측정과 보고서는 모두 기기 안에서 만듭니다. 광고도 없고, 인터넷은 주소 변환과(사용자가 구글 계정을 연결한 경우에만) 로그인·드라이브 백업에만 씁니다.</li>
           </ul>
           <div class="download">
-            <a class="btn" href="./logiscam-v0.8.0.apk" download>
-              APK 다운로드 <small>v0.8.0 · versionCode 26 · 42 MB</small>
+            <a class="btn" href="./logiscam-v0.9.0.apk" download>
+              APK 다운로드 <small>v0.9.0 · versionCode 27 · 42 MB</small>
             </a>
-            <a class="btn-ghost" href="./logiscam-v0.8.0.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
+            <a class="btn-ghost" href="./logiscam-v0.9.0.apk.sha256" target="_blank" rel="noopener">SHA-256</a>
             <a class="btn-ghost" href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub 저장소</a>
           </div>
-          <div class="meta mono">43,837,578 bytes · SHA-256 0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f</div>
+          <div class="meta mono">43,996,629 bytes · SHA-256 3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e</div>
           <div class="meta mono">ANDROID 8.0+ · ARM64 / ARM32 · TEST KEY SIGNED · NO ADS</div>
-          <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 전용 — v0.6.7 zh-CN·mn 보조 OSM 조회 포함) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · ARCore 의존성 제거(v0.6.0) · 광고·추적·결제 SDK 없음(v0.6.5 PRO는 잠금 게이트만, Google Play Billing 미연동) · v0.7.0 스마트 보정은 기기 안에서만 계산(온디바이스) · v0.8.0은 권한 추가 없음(TTS <code>&lt;queries&gt;</code> 선언만, 권한 아님)</div>
+          <div class="meta mono">권한 변화 없음(v0.5.2와 동일): INTERNET(주소 변환 + v0.9.0 구글 로그인·드라이브 백업 전용) · ACCESS_FINE_LOCATION · ACCESS_COARSE_LOCATION · v0.9.0은 권한 추가 없음(리다이렉트 화면 <code>OAuthRedirectActivity</code>는 기존 <code>INTERNET</code>만 사용, 외부 SDK·광고·추적·결제 SDK 없음) · v0.8.0은 TTS <code>&lt;queries&gt;</code> 선언만(권한 아님)</div>
         </div>
 
         <div class="instrument" aria-hidden="true">
           <div class="instrument-head mono">
             <b>린캠</b>
-            <span>v0.8.0 UI</span>
+            <span>v0.9.0 UI</span>
           </div>
           <div class="viewport">
             <div class="scene"></div>
@@ -330,38 +334,38 @@
       <section class="section">
         <div class="section-head">
           <span class="num mono">01</span>
-          <h2>v0.8.0에 더한 것 — 자동 파일명·번호, DCIM/LINCAM 분류, 현장보드 표, 볼륨키·터치 잠금·번호 TTS, 안심 공유</h2>
+          <h2>v0.9.0에 더한 것 — 출근온 스타일 인트로, 구글 로그인, 구글 드라이브 특정 폴더 연동</h2>
         </div>
         <div class="steps">
           <article class="step">
             <div class="idx mono">1</div>
-            <h3><span class="ver">v0.8.0</span> 자동 파일명·넘버링 — <code>현장명_001_점검자.jpg</code></h3>
-            <p><code>core/FieldNaming.kt</code>·<code>core/FieldSettings.kt</code> 신규. 날짜 모드로 찍은 사진 이름이 <b><code>현장명_001_점검자.jpg</code></b> 형식으로 저장됩니다. 빈 값은 깔끔히 생략하고(<code>001.jpg</code>·<code>현장명_001.jpg</code>·<code>001_점검자.jpg</code>), 번호는 3자리(<code>%03d</code>, 최대 999999)입니다. 파일 이름에 쓸 수 없는 문자(<code>/ \ : * ? " &lt; &gt; |</code>)와 제어문자는 <code>_</code>로 바꾸고 공백·<code>_</code>는 합치며 앞뒤 <code>_</code>·<code>.</code>은 지웁니다. 현장명 24자·점검자 16자·파일명 96자 제한. <code>FieldCounter</code>(SharedPreferences <code>field_counter_{scope}</code>)가 다음 번호를 저장해 저장에 성공할 때마다 1씩 올리고, 사용자가 번호를 고치면 그 번호부터 이어 갑니다(그 사이 바꾼 번호를 덮어쓰지 않음, 1~999999 범위 보정). 메인 왼쪽의 작은 <b>현장 필</b>(<code>도립리 창고 · No.007</code>)을 누르면 <b>숫자 키패드 대화상자</b>가 열려 번호를 1초에 고칠 수 있습니다. 번호는 <b>현장마다 새로 시작</b>(기본) 또는 <b>전체 하나</b>로 쓸 수 있고, 현장 필은 상단바 아래 왼쪽 28dp 알약이라 상단바 버튼 수(384dp 자식 8개)는 그대로입니다.</p>
+            <h3><span class="ver">v0.9.0</span> 첫 화면 인트로(출근온 스타일) — <code>IntroActivity</code></h3>
+            <p><code>IntroActivity</code>가 런처가 되었습니다. 딥 블루 그라데이션 배경(<code>#1E3A6E</code>~<code>#25477F</code>), 상단 캡슐 배지 <code>현장 기록 · 자동 백업</code>, 2줄 슬로건 <code>찍으면 정리되고, 드라이브에 쏙.</code>, 앱 이름 <code>@string/app_name</code>과 1줄 부제, 둥근 네모 일러스트 <code>res/drawable-nodpi/intro_hero.jpg</code>(720×720 JPEG 59,002 B, 글자 없는 1:1 따뜻한 일러스트), <code>Google로 시작하기</code>(화이트 버튼 + <code>ic_google_g</code> 벡터), <code>로그인 없이 바로 촬영하기</code>(반투명 아웃라인 보조 버튼), 하단 <code>v0.9.0</code>. <b>최초 실행에만</b> 보이고 로그인·건너뛰기를 누르면 <code>SharedPreferences("logiscam").intro_seen = true</code>로 저장해 다음 실행부터는 곧바로 카메라(<code>MainActivity</code>)로 갑니다. 더보기 시트의 <code>인트로 다시 보기</code>로 언제든 다시 열 수 있고, 보고 있던 카메라 화면으로 돌아옵니다. 인트로·시트 문구는 4개 언어입니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">2</div>
-            <h3><span class="ver">v0.8.0</span> DCIM/LINCAM 자동 폴더 정리 + 주소로 현장명 채우기</h3>
-            <p>날짜 모드 사진이 이제 <b><code>DCIM/LINCAM/{분류}</code></b> 아래로 자동 정리됩니다. 분류는 <b>현장별(기본)·날짜별·점검자별·기본 앨범</b> 4가지이고, <b>기본 앨범</b>을 고르면 기존처럼 <code>Pictures/LogiScam</code>에 평면 저장됩니다(PRO 자동 폴더 정리는 이때만 동작). <code>PhotoStore.saveDateStamp</code>에 선택 인자 <code>fileName</code>·<code>relativeDir</code>를 더해 기존 호출 계약은 유지했고, <code>safeFileName</code>·<code>safeRelativeDir</code>가 <code>..</code>·경로 구분자·예약 문자·임의 루트를 거부하면 기존 <code>LOGISCAM_&lt;uuid&gt;_stamp.jpg</code>·<code>Pictures/LogiScam</code>으로 안전하게 돌아갑니다. Android 10 이상은 MediaStore <code>RELATIVE_PATH</code>, 9 이하는 파일 경로로 저장합니다. 현장 설정 시트의 <b><code>현재 주소로 현장명 채우기</code></b> 버튼은 지금 역지오코딩한 주소의 끝 토막(예: <code>도립리</code>)을 안전한 현장명으로 채워 넣고, 주소가 없으면 안내만 띄웁니다.</p>
+            <h3><span class="ver">v0.9.0</span> 구글 로그인 — <code>drive.file</code> 최소 권한 · PKCE · 외부 SDK 없음</h3>
+            <p>Gradle 캐시에 <code>play-services-auth</code>가 없어 의존성을 더하지 않고(오프라인 빌드 안전) 표준 Android/Java + <code>HttpURLConnection</code> 어댑터로 만들었습니다. <code>core/DriveConfig.kt</code> — <code>OAUTH_CLIENT_ID</code>(아직 빈 값, 미등록), 요청 범위는 <code>https://www.googleapis.com/auth/drive.file</code> <b>하나뿐</b>(드라이브 전체 접근 아님), 리다이렉트 <code>com.brinworks.logiscam:/oauth2redirect</code>, 시크릿·토큰 없음. <code>util/GoogleAuthManager.kt</code> — PKCE S256·<code>state</code> 생성과 검증, 인증 URL 조립, 코드→토큰 교환, 액세스 토큰 갱신. <code>OAuthRedirectActivity</code>(투명 화면)가 리다이렉트를 받아 state를 검증하고 토큰을 교환한 뒤 계정 이메일을 조회해 연결 상태를 저장합니다. <b>클라이언트 ID가 비어 있으면</b> 어떤 요청도 시작하지 않고 “Google Cloud Console 설정이 필요합니다(클라이언트 ID 미등록)” 안내 대화상자만 띄웁니다. 가짜 로그인 성공은 만들지 않습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">3</div>
-            <h3><span class="ver">v0.8.0</span> 현장보드(표) 오버레이 — 현장명·위치·내용·일자</h3>
-            <p><code>core/FieldBoard.kt</code> 신규 + <code>WatermarkConfig.showFieldBoard</code>(기본 꺼짐, <code>wm_show_board</code> 저장) + <code>WatermarkRenderer.drawFieldBoard</code>. 스탬프 편집 시트에 <b><code>현장보드(표)</code></b> 토글이 생겼고, 켜면 사진 <b>위쪽 가운데</b>에 반투명 다크 카드·얇은 흰 테두리·구분선으로 4줄 표가 얹힙니다: <b>현장명 · 위치 · 내용 · 일자</b>(위치←주소 또는 위경도 폴백, 내용←메모 또는 템플릿 이름, 일자←<code>2027.01.04 (월)</code>, 빈 값은 <code>-</code>, 라벨은 4개 언어). 사진 폭에 비례하고 최대 높이 52%를 넘지 않게 자동으로 줄이며, <code>원본 보정 → 워터마크(보드 포함) 마지막 합성</code> 순서와 미리보기 WYSIWYG를 그대로 지킵니다. 기존 스탬프를 대신하는 것이 아니라 <b>추가로</b> 얹히는 표이고, 항목 토글 6개·<code>keyCode()</code> 6비트는 건드리지 않아 v0.7.0 계약을 유지합니다.</p>
+            <h3><span class="ver">v0.9.0</span> 구글 드라이브 특정 폴더 연동 — 폴더 정책·오프라인 안전 큐·자동 백업</h3>
+            <p><code>util/GoogleDriveRestClient.kt</code> — 계정 이메일 조회, 앱이 만든 폴더 목록, 폴더 생성, <code>multipart/related</code> 업로드(Bearer 헤더, 401은 <code>DriveApiException</code>). <code>core/DriveFolderPolicy.kt</code> — 하위 정리 <b>현장별(기본)·날짜별(<code>YYYYMMDD</code>)·단일 폴더</b>, 폴더 이름 안전 처리와 48자 제한, 설정 저장(기본 <code>folderId=root</code>·<code>wifiOnly=true</code>·<code>autoBackup=true</code>), 하위 폴더 캐시. <code>core/DriveSyncQueue.kt</code> — SharedPreferences <code>drive_queue_v1</code>에 JSON으로 영속, 중복 방지, 실패 시 <code>attempts</code>·<code>lastError</code>·<code>nextAttemptAtMs</code> 백오프 1→2→4→8→16분(최대 30분), 최대 5회 뒤 포기. <code>util/DriveSyncWorker.kt</code> — 미등록·미연결·오프라인·Wi-Fi 전용인데 요금 연결·로그인 만료면 건너뛰고, 사진(<code>handleDateCapture</code> 저장 성공 직후)과 동영상(<code>handleVideoRecordingFinished</code>)을 큐에 넣은 뒤 조건이 맞을 때만 <code>maybeAutoSyncDrive()</code>로 조용히 올립니다. 업로드 성공 항목만 큐에서 지웁니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">4</div>
-            <h3><span class="ver">v0.8.0</span> 볼륨키 촬영 · 터치 잠금 · 촬영 번호 TTS</h3>
-            <p>㉠ <b>볼륨키 촬영</b> — <code>dispatchKeyEvent</code>에서 <code>KEYCODE_VOLUME_UP/DOWN</code>을 잡아 사진을 찍습니다(설정 기본 켜짐). <b>날짜 모드이고 시트가 닫혀 있고 터치 잠금이 아닐 때만</b> 키를 소비하며, 동영상 모드·시트가 열렸을 때·잠금 중에는 일반 볼륨으로 동작합니다. ㉡ <b>터치 잠금</b> — 오른쪽 스택의 자물쇠 버튼을 누르면 전체 화면 오버레이(<code>길게 눌러 잠금 해제</code>)가 덮어 잘못 누르는 것을 막고, 길게 누르면 풀립니다. 잠금 중에는 볼륨키 촬영과 뒤로가기를 막습니다. ㉢ <b>촬영 번호 TTS</b> — 저장에 성공한 직후 앱 언어로 <code>촬영 번호 1</code> / <code>Photo number 1</code> / <code>拍摄编号 1</code> / <code>Зураг 1</code>을 읽어 줍니다(설정 기본 꺼짐). TTS가 그 언어를 지원하지 않으면(몽골어 등) 숫자만 읽고, 초기화 실패는 조용히 넘어가며 <code>onDestroy</code>에서 정리합니다. Android 11 이상을 위한 매니페스트 <code>&lt;queries&gt;</code>의 <code>TTS_SERVICE</code> 선언은 권한이 아닙니다.</p>
+            <h3><span class="ver">v0.9.0</span> 구글 드라이브 연동 시트 — <code>sheet_drive.xml</code> · <code>DriveSheetUi</code></h3>
+            <p>더보기 → <code>구글 드라이브 연동</code>으로 엽니다. 연결 상태(<code>미연결</code> / <code>연결됨: 이메일</code>), <code>Google로 시작하기</code> / <code>연결 해제</code>, 클라이언트 ID 미등록 안내 카드, 저장 폴더(현재 폴더·경로 미리보기, 내 드라이브 + 앱이 만든 폴더 목록, <code>새 폴더 만들기</code> 입력 대화상자, <code>폴더 목록 새로고침</code>), 하위 정리 칩 3개, <code>Wi-Fi에서만 업로드</code>·<code>자동 백업</code> 스위치, <code>대기 N건 · 실패 M건</code>과 마지막 오류, <code>지금 동기화</code> 버튼을 한 시트에 모았습니다. 더보기 시트에는 <code>인트로 다시 보기</code>도 함께 들어갑니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">5</div>
-            <h3><span class="ver">v0.8.0</span> 안심 공유 — EXIF GPS 제거(기본 ON) + 100장 분할 안내</h3>
-            <p><code>core/ExifGpsSanitizer.kt</code> 신규(순수 Kotlin JPEG 파서). 공유할 때 <b>사본에서만</b> IFD0의 GPS IFD 포인터(<code>0x8825</code>)를 빼고 GPS IFD 표·값 영역을 0으로 지우며, 위치 태그가 들어 있는 XMP APP1 구간은 통째로 뺍니다. 리틀/빅 엔디언·비Exif·손상 입력도 안전하고 원본 배열은 바꾸지 않습니다. 공유 사본은 캐시에 새로 써서 보내고 <b>원본 저장 사진은 그대로</b> 남습니다. 설정은 현장 설정 시트의 <code>공유할 때 위치 정보(GPS) 제거</code>(기본 켜짐)이고 결과 시트에 안내 한 줄이 붙습니다. <code>core/ShareSplit.kt</code>는 100장을 넘으면 <code>ceil(n/100)</code> 묶음으로 나눠, 카톡 공유를 눌렀을 때 <b><code>100장씩 나누어 공유</code></b> 대화상자로 현재 묶음(<code>N/M묶음, a–b장</code>)을 안내하고 한 묶음을 보내면 다음 묶음 위치를 기억해 다시 누르면 이어서 전송합니다(마지막 묶음 뒤 초기화). GPS 제거는 다른 IFD 오프셋을 지키려고 TIFF 길이를 그대로 두고 좌표 값만 0으로 덮는 방식이라 파일 크기는 줄지 않지만 화질에는 영향이 없습니다.</p>
+            <h3><span class="ver">v0.9.0</span> 테스트·버전</h3>
+            <p><code>./gradlew testDebugUnitTest</code> <b>532/532 통과(실패 0, 62개 클래스)</b> — v0.8.0의 512개에 새 <code>V090IntroDriveTest</code> 20개(미등록 설정·범위, 폴더 정책·이름 안전·표시 경로, 설정 기본값·저장, 큐 영속·중복·백오프·포기·깨진 JSON, 작업자 건너뛰기·Wi-Fi 제한·업로드·날짜 폴더 캐시·401 중단, PKCE RFC 벡터·인증 URL 최소 범위·토큰 교환/갱신·리다이렉트 state, REST about/files/create/multipart, 시트 UI 바인딩, 인트로 최초·재실행·다시 보기·미등록 안내, 더보기→드라이브 시트, 4개 언어 417키, 미리보기 2장, 소스 계약)을 더했습니다. 4개 언어(ko/en/zh-rCN/mn) 모두 <b>417키</b>로 키 순서·형식 지정자·줄바꿈이 일치합니다. <code>versionCode 27</code> / <code>versionName 0.9.0</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명(<code>d9eb63cd…52466</code>)으로 v0.8.0 위에 덮어쓰기 설치됩니다. 권한 변화 없습니다.</p>
           </article>
           <article class="step">
             <div class="idx mono">6</div>
-            <h3><span class="ver">v0.8.0</span> 테스트·버전</h3>
-            <p><code>./gradlew testDebugUnitTest</code> <b>512/512 통과(실패 0, 61개 클래스)</b> — v0.7.0의 487개에 새 <code>V080FieldCamTest</code> 25개(파일명·특수문자·길이·번호 파싱·분류 경로·주소→현장명, 카운터 증가·수정·범위, 설정 기본값·저장, 현장보드 4개 언어·빈 값, 보드 토글 저장·stampKey, 렌더러 보드 픽셀·미리보기 일치, 편집 시트 보드 토글, PhotoStore 파일명·DCIM 분류·안전 폴백, TTS 문구, 현장 필·번호 수정 대화상자, 터치 잠금·볼륨키 소비, 더보기→현장 설정 저장·점검자 유지, FieldSheetUi 바인딩, 384dp 4개 언어 칩 맞춤·상단바 유지, EXIF GPS 제거 LE/BE·XMP·손상 입력, ShareSplit·100장 분할 대화상자, 4개 언어 356키, 소스 계약)를 더했습니다. 4개 언어(ko/en/zh-rCN/mn) 모두 <b>356키</b>로 키 순서·형식 지정자·줄바꿈이 일치합니다. <code>versionCode 26</code> / <code>versionName 0.8.0</code>, 패키지 <code>com.brinworks.logiscam</code>, 같은 debug 서명(<code>d9eb63cd…52466</code>)으로 v0.7.0 위에 덮어쓰기 설치됩니다. 권한 변화 없습니다.</p>
+            <h3><span class="ver">v0.8.0</span> 이전 배포 — 현장카메라 3종 벤치마킹: 자동 파일명·번호, DCIM/LINCAM 분류, 현장보드 표, 볼륨키 촬영·터치 잠금·번호 TTS, 안심 공유</h3>
+            <p>날짜 모드 사진 이름이 <code>현장명_001_점검자.jpg</code>로 저장되고(빈 값 생략, 특수문자 <code>_</code> 치환, 현장명 24자·점검자 16자 제한, 현장 필 탭으로 번호 1초 수정), <code>DCIM/LINCAM/{분류}</code>(현장별 기본·날짜별·점검자별·기본 앨범)로 자동 정리되며, <code>현재 주소로 현장명 채우기</code>를 지원합니다. 스탬프 편집 시트의 <code>현장보드(표)</code> 토글(기본 꺼짐)로 사진 위쪽 가운데에 현장명·위치·내용·일자 4줄 표를 얹고, <b>볼륨키 촬영</b>(기본 켜짐)·<b>터치 잠금</b>(길게 눌러 해제)·<b>촬영 번호 TTS</b>(기본 꺼짐)를 씁니다. 공유할 때는 사본에서 EXIF GPS 좌표를 지우고(기본 켜짐, 원본 저장 사진 유지), 100장을 넘으면 <code>100장씩 나누어 공유</code> 대화상자로 묶음을 안내합니다. 4개 언어 356키, 512/512 통과. <code>docs/logiscam-v0.8.0.apk</code> — 43,837,578바이트, SHA-256 <code>0175b2ca…b7c1f</code>, versionCode 26.</p>
           </article>
           <article class="step">
             <div class="idx mono">7</div>
@@ -371,7 +375,7 @@
           <article class="step">
             <div class="idx mono">8</div>
             <h3><span class="ver">v0.6.7</span> 이전 배포 — 몽골어(Монгол) 4번째 언어, zh-CN/mn OSM 주소 보완, 영문 주소 순서 수정</h3>
-            <p>몽골어(키릴, <code>mn-MN</code>) 4번째 언어와 <code>MN</code> 칩, zh-CN·mn에서만 무료 OSM Nominatim 보조 주소 조회(같은 권한 <code>INTERNET</code>, 2초 간격·3.5초 타임아웃), 영문 주소 큰 단위부터(<code>hierarchyRank</code>: <code>Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri</code>). 당시 288키. <code>docs/logiscam-v0.6.7.apk</code> — 43,719,400바이트, SHA-256 <code>685af43d…c62</code>, versionCode 24, 466/466 통과.</p>
+            <p>몽골어(키릴, <code>mn-MN</code>) 4번째 언어와 <code>MN</code> 칩, zh-CN·mn에서만 무료 OSM Nominatim 보조 주소 조회(같은 권한 <code>INTERNET</code>, 2초 간격·3.5초 타임아웃), 영문 주소 큰 단위부터(<code>Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri</code>). 당시 288키. <code>docs/logiscam-v0.6.7.apk</code> — 43,719,400바이트, SHA-256 <code>685af43d…c62</code>, versionCode 24, 466/466 통과.</p>
           </article>
           <article class="step">
             <div class="idx mono">9</div>
@@ -382,15 +386,15 @@
         <div class="notice">
           <span class="mark">!</span>
           <div>
-            <strong>v0.8.0은 브린폰 실기기 미검증 — 단위 테스트 512/512 통과까지만 확인했습니다.</strong>
-            <p>v0.6.0까지는 브린폰(갤럭시 A33 5G · SM-A336N · Android 16)에서 설치·촬영을 확인했지만, v0.6.1~v0.8.0의 변경은 아직 실제 기기에서 실행하지 않았습니다. 특히 v0.8.0은 <b>실제 볼륨키 촬영과 시트가 열렸을 때의 볼륨 동작</b>, <b>TTS 실제 발음(한국어·영어·중국어 지원 여부와 몽골어 숫자 폴백)</b>, <b>터치 잠금 길게 누르기 제스처(장갑·빗방울 환경)</b>, <b>실제 카톡 공유에서 EXIF GPS 제거 결과와 100장 분할 전송</b>, <b>MediaStore <code>DCIM/LINCAM/{분류}</code> 실제 저장 위치·갤러리 표시</b>, <b>고화질 12MP에서 현장보드 합성 속도와 메모리 부족(OOM) 여부</b>, <b>4개 언어 현장보드 폰트 렌더(특히 몽골어 키릴)</b>가 미확인입니다(단위 테스트는 JVM·Robolectric 검증). v0.8.0부터 날짜 사진의 기본 저장 위치가 <code>DCIM/LINCAM/{현장명}/현장명_001_점검자.jpg</code>로 바뀌고, 기존 <code>Pictures/LogiScam</code> 평면 저장은 분류에서 <code>기본 앨범</code>을 골랐을 때만 유지됩니다. <b>실제 Google Play Billing은 연동되지 않았습니다</b> — 구독 버튼은 준비 중 안내만 띄우고, 검수용 미리보기 스위치로만 PRO 상태를 바꿉니다. 브린폰에 설치해 ① 볼륨키 촬영과 시트 열림 중 볼륨 동작 ② 촬영 번호 TTS(4개 언어, 몽골어 숫자 폴백) ③ 터치 잠금·길게 눌러 해제·뒤로가기 차단 ④ 카톡 공유 시 GPS 제거·100장 분할 묶음 안내 ⑤ <code>DCIM/LINCAM/{현장명}</code> 저장 위치·파일명·번호 수정 ⑥ 현장보드 표(4개 언어, 속도·OOM) ⑦ 이전 v0.6.5~v0.7.0 확인 항목을 확인해야 합니다.</p>
+            <strong>v0.9.0은 브린폰 실기기 미검증 — 단위 테스트 532/532 통과까지만 확인했고, OAuth 클라이언트 ID가 아직 미등록입니다.</strong>
+            <p>v0.6.0까지는 브린폰(갤럭시 A33 5G · SM-A336N · Android 16)에서 설치·촬영을 확인했지만, v0.6.1~v0.9.0의 변경은 아직 실제 기기에서 실행하지 않았습니다. 특히 v0.9.0은 <b>실제 구글 로그인·드라이브 API 업로드가 미검증</b>입니다 — <code>core/DriveConfig.kt</code>의 <code>OAUTH_CLIENT_ID</code>가 비어 있어 지금은 <code>Google로 시작하기</code>를 눌러도 “Google Cloud Console 설정이 필요합니다(클라이언트 ID 미등록)” 안내창만 뜨고, 실제 로그인·폴더 목록·새 폴더 만들기·업로드·하위 폴더 캐시·토큰 갱신은 실행해 보지 못했습니다. 그 밖에 <b>실기기에서 인트로 일러스트 둥근 모서리 클리핑·크롭</b>, <b>4개 언어 인트로·드라이브 시트 폰트 렌더(특히 몽골어 키릴)</b>, <b>브라우저 리다이렉트 복귀(<code>com.brinworks.logiscam:/oauth2redirect</code>)</b>, Wi-Fi 전용·자동 백업의 실제 네트워크 동작, 이전 v0.6.5~v0.8.0 확인 항목(볼륨키 촬영·TTS·터치 잠금·EXIF GPS 제거·100장 분할·현장보드 표)이 미확인입니다(단위 테스트는 JVM·Robolectric 검증). <b>실제 Google Play Billing은 연동되지 않았습니다</b> — 구독 버튼은 준비 중 안내만 띄웁니다. 실기기에서 구글 로그인·업로드를 확인하려면 Google Cloud Console에서 ① Google Drive API 사용 설정 ② OAuth 동의 화면(External, 테스트 사용자에 본인 Gmail 추가) ③ Android OAuth 클라이언트(패키지 <code>com.brinworks.logiscam</code>, SHA-1 <code>1B:B8:25:7E:72:6A:C4:36:CC:A3:80:79:C2:53:F2:ED:8B:6E:57:C0</code>) 등록 후 클라이언트 ID를 <code>core/DriveConfig.kt</code>의 <code>OAUTH_CLIENT_ID</code>에 넣고 다시 빌드해야 합니다.</p>
           </div>
         </div>
         <div class="notice">
           <span class="mark">!</span>
           <div>
             <strong>권한 변화 없음 — v0.5.2와 동일합니다.</strong>
-            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, v0.6.1~v0.8.0은 권한·패키지명·서명 키 변화 없이 덮어쓰기 설치됩니다. v0.6.7의 OSM Nominatim 보조 조회도 이미 있는 <code>INTERNET</code> 권한으로 zh-CN·mn일 때만 호출하는 무료 공개 API이고, v0.7.0의 AI 스마트 보정은 기기 안에서만 계산하는 온디바이스 처리였고, v0.8.0의 볼륨키 촬영·터치 잠금·촬영 번호 TTS·EXIF GPS 제거·100장 분할 공유도 새 권한이나 SDK를 더하지 않았습니다(TTS는 매니페스트 <code>&lt;queries&gt;</code>의 <code>TTS_SERVICE</code> 선언만, 권한 아님). <b>광고·추적·결제 SDK는 없습니다</b> — v0.6.5의 PRO는 앱 안 잠금 게이트와 안내 시트뿐이고 Google Play Billing은 붙이지 않았습니다.</p>
+            <p><code>CAMERA</code>·<code>RECORD_AUDIO</code>·<code>WRITE_EXTERNAL_STORAGE(≤28)</code>·<code>ACCESS_NETWORK_STATE</code>·<code>INTERNET</code>(주소 변환 + v0.9.0 구글 로그인·드라이브 백업 전용)·<code>ACCESS_COARSE_LOCATION</code>·<code>ACCESS_FINE_LOCATION</code> 그대로이며, v0.6.1~v0.9.0은 권한·패키지명·서명 키 변화 없이 덮어쓰기 설치됩니다. v0.9.0의 구글 로그인·드라이브 연동은 이미 있는 <code>INTERNET</code> 권한만 쓰고, 외부 SDK(<code>play-services-auth</code> 등)를 더하지 않았으며 요청 범위도 <code>drive.file</code>(앱이 만들거나 고른 파일만) 하나뿐입니다. 리다이렉트 화면 <code>OAuthRedirectActivity</code>는 <code>com.brinworks.logiscam:/oauth2redirect</code> 주소만 받습니다. v0.8.0의 볼륨키 촬영·터치 잠금·촬영 번호 TTS·EXIF GPS 제거·100장 분할 공유도 새 권한이나 SDK를 더하지 않았습니다(TTS는 매니페스트 <code>&lt;queries&gt;</code>의 <code>TTS_SERVICE</code> 선언만, 권한 아님). <b>광고·추적·결제 SDK는 없습니다</b> — v0.6.5의 PRO는 앱 안 잠금 게이트와 안내 시트뿐이고 Google Play Billing은 붙이지 않았습니다.</p>
           </div>
         </div>
       </section>
@@ -461,6 +465,11 @@
           <h2>이전 시험본과 디자인 토큰</h2>
         </div>
         <div class="steps">
+          <article class="step">
+            <div class="idx mono">v0.8.0</div>
+            <h3>v0.8.0</h3>
+            <p>현장카메라 3종 벤치마킹 — 자동 파일명·번호(<code>현장명_001_점검자.jpg</code>), <code>DCIM/LINCAM/{분류}</code> 자동 분류, 현장보드(표) 오버레이, 볼륨키 촬영·터치 잠금·번호 TTS, 안심 공유(EXIF GPS 제거·100장 분할 안내). 4개 언어 356키, 512/512 통과. <code>docs/logiscam-v0.8.0.apk</code> — 43,837,578바이트, SHA-256 <code>0175b2ca…b7c1f</code>, versionCode 26. 브린폰 실기기 미검증.</p>
+          </article>
           <article class="step">
             <div class="idx mono">v0.7.0</div>
             <h3>v0.7.0</h3>
@@ -564,7 +573,7 @@
 
     <footer>
       <span>© 2026 BRINWORKS · 린캠 시험본</span>
-      <span><a href="./logiscam-v0.8.0.apk.sha256">SHA-256 v0.8.0</a> · <a href="./logiscam-v0.8.0.apk">v0.8.0</a> · <a href="./logiscam-v0.7.0.apk.sha256">SHA-256 v0.7.0</a> · <a href="./logiscam-v0.7.0.apk">v0.7.0</a> · <a href="./logiscam-v0.6.7.apk.sha256">SHA-256 v0.6.7</a> · <a href="./logiscam-v0.6.7.apk">v0.6.7</a> · <a href="./logiscam-v0.6.6.apk.sha256">SHA-256 v0.6.6</a> · <a href="./logiscam-v0.6.6.apk">v0.6.6</a> · <a href="./logiscam-v0.6.4.apk.sha256">SHA-256 v0.6.4</a> · <a href="./logiscam-v0.6.4.apk">v0.6.4</a> · <a href="./logiscam-v0.6.2.apk.sha256">SHA-256 v0.6.2</a> · <a href="./logiscam-v0.6.2.apk">v0.6.2</a> · <a href="./logiscam-v0.6.0.apk.sha256">SHA-256 v0.6.0</a> · <a href="./logiscam-v0.6.0.apk">v0.6.0</a> · <a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
+      <span><a href="./logiscam-v0.9.0.apk.sha256">SHA-256 v0.9.0</a> · <a href="./logiscam-v0.9.0.apk">v0.9.0</a> · <a href="./logiscam-v0.8.0.apk.sha256">SHA-256 v0.8.0</a> · <a href="./logiscam-v0.8.0.apk">v0.8.0</a> · <a href="./logiscam-v0.7.0.apk.sha256">SHA-256 v0.7.0</a> · <a href="./logiscam-v0.7.0.apk">v0.7.0</a> · <a href="./logiscam-v0.6.7.apk.sha256">SHA-256 v0.6.7</a> · <a href="./logiscam-v0.6.7.apk">v0.6.7</a> · <a href="./logiscam-v0.6.6.apk.sha256">SHA-256 v0.6.6</a> · <a href="./logiscam-v0.6.6.apk">v0.6.6</a> · <a href="./logiscam-v0.6.4.apk.sha256">SHA-256 v0.6.4</a> · <a href="./logiscam-v0.6.4.apk">v0.6.4</a> · <a href="./logiscam-v0.6.2.apk.sha256">SHA-256 v0.6.2</a> · <a href="./logiscam-v0.6.2.apk">v0.6.2</a> · <a href="./logiscam-v0.6.0.apk.sha256">SHA-256 v0.6.0</a> · <a href="./logiscam-v0.6.0.apk">v0.6.0</a> · <a href="./logiscam-v0.5.3.apk.sha256">SHA-256 v0.5.3</a> · <a href="./logiscam-v0.5.3.apk">v0.5.3</a> · <a href="./logiscam-v0.5.2.apk">v0.5.2</a> · <a href="./logiscam-v0.5.0.apk">v0.5.0</a> · <a href="./logiscam-v0.4.5.apk">v0.4.5</a> · <a href="./logiscam-v0.4.4.apk">v0.4.4</a> · <a href="./logiscam-v0.4.2.apk">v0.4.2</a> · <a href="./logiscam-v0.4.1.apk">v0.4.1</a> · <a href="./logiscam-v0.4.0.apk">v0.4.0</a> · <a href="./logiscam-v0.3.2.apk">v0.3.2</a> · <a href="./logiscam-v0.3.1.apk">v0.3.1</a> · <a href="./logiscam-v0.3.0.apk">v0.3.0</a> · <a href="./logiscam-v0.2.0.apk">v0.2.0</a> · <a href="./logiscam-v0.1.0.apk">v0.1.0</a> · <a href="https://github.com/kazu6700-crypto/logiscam" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 </body>
