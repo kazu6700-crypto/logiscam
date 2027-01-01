@@ -1,16 +1,51 @@
-# 린캠 (LIN CAM) — 시험본 v0.9.0 (배포 · 2027-01-01)
+# 린캠 (LIN CAM) — 시험본 v0.9.1 (배포 · 2027-01-01)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.** **v0.7.0에서 워터마크 편집 시트(6칸 템플릿 격자·항목 토글 6개·스탬프 크기 5단계)·6종 템플릿(입고검수·작업완료·불량기록·출퇴근·학습기록·일상·식단)·4개 언어 310키·온디바이스 AI 스마트 보정(끄기·자연스럽게·선명하게·화사하게, 원본↔보정 비교, 촬영 분석 안내)을 더했습니다.** **v0.8.0에서 자동 파일명·넘버링(`현장명_001_점검자.jpg`, 필 탭 1초 수정)·`DCIM/LINCAM/{분류}` 자동 폴더 정리·현장보드(표) 오버레이·볼륨키 촬영·터치 잠금·촬영 번호 TTS·공유 EXIF GPS 제거(기본 ON)·100장 분할 안내를 더했습니다.** **v0.9.0에서 출근온 스타일 첫 화면 인트로(`intro_hero.jpg` 720×720, 최초 1회 노출·더보기에서 `인트로 다시 보기`)·`Google로 시작하기`/`로그인 없이 바로 촬영하기`·구글 로그인(`drive.file` 최소 권한·PKCE·state 검증, 외부 SDK 없음)·구글 드라이브 특정 폴더 연동(폴더 선택·새 폴더 만들기·현장별/날짜별/단일 폴더·Wi-Fi에서만 업로드·자동 백업·지금 동기화·오프라인 안전 큐)을 더했습니다. OAuth 클라이언트 ID는 아직 미등록이라 지금은 안내창만 표시합니다.**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.** **v0.7.0에서 워터마크 편집 시트(6칸 템플릿 격자·항목 토글 6개·스탬프 크기 5단계)·6종 템플릿(입고검수·작업완료·불량기록·출퇴근·학습기록·일상·식단)·4개 언어 310키·온디바이스 AI 스마트 보정(끄기·자연스럽게·선명하게·화사하게, 원본↔보정 비교, 촬영 분석 안내)을 더했습니다.** **v0.8.0에서 자동 파일명·넘버링(`현장명_001_점검자.jpg`, 필 탭 1초 수정)·`DCIM/LINCAM/{분류}` 자동 폴더 정리·현장보드(표) 오버레이·볼륨키 촬영·터치 잠금·촬영 번호 TTS·공유 EXIF GPS 제거(기본 ON)·100장 분할 안내를 더했습니다.** **v0.9.0에서 출근온 스타일 첫 화면 인트로(`intro_hero.jpg` 720×720, 최초 1회 노출·더보기에서 `인트로 다시 보기`)·`Google로 시작하기`/`로그인 없이 바로 촬영하기`·구글 로그인(`drive.file` 최소 권한·PKCE·state 검증, 외부 SDK 없음)·구글 드라이브 특정 폴더 연동(폴더 선택·새 폴더 만들기·현장별/날짜별/단일 폴더·Wi-Fi에서만 업로드·자동 백업·지금 동기화·오프라인 안전 큐)을 더했습니다. **v0.9.1에서 Google Cloud Console(`BRINWORKS LIN CAM` 프로젝트)에 Android OAuth 클라이언트를 등록해 `DriveConfig.OAUTH_CLIENT_ID`를 채웠고(이제 `Google로 시작하기`가 실제 구글 로그인을 엶), 인트로 일러스트를 안전모·안전조끼 없는 차니·라니 남매로 교체했습니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.9.0)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.9.0.apk
-- SHA-256(배포본): `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e` (43,996,629바이트, versionCode 27)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.9.0.apk` — 43,996,629바이트, SHA-256 `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e`, versionCode 27 / versionName 0.9.0
-- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트), `work/lincam/v070_preview/` (v0.7.0 스탬프 편집 시트·AI 보정 시트·워터마크 전체 항목·보정 전후), `work/logiscam/app/build/v080_preview/` (v0.8.0 현장 촬영 설정 시트·현장보드 표·현장 필; `browser/lincam-v080_01~03*.png`), `work/logiscam/app/build/v090_preview/` (v0.9.0 인트로·구글 드라이브 연동 시트; `browser/lincam-v090_01_intro_ko.png`·`browser/lincam-v090_02_drive_sheet_ko.png`)
-- 이전 배포본은 v0.8.0(`docs/logiscam-v0.8.0.apk`, 43,837,578바이트, SHA-256 `0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f`, versionCode 26)입니다. 그 전은 v0.7.0(`docs/logiscam-v0.7.0.apk`, 43,768,652바이트, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25)입니다. 그 전은 v0.6.7(`docs/logiscam-v0.6.7.apk`, 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24)입니다. 그 전은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.9.1)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.9.1.apk
+- SHA-256(배포본): `f2c96e2465260db959348563ef86fdaabd7df557d64e8e95e2a49f3d03cac52b` (43,995,845바이트, versionCode 28)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.9.1.apk` — 43,995,845바이트, SHA-256 `f2c96e2465260db959348563ef86fdaabd7df557d64e8e95e2a49f3d03cac52b`, versionCode 28 / versionName 0.9.1
+- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트), `work/lincam/v070_preview/` (v0.7.0 스탬프 편집 시트·AI 보정 시트·워터마크 전체 항목·보정 전후), `work/logiscam/app/build/v080_preview/` (v0.8.0 현장 촬영 설정 시트·현장보드 표·현장 필; `browser/lincam-v080_01~03*.png`), `work/logiscam/app/build/v090_preview/` (v0.9.0 인트로·구글 드라이브 연동 시트; `browser/lincam-v090_01_intro_ko.png`·`browser/lincam-v090_02_drive_sheet_ko.png`), `work/logiscam/app/build/v091_preview/` (v0.9.1 차니·라니 인트로; `browser/lincam-v091_01_intro_ko.png`)
+- 이전 배포본은 v0.9.0(`docs/logiscam-v0.9.0.apk`, 43,996,629바이트, SHA-256 `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e`, versionCode 27)입니다. 그 전은 v0.8.0(`docs/logiscam-v0.8.0.apk`, 43,837,578바이트, SHA-256 `0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f`, versionCode 26)입니다. 그 전은 v0.7.0(`docs/logiscam-v0.7.0.apk`, 43,768,652바이트, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25)입니다. 그 전은 v0.6.7(`docs/logiscam-v0.6.7.apk`, 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24)입니다. 그 전은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.9.1에서 달라진 점 — OAuth 클라이언트 ID 등록(실제 구글 로그인), 차니·라니 인트로 일러스트 (배포 · versionCode 28)
+
+대표님 승인(2027-01-01, v0.9.1 재배포 + 추가 피드백 "인트로에 안전모는 별로"·"차니라니 캐릭으로")에 따라 v0.9.1을 빌드·배포했습니다. 코드 커밋 `e2b9e3e`, 백업 브랜치 `backup/pre-v091-oauth`(`2c9e585`, v0.9.0 배포 지점).
+
+### 1. Google Cloud Console 설정 (계정 kazu6700@gmail.com · 1회)
+
+- 새 무료 프로젝트 **BRINWORKS LIN CAM** (프로젝트 ID `brinworks-lin-cam`, 결제 계정 연결 없음). 기존 lincam/logiscam/brinworks 프로젝트는 없었습니다.
+- **Google Drive API**(`drive.googleapis.com`) 사용 설정.
+- **Google 인증 플랫폼 OAuth 동의 화면**: 앱 이름 `LIN CAM`, 사용자 지원 이메일·개발자 연락처 `kazu6700@gmail.com`, 대상 **External(외부)**, 게시 상태 **테스트 중**, 데이터 액세스 `https://www.googleapis.com/auth/drive.file` **하나만**, 테스트 사용자 `kazu6700@gmail.com` 1명.
+- **Android OAuth 클라이언트**: 이름 `LIN CAM Android Debug`, 패키지 `com.brinworks.logiscam`, SHA-1 `1B:B8:25:7E:72:6A:C4:36:CC:A3:80:79:C2:53:F2:ED:8B:6E:57:C0`.
+  - 발급 클라이언트 ID(공개 식별자, 시크릿 없음): `1078212389439-fe72mt4kb9384boh3bmgbr9j8qpge5b5.apps.googleusercontent.com` → `core/DriveConfig.kt`의 `OAUTH_CLIENT_ID`에 반영.
+  - 참고: 처음 인계받은 세션의 `apdlwl8083@gmail.com` 계정은 2단계 인증이 꺼져 있어 Console이 차단됐고, 대표님 선택으로 `kazu6700@gmail.com` 계정으로 전환해 새 프로젝트로 진행했습니다(`apdlwl8083` 설정은 건드리지 않음).
+
+### 2. 코드 변경 (v0.9.1)
+
+- `core/DriveConfig.kt`: `OAUTH_CLIENT_ID`를 등록된 Android 클라이언트 ID로 채움. `isConfigured("")` 같은 빈 ID 인자를 넘기면 예전처럼 미등록으로 봅니다(가짜 로그인 없음).
+- `IntroActivity.kt`: `onGoogleClicked()`가 `clientIdOverride ?: DriveConfig.OAUTH_CLIENT_ID`로 판단하고 `GoogleSignInFlow.start(this, clientId)`에 넘깁니다. 테스트에서 빈 ID(미등록) 상태를 재현할 수 있는 `internal var clientIdOverride` 추가(실제 앱에서는 항상 null). 버전 문자열 기본값 0.9.1.
+- `util/GoogleAuthManager.kt`: `GoogleSignInFlow.start(activity, clientId = DriveConfig.OAUTH_CLIENT_ID)`로 클라이언트 ID를 인자로 받게 확장.
+- `app/build.gradle.kts`: `versionCode 28` / `versionName 0.9.1`, `OsmAddress.USER_AGENT`도 0.9.1. 패키지·서명·권한 변화 없음.
+
+### 3. 인트로 일러스트 교체 — 차니·라니 남매 (`res/drawable-nodpi/intro_hero.jpg`)
+
+- 대표님 피드백 "인트로에 안전모는 별로" → "차니라니 캐릭으로" 반영. 레퍼런스는 `attachments/2026-12-25/`의 차니·라니 이미지 2장.
+- 짙은 네이비 머리에 **주황색 브릿지**, 밝은 미소, **민트색 캐주얼 맨투맨**을 입은 차니·라니 남매가 나란히 서서, 차니가 스마트폰(뷰파인더 프레임)으로 가볍게 촬영하는 모습. 주변에 구름 업로드 아이콘·겹친 사진 카드·작은 시계·반짝이.
+- **안전모·안전조끼·공사장/창고 요소·로봇 강아지 없음, 글자 0건**(4개 언어 공용).
+- 원본 `downloads/lincam-intro-hero-v091-chani-rani.png`(1024×1024) → **720×720 JPEG 58,220 B**(이전 59,002 B와 비슷한 크기), 해시 `c4579d4f7c13db4d724e2d82dc0c23e6f30f1ab13057ae551009800f8bec1ac4` = APK 안 `res/drawable-nodpi-v4/intro_hero.jpg`와 일치.
+- 인트로 미리보기: `browser/lincam-v091_01_intro_ko.png`(913,172 B, 384dp 전체 화면, v0.9.1 표기·새 일러스트 확인).
+
+### 4. 테스트·버전 (v0.9.1)
+
+- `./gradlew :app:testDebugUnitTest --offline` → **533/533 통과(실패 0, 62개 클래스)**. v0.9.0의 532개에 "클라이언트 ID 등록 상태에서 Google 버튼이 표준 브라우저(PKCE·`drive.file`·`client_secret` 없음)를 열고 로그인 완료로 꾸미지 않음" 테스트 1개 추가.
+- 기본 `OAUTH_CLIENT_ID`가 비어 있지 않고 `*.apps.googleusercontent.com`으로 끝남, 빈 ID 인자는 미등록으로 동작, 새 `intro_hero.jpg`가 720×720 JPEG 20,000~85,000 B임을 단언.
+- 4개 언어 ko/en/zh-rCN/mn 각 **417키** 그대로. `versionCode 28` / `versionName 0.9.1`, 같은 debug 서명(SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`, SHA-1 `1bb8257e726ac436cca38079c253f2ed8b6e57c0`).
+- **미확인**: 브린폰(갤럭시 A33 5G) 실기기 테스트 미실행. **실제 구글 로그인·동의·리다이렉트 복귀(`com.brinworks.logiscam:/oauth2redirect`)·드라이브 폴더 목록·새 폴더 만들기·업로드·하위 폴더 캐시·토큰 갱신은 실기기에서 미검증**(단위 테스트는 JVM·Robolectric, OAuth 요청·응답은 가짜 전송 어댑터로 검증). 게시 상태가 '테스트 중'이라 테스트 사용자 `kazu6700@gmail.com`만 로그인 가능하며, Console 설정 적용에 몇 분~몇 시간이 걸릴 수 있음. 실기기에서 새 일러스트 둥근 모서리 클리핑·4개 언어 폰트 렌더도 미확인.
 
 ## v0.9.0에서 달라진 점 — 출근온 스타일 인트로, 구글 로그인, 구글 드라이브 특정 폴더 연동 (배포 · versionCode 27)
 
