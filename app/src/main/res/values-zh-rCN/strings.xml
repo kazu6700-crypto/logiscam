@@ -145,6 +145,8 @@
     <string name="sheet_preview_stamped">水印版</string>
     <string name="sheet_preview_original">原图</string>
     <string name="sheet_preview_measured">测量结果</string>
+    <!-- v0.9.2: preview top-right photo position badge (e.g. 3 / 3) -->
+    <string name="sheet_preview_position">%1$d / %2$d</string>
     <string name="sheet_pdf">保存 PDF</string>
     <string name="sheet_zip">保存 ZIP</string>
     <string name="sheet_kakao">分享到 KakaoTalk</string>

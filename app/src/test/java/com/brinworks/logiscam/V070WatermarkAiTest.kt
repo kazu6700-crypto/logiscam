@@ -293,7 +293,7 @@ class V070WatermarkAiTest {
     }
 
     @Test
-    fun fourLanguageStrings_haveSameKeysAndOrder_withV090KeysAt417() {
+    fun fourLanguageStrings_haveSameKeysAndOrder_withV092KeysAt418() {
         val ko = parseStrings(File("src/main/res/values/strings.xml").readText())
         val en = parseStrings(File("src/main/res/values-en/strings.xml").readText())
         val zh = parseStrings(File("src/main/res/values-zh-rCN/strings.xml").readText())
@@ -302,7 +302,7 @@ class V070WatermarkAiTest {
         assertEquals("4개 언어 키 개수가 모두 같아야 합니다", ko.size, en.size)
         assertEquals(ko.size, zh.size)
         assertEquals(ko.size, mn.size)
-        assertEquals("v0.9.0 키 개수", 417, ko.size)
+        assertEquals("v0.9.2 키 개수", 418, ko.size)
         assertEquals("en 키 순서", ko.keys.toList(), en.keys.toList())
         assertEquals("zh 키 순서", ko.keys.toList(), zh.keys.toList())
         assertEquals("mn 키 순서", ko.keys.toList(), mn.keys.toList())

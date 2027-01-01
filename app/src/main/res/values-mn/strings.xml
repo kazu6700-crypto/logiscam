@@ -115,6 +115,8 @@
     <string name="sheet_preview_stamped">Усан тэмдэгтэй</string>
     <string name="sheet_preview_original">Эх хувь</string>
     <string name="sheet_preview_measured">Хэмжилтийн үр дүн</string>
+    <!-- v0.9.2: preview top-right photo position badge (e.g. 3 / 3) -->
+    <string name="sheet_preview_position">%1$d / %2$d</string>
     <string name="sheet_pdf">PDF хадгалах</string>
     <string name="sheet_zip">ZIP хадгалах</string>
     <string name="sheet_kakao">Kakao-р хуваалцах</string>

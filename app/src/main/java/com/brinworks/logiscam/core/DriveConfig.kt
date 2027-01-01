@@ -25,10 +25,14 @@ object DriveConfig {
 
     val SCOPES: List<String> = listOf(SCOPE_DRIVE_FILE)
 
-    /** 커스텀 리다이렉트 주소: com.brinworks.logiscam:/oauth2redirect (AndroidManifest 의 OAuthRedirectActivity 와 짝). */
+    /**
+     * 커스텀 리다이렉트 주소: com.brinworks.logiscam:/oauth2redirect (AndroidManifest 의 OAuthRedirectActivity 와 짝).
+     * v0.9.2: 구글 Android OAuth 클라이언트의 맞춤 URI 스킴 형식(package:/path)입니다. host 가 아니라 **path**(`/oauth2redirect`)이며
+     * AndroidManifest 의 `<data>` 도 같은 scheme 과 path 로 받아야 승인 뒤 브라우저에서 앱으로 돌아옵니다.
+     */
     const val REDIRECT_SCHEME = "com.brinworks.logiscam"
-    const val REDIRECT_HOST = "oauth2redirect"
-    const val REDIRECT_URI = "$REDIRECT_SCHEME:/$REDIRECT_HOST"
+    const val REDIRECT_PATH = "/oauth2redirect"
+    const val REDIRECT_URI = "$REDIRECT_SCHEME:$REDIRECT_PATH"
 
     const val AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth"
     const val TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"

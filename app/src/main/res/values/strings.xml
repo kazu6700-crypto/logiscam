@@ -146,6 +146,8 @@
     <string name="sheet_preview_stamped">워터마크본</string>
     <string name="sheet_preview_original">원본</string>
     <string name="sheet_preview_measured">측정 결과</string>
+    <!-- v0.9.2: 미리보기 우상단 현재 사진 위치 배지(예: 3 / 3) -->
+    <string name="sheet_preview_position">%1$d / %2$d</string>
     <string name="sheet_pdf">PDF 저장</string>
     <string name="sheet_zip">ZIP 저장</string>
     <string name="sheet_kakao">카톡 공유</string>

@@ -154,6 +154,24 @@
                     android:text="@string/sheet_preview_stamped"
                     android:textColor="@color/white"
                     android:textSize="11sp" />
+
+                <!-- v0.9.2: 사진이 2장 이상일 때만 보이는 현재 위치 배지(예: 3 / 3). 좌상단 태그와 대칭으로 우상단에 둡니다. -->
+                <TextView
+                    android:id="@+id/tvSheetPosition"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/bg_tag_pill"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="4dp"
+                    android:textColor="@color/white"
+                    android:textSize="11sp"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <TextView

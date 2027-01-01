@@ -76,7 +76,7 @@ import java.util.Locale
  * ⑤ Google OAuth PKCE·최소 범위(drive.file)·토큰 응답 파싱·리다이렉트 state 검증
  * ⑥ 드라이브 REST 클라이언트(about·files.list·create·multipart 업로드, Bearer 헤더)
  * ⑦ 드라이브 시트 UI 바인딩·상태 표시·콜백, 384dp 4개 언어, 미리보기 PNG 2장
- * ⑧ 4개 언어 417키 일치·형식 지정자·한글 0건(새 키), 소스 계약(권한 7개 유지·외부 SDK 없음·비밀/토큰 하드코딩/로그 없음)
+ * ⑧ 4개 언어 키 일치(418키)·형식 지정자·한글 0건(새 키), 소스 계약(권한 7개 유지·외부 SDK 없음·비밀/토큰 하드코딩/로그 없음)
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "ko-rKR-w384dp-h780dp-xxhdpi")
@@ -857,7 +857,7 @@ class V090IntroDriveTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertNotNull("첫 실행에는 인트로 버튼이 있어야 합니다", activity.findViewById<View>(R.id.btnIntroGoogle))
-        assertEquals("v0.9.1", activity.findViewById<TextView>(R.id.tvIntroVersion).text.toString())
+        assertEquals("v0.9.2", activity.findViewById<TextView>(R.id.tvIntroVersion).text.toString())
         assertEquals("린캠", activity.findViewById<TextView>(R.id.tvIntroAppName).text.toString())
         assertNull("첫 실행에는 저절로 카메라로 넘어가지 않습니다", shadowOf(activity).nextStartedActivity)
         assertFalse(prefs().getBoolean(DriveConfig.KEY_INTRO_SEEN, false))
@@ -1021,15 +1021,15 @@ class V090IntroDriveTest {
         assertEquals(2, DriveSyncQueue.load(prefs).size)
     }
 
-    // ---------------------------------------------------------------- ⑧ 4개 언어 417키
+    // ---------------------------------------------------------------- ⑧ 4개 언어 418키
 
     @Test
-    fun fourLanguageStrings_haveSameKeysAndOrder_withV090KeysAt417() {
+    fun fourLanguageStrings_haveSameKeysAndOrder_withV092KeysAt418() {
         val ko = parseStrings(File("src/main/res/values/strings.xml").readText())
         val en = parseStrings(File("src/main/res/values-en/strings.xml").readText())
         val zh = parseStrings(File("src/main/res/values-zh-rCN/strings.xml").readText())
         val mn = parseStrings(File("src/main/res/values-mn/strings.xml").readText())
-        assertEquals(417, ko.size)
+        assertEquals(418, ko.size)
         assertEquals("en keys", ko.keys.toList(), en.keys.toList())
         assertEquals("zh keys", ko.keys.toList(), zh.keys.toList())
         assertEquals("mn keys", ko.keys.toList(), mn.keys.toList())
@@ -1225,8 +1225,8 @@ class V090IntroDriveTest {
             assertFalse("$banned 를 추가하면 안 됩니다", gradle.contains(banned))
         }
         assertTrue(gradle.contains("applicationId = \"com.brinworks.logiscam\""))
-        assertTrue(gradle.contains("versionCode = 28"))
-        assertTrue(gradle.contains("versionName = \"0.9.1\""))
+        assertTrue(gradle.contains("versionCode = 29"))
+        assertTrue(gradle.contains("versionName = \"0.9.2\""))
         assertTrue(gradle.contains("storeFile = rootProject.file(\"debug.keystore\")"))
 
         // v0.9.1: Android OAuth 클라이언트 ID 등록 완료 — 공개 식별자(*.apps.googleusercontent.com)만, 시크릿 없음

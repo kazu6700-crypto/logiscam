@@ -27,6 +27,7 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.TextureView
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -106,6 +107,7 @@ import com.brinworks.logiscam.core.ShotIssueKind
 import com.brinworks.logiscam.core.ShareConfirm
 import com.brinworks.logiscam.core.ShotSession
 import com.brinworks.logiscam.core.StampSize
+import com.brinworks.logiscam.core.SwipeNavigator
 import com.brinworks.logiscam.core.VideoExportPlan
 import com.brinworks.logiscam.core.VideoPreviewTransform
 import com.brinworks.logiscam.core.VideoQuality
@@ -2941,6 +2943,7 @@ class MainActivity : AppCompatActivity() {
         val previewFrame = view.findViewById<FrameLayout>(R.id.previewFrame)
         val ivSheetPreview = view.findViewById<ImageView>(R.id.ivSheetPreview)
         val tvSheetPreviewTag = view.findViewById<TextView>(R.id.tvSheetPreviewTag)
+        val tvSheetPosition = view.findViewById<TextView>(R.id.tvSheetPosition)
         val tvSheetMeasure = view.findViewById<TextView>(R.id.tvSheetMeasure)
         val btnPreviewStamped = view.findViewById<TextView>(R.id.btnPreviewStamped)
         val btnPreviewOriginal = view.findViewById<TextView>(R.id.btnPreviewOriginal)
@@ -3051,6 +3054,18 @@ class MainActivity : AppCompatActivity() {
             val previewHeight = basePreviewHeight - if (measureLine != null) measureLineReserve else 0
             previewFrame.layoutParams = previewFrame.layoutParams.apply { height = previewHeight }
             previewFrame.post { previewFrame.requestLayout() }
+
+            // v0.9.2: 사진이 2장 이상일 때만 우상단에 현재 위치(예: 3 / 3)를 보여 줍니다. 1장이면 숨깁니다.
+            val previewIndex = all.indexOfFirst { it.id == previewId }
+            val showPosition = all.size >= 2 && previewIndex >= 0
+            tvSheetPosition.visibility = if (showPosition) View.VISIBLE else View.GONE
+            if (showPosition) {
+                tvSheetPosition.text = getString(
+                    R.string.sheet_preview_position,
+                    SwipeNavigator.oneBasedPosition(previewIndex, all.size),
+                    all.size
+                )
+            }
             fitMiddleToScreen()
 
             styleSegment(btnPreviewStamped, active = !showOriginal)
@@ -3463,6 +3478,54 @@ class MainActivity : AppCompatActivity() {
         btnSheetClose.setOnClickListener { dialog.dismiss() }
         // PRO 안내 시트에서 미리보기 스위치를 켜고 끄면 이 시트의 버튼 배지를 바로 다시 칠합니다.
         exportSheetRefresh = { refresh() }
+
+        // v0.9.2: 미리보기 사진을 왼쪽으로 드래그하면 직전(이전) 사진, 오른쪽으로 드래그하면 다음(더 최근) 사진으로 이동합니다.
+        // 세로로 더 움직이면 시트 스크롤에 맡기고(가로채기 허용), 가로 이동이 확인됐을 때만 부모(NestedScrollView)가 가로채지 못하게 합니다.
+        val swipeThresholdPx = SwipeNavigator.THRESHOLD_DP * density
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var swipeDownX = 0f
+        var swipeDownY = 0f
+        var swipeDownAt = 0L
+        previewFrame.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    swipeDownX = event.x
+                    swipeDownY = event.y
+                    swipeDownAt = event.eventTime
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = event.x - swipeDownX
+                    val dy = event.y - swipeDownY
+                    if (abs(dx) > touchSlop && abs(dx) > abs(dy)) {
+                        v.parent?.requestDisallowInterceptTouchEvent(true)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                    val dx = event.x - swipeDownX
+                    val dy = event.y - swipeDownY
+                    val elapsedMs = (event.eventTime - swipeDownAt).coerceAtLeast(1L)
+                    val velocityX = dx * 1000f / elapsedMs
+                    val all = session.all()
+                    val index = all.indexOfFirst { it.id == previewId }
+                    if (!busy && all.size >= 2 && index >= 0) {
+                        val target = SwipeNavigator.targetIndex(index, all.size, dx, dy, swipeThresholdPx, velocityX)
+                        if (target != index) {
+                            previewId = all[target].id
+                            refresh()
+                        }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
+                    true
+                }
+                else -> false
+            }
+        }
 
         // v0.4.0에서는 기본 위치(접힘)로 열려 하단 PDF·ZIP·카톡 버튼이 화면 밖으로 잘렸습니다.
         showSheet(dialog, expand = true) { exportSheetRefresh = null }

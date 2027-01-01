@@ -91,6 +91,8 @@
             android:theme="@style/Theme.LogiScam.Dark" />
 
         <!-- v0.9.0: 구글 로그인 리다이렉트(com.brinworks.logiscam:/oauth2redirect)를 받는 투명 화면. -->
+        <!-- v0.9.2: 리다이렉트 주소 com.brinworks.logiscam:/oauth2redirect 는 host 가 없고 path 가 /oauth2redirect 입니다.
+             (v0.9.1까지의 android:host="oauth2redirect" 는 승인 뒤 앱으로 돌아오지 못하던 원인이라 android:path 로 고쳤습니다.) -->
         <activity
             android:name=".OAuthRedirectActivity"
             android:exported="true"
@@ -102,7 +104,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:host="oauth2redirect"
+                    android:path="/oauth2redirect"
                     android:scheme="com.brinworks.logiscam" />
             </intent-filter>
         </activity>
