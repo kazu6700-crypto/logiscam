@@ -1,16 +1,43 @@
-# 린캠 (LIN CAM) — 시험본 v0.6.7 (배포 · 2027-01-01)
+# 린캠 (LIN CAM) — 시험본 v0.7.0 (배포 · 2027-01-01)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.** **v0.7.0에서 워터마크 편집 시트(6칸 템플릿 격자·항목 토글 6개·스탬프 크기 5단계)·6종 템플릿(입고검수·작업완료·불량기록·출퇴근·학습기록·일상·식단)·4개 언어 310키·온디바이스 AI 스마트 보정(끄기·자연스럽게·선명하게·화사하게, 원본↔보정 비교, 촬영 분석 안내)을 더했습니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.6.7)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.6.7.apk
-- SHA-256(배포본): `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62` (43,719,400바이트, versionCode 24)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.6.7.apk` — 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24 / versionName 0.6.7
-- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트)
-- 이전 배포본은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.7.0)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.7.0.apk
+- SHA-256(배포본): `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486` (43,768,652바이트, versionCode 25)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.7.0.apk` — 43,768,652바이트, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25 / versionName 0.7.0
+- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트), `work/lincam/v070_preview/` (v0.7.0 스탬프 편집 시트·AI 보정 시트·워터마크 전체 항목·보정 전후)
+- 이전 배포본은 v0.6.7(`docs/logiscam-v0.6.7.apk`, 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24)입니다. 그 전은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.7.0에서 달라진 점 — 워터마크 편집 시트·항목 토글 6개·6종 템플릿·온디바이스 AI 스마트 보정 (배포 · versionCode 25)
+
+대표님 승인(`"린캠 v0.7.0 GitHub Pages 배포랑 #마이카메라개발 슬랙 보고 진행해 주세요."`)으로 v0.7.0을 GitHub Pages에 배포했습니다. 앱 이름은 `린캠` 그대로입니다.
+
+### 1. 워터마크 편집 시트 — 6칸 템플릿 격자·항목 토글 6개 (`core/WatermarkConfig.kt`·`ui/WatermarkEditSheetUi.kt` 신규, `layout/sheet_stamp.xml`, `util/WatermarkRenderer.kt`, `util/DateStampRenderer.kt`, `MainActivity.kt`)
+- **항목 토글 6개**: `WatermarkItem` 6종(`LOGO`·`MEMO`·`DATE_TIME`·`SITE`·`ADDRESS`·`COORDINATES`) + `WatermarkConfig`(기본값은 v0.6.7과 동일: 메모·날짜/시간·현장명·주소 켜짐, 로고·좌표 꺼짐) + `WatermarkConfigStore`(SharedPreferences `wm_show_*` 6개 저장·로드).
+- **편집 시트 개편**: 제목 `스탬프 편집`(4개 언어), 2열×3행 6칸 템플릿 격자, 항목 토글 6행(행 아무 곳이나 누르면 스위치 토글, 콜백 1회), 스탬프 크기 5단계, 메모·현장명 입력칸·미리보기·기존 ID 유지. 토글 변경 즉시 저장되고 뷰파인더 미리보기·시트 미리보기·동영상 녹화 스냅샷(`recConfig`)·날짜 촬영(`shotConfig`)에 반영됩니다.
+- **렌더**: 로고는 `● LIN CAM`을 맨 위에 그리고(`WatermarkLayout.LOGO_RATIO=0.042`), 좌표는 따로 켰을 때만 주소 아래 한 줄(주소 폴백과 같은 문구면 중복 안 함). 블록 높이·자동 축소에 로고·좌표를 포함하며, 모두 끄면 아무것도 그리지 않습니다. 기본값은 v0.6.7과 픽셀 동일하고 `WatermarkPreviewView`는 저장본과 같은 `WatermarkRenderer.draw()`를 그대로 씁니다(WYSIWYG).
+
+### 2. 6종 템플릿·4개 언어 310키 (`core/WatermarkTemplate.kt`, `values*/strings.xml`)
+- 기존 `INBOUND_CHECK`(입고검수)·`WORK_DONE`(작업완료)·`DEFECT`(불량기록) 유지 + `COMMUTE`(출퇴근 / Clock in-out / 上下班 / Ирсэн·явсан)·`STUDY`(학습기록 / Study log / 学习记录 / Суралцсан бүртгэл)·`DAILY_MEAL`(일상·식단 / Daily & meal / 日常·饮食 / Өдөр тутам·хоол). `fromId()` 하위 호환 유지.
+- ko/en/zh-rCN/mn에 새 키 22개를 같은 순서로 추가 → **4개 언어 모두 310키**(키 개수·순서·형식 지정자·`\n` 수 일치, 몽골어 새 키에 한글 0). `core/OsmAddress.kt` User-Agent 버전 표기 `LinCam-TimestampCamera/0.7.0`.
+
+### 3. 온디바이스 AI 스마트 보정 (`core/PhotoEnhance.kt`·`util/PhotoEnhancer.kt`·`ui/EnhanceSheetUi.kt` 신규, `layout/sheet_export.xml`, `MainActivity.kt`)
+- **모드 4종**: `OFF`(끄기)·`NATURAL`(자연스럽게)·`CRISP_DOC`(선명하게)·`VIVID_FOOD`(화사하게) — 4개 언어 라벨, `enhance_mode` 저장 키, 기본 OFF. 고른 모드는 저장되어 **다음 촬영부터** 적용됩니다.
+- **분석**: 촬영 직후 256px 축소 사본으로 평균 밝기·어두운/밝은 비율·가운데/가장자리 밝기·역광 판정·권장 강도를 계산해 결과 시트에 안내합니다(역광/어두움/밝음/고름 + 평균 밝기·권장 강도).
+- **보정**: 그레이월드 화이트밸런스(0.80~1.25 제한) → 채널 룩업(WB·노출·대비) → 채도 → 3×3 언샤프(행 단위) 순수 Kotlin 처리, 0~255 클램프, 검정·흰색·1×1·빈 배열 안전. 외부 통신·클라우드 생성형 AI 없음.
+- **처리 순서**: `원본 분석 → 원본 보정 → 워터마크 마지막 → JPEG → 저장`(글자 번짐·왜곡 차단). OFF는 원본 그대로, 예외·OOM 시 원본 안전 반환.
+- **결과 시트**: `AI 스마트 보정 · 온디바이스 · 오프라인` 라벨, 모드 칩 4개(누르면 저장·다음 촬영부터 적용 안내), `원본 ↔ 보정 비교` 스위치(원본 바이트 없으면 안내 후 꺼짐, 측정 사진에서는 숨김), 정직 문구(`클라우드 생성형 AI 아님`, `사진은 외부로 전송되지 않습니다`, `오프라인`, `온디바이스`).
+
+### 4. 테스트·버전 (v0.7.0)
+- `./gradlew testDebugUnitTest` **487/487 통과(실패 0, 60개 클래스)** — v0.6.7의 466개에 새 `V070WatermarkAiTest` 21개(토글 기본값·저장, 6종 템플릿 4개 언어, 4개 언어 310키, composer 토글·좌표 줄, 토글별 렌더러 픽셀·모두 끄면 원본 동일, 편집 시트 UI·384dp 4개 언어 라벨 맞춤, 보정 4모드 라벨·분석(역광/어두움/밝음)·WB·노출/대비/채도·극단 입력 안전, Bitmap 보정, 결과 시트 칩·비교 스위치·모드 저장, 384dp 상단바, 소스 계약)을 더했습니다.
+- `versionCode = 25`, `versionName = "0.7.0"`, 패키지 `com.brinworks.logiscam`, 같은 debug 서명(SHA-256 `d9eb63cd296572cb160ae47272fe36066748da59feb5fa0cf4e365f2a5a52466`) — v0.6.7 위에 덮어쓰기 설치됩니다. 권한·SDK 변화 없음(광고·추적·결제 SDK 없음).
+- 배포 APK: `docs/logiscam-v0.7.0.apk` — **43,768,652바이트**, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25 / versionName 0.7.0.
+- **미확인**: 브린폰(갤럭시 A33 5G) 실기기 테스트 미실행 — 실제 카메라에서 6칸 템플릿·항목 토글 6개·미리보기 일치, 고화질 12MP에서 스마트 보정 처리 속도(3×3 언샤프 포함)·실제 OOM 여부, 보정 후 사진 화질·색감 현장 검수, 4개 언어 실기기 폰트 렌더(특히 몽골어 키릴 긴 라벨)는 미확인. 실제 Google Play Billing 미연동(PRO 안내 시트·미리보기 스위치뿐). 단위 테스트(JVM·Robolectric 487/487)까지만 확인했습니다.
+- **배포 완료(2027-01-01)**: `docs/logiscam-v0.7.0.apk`·`.sha256`·`docs/index.html`·README를 v0.7.0으로 갱신하고 GitHub Pages에 올렸습니다.
 
 ## v0.6.7에서 달라진 점 — 몽골어(Монгол) 4번째 언어, zh-CN/mn OSM 주소 보완, 영문 주소 순서 수정 (배포 · versionCode 24)
 
@@ -591,20 +618,21 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.6.7 로컬분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.7.0 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, v0.6.6은 43,678,132바이트, **v0.6.7은 43,719,400바이트**입니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, v0.6.6은 43,678,132바이트, v0.6.7은 43,719,400바이트, **v0.7.0은 43,768,652바이트**입니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest --offline` 결과 **466개 통과(실패 0, 59개 테스트 클래스)** (v0.6.7 — v0.6.6 431개 + `V067MongolianAndOsmTest` 34개 + `AppLanguageTest` 1개).
+`./gradlew testDebugUnitTest --offline` 결과 **487개 통과(실패 0, 60개 테스트 클래스)** (v0.7.0 — v0.6.7 466개 + `V070WatermarkAiTest` 21개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `V070WatermarkAiTest` | 21 | v0.7.0 항목 토글 6개 기본값·prefs 저장/로드, 6종 템플릿 4개 언어·`fromId`, 4개 언어 310키 일치, composer 토글·좌표 줄·stampKey, 렌더러 토글별 픽셀·모두 끄면 원본 동일·DateStampRenderer·WatermarkPreviewView 실시간, 편집 시트 UI 바인딩·콜백·384dp 4개 언어 칩 맞춤, 보정 4모드 라벨·분석(역광/어두움/밝음)·WB·노출/대비/채도·극단 입력 안전, Bitmap 보정, 결과 시트 칩·비교 스위치·모드 저장, 384dp 상단바, 보정→워터마크 순서·금지 SDK 없음 소스 계약(Robolectric) |
 | `V067MongolianAndOsmTest` | 34 | v0.6.7 몽골어 288키·형식 지정자·줄바꿈 4개 언어 일치, `AppLanguage`·`LocaleHelper` `mn-MN`, 언어 선택 시트 4행, 몽골어 선택 저장·재생성·촬영 목록 유지, 384dp 상단바 4개 언어 겹침 실측(ko/en/zh/mn), 실기기 재현 영문 주소 순서 수정·`hierarchyRank`, `hasHan`/`hasCyrillic`, `needsSecondaryLookup`/`chooseAddress`, 실제 Nominatim 응답(모전리) 파서, 빈 값·잘못된 JSON·비해당 문자 폴백, 가짜 fetcher로 URL·User-Agent·2초 throttle·실패 안전성, 캐시 키 `mn-MN`·오프라인 폴백, 몽골어 core 문구 전수, 소스 계약(Robolectric) |
 | `V065ProGateTest` | 14 | v0.6.5 PRO 권한 기본 무료·저장/토글, 5기능 잠금 판정, 폴더 이름 정리(날짜·현장명·예약 문자), 무료 배지·잠금 시트(이유 문구), PRO CSV 저장(BOM·헤더·파일명·MIME·경로), PRO 시트 바인딩, 3개 언어 문구·키, 384dp 상단바 겹침 실측(ko/en/zh), 상단 PRO 배지→시트→스위치 저장, 더보기 PRO/자동 폴더 행, 미리보기 즉시 반영, 결제·광고 SDK 없음 소스 계약(Robolectric) |
 | `V066AddressLocaleTest` | 11 | v0.6.6 영어·중국어·혼용 주소 포맷, 빈 값 null, 언어별 위경도 폴백, 캐시 재사용 언어 태그, 로캘 태그 ko/en/zh-CN, 다른 언어 캐시 주소 폐기·좌표 유지, 옛 캐시(태그 없음) 재조회, 소스 계약, MainActivity가 현재 앱 언어로 공급자 시작, EN 하단 탭 384dp 잘림 없음(Robolectric) |
