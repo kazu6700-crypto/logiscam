@@ -22,6 +22,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Size
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.TextureView
@@ -67,7 +68,14 @@ import com.brinworks.logiscam.core.ClockReading
 import com.brinworks.logiscam.core.ClockSource
 import com.brinworks.logiscam.core.EnhanceAnalysis
 import com.brinworks.logiscam.core.EnhanceMode
+import com.brinworks.logiscam.core.ExifGpsSanitizer
 import com.brinworks.logiscam.core.ExportPlan
+import com.brinworks.logiscam.core.FieldCounter
+import com.brinworks.logiscam.core.FieldNaming
+import com.brinworks.logiscam.core.FieldSettings
+import com.brinworks.logiscam.core.FieldSettingsStore
+import com.brinworks.logiscam.core.ShareBatch
+import com.brinworks.logiscam.core.ShareSplit
 import com.brinworks.logiscam.core.LevelGuide
 import com.brinworks.logiscam.core.LevelIndicator
 import com.brinworks.logiscam.core.LevelReading
@@ -100,6 +108,7 @@ import com.brinworks.logiscam.core.WatermarkTemplate
 import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.EnhanceSheetUi
+import com.brinworks.logiscam.ui.FieldSheetUi
 import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.LanguageSheetUi
 import com.brinworks.logiscam.ui.PhotoQualitySheetUi
@@ -113,6 +122,7 @@ import com.brinworks.logiscam.util.AndroidCaptureClock
 import com.brinworks.logiscam.util.BeforeAfterComposer
 import com.brinworks.logiscam.util.CapturedJpeg
 import com.brinworks.logiscam.util.ExportStore
+import com.brinworks.logiscam.util.FieldTts
 import com.brinworks.logiscam.util.HandReferenceStore
 import com.brinworks.logiscam.util.LocationAddressProvider
 import com.brinworks.logiscam.util.LocaleHelper
@@ -225,6 +235,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnCountBadge: TextView
     private lateinit var permCard: LinearLayout
     private lateinit var btnGrantPerm: TextView
+    // v0.8.0 현장 카메라: 현장 필(현장명·촬영 번호) · 터치 잠금 버튼/오버레이
+    private lateinit var tvFieldPill: TextView
+    private lateinit var btnQuickLock: View
+    private lateinit var touchLockOverlay: FrameLayout
+    private lateinit var tvTouchLockHint: TextView
     // 하단 독
     private lateinit var btnModeVideo: TextView
     private lateinit var btnModeDate: TextView
@@ -315,6 +330,17 @@ class MainActivity : AppCompatActivity() {
     private var siteName: String = ""
     private var memo: String = ""
     private var gridOn = false
+
+    // v0.8.0 현장 카메라 설정(점검자·저장 분류·번호 규칙·볼륨키 촬영·TTS·공유 GPS 제거)
+    private var fieldSettings: FieldSettings = FieldSettings.DEFAULT
+    /** v0.8.0: 터치 잠금 상태(화면이 잠겼을 때 true). 앱을 다시 열면 풀립니다. */
+    private var touchLocked = false
+    /** v0.8.0: 촬영 번호 TTS(설정을 켰을 때만 만듭니다) */
+    private var fieldTts: FieldTts? = null
+    /** v0.8.0: 열려 있는 바텀시트 수(볼륨키 촬영이 시트 조작을 방해하지 않게 판단) */
+    private var openSheetCount = 0
+    /** v0.8.0: 100장 초과 분할 공유에서 다음에 보낼 묶음의 시작 위치(0부터) */
+    private var splitShareCursor = 0
 
     // 기준물(사진 측정 모드 시트에서 고름)
     private var refType: ReferenceType = ReferenceType.SHIPPING_LABEL
@@ -618,6 +644,11 @@ class MainActivity : AppCompatActivity() {
         btnQuickGrid = findViewById(R.id.btnQuickGrid)
         ivQuickGrid = findViewById(R.id.ivQuickGrid)
         btnQuickStamp = findViewById(R.id.btnQuickStamp)
+        // v0.8.0 현장 카메라 뷰
+        tvFieldPill = findViewById(R.id.tvFieldPill)
+        btnQuickLock = findViewById(R.id.btnQuickLock)
+        touchLockOverlay = findViewById(R.id.touchLockOverlay)
+        tvTouchLockHint = findViewById(R.id.tvTouchLockHint)
 
         // 저장된 설정 복원 (v0.4.4: 메모 기본값 없음 — 비어 있으면 메모 줄이 찍히지 않습니다)
         template = WatermarkTemplate.fromId(prefs.getString("wm_template", null))
@@ -631,6 +662,8 @@ class MainActivity : AppCompatActivity() {
         stampSize = StampSize.fromStep(prefs.getInt(StampSize.PREFS_KEY, StampSize.DEFAULT.step))
         // v0.7.0: 워터마크 항목 토글·스마트 보정 모드 복원(저장값이 없으면 v0.6.7 기본값)
         watermarkConfig = WatermarkConfigStore.load(prefs)
+        // v0.8.0: 현장 촬영 설정(점검자·분류·번호 규칙·볼륨키·TTS·GPS 제거) 복원
+        fieldSettings = FieldSettingsStore.load(prefs)
         enhanceMode = EnhanceMode.fromName(prefs.getString(EnhanceMode.PREFS_KEY, null))
         gridOn = prefs.getBoolean("grid_on", false)
         refType = ReferenceType.entries.firstOrNull { it.name == prefs.getString("ref_type", null) }
@@ -664,6 +697,14 @@ class MainActivity : AppCompatActivity() {
         }
         btnQuickStamp.setOnClickListener {
             if (mode == Mode.PHOTO) openReferenceSheet() else tryOpenStampSheet()
+        }
+        // v0.8.0 현장 필을 누르면 다음 촬영 번호를 숫자 키패드로 바로 고칩니다.
+        tvFieldPill.setOnClickListener { openFieldNumberDialog() }
+        // v0.8.0 터치 잠금: 버튼을 누르면 잠기고, 오버레이를 길게 누르면 풀립니다.
+        btnQuickLock.setOnClickListener { lockTouch() }
+        touchLockOverlay.setOnLongClickListener {
+            unlockTouch()
+            true
         }
         btnThumb.setOnClickListener { openExportSheet(null) }
         btnCountBadge.setOnClickListener { openExportSheet(null) }
@@ -734,6 +775,7 @@ class MainActivity : AppCompatActivity() {
         }
         if (mode == Mode.VIDEO) ensureVideoStarted()
         if (hasLocationPermission()) ensureLocationStarted()
+        updateFieldPill()
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.postDelayed(warnEvaluator, 400L)
     }
@@ -764,6 +806,9 @@ class MainActivity : AppCompatActivity() {
         locationProvider = null
         videoScope.cancel()
         analysisExecutor.shutdown()
+        // v0.8.0: 촬영 번호 TTS 엔진 정리
+        fieldTts?.shutdown()
+        fieldTts = null
         super.onDestroy()
     }
 
@@ -774,6 +819,29 @@ class MainActivity : AppCompatActivity() {
         }
         return super.dispatchTouchEvent(ev)
     }
+
+    /**
+     * v0.8.0 볼륨키 촬영: 날짜 모드에서 시트가 닫혀 있고 잠금 상태가 아닐 때만 볼륨 위/아래 키로 사진을 찍습니다.
+     * 그 밖의 경우(동영상 모드·시트 열림·터치 잠금·설정 꺼짐)는 키를 소비하지 않고 기본 동작(볼륨 조절 등)에 맡깁니다.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (isVolumeShutterKey(event.keyCode) && volumeShutterActive()) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 &&
+                !isCapturing && hasCameraPermission()
+            ) {
+                onShutterClicked()
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun isVolumeShutterKey(keyCode: Int): Boolean =
+        keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+
+    /** 볼륨키 촬영을 지금 받을 수 있는 상태인지입니다(날짜 모드·설정 켬·시트 없음·터치 잠금 아님). */
+    private fun volumeShutterActive(): Boolean =
+        fieldSettings.volKeyShutter && mode == Mode.DATE && !touchLocked && openSheetCount == 0
 
     private fun registerLevelSensor() {
         val manager = sensorManager
@@ -913,6 +981,8 @@ class MainActivity : AppCompatActivity() {
         // v0.5.3: 모드마다 뷰파인더 프레임(사진은 3:4, 동영상은 전체 화면)과 화질 칩을 다시 맞춥니다.
         applyViewfinderFrame()
         updatePhotoQualityUi()
+        // v0.8.0: 날짜 모드에서만 현장 필(현장명·촬영 번호)을 보여 줍니다.
+        updateFieldPill()
     }
 
     // ------------------------------------------------------------------ 동영상 모드 (v0.5.0)
@@ -1277,8 +1347,7 @@ class MainActivity : AppCompatActivity() {
                 showSnack(getString(R.string.export_no_app))
             }
         }
-        dialog.setOnDismissListener { runCatching { videoView.stopPlayback() } }
-        showSheet(dialog, expand = true)
+        showSheet(dialog, expand = true) { runCatching { videoView.stopPlayback() } }
     }
 
     /** 사진 측정 모드 슬롯의 1줄 안내: 선택한 기준물 이름과 규격(예: 기준물 운송장 100 × 150 mm · 0.5–1.0 m에서 촬영).
@@ -1410,6 +1479,8 @@ class MainActivity : AppCompatActivity() {
             persistWatermarkSettings()
             refreshLiveWatermark()
             refreshSheetPreview()
+            // v0.8.0: 현장명이 바뀌면 파일 이름·저장 폴더·현장 필 표기도 함께 바뀝니다.
+            updateFieldPill()
         }
 
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
@@ -1430,6 +1501,9 @@ class MainActivity : AppCompatActivity() {
             }
             ViewCompat.requestApplyInsets(view)
         }
+        // v0.8.0: 직접 여는 시트도 열린 시트 수에 넣어 볼륨키 촬영이 시트 조작을 가로채지 않게 합니다.
+        openSheetCount++
+        dialog.setOnDismissListener { openSheetCount = (openSheetCount - 1).coerceAtLeast(0) }
         dialog.show()
         refreshSheet()
     }
@@ -1700,6 +1774,11 @@ class MainActivity : AppCompatActivity() {
         dialog.setContentView(view)
         view.findViewById<View>(R.id.btnMoreClose).setOnClickListener { dialog.dismiss() }
 
+        // v0.8.0: 현장 촬영 설정 시트(현장명·점검자·분류·번호·볼륨키·TTS·GPS 제거)
+        view.findViewById<View>(R.id.rowMoreField).setOnClickListener {
+            dialog.dismiss()
+            openFieldSheet()
+        }
         val swGrid = view.findViewById<SwitchCompat>(R.id.swGrid)
         swGrid.isChecked = gridOn
         // v0.5.3: 더보기 시트의 사진 화질 행 — 현재 화질을 보여 주고 누르면 화질 선택 시트를 엽니다.
@@ -1761,7 +1840,9 @@ class MainActivity : AppCompatActivity() {
      * 바텀시트 배경(라운드 24 surface)은 각 시트 레이아웃이 그리므로, Material 기본 배경만 투명하게 지웁니다.
      * [expand]가 true면 접힌 상태(skipCollapsed)를 건너뛰고 바로 펼친 상태(STATE_EXPANDED)로 엽니다.
      */
-    private fun showSheet(dialog: BottomSheetDialog, expand: Boolean = false) {
+    private fun showSheet(dialog: BottomSheetDialog, expand: Boolean = false, onDismiss: (() -> Unit)? = null) {
+        // v0.8.0: 시트가 열려 있는 동안에는 볼륨키 촬영을 받지 않습니다(시트 조작을 방해하지 않게).
+        openSheetCount++
         dialog.setOnShowListener {
             val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             sheet?.setBackgroundColor(Color.TRANSPARENT)
@@ -1771,6 +1852,10 @@ class MainActivity : AppCompatActivity() {
                     state = BottomSheetBehavior.STATE_EXPANDED
                 }
             }
+        }
+        dialog.setOnDismissListener {
+            openSheetCount = (openSheetCount - 1).coerceAtLeast(0)
+            onDismiss?.invoke()
         }
         dialog.show()
     }
@@ -1799,9 +1884,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         view.findViewById<View>(R.id.btnCoachOk).setOnClickListener { done() }
-        dialog.setOnDismissListener { if (!handled) { handled = true; onDismiss() } }
         dialog.setCancelable(false)
-        showSheet(dialog)
+        showSheet(dialog) { if (!handled) { handled = true; onDismiss() } }
     }
 
     private fun openEmptySheet() {
@@ -2325,7 +2409,17 @@ class MainActivity : AppCompatActivity() {
         // v0.7.0: 촬영 시점의 워터마크 항목 토글·스마트 보정 모드를 고정합니다.
         val shotConfig = watermarkConfig
         val shotEnhance = enhanceMode
+        // v0.8.0: 촬영 시점의 현장 설정(점검자·저장 분류·번호)을 고정합니다.
+        // 파일 이름은 `현장명_001_점검자.jpg`, 저장 폴더는 `DCIM/LINCAM/{분류}`(기본 앨범이면 기존 경로)입니다.
+        val shotField = fieldSettings
+        val numberScope = FieldNaming.counterScope(shotField.numberPerSite, shotSite)
+        val shotNumber = FieldCounter.peekNext(prefs, numberScope)
+        val fieldFileName = FieldNaming.fileName(shotSite, shotNumber, shotField.inspector)
+        val fieldRelativeDir = FieldNaming.relativeDir(
+            shotField.sortMode, clock.epochMs, zone, shotSite, shotField.inspector
+        )
         // v0.6.5: 자동 폴더 정리(PRO 전용). 무료이거나 스위치를 끈 경우 null → 기존 Pictures/LogiScam 평면 저장입니다.
+        // (v0.8.0: 현장 분류가 '기본 앨범'이거나 잘못된 값이면 이 경로가 쓰입니다.)
         val autoFolder = ProFolderPolicy.subFolder(
             isPro = proEntitlement.isPro,
             epochMs = clock.epochMs,
@@ -2367,7 +2461,8 @@ class MainActivity : AppCompatActivity() {
                 val bytes = PhotoEncoder.encodeJpeg(stamped, shotQuality)
                 // v0.6.2: 갤러리에는 워터마크 사진 1장만 저장합니다(원본 파일은 만들지 않음).
                 // v0.6.5: PRO 자동 폴더 정리이면 Pictures/LogiScam/{yyyyMMdd}_{현장명} 하위 폴더에 저장합니다.
-                val saved = PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality, autoFolder)
+                // v0.8.0: 자동 파일 이름(현장명_001_점검자.jpg)과 분류 폴더(DCIM/LINCAM/{분류})를 함께 넘깁니다.
+                val saved = PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality, autoFolder, fileName = fieldFileName, relativeDir = fieldRelativeDir)
                 stamped.recycle()
                 DateCaptureOutcome(bytes, saved, originalBytes, analysis, shotEnhance)
             }
@@ -2408,6 +2503,178 @@ class MainActivity : AppCompatActivity() {
             // v0.6.3: 촬영 직후 촬영 결과 시트를 자동으로 열지 않습니다. 저장 안내만 짧게 띄우고,
             // 결과 시트는 썸네일(btnThumb)·장수 배지(btnCountBadge)를 눌렀을 때만 엽니다.
             if (saved != null) showSnack(getString(R.string.date_saved))
+            if (saved != null) {
+                // v0.8.0: 저장에 성공하면 촬영 번호를 1 늘리고 현장 필을 갱신합니다.
+                // TTS 설정이 켜져 있으면 방금 찍은 번호를 앱 언어로 짧게 읽어 줍니다.
+                FieldCounter.advanceAfterShot(prefs, numberScope, shotNumber)
+                updateFieldPill()
+                if (shotField.ttsOnSave) speakShotNumber(shotNumber, lang)
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ v0.8.0 현장 카메라 (설정·번호·터치 잠금·TTS)
+
+    /** v0.8.0 현장 촬영 설정 시트: 현장명·점검자·저장 분류(DCIM/LINCAM)·촬영 번호·볼륨키/TTS·GPS 제거. */
+    private fun openFieldSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_field, null)
+        dialog.setContentView(view)
+
+        val etSite = view.findViewById<EditText>(R.id.etFieldSite)
+        val etInspector = view.findViewById<EditText>(R.id.etFieldInspector)
+
+        fun currentScope(): String = FieldNaming.counterScope(fieldSettings.numberPerSite, siteName.trim())
+
+        fun refreshFieldSheet() {
+            FieldSheetUi.render(view, fieldSettings, FieldCounter.peekNext(prefs, currentScope()), language)
+        }
+
+        FieldSheetUi.bind(
+            view = view,
+            language = language,
+            settingsProvider = { fieldSettings },
+            nextNumber = FieldCounter.peekNext(prefs, currentScope()),
+            onSettings = { updated ->
+                fieldSettings = updated
+                FieldSettingsStore.save(prefs, fieldSettings)
+                updateFieldPill()
+                refreshFieldSheet()
+            },
+            onEditNumber = { openFieldNumberDialog() },
+            onFillAddress = {
+                val address = locationSnapshot()?.address
+                val filled = FieldNaming.siteFromAddress(address)
+                if (filled == null) {
+                    // 주소를 아직 못 받았거나(권한 거부·오프라인) 주소가 비어 있으면 안내만 합니다.
+                    showSnack(getString(R.string.field_address_unavailable))
+                } else {
+                    siteName = filled
+                    persistWatermarkSettings()
+                    refreshLiveWatermark()
+                    if (etSite.text?.toString() != filled) etSite.setText(filled)
+                    updateFieldPill()
+                    refreshFieldSheet()
+                    showSnack(getString(R.string.field_address_filled, filled))
+                }
+            },
+            onClose = { dialog.dismiss() }
+        )
+
+        etSite.setText(siteName)
+        etSite.doAfterTextChanged { text ->
+            val next = text?.toString().orEmpty()
+            if (next != siteName) {
+                siteName = next
+                persistWatermarkSettings()
+                refreshLiveWatermark()
+                updateFieldPill()
+                refreshFieldSheet()
+            }
+        }
+        etInspector.setText(fieldSettings.inspector)
+        etInspector.doAfterTextChanged { text ->
+            val next = text?.toString().orEmpty()
+            if (next != fieldSettings.inspector) {
+                fieldSettings = fieldSettings.copy(inspector = next)
+                FieldSettingsStore.save(prefs, fieldSettings)
+                updateFieldPill()
+                refreshFieldSheet()
+            }
+        }
+
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.setOnShowListener {
+            val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            sheet?.setBackgroundColor(Color.TRANSPARENT)
+            if (sheet != null) {
+                BottomSheetBehavior.from(sheet).apply {
+                    skipCollapsed = true
+                    state = BottomSheetBehavior.STATE_EXPANDED
+                }
+            }
+            ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+                val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                v.updatePadding(bottom = imeBottom)
+                insets
+            }
+            ViewCompat.requestApplyInsets(view)
+        }
+        openSheetCount++
+        dialog.setOnDismissListener { openSheetCount = (openSheetCount - 1).coerceAtLeast(0) }
+        dialog.show()
+        refreshFieldSheet()
+    }
+
+    /**
+     * v0.8.0 촬영 번호 1초 수정: 현장 필(또는 설정 시트의 번호 행)을 누르면 열리는 숫자 키패드 대화상자입니다.
+     * 고른 번호는 '다음 촬영 번호'가 되고, 그 번호부터 이어서 1씩 증가합니다.
+     */
+    private fun openFieldNumberDialog() {
+        val scope = FieldNaming.counterScope(fieldSettings.numberPerSite, siteName.trim())
+        val current = FieldCounter.peekNext(prefs, scope)
+        val view = layoutInflater.inflate(R.layout.dialog_field_number, null)
+        val et = view.findViewById<EditText>(R.id.etFieldNumber)
+        et.setText(current.toString())
+        et.setSelection(et.text.length)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.field_number_dialog_title)
+            .setView(view)
+            .setNegativeButton(R.string.field_number_cancel, null)
+            .setPositiveButton(R.string.field_number_ok) { _, _ ->
+                val parsed = FieldNaming.parseNumber(et.text?.toString())
+                if (parsed == null) {
+                    showSnack(getString(R.string.field_number_invalid))
+                } else {
+                    FieldCounter.setNext(prefs, scope, parsed)
+                    updateFieldPill()
+                    showSnack(getString(R.string.field_number_changed, FieldNaming.badge(parsed)))
+                }
+            }
+            .create()
+        dialog.show()
+        et.requestFocus()
+    }
+
+    /** v0.8.0 현장 필(현장명 · No.001)을 현재 모드·설정에 맞춰 갱신합니다. 날짜 모드에서만 보입니다. */
+    private fun updateFieldPill() {
+        if (!::tvFieldPill.isInitialized) return
+        if (mode != Mode.DATE) {
+            tvFieldPill.visibility = View.GONE
+            return
+        }
+        val site = siteName.trim()
+        val scope = FieldNaming.counterScope(fieldSettings.numberPerSite, site)
+        val number = FieldNaming.badge(FieldCounter.peekNext(prefs, scope))
+        // 좁은 알약(최대 168dp)에 맞게 긴 현장명은 앞부분만 짧게 줄여 보여 줍니다.
+        val shortSite = if (site.length > 7) site.take(6) + "…" else site
+        tvFieldPill.text = if (shortSite.isEmpty()) number else "$shortSite · $number"
+        tvFieldPill.contentDescription = getString(R.string.field_pill_desc, tvFieldPill.text)
+        tvFieldPill.visibility = View.VISIBLE
+    }
+
+    /** v0.8.0 터치 잠금: 화면 전체를 덮어 장갑·빗방울로 인한 오작동을 막습니다. 길게 눌러야 풀립니다. */
+    private fun lockTouch() {
+        if (touchLocked) return
+        touchLocked = true
+        if (::touchLockOverlay.isInitialized) touchLockOverlay.visibility = View.VISIBLE
+    }
+
+    /** v0.8.0 터치 잠금 해제: 잠금 오버레이를 길게 눌렀을 때만 풀립니다. */
+    private fun unlockTouch() {
+        if (!touchLocked) return
+        touchLocked = false
+        if (::touchLockOverlay.isInitialized) touchLockOverlay.visibility = View.GONE
+        showSnack(getString(R.string.touch_lock_unlocked))
+    }
+
+    /** v0.8.0 촬영 번호 TTS: 설정을 켰을 때만 엔진을 만들고, 실패해도 촬영·저장을 막지 않습니다. */
+    private fun speakShotNumber(number: Int, language: AppLanguage) {
+        try {
+            val tts = fieldTts ?: FieldTts(this).also { fieldTts = it }
+            tts.speakNumber(number, language)
+        } catch (_: Throwable) {
+            // TTS 는 부가 기능입니다.
         }
     }
 
@@ -2527,6 +2794,8 @@ class MainActivity : AppCompatActivity() {
     private fun registerBackToResetCallback() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                // v0.8.0: 터치 잠금 중에는 뒤로가기도 막습니다(길게 눌러야 풀림).
+                if (touchLocked) return
                 when (BackResetPolicy.decide(busy = isCaptureBusy(), sessionEmpty = session.isEmpty)) {
                     BackAction.IGNORE_BUSY -> showSnack(getString(R.string.back_reset_busy))
                     BackAction.CLEAR_SESSION -> {
@@ -2785,6 +3054,8 @@ class MainActivity : AppCompatActivity() {
                 item.setOnClickListener {
                     previewId = shot.id
                     session.setSelected(shot.id, !shot.selected)
+                    // v0.8.0: 선택이 바뀌면 100장 분할 공유는 처음 묶음부터 다시 셉니다.
+                    splitShareCursor = 0
                     refresh()
                 }
                 item.setOnLongClickListener {
@@ -2811,6 +3082,10 @@ class MainActivity : AppCompatActivity() {
             btnSheetZip.text = ProSheetUi.label(this@MainActivity, R.string.sheet_zip, locked)
             btnSheetCsv.text = ProSheetUi.label(this@MainActivity, R.string.sheet_csv, locked)
             btnBeforeAfter.text = ProSheetUi.label(this@MainActivity, R.string.before_after_button, locked)
+            // v0.8.0 안심 공유: 공유 사본에서 위치정보(GPS)를 지우는지 현재 설정대로 보여 줍니다.
+            view.findViewById<TextView>(R.id.tvShareSafeNote).text = getString(
+                if (fieldSettings.stripGpsOnShare) R.string.share_safe_note_on else R.string.share_safe_note_off
+            )
         }
 
         fun setBusy(value: Boolean) {
@@ -2926,17 +3201,22 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        fun shareSelection() {
-            val shots = session.selected()
+        /**
+         * 선택한 사진을 카톡(없으면 다른 앱)으로 공유합니다.
+         * v0.8.0: [batch]가 있으면 100장 초과 분할 공유의 한 묶음입니다. 성공하면 다음 묶음 위치로 넘깁니다.
+         * 공유 사본은 설정(기본 켬)대로 위치정보(GPS EXIF)를 지워서 보내고 원본 저장 사진은 그대로 둡니다.
+         */
+        fun shareShots(shots: List<SessionShot>, batch: ShareBatch?) {
             if (shots.isEmpty()) {
                 showSnack(getString(R.string.sheet_nothing_selected))
                 return
             }
             val lang = language
             val appName = getString(R.string.app_name)
+            val stripGps = fieldSettings.stripGpsOnShare
             setBusy(true)
             lifecycleScope.launch {
-                val payload = withContext(Dispatchers.IO) { prepareShare(shots) }
+                val payload = withContext(Dispatchers.IO) { prepareShare(shots, stripGps) }
                 val shared = when {
                     payload == null -> false
                     payload.isZip -> payload.uris.firstOrNull()?.let {
@@ -2960,11 +3240,31 @@ class MainActivity : AppCompatActivity() {
                 setBusy(false)
                 if (!shared) {
                     showSnack(getString(R.string.export_no_app))
+                } else if (batch != null) {
+                    if (batch.index + 1 >= batch.totalBatches) {
+                        splitShareCursor = 0
+                        showSnack(getString(R.string.share_split_done, batch.totalBatches))
+                    } else {
+                        splitShareCursor = batch.endExclusive
+                        showSnack(
+                            getString(
+                                R.string.share_split_next_hint,
+                                batch.index + 2, batch.totalBatches, batch.endExclusive + 1
+                            )
+                        )
+                    }
                 }
             }
         }
 
-        /** 카카오톡이 바로 최근 대화 목록을 띄우므로, 잘못 보내지 않도록 사진 수·워터마크 여부를 보여 주고 한 번 묻습니다. */
+        fun shareSelection() {
+            shareShots(session.selected(), null)
+        }
+
+        /**
+         * 카카오톡이 바로 최근 대화 목록을 띄우므로, 잘못 보내지 않도록 사진 수·워터마크 여부를 보여 주고 한 번 묻습니다.
+         * v0.8.0: 선택한 사진이 100장을 넘으면 100장씩 나누어 보내도록 묶음을 안내합니다.
+         */
         fun confirmShareSelection() {
             val shots = session.selected()
             if (shots.isEmpty()) {
@@ -2972,6 +3272,25 @@ class MainActivity : AppCompatActivity() {
                 return
             }
             val copy = ShareConfirm.copy(shots.size, watermarked = true, language = language)
+            if (ShareSplit.needsSplit(shots.size)) {
+                val batch = ShareSplit.batchAt(shots.size, splitShareCursor)
+                    ?: ShareSplit.batches(shots.size).first()
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.share_split_title)
+                    .setMessage(
+                        getString(
+                            R.string.share_split_message,
+                            shots.size, batch.totalBatches, batch.index + 1,
+                            batch.firstOneBased, batch.lastOneBased
+                        )
+                    )
+                    .setNegativeButton(copy.cancel, null)
+                    .setPositiveButton(R.string.share_split_confirm) { _, _ ->
+                        if (!busy) shareShots(ShareSplit.slice(shots, batch), batch)
+                    }
+                    .show()
+                return
+            }
             MaterialAlertDialogBuilder(this)
                 .setTitle(copy.title)
                 .setMessage(copy.message)
@@ -3055,6 +3374,7 @@ class MainActivity : AppCompatActivity() {
         }
         btnSelectToggle.setOnClickListener {
             session.toggleAllSelection()
+            splitShareCursor = 0
             refresh()
         }
         // v0.5.2: 현재 묶음(촬영 목록)을 통째로 비웁니다. 확인을 한 번 받고, 기기에 이미 저장된 사진 파일은 지우지 않습니다.
@@ -3090,10 +3410,9 @@ class MainActivity : AppCompatActivity() {
         btnSheetClose.setOnClickListener { dialog.dismiss() }
         // PRO 안내 시트에서 미리보기 스위치를 켜고 끄면 이 시트의 버튼 배지를 바로 다시 칠합니다.
         exportSheetRefresh = { refresh() }
-        dialog.setOnDismissListener { exportSheetRefresh = null }
 
         // v0.4.0에서는 기본 위치(접힘)로 열려 하단 PDF·ZIP·카톡 버튼이 화면 밖으로 잘렸습니다.
-        showSheet(dialog, expand = true)
+        showSheet(dialog, expand = true) { exportSheetRefresh = null }
         refresh()
     }
 
@@ -3103,26 +3422,32 @@ class MainActivity : AppCompatActivity() {
      * 선택한 사진을 카카오톡 공유에 쓸 수 있게 주소 목록으로 준비합니다.
      * 사진이 모두 MediaStore 주소를 가지면 사진 여러 장으로, 하나라도 없으면 ZIP 하나로 묶어 보냅니다.
      */
-    private fun prepareShare(shots: List<SessionShot>): SharePayload? {
+    private fun prepareShare(shots: List<SessionShot>, stripGps: Boolean = true): SharePayload? {
         val uris = ArrayList<Uri>()
         for (shot in shots) {
             val shotAssets = assets[shot.id] ?: return null
-            val uri = shotAssets.stampedUri
-                ?: ExportStore.writeShareFile(this, "LINCAM_share_${shot.id}.jpg") { out ->
-                    out.write(shotAssets.stampedBytes)
-                }
-            uris.add(uri ?: return buildZipSharePayload(shots))
+            val uri = if (stripGps) {
+                // v0.8.0 안심 공유: 위치정보(GPS EXIF)를 지운 사본을 만들어 공유합니다(원본 저장 사진은 그대로).
+                val clean = ShareHelper.prepareShareBytes(shotAssets.stampedBytes, stripGps = true)
+                ExportStore.writeShareFile(this, "LINCAM_share_${shot.id}.jpg") { out -> out.write(clean) }
+            } else {
+                shotAssets.stampedUri
+                    ?: ExportStore.writeShareFile(this, "LINCAM_share_${shot.id}.jpg") { out ->
+                        out.write(shotAssets.stampedBytes)
+                    }
+            }
+            uris.add(uri ?: return buildZipSharePayload(shots, stripGps))
         }
         return SharePayload(uris, isZip = false)
     }
 
-    private fun buildZipSharePayload(shots: List<SessionShot>): SharePayload? {
+    private fun buildZipSharePayload(shots: List<SessionShot>, stripGps: Boolean = true): SharePayload? {
         val zone = ZoneId.systemDefault()
         val names = SessionExportPlan.zipPhotoNames(shots, zone)
         val entries = ArrayList<Pair<String, ByteArray>>()
         shots.forEachIndexed { index, shot ->
             val stamped = assets[shot.id]?.stampedBytes ?: return@forEachIndexed
-            entries += names[index] to stamped
+            entries += names[index] to ShareHelper.prepareShareBytes(stamped, stripGps)
         }
         entries += ExportPlan.MANIFEST_NAME to
             SessionExportPlan.manifestCsv(shots, zone, language).toByteArray(Charsets.UTF_8)

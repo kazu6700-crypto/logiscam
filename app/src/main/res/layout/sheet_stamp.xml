@@ -400,6 +400,36 @@
                 app:trackTint="@color/switch_track" />
         </LinearLayout>
 
+        <!-- v0.8.0 현장보드(표 오버레이): 현장명·위치·내용·일자를 표로 사진 위에 얹습니다. -->
+        <LinearLayout
+            android:id="@+id/rowWmBoard"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvWmBoardLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/stamp_item_board"
+                android:textColor="@color/text"
+                android:textSize="13sp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swWmBoard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clickable="false"
+                android:focusable="false"
+                app:thumbTint="@color/switch_thumb"
+                app:trackTint="@color/switch_track" />
+        </LinearLayout>
+
         <LinearLayout
             android:id="@+id/rowWmCoords"
             android:layout_width="match_parent"

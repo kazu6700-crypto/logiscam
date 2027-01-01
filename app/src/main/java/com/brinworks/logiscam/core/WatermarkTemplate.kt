@@ -238,7 +238,7 @@ object WatermarkComposer {
     /**
      * 동영상 스탬프 텍스처를 다시 그려야 하는지 비교하는 키입니다. (v0.5.0 → v0.5.2)
      * 스탬프에는 초가 없으므로 같은 분 안에서는 시각이 바뀌어도 키가 같습니다.
-     * 메모·현장명·주소·글자 크기·언어 중 하나라도 달라지면 키가 달라집니다.
+     * 메모·현장명·주소·글자 크기·언어·항목 토글·현장보드 중 하나라도 달라지면 키가 달라집니다.
      */
     fun stampKey(data: WatermarkData, language: AppLanguage): String {
         val location = locationLine(data, language) ?: "-"
@@ -252,7 +252,9 @@ object WatermarkComposer {
             data.stampSize.step.toString(),
             language.tag,
             // v0.7.0: 항목 표시 토글이 바뀌면 동영상 스탬프 텍스처도 다시 그립니다.
-            data.config.keyCode()
+            data.config.keyCode(),
+            // v0.8.0: 현장보드(표) ON/OFF도 캐시 키에 넣어 켜고 끄면 다시 그립니다.
+            if (data.config.showFieldBoard) "B" else "-"
         ).joinToString("\u001F")
     }
 

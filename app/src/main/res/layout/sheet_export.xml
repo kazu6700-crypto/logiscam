@@ -460,6 +460,15 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- v0.8.0 안심 공유 안내: 공유 사본에서 위치정보(GPS)를 지우는지 현재 설정대로 보여 줍니다. -->
+    <TextView
+        android:id="@+id/tvShareSafeNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/text2"
+        android:textSize="11sp" />
+
     <TextView
         android:id="@+id/tvSheetNote"
         android:layout_width="match_parent"

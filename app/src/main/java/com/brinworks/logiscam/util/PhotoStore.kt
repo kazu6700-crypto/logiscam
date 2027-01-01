@@ -29,24 +29,42 @@ object PhotoStore {
      *
      * v0.6.5: [subFolder]는 PRO 자동 폴더 정리에서 넘기는 하위 폴더 이름 하나입니다(예: `20261231_도립리_창고`).
      * null이면 기존처럼 `Pictures/LogiScam` 평면 저장입니다. 경로 구분자나 `..`가 섞인 값은 무시합니다.
+     *
+     * v0.8.0: 현장 카메라 벤치마킹 —
+     * - [fileName]을 넘기면 `현장명_001_점검자.jpg` 같은 자동 파일 이름으로 저장합니다(null이면 기존 `LOGISCAM_…_stamp.jpg`).
+     * - [relativeDir]를 넘기면 `DCIM/LINCAM/{분류}` 같은 분류 폴더에 저장합니다(null이면 기존 `Pictures/LogiScam[/subFolder]`).
+     *   둘 다 안전하지 않은 문자(`..`·경로 구분자·제어 문자 등)가 있으면 무시하고 기존 저장 방식으로 돌아갑니다.
      */
     suspend fun saveDateStamp(
         context: Context,
         stamped: Bitmap,
         jpegQuality: Int = 95,
-        subFolder: String? = null
+        subFolder: String? = null,
+        fileName: String? = null,
+        relativeDir: String? = null
     ): SavedPhotoPair? =
         withContext(Dispatchers.IO) {
             val stem = "LOGISCAM_${UUID.randomUUID()}"
             val quality = jpegQuality.coerceIn(40, 100)
-            val safeFolder = safeSubFolder(subFolder)
+            val customName = safeFileName(fileName)
+            val displayName = customName ?: "${stem}_${STAMP_SUFFIX}.jpg"
             val stampedWriter: (OutputStream) -> Boolean = { out ->
                 stamped.compress(Bitmap.CompressFormat.JPEG, quality, out)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                saveMediaStamp(context, stem, stampedWriter, safeFolder)
+            val safeDir = safeRelativeDir(relativeDir)
+            if (safeDir != null) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    saveMediaStamp(context, displayName, stampedWriter, safeDir)
+                } else {
+                    saveLegacyStamp(context, displayName, stampedWriter, safeDir)
+                }
             } else {
-                saveLegacyStamp(context, stem, stampedWriter, safeFolder)
+                val safeFolder = safeSubFolder(subFolder)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    saveMediaStamp(context, displayName, stampedWriter, legacyRelativePath(safeFolder))
+                } else {
+                    saveLegacyStamp(context, displayName, stampedWriter, legacyRelativePath(safeFolder))
+                }
             }
         }
 
@@ -60,20 +78,57 @@ object PhotoStore {
         return trimmed
     }
 
-    private fun saveMediaStamp(
-        context: Context,
-        stem: String,
-        write: (OutputStream) -> Boolean,
-        subFolder: String?
-    ): SavedPhotoPair? {
-        val resolver = context.contentResolver
-        val relativePath = if (subFolder == null) {
+    /** v0.8.0: 저장 파일 이름을 점검합니다. 한 토막(경로 없음)이고 제어 문자가 없어야 합니다. */
+    internal fun safeFileName(fileName: String?): String? {
+        val trimmed = fileName?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        if (trimmed == "." || trimmed == "..") return null
+        if (trimmed.contains('/') || trimmed.contains('\\') || trimmed.contains("..")) return null
+        if (trimmed.any { it.isISOControl() }) return null
+        val invalid = "\\/:*?\"<>|"
+        if (trimmed.any { it in invalid }) return null
+        val withExt = if (trimmed.endsWith(".jpg", ignoreCase = true) || trimmed.endsWith(".jpeg", ignoreCase = true)) {
+            trimmed
+        } else {
+            "$trimmed.jpg"
+        }
+        return withExt.take(120).trim('_', '.', ' ')
+    }
+
+    /**
+     * v0.8.0: `DCIM/LINCAM/{분류}` 같은 저장 경로를 점검합니다.
+     * DCIM 또는 Pictures 아래의 평범한 폴더 토막만 허용하고, `..`·빈 토막·예약 문자·제어 문자가 있으면 null입니다.
+     */
+    internal fun safeRelativeDir(relativeDir: String?): String? {
+        val trimmed = relativeDir?.trim()?.trim('/').orEmpty()
+        if (trimmed.isEmpty()) return null
+        val parts = trimmed.split('/')
+        if (parts.size < 2) return null
+        if (parts[0] != Environment.DIRECTORY_DCIM && parts[0] != Environment.DIRECTORY_PICTURES) return null
+        val invalid = "\\:*?\"<>|"
+        for (part in parts) {
+            if (part.isEmpty() || part == "." || part == "..") return null
+            if (part.any { it.isISOControl() || it in invalid }) return null
+        }
+        return parts.joinToString("/")
+    }
+
+    private fun legacyRelativePath(subFolder: String?): String =
+        if (subFolder == null) {
             "${Environment.DIRECTORY_PICTURES}/$ALBUM"
         } else {
             "${Environment.DIRECTORY_PICTURES}/$ALBUM/$subFolder"
         }
+
+    private fun saveMediaStamp(
+        context: Context,
+        displayName: String,
+        write: (OutputStream) -> Boolean,
+        relativePath: String
+    ): SavedPhotoPair? {
+        val resolver = context.contentResolver
         val item = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "${stem}_${STAMP_SUFFIX}.jpg")
+            put(MediaStore.Images.Media.DISPLAY_NAME, displayName)
             put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
             put(MediaStore.Images.Media.RELATIVE_PATH, relativePath)
             put(MediaStore.Images.Media.IS_PENDING, 1)
@@ -101,13 +156,29 @@ object PhotoStore {
     @Suppress("DEPRECATION")
     private fun saveLegacyStamp(
         context: Context,
-        stem: String,
+        displayName: String,
         write: (OutputStream) -> Boolean,
-        subFolder: String?
+        relativePath: String
     ): SavedPhotoPair? {
-        val base = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), ALBUM)
-        val dir = if (subFolder == null) base else File(base, subFolder)
-        val file = File(dir, "${stem}_${STAMP_SUFFIX}.jpg")
+        val parts = relativePath.split('/')
+        val publicDir = when (parts.firstOrNull()) {
+            Environment.DIRECTORY_DCIM -> Environment.DIRECTORY_DCIM
+            else -> Environment.DIRECTORY_PICTURES
+        }
+        var dir = Environment.getExternalStoragePublicDirectory(publicDir)
+        for (i in 1 until parts.size) dir = File(dir, parts[i])
+        var file = File(dir, displayName)
+        var suffix = 2
+        while (file.exists() && suffix < 1000) {
+            val dot = displayName.lastIndexOf('.')
+            val nextName = if (dot > 0) {
+                displayName.substring(0, dot) + "_${suffix}" + displayName.substring(dot)
+            } else {
+                "${displayName}_${suffix}"
+            }
+            file = File(dir, nextName)
+            suffix++
+        }
         var complete = false
         try {
             if (!dir.exists() && !dir.mkdirs()) return null

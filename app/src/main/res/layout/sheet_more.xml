@@ -91,6 +91,33 @@
             android:tint="@color/text3" />
     </LinearLayout>
 
+    <!-- v0.8.0 현장 촬영 설정: 현장명·점검자·저장 분류(DCIM/LINCAM)·촬영 번호·볼륨키/TTS·GPS 제거를 한 시트에서 정합니다. -->
+    <LinearLayout
+        android:id="@+id/rowMoreField"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/more_field_settings"
+            android:textColor="@color/text"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right"
+            android:tint="@color/text3" />
+    </LinearLayout>
+
     <!-- v0.6.5 자동 폴더 정리(PRO 전용): 날짜_현장명 하위 폴더로 저장합니다. 무료에서는 누르면 PRO 안내 시트를 엽니다. -->
     <LinearLayout
         android:id="@+id/rowMoreAutoFolder"

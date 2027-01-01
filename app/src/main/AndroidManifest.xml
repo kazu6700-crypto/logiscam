@@ -45,6 +45,10 @@
             <action android:name="android.intent.action.SEND_MULTIPLE" />
             <data android:mimeType="image/*" />
         </intent>
+        <!-- v0.8.0: 촬영 번호 TTS 안내 — Android 11+에서 기기 TTS 엔진을 찾기 위한 선언(권한 아님). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <uses-feature

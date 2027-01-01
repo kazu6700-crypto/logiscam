@@ -801,7 +801,7 @@ class V065ProGateTest {
         val dateBlock = text.substringAfter("private fun handleDateCapture")
             .substringBefore("private fun handlePhotoMeasureCapture")
         assertTrue(dateBlock, dateBlock.contains("ProFolderPolicy.subFolder("))
-        assertTrue(dateBlock, dateBlock.contains("PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality, autoFolder)"))
+        assertTrue(dateBlock, dateBlock.contains("PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality, autoFolder, fileName = fieldFileName, relativeDir = fieldRelativeDir)"))
 
         // 촬영 결과 시트: 4개 버튼이 모두 proAllowed(...)를 거칩니다.
         val exportBlock = text.substringAfter("private fun openExportSheet(")

@@ -20,6 +20,7 @@ import com.brinworks.logiscam.core.WatermarkTemplate
  * - 템플릿 6칸: 입고검수 · 작업완료 · 불량기록 · 출퇴근 · 학습기록 · 일상·식단
  * - 토글 6개: 로고 · 메모/제목 · 날짜·시간 · 현장명 · 주소 · 좌표 (행 아무 곳이나 누르면 스위치가 바뀝니다)
  * - 스탬프 크기 5단계(아주 작게 ~ 아주 크게)
+ * - v0.8.0: 현장보드(표 오버레이) 토글 1개 추가(현장명·위치·내용·일자 표를 사진 위에 얹음)
  * - [bind]로 한 번 연결한 뒤 상태가 바뀌면 [render]만 다시 불러 칩·스위치 모양을 맞춥니다.
  *   (화면 렌더 미리보기 테스트에서도 같은 함수를 써서 실제 시트와 같은 모습을 확인합니다)
  */
@@ -96,6 +97,18 @@ object WatermarkEditSheetUi {
             // 행 아무 곳이나 누르면 스위치를 토글합니다(스위치 자체는 clickable=false).
             row.setOnClickListener { sw.toggle() }
         }
+        // v0.8.0 현장보드(표 오버레이) 토글 — WatermarkItem 6개와 별도로 showFieldBoard 를 켜고 끕니다.
+        val swBoard = view.findViewById<SwitchCompat>(R.id.swWmBoard)
+        val rowBoard = view.findViewById<View>(R.id.rowWmBoard)
+        val boardListener = CompoundButton.OnCheckedChangeListener { _, checked ->
+            if (current.showFieldBoard == checked) return@OnCheckedChangeListener
+            current = current.withFieldBoard(checked)
+            onConfig(current)
+        }
+        @Suppress("UNCHECKED_CAST")
+        swBoard.tag = boardListener
+        swBoard.setOnCheckedChangeListener(boardListener)
+        rowBoard.setOnClickListener { swBoard.toggle() }
         render(view, template, config, stampSize)
     }
 
@@ -121,6 +134,14 @@ object WatermarkEditSheetUi {
                 sw.isChecked = on
                 sw.setOnCheckedChangeListener(listener)
             }
+        }
+        // v0.8.0 현장보드 토글 상태
+        val swBoard = view.findViewById<SwitchCompat>(R.id.swWmBoard)
+        if (swBoard.isChecked != config.showFieldBoard) {
+            val listener = swBoard.tag as? CompoundButton.OnCheckedChangeListener
+            swBoard.setOnCheckedChangeListener(null)
+            swBoard.isChecked = config.showFieldBoard
+            swBoard.setOnCheckedChangeListener(listener)
         }
     }
 

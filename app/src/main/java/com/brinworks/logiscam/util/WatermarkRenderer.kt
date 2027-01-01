@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import com.brinworks.logiscam.core.AppLanguage
+import com.brinworks.logiscam.core.FieldBoard
 import com.brinworks.logiscam.core.WatermarkComposer
 import com.brinworks.logiscam.core.WatermarkData
 import com.brinworks.logiscam.core.WatermarkLayout
@@ -36,6 +37,7 @@ import kotlin.math.max
  * - 너무 크게 해도 사진 밖으로 넘치지 않게: 시계·날짜 줄은 최대 폭(90% W)에 맞춰 자동 축소,
  *   메모는 최대 2줄 줄바꿈 후 그래도 넘치면 축소, 블록 전체가 사진 높이를 넘으면 전체 배율을 줄입니다.
  * - [render]는 비트맵에 굽고, [draw]는 뷰파인더 미리보기(WatermarkPreviewView)가 그대로 호출해 WYSIWYG로 보여 줍니다.
+ * - v0.8.0: [WatermarkConfig.showFieldBoard]가 켜져 있으면 사진 위쪽에 `현장명 · 위치 · 내용 · 일자` 현장보드(표)를 함께 그립니다.
  */
 object WatermarkRenderer {
 
@@ -75,6 +77,8 @@ object WatermarkRenderer {
     ) {
         if (width <= 0f || height <= 0f) return
         val config = data.config
+        // v0.8.0: 현장보드(표 오버레이) — 사진 위쪽 가운데에 현장명·위치·내용·일자 표를 먼저 그립니다.
+        if (config.showFieldBoard) drawFieldBoard(canvas, width, height, data, language)
         val scale = data.stampSize.scale
         val left = WatermarkLayout.marginX(width)
         val bottom = height - WatermarkLayout.marginY(height)
@@ -343,6 +347,101 @@ object WatermarkRenderer {
                 left,
                 cursor - addressMetrics.ascent,
                 addressPaint
+            )
+        }
+    }
+
+
+    /**
+     * v0.8.0: 현장보드(표 오버레이)입니다. 사진 위쪽 가운데에 반투명 다크 카드 + 얇은 흰 테두리로
+     * `현장명 · 위치 · 내용 · 일자` 4줄 표를 그립니다. 값은 [FieldBoard.rows]가 자동으로 채웁니다.
+     * 글자 크기는 사진 폭에 비례하고, 사진이 아주 작으면 표 전체를 줄여 사진 밖으로 넘치지 않게 합니다.
+     */
+    private fun drawFieldBoard(
+        canvas: Canvas,
+        width: Float,
+        height: Float,
+        data: WatermarkData,
+        language: AppLanguage
+    ) {
+        val rows = FieldBoard.rows(data, language)
+        if (rows.isEmpty()) return
+        val boardWidth = width * 0.88f
+        val left = (width - boardWidth) / 2f
+        val top = height * 0.045f
+        val labelColWidth = boardWidth * 0.27f
+        val padX = width * 0.022f
+        var padY = width * 0.016f
+
+        val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = width * 0.030f
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            color = 0xFF9CC4FF.toInt()
+        }
+        val valuePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = width * 0.034f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            color = 0xFFFFFFFF.toInt()
+        }
+
+        fun rowHeight(): Float {
+            val fm1 = labelPaint.fontMetrics
+            val fm2 = valuePaint.fontMetrics
+            return max(fm1.descent - fm1.ascent, fm2.descent - fm2.ascent) + padY * 2f
+        }
+
+        val maxBoardHeight = height * 0.52f
+        val rawHeight = rowHeight() * rows.size
+        if (rawHeight > maxBoardHeight && maxBoardHeight > 0f) {
+            val f = (maxBoardHeight / rawHeight).coerceIn(0.30f, 1f)
+            labelPaint.textSize *= f
+            valuePaint.textSize *= f
+            padY *= f
+        }
+        val labelMetrics = labelPaint.fontMetrics
+        val valueMetrics = valuePaint.fontMetrics
+        val labelHeight = labelMetrics.descent - labelMetrics.ascent
+        val valueHeight = valueMetrics.descent - valueMetrics.ascent
+        val rowH = max(labelHeight, valueHeight) + padY * 2f
+        val totalH = rowH * rows.size
+        val radius = width * 0.018f
+
+        val cardRect = RectF(left, top, left + boardWidth, top + totalH)
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xCC0E1726.toInt()
+            style = Paint.Style.FILL
+        }
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x59FFFFFF
+            style = Paint.Style.STROKE
+            strokeWidth = max(1f, width * 0.0018f)
+        }
+        canvas.drawRoundRect(cardRect, radius, radius, bgPaint)
+        canvas.drawRoundRect(cardRect, radius, radius, borderPaint)
+
+        val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0x40FFFFFF
+            strokeWidth = max(1f, width * 0.0012f)
+        }
+        val colX = left + labelColWidth
+        canvas.drawLine(colX, top + padY * 0.4f, colX, top + totalH - padY * 0.4f, dividerPaint)
+
+        val labelMaxWidth = (labelColWidth - padX * 2f).coerceAtLeast(1f)
+        val valueMaxWidth = (boardWidth - labelColWidth - padX * 2f).coerceAtLeast(1f)
+        for ((index, row) in rows.withIndex()) {
+            val rowTop = top + index * rowH
+            if (index > 0) {
+                canvas.drawLine(
+                    left + radius * 0.5f, rowTop, left + boardWidth - radius * 0.5f, rowTop, dividerPaint
+                )
+            }
+            val labelBaseline = rowTop + (rowH - labelHeight) / 2f - labelMetrics.ascent
+            canvas.drawText(
+                ellipsize(row.label, labelPaint, labelMaxWidth), left + padX, labelBaseline, labelPaint
+            )
+            val valueBaseline = rowTop + (rowH - valueHeight) / 2f - valueMetrics.ascent
+            canvas.drawText(
+                ellipsize(row.value, valuePaint, valueMaxWidth), colX + padX, valueBaseline, valuePaint
             )
         }
     }
