@@ -23,7 +23,7 @@ object OsmAddress {
     const val ENDPOINT = "https://nominatim.openstreetmap.org/reverse"
 
     /** 정책이 요구하는 의미 있는 User-Agent(앱 이름·버전·연락처). 다른 서비스 브랜드 이름은 쓰지 않습니다. */
-    const val USER_AGENT = "LinCam-TimestampCamera/0.8.0 (Android; contact: brinworks.dev)"
+    const val USER_AGENT = "LinCam-TimestampCamera/0.9.0 (Android; contact: brinworks.dev)"
 
     /** 시·도 / 시·군 / 읍·면·리 행정구역 수준 — zoom=14에서 도·시·읍·면·리까지 큰 순서로 돌려줍니다. */
     const val ZOOM = 14

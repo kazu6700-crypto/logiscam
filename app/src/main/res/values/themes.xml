@@ -23,6 +23,22 @@
 
     <style name="Theme.LogiScam.Dark" parent="Theme.LogiScam" />
 
+    <!-- v0.9.0 인트로: 딥 블루 그라데이션 배경 위에 상태바도 같은 파랑 -->
+    <style name="Theme.LogiScam.Intro" parent="Theme.LogiScam">
+        <item name="android:windowBackground">@drawable/bg_intro_gradient</item>
+        <item name="android:statusBarColor">@color/intro_bg_start</item>
+        <item name="android:navigationBarColor">@color/intro_bg_end</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- v0.9.0 OAuth 리다이렉트를 받는 투명 화면 -->
+    <style name="Theme.LogiScam.Transparent" parent="Theme.LogiScam">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
     <!-- 바텀시트: 배경은 각 시트 레이아웃(bg_sheet)이 그립니다. -->
     <style name="Theme.LogiScam.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="android:windowBackground">@android:color/transparent</item>

@@ -169,8 +169,8 @@ class V067MongolianAndOsmTest {
         assertEquals("mn missing keys", emptySet<String>(), ko.keys - mn.keys)
         assertEquals("mn extra keys", emptySet<String>(), mn.keys - ko.keys)
         assertEquals("mn key order should follow ko", ko.keys.toList(), mn.keys.toList())
-        // v0.8.0에서 새 키 46개(현장 카메라 3종 벤치마킹)가 늘어 356키가 되었습니다.
-        assertEquals("en key count", ko.size, 356)
+        // v0.9.0에서 새 키 61개(인트로·구글 로그인·드라이브 연동)가 늘어 417키가 되었습니다.
+        assertEquals("en key count", ko.size, 417)
 
         val spec = Regex("%(?:\\d+\\$)?[-#+ 0,(]*\\d*(?:\\.\\d+)?[a-zA-Z]")
         val hangul = Regex("[\\uAC00-\\uD7A3]")
@@ -716,8 +716,8 @@ class V067MongolianAndOsmTest {
     @Test
     fun nominatimPolicy_userAgentTimeoutAndTwoSecondThrottle() {
         // User-Agent: 의미 있는 앱 이름·버전, Pickle 단어 금지
-        // v0.8.0에서 User-Agent 버전 표기가 0.8.0으로 올라갔습니다.
-        assertTrue(OsmAddress.USER_AGENT.contains("LinCam-TimestampCamera/0.8.0"))
+        // v0.9.0에서 User-Agent 버전 표기가 0.9.0으로 올라갔습니다.
+        assertTrue(OsmAddress.USER_AGENT.contains("LinCam-TimestampCamera/0.9.0"))
         assertTrue(OsmAddress.USER_AGENT.contains("brinworks.dev"))
         assertFalse(OsmAddress.USER_AGENT.lowercase(Locale.ROOT).contains("pickle"))
         assertTrue(OsmAddress.USER_AGENT.length in 16..200)

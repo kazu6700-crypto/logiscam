@@ -1067,12 +1067,12 @@ class V080FieldCamTest {
     // ---------------------------------------------------------------- ⑥ 4개 언어 356키
 
     @Test
-    fun fourLanguageStrings_haveSameKeysAndOrder_withV080KeysAt356() {
+    fun fourLanguageStrings_haveSameKeysAndOrder_withV090KeysAt417() {
         val ko = parseStrings(File("src/main/res/values/strings.xml").readText())
         val en = parseStrings(File("src/main/res/values-en/strings.xml").readText())
         val zh = parseStrings(File("src/main/res/values-zh-rCN/strings.xml").readText())
         val mn = parseStrings(File("src/main/res/values-mn/strings.xml").readText())
-        assertEquals(356, ko.size)
+        assertEquals(417, ko.size)
         assertEquals("en keys", ko.keys.toList(), en.keys.toList())
         assertEquals("zh keys", ko.keys.toList(), zh.keys.toList())
         assertEquals("mn keys", ko.keys.toList(), mn.keys.toList())

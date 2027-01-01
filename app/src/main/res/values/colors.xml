@@ -36,4 +36,12 @@
     <!-- v0.6.5: PRO 배지 알약(앰버 바탕 + 어두운 글자) — 상단바·내보내기 버튼 배지 공용 -->
     <color name="pro_badge_bg">#FFB547</color>
     <color name="pro_badge_text">#201600</color>
+
+    <!-- v0.9.0 인트로(출근온 스타일 딥 블루 그라데이션 + 따뜻한 포인트) -->
+    <color name="intro_bg_start">#1E3A6E</color>
+    <color name="intro_bg_end">#25477F</color>
+    <color name="intro_subtext">#D6E2F5</color>
+    <color name="intro_accent">#FFD166</color>
+    <color name="intro_version">#9FB6D9</color>
+    <color name="intro_btn_text">#1F2D42</color>
 </resources>

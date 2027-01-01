@@ -74,6 +74,15 @@ import com.brinworks.logiscam.core.FieldCounter
 import com.brinworks.logiscam.core.FieldNaming
 import com.brinworks.logiscam.core.FieldSettings
 import com.brinworks.logiscam.core.FieldSettingsStore
+import com.brinworks.logiscam.core.DriveConfig
+import com.brinworks.logiscam.core.DriveConnection
+import com.brinworks.logiscam.core.DriveConnectionStore
+import com.brinworks.logiscam.core.DriveFolder
+import com.brinworks.logiscam.core.DriveFolderPolicy
+import com.brinworks.logiscam.core.DriveSettings
+import com.brinworks.logiscam.core.DriveSettingsStore
+import com.brinworks.logiscam.core.DriveSubfolderCache
+import com.brinworks.logiscam.core.DriveSyncQueue
 import com.brinworks.logiscam.core.ShareBatch
 import com.brinworks.logiscam.core.ShareSplit
 import com.brinworks.logiscam.core.LevelGuide
@@ -109,6 +118,8 @@ import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
 import com.brinworks.logiscam.ui.EnhanceSheetUi
 import com.brinworks.logiscam.ui.FieldSheetUi
+import com.brinworks.logiscam.ui.DriveSheetState
+import com.brinworks.logiscam.ui.DriveSheetUi
 import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.LanguageSheetUi
 import com.brinworks.logiscam.ui.PhotoQualitySheetUi
@@ -123,6 +134,13 @@ import com.brinworks.logiscam.util.BeforeAfterComposer
 import com.brinworks.logiscam.util.CapturedJpeg
 import com.brinworks.logiscam.util.ExportStore
 import com.brinworks.logiscam.util.FieldTts
+import com.brinworks.logiscam.util.DriveApiException
+import com.brinworks.logiscam.util.DriveSyncCoordinator
+import com.brinworks.logiscam.util.DriveSyncOutcome
+import com.brinworks.logiscam.util.DriveSyncSkip
+import com.brinworks.logiscam.util.GoogleAuthManager
+import com.brinworks.logiscam.util.GoogleDriveRestClient
+import com.brinworks.logiscam.util.GoogleSignInFlow
 import com.brinworks.logiscam.util.HandReferenceStore
 import com.brinworks.logiscam.util.LocationAddressProvider
 import com.brinworks.logiscam.util.LocaleHelper
@@ -333,6 +351,10 @@ class MainActivity : AppCompatActivity() {
 
     // v0.8.0 현장 카메라 설정(점검자·저장 분류·번호 규칙·볼륨키 촬영·TTS·공유 GPS 제거)
     private var fieldSettings: FieldSettings = FieldSettings.DEFAULT
+    // v0.9.0: 구글 드라이브 연동 — 로그인 계정의 폴더 목록 캐시, 동기화 진행 여부, 열린 드라이브 시트 새로고침
+    private var driveFolders: List<DriveFolder> = emptyList()
+    private var driveSyncing = false
+    private var driveSheetRefresh: (() -> Unit)? = null
     /** v0.8.0: 터치 잠금 상태(화면이 잠겼을 때 true). 앱을 다시 열면 풀립니다. */
     private var touchLocked = false
     /** v0.8.0: 촬영 번호 TTS(설정을 켰을 때만 만듭니다) */
@@ -758,6 +780,8 @@ class MainActivity : AppCompatActivity() {
         } else {
             ensureCameraPermission()
         }
+        // v0.9.0: 로그인·자동 백업이 준비돼 있고 대기열이 남아 있으면 조용히 한 번 동기화합니다.
+        maybeAutoSyncDrive()
     }
 
     override fun onResume() {
@@ -778,6 +802,9 @@ class MainActivity : AppCompatActivity() {
         updateFieldPill()
         warnHandler.removeCallbacks(warnEvaluator)
         warnHandler.postDelayed(warnEvaluator, 400L)
+        // v0.9.0: 브라우저 구글 로그인에서 돌아오면 열린 드라이브 시트를 새 상태로 다시 그리고, 대기열이 있으면 동기화합니다.
+        driveSheetRefresh?.invoke()
+        maybeAutoSyncDrive()
     }
 
     override fun onPause() {
@@ -1308,6 +1335,11 @@ class MainActivity : AppCompatActivity() {
                 return@launch
             }
             showSnack(getString(R.string.video_saved, saved.displayName))
+            // v0.9.0: 동영상도 저장 직후 업로드 대기열에 기록합니다(Android 10+ MediaStore 주소가 있을 때).
+            saved.uri?.let { uri ->
+                DriveSyncCoordinator.enqueueVideo(prefs, uri.toString(), saved.displayName, saved.sizeBytes, startEpoch)
+                maybeAutoSyncDrive()
+            }
             if (mode == Mode.VIDEO) showVideoResultSheet(saved)
         }
     }
@@ -1778,6 +1810,15 @@ class MainActivity : AppCompatActivity() {
         view.findViewById<View>(R.id.rowMoreField).setOnClickListener {
             dialog.dismiss()
             openFieldSheet()
+        }
+        // v0.9.0: 구글 드라이브 연동 시트 · 인트로 다시 보기
+        view.findViewById<View>(R.id.rowMoreDrive).setOnClickListener {
+            dialog.dismiss()
+            openDriveSheet()
+        }
+        view.findViewById<View>(R.id.rowMoreIntro).setOnClickListener {
+            dialog.dismiss()
+            startActivity(IntroActivity.replayIntent(this))
         }
         val swGrid = view.findViewById<SwitchCompat>(R.id.swGrid)
         swGrid.isChecked = gridOn
@@ -2509,6 +2550,18 @@ class MainActivity : AppCompatActivity() {
                 FieldCounter.advanceAfterShot(prefs, numberScope, shotNumber)
                 updateFieldPill()
                 if (shotField.ttsOnSave) speakShotNumber(shotNumber, lang)
+                // v0.9.0: 로컬 저장 성공 직후 구글 드라이브 업로드 대기열에 기록합니다(자동 백업 ON일 때).
+                saved.stampUri?.let { uri ->
+                    DriveSyncCoordinator.enqueuePhoto(
+                        prefs = prefs,
+                        uri = uri.toString(),
+                        fileName = fieldFileName,
+                        sizeBytes = stampedBytes.size.toLong(),
+                        createdAtMs = clock.epochMs,
+                        siteName = shotSite
+                    )
+                    maybeAutoSyncDrive()
+                }
             }
         }
     }
@@ -3483,5 +3536,215 @@ class MainActivity : AppCompatActivity() {
             }
         }
         dialog.show()
+    }
+
+    // ------------------------------------------------------------------ v0.9.0 구글 로그인 · 드라이브 연동
+
+    /** 자동 백업이 켜져 있고 로그인·대기열이 준비됐을 때만 조용히 동기화합니다(조건이 안 되면 아무 것도 안 함). */
+    private fun maybeAutoSyncDrive() {
+        if (driveSyncing) return
+        val settings = DriveSettingsStore.load(prefs)
+        if (!settings.autoBackup) return
+        if (!DriveConfig.isConfigured()) return
+        if (DriveConnectionStore.load(prefs) == null) return
+        if (DriveSyncQueue.load(prefs).isEmpty()) return
+        runDriveSync(manual = false) { outcome -> showDriveSyncOutcome(outcome, manual = false) }
+    }
+
+    /** 동기화를 작업 스레드에서 한 번 돌립니다. 끝나면 메인 스레드에서 [onDone]을 부릅니다. */
+    private fun runDriveSync(manual: Boolean, onDone: ((DriveSyncOutcome) -> Unit)? = null) {
+        if (driveSyncing) return
+        driveSyncing = true
+        lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                try {
+                    DriveSyncCoordinator.sync(this@MainActivity, manual)
+                } catch (_: Throwable) {
+                    DriveSyncOutcome(remaining = DriveSyncQueue.totalCount(DriveSyncQueue.load(prefs)))
+                }
+            }
+            driveSyncing = false
+            onDone?.invoke(outcome)
+        }
+    }
+
+    private fun showDriveSyncOutcome(outcome: DriveSyncOutcome, manual: Boolean) {
+        val message: String? = when {
+            outcome.skipped == DriveSyncSkip.NOT_CONFIGURED -> getString(R.string.drive_config_needed)
+            outcome.skipped == DriveSyncSkip.DISCONNECTED -> getString(R.string.drive_sync_skipped_disconnected)
+            outcome.skipped == DriveSyncSkip.OFFLINE -> getString(R.string.drive_sync_skipped_offline)
+            outcome.skipped == DriveSyncSkip.WIFI_ONLY -> getString(R.string.drive_sync_skipped_wifi)
+            outcome.skipped == DriveSyncSkip.AUTH_EXPIRED || outcome.authExpired -> getString(R.string.drive_sync_auth_expired)
+            outcome.uploaded > 0 || outcome.failed > 0 -> getString(R.string.drive_sync_done, outcome.uploaded, outcome.failed)
+            else -> null
+        }
+        if (message == null) return
+        // 자동 동기화 때는 조용히 지나가고, 실제로 올라간 게 있을 때만 알립니다.
+        if (manual || outcome.uploaded > 0) showSnack(message)
+    }
+
+    /** v0.9.0 구글 드라이브 연동 시트: 연결 상태·로그인/해제·저장 폴더·하위 정리·Wi-Fi 전용·자동 백업·대기열·지금 동기화. */
+    private fun openDriveSheet() {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.sheet_drive, null)
+        dialog.setContentView(view)
+
+        val stateProvider: () -> DriveSheetState = {
+            val settings = DriveSettingsStore.load(prefs)
+            val queue = DriveSyncQueue.load(prefs)
+            val connection = DriveConnectionStore.load(prefs)
+            val lastFailed = queue.filter { !it.lastError.isNullOrBlank() }.maxByOrNull { it.attempts }
+            DriveSheetState(
+                configured = DriveConfig.isConfigured(),
+                connected = connection != null,
+                accountEmail = connection?.accountEmail,
+                settings = settings,
+                waitingCount = DriveSyncQueue.waitingCount(queue),
+                failedCount = DriveSyncQueue.failedCount(queue),
+                folders = driveFolders,
+                syncing = driveSyncing,
+                lastError = lastFailed?.lastError
+            )
+        }
+
+        lateinit var pickFolder: (DriveFolder) -> Unit
+        fun refreshSheet() {
+            DriveSheetUi.render(view, stateProvider(), language, System.currentTimeMillis(), pickFolder)
+        }
+        pickFolder = { folder ->
+            val current = DriveSettingsStore.load(prefs)
+            DriveSettingsStore.save(prefs, current.withFolder(folder))
+            refreshSheet()
+            showSnack(getString(R.string.drive_folder_selected, folder.name))
+        }
+        driveSheetRefresh = { refreshSheet() }
+
+        DriveSheetUi.bind(
+            view = view,
+            language = language,
+            stateProvider = stateProvider,
+            onSignIn = {
+                if (!DriveConfig.isConfigured()) {
+                    showSnack(getString(R.string.drive_config_needed))
+                } else if (!GoogleSignInFlow.start(this)) {
+                    showSnack(getString(R.string.intro_sign_in_launch_failed))
+                }
+            },
+            onDisconnect = {
+                DriveConnectionStore.clear(prefs)
+                DriveSubfolderCache.clear(prefs)
+                driveFolders = emptyList()
+                refreshSheet()
+                showSnack(getString(R.string.drive_disconnected_snack))
+            },
+            onPickFolder = pickFolder,
+            onRequestNewFolder = { promptNewDriveFolder(dialog) { refreshSheet() } },
+            onRefreshFolders = { fetchDriveFolders { refreshSheet() } },
+            onSettings = { updated ->
+                DriveSettingsStore.save(prefs, updated)
+                refreshSheet()
+            },
+            onSyncNow = {
+                when {
+                    !DriveConfig.isConfigured() -> showSnack(getString(R.string.drive_config_needed))
+                    DriveConnectionStore.load(prefs) == null -> showSnack(getString(R.string.drive_sync_skipped_disconnected))
+                    driveSyncing -> Unit
+                    else -> {
+                        driveSyncing = true
+                        refreshSheet()
+                        runDriveSync(manual = true) { outcome ->
+                            refreshSheet()
+                            showDriveSyncOutcome(outcome, manual = true)
+                        }
+                    }
+                }
+            },
+            onClose = { dialog.dismiss() }
+        )
+        dialog.setOnDismissListener {
+            if (driveSheetRefresh != null) driveSheetRefresh = null
+        }
+        showSheet(dialog)
+        // 로그인이 되어 있으면 앱이 만든 드라이브 폴더 목록을 불러옵니다.
+        if (DriveConfig.isConfigured() && DriveConnectionStore.load(prefs) != null) {
+            fetchDriveFolders { refreshSheet() }
+        }
+    }
+
+    /** 앱이 만든 드라이브 폴더 목록을 불러와 [driveFolders]에 담습니다(실패하면 조용히 기존 목록 유지). */
+    private fun fetchDriveFolders(onDone: () -> Unit) {
+        val stored = DriveConnectionStore.load(prefs) ?: return
+        lifecycleScope.launch {
+            val folders = withContext(Dispatchers.IO) {
+                try {
+                    val connection = GoogleAuthManager().refreshIfNeeded(prefs, stored) ?: return@withContext null
+                    GoogleDriveRestClient().listFolders(connection.accessToken)
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+            if (folders != null) {
+                driveFolders = folders
+                onDone()
+            }
+        }
+    }
+
+    /** 새 드라이브 폴더 이름을 입력받아 바로 만듭니다(drive.file 범위 — 앱이 만든 폴더만 보입니다). */
+    private fun promptNewDriveFolder(sheetDialog: BottomSheetDialog, onCreated: () -> Unit) {
+        if (DriveConnectionStore.load(prefs) == null) {
+            showSnack(getString(R.string.drive_sync_skipped_disconnected))
+            return
+        }
+        val input = EditText(this).apply {
+            hint = getString(R.string.drive_folder_new_hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            maxLines = 1
+            setSingleLine(true)
+            setPadding(48, 36, 48, 36)
+        }
+        val container = FrameLayout(this).apply { addView(input) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.drive_folder_new_title)
+            .setMessage(R.string.drive_folder_new_caption)
+            .setView(container)
+            .setPositiveButton(R.string.drive_folder_new_ok) { _, _ ->
+                val name = DriveFolderPolicy.sanitizeFolderName(input.text?.toString())
+                if (name == null) {
+                    showSnack(getString(R.string.drive_folder_new_invalid))
+                    return@setPositiveButton
+                }
+                createDriveFolder(name, sheetDialog, onCreated)
+            }
+            .setNegativeButton(R.string.drive_folder_new_cancel, null)
+            .show()
+    }
+
+    private fun createDriveFolder(name: String, sheetDialog: BottomSheetDialog, onCreated: () -> Unit) {
+        val stored = DriveConnectionStore.load(prefs) ?: return
+        val settings = DriveSettingsStore.load(prefs)
+        lifecycleScope.launch {
+            val created = withContext(Dispatchers.IO) {
+                try {
+                    val connection = GoogleAuthManager().refreshIfNeeded(prefs, stored) ?: return@withContext null
+                    val client = GoogleDriveRestClient()
+                    val id = client.createFolder(connection.accessToken, name, settings.folderId) ?: return@withContext null
+                    id
+                } catch (_: DriveApiException) {
+                    null
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+            if (created == null) {
+                showSnack(getString(R.string.drive_folder_create_failed))
+                return@launch
+            }
+            val folder = DriveFolder(created, name)
+            driveFolders = driveFolders.filterNot { it.id == created } + folder
+            DriveSettingsStore.save(prefs, DriveSettingsStore.load(prefs).withFolder(folder))
+            if (sheetDialog.isShowing) onCreated()
+            showSnack(getString(R.string.drive_folder_created, name))
+        }
     }
 }

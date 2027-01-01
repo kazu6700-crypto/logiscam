@@ -118,6 +118,60 @@
             android:tint="@color/text3" />
     </LinearLayout>
 
+    <!-- v0.9.0 구글 드라이브 연동: 로그인·저장 폴더·하위 정리·자동 백업·지금 동기화 시트를 엽니다. -->
+    <LinearLayout
+        android:id="@+id/rowMoreDrive"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/more_drive_sync"
+            android:textColor="@color/text"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right"
+            android:tint="@color/text3" />
+    </LinearLayout>
+
+    <!-- v0.9.0 인트로 다시 보기: 첫 화면(인트로)을 다시 띄웁니다. 다 보면 카메라 화면으로 돌아옵니다. -->
+    <LinearLayout
+        android:id="@+id/rowMoreIntro"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/more_intro_replay"
+            android:textColor="@color/text"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right"
+            android:tint="@color/text3" />
+    </LinearLayout>
+
     <!-- v0.6.5 자동 폴더 정리(PRO 전용): 날짜_현장명 하위 폴더로 저장합니다. 무료에서는 누르면 PRO 안내 시트를 엽니다. -->
     <LinearLayout
         android:id="@+id/rowMoreAutoFolder"

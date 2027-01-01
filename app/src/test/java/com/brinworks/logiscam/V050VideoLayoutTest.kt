@@ -331,10 +331,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        // v0.8.0: 현장 카메라 3종 벤치마킹(자동 파일명·분류·현장보드·볼륨키/잠금/TTS·안심 공유, 앞 버전 기능 모두 포함).
-        assertEquals("0.8.0", info.versionName)
+        // v0.9.0: 인트로(출근온 스타일)·구글 로그인·드라이브 자동 백업 연동(앞 버전 기능 모두 포함).
+        assertEquals("0.9.0", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(26, info.versionCode)
+        assertEquals(27, info.versionCode)
     }
 
     @Test

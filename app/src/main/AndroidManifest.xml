@@ -72,14 +72,38 @@
         android:usesCleartextTraffic="false"
         tools:targetApi="34">
 
+        <!-- v0.9.0: 첫 화면 인트로(출근온 스타일). 최초 실행에만 보이고, 다음 실행부터는 곧바로 카메라(MainActivity)로 갑니다. -->
         <activity
-            android:name=".MainActivity"
+            android:name=".IntroActivity"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.LogiScam.Dark">
+            android:theme="@style/Theme.LogiScam.Intro">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.LogiScam.Dark" />
+
+        <!-- v0.9.0: 구글 로그인 리다이렉트(com.brinworks.logiscam:/oauth2redirect)를 받는 투명 화면. -->
+        <activity
+            android:name=".OAuthRedirectActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:theme="@style/Theme.LogiScam.Transparent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="oauth2redirect"
+                    android:scheme="com.brinworks.logiscam" />
             </intent-filter>
         </activity>
 
