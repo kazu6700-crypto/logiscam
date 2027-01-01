@@ -716,8 +716,8 @@ class V067MongolianAndOsmTest {
     @Test
     fun nominatimPolicy_userAgentTimeoutAndTwoSecondThrottle() {
         // User-Agent: 의미 있는 앱 이름·버전, Pickle 단어 금지
-        // v0.9.0에서 User-Agent 버전 표기가 0.9.0으로 올라갔습니다.
-        assertTrue(OsmAddress.USER_AGENT.contains("LinCam-TimestampCamera/0.9.0"))
+        // v0.9.1에서 User-Agent 버전 표기가 0.9.1로 올라갔습니다.
+        assertTrue(OsmAddress.USER_AGENT.contains("LinCam-TimestampCamera/0.9.1"))
         assertTrue(OsmAddress.USER_AGENT.contains("brinworks.dev"))
         assertFalse(OsmAddress.USER_AGENT.lowercase(Locale.ROOT).contains("pickle"))
         assertTrue(OsmAddress.USER_AGENT.length in 16..200)

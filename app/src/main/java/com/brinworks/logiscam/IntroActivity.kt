@@ -34,6 +34,9 @@ class IntroActivity : AppCompatActivity() {
         const val EXTRA_FORCE = "extra_force_intro"
         const val EXTRA_RETURN_TO_CALLER = "extra_return_to_caller"
 
+        /** v0.9.1: 테스트에서 미등록(빈 클라이언트 ID) 상태를 재현할 때만 쓰는 덮어쓰기 값입니다. 실제 앱에서는 항상 null입니다. */
+        internal var clientIdOverride: String? = null
+
         /** 더보기 시트에서 '인트로 다시 보기'를 누를 때 쓰는 Intent 를 만듭니다. */
         fun replayIntent(context: Context): Intent =
             Intent(context, IntroActivity::class.java)
@@ -84,7 +87,8 @@ class IntroActivity : AppCompatActivity() {
     }
 
     private fun onGoogleClicked() {
-        if (!DriveConfig.isConfigured()) {
+        val clientId = clientIdOverride ?: DriveConfig.OAUTH_CLIENT_ID
+        if (!DriveConfig.isConfigured(clientId)) {
             // v0.9.0: 클라이언트 ID 미등록 — 가짜 로그인 없이 설정 안내만 보여 줍니다.
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.intro_config_needed_title)
@@ -94,7 +98,7 @@ class IntroActivity : AppCompatActivity() {
                 .show()
             return
         }
-        awaitingSignIn = GoogleSignInFlow.start(this)
+        awaitingSignIn = GoogleSignInFlow.start(this, clientId)
         if (!awaitingSignIn) {
             Toast.makeText(this, R.string.intro_sign_in_launch_failed, Toast.LENGTH_SHORT).show()
         }
@@ -116,8 +120,8 @@ class IntroActivity : AppCompatActivity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.9.0"
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.9.1"
     } catch (_: Throwable) {
-        "0.9.0"
+        "0.9.1"
     }
 }

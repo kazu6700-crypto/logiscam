@@ -13,8 +13,12 @@ import android.content.SharedPreferences
  */
 object DriveConfig {
 
-    /** Google Cloud Console > Android OAuth 클라이언트 ID. 등록 전에는 빈 문자열(미등록 상태)입니다. */
-    const val OAUTH_CLIENT_ID = ""
+    /**
+     * Google Cloud Console > Android OAuth 클라이언트 ID (v0.9.1 등록 완료).
+     * 프로젝트 BRINWORKS LIN CAM / 클라이언트 LIN CAM Android Debug / 패키지 com.brinworks.logiscam.
+     * Android 클라이언트 ID는 공개 식별자이며 시크릿이 없습니다. 값을 비우면 미등록 상태(설정 안내만 표시)로 돌아갑니다.
+     */
+    const val OAUTH_CLIENT_ID = "1078212389439-fe72mt4kb9384boh3bmgbr9j8qpge5b5.apps.googleusercontent.com"
 
     /** 접근 범위 최소화: 이 앱이 만들거나 연 파일만 다루는 drive.file 범위만 요청합니다. */
     const val SCOPE_DRIVE_FILE = "https://www.googleapis.com/auth/drive.file"

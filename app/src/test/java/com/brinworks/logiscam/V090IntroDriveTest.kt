@@ -86,7 +86,7 @@ class V090IntroDriveTest {
     private val prefsName = "logiscam"
     private val zone = ZoneId.of("Asia/Seoul")
     private val monday = ZonedDateTime.of(2027, 1, 4, 9, 5, 0, 0, zone).toInstant().toEpochMilli()
-    private val previewDir = File("build/v090_preview")
+    private val previewDir = File("build/v091_preview")
 
     @Before
     fun resetPrefs() {
@@ -224,13 +224,20 @@ class V090IntroDriveTest {
     // ---------------------------------------------------------------- ① 설정 상수
 
     @Test
-    fun driveConfig_isUnconfiguredByDefault_andRequestsOnlyDriveFileScope() {
-        assertFalse("클라이언트 ID는 등록 전 비어 있어야 합니다", DriveConfig.isConfigured())
+    fun driveConfig_clientIdRegisteredByDefault_andEmptyArgumentStaysUnconfigured() {
+        // v0.9.1: Google Cloud Console에서 Android OAuth 클라이언트를 등록해 기본 클라이언트 ID가 채워졌습니다.
+        assertTrue("기본 OAUTH_CLIENT_ID는 비어 있으면 안 됩니다", DriveConfig.OAUTH_CLIENT_ID.isNotBlank())
+        assertTrue(DriveConfig.isConfigured())
+        assertTrue(DriveConfig.OAUTH_CLIENT_ID.endsWith(".apps.googleusercontent.com"))
+        assertFalse("Android 클라이언트 ID는 공개 식별자입니다(시크릿 없음)", DriveConfig.OAUTH_CLIENT_ID.contains("secret", ignoreCase = true))
+        assertTrue(DriveConfig.maskedClientId().startsWith("…"))
+        // 빈 값·공백을 인자로 넘기면 여전히 미등록으로 봅니다(가짜 로그인 금지 경로 유지).
+        assertFalse("빈 클라이언트 ID는 미등록입니다", DriveConfig.isConfigured(""))
         assertFalse(DriveConfig.isConfigured("   "))
+        assertEquals("(미등록)", DriveConfig.maskedClientId(""))
         assertTrue(DriveConfig.isConfigured("123.apps.googleusercontent.com"))
         assertEquals(listOf("https://www.googleapis.com/auth/drive.file"), DriveConfig.SCOPES)
         assertEquals("com.brinworks.logiscam:/oauth2redirect", DriveConfig.REDIRECT_URI)
-        assertEquals("(미등록)", DriveConfig.maskedClientId())
         assertTrue(DriveConfig.maskedClientId("1234567890abcdef.apps.googleusercontent.com").startsWith("…"))
         assertEquals("intro_seen", DriveConfig.KEY_INTRO_SEEN)
     }
@@ -850,7 +857,7 @@ class V090IntroDriveTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertNotNull("첫 실행에는 인트로 버튼이 있어야 합니다", activity.findViewById<View>(R.id.btnIntroGoogle))
-        assertEquals("v0.9.0", activity.findViewById<TextView>(R.id.tvIntroVersion).text.toString())
+        assertEquals("v0.9.1", activity.findViewById<TextView>(R.id.tvIntroVersion).text.toString())
         assertEquals("린캠", activity.findViewById<TextView>(R.id.tvIntroAppName).text.toString())
         assertNull("첫 실행에는 저절로 카메라로 넘어가지 않습니다", shadowOf(activity).nextStartedActivity)
         assertFalse(prefs().getBoolean(DriveConfig.KEY_INTRO_SEEN, false))
@@ -889,30 +896,60 @@ class V090IntroDriveTest {
 
     @Test
     fun introActivity_googleWhenClientIdMissing_showsFriendlyNoticeAndNoFakeLogin() {
+        // v0.9.1: 기본 클라이언트 ID가 등록됐으므로, 빈 ID(미등록)를 인자로 넘긴 상태를 재현해 안내 경로를 유지 검증합니다.
+        IntroActivity.clientIdOverride = ""
+        try {
+            val activity = Robolectric.buildActivity(IntroActivity::class.java).setup().get()
+            shadowOf(Looper.getMainLooper()).idle()
+            activity.findViewById<View>(R.id.btnIntroGoogle).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+
+            assertNull("미등록 상태에서는 브라우저를 열지 않습니다", shadowOf(activity).nextStartedActivity)
+            val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
+            assertNotNull("설정 안내 대화상자가 떠야 합니다", dialog)
+            val title = dialog!!.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.text?.toString().orEmpty()
+            val message = dialog.findViewById<TextView>(android.R.id.message)?.text?.toString().orEmpty()
+            assertTrue("제목: $title", title.contains("Google Cloud Console 설정이 필요합니다"))
+            assertTrue("본문: $message", message.contains("클라이언트 ID 미등록"))
+            // 아직 로그인되지 않았고 인트로도 끝나지 않았습니다(가짜 로그인 성공 없음)
+            assertNull(DriveConnectionStore.load(prefs()))
+            assertNull(DriveOAuthPendingStore.state(prefs()))
+            assertFalse(prefs().getBoolean(DriveConfig.KEY_INTRO_SEEN, false))
+
+            // '로그인 없이 촬영하기'를 누르면 인트로를 끝내고 카메라로
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue(prefs().getBoolean(DriveConfig.KEY_INTRO_SEEN, false))
+            val next = shadowOf(activity).nextStartedActivity
+            assertNotNull(next)
+            assertEquals(MainActivity::class.java.name, next.component?.className)
+        } finally {
+            IntroActivity.clientIdOverride = null
+        }
+    }
+
+    @Test
+    fun introActivity_googleWhenClientIdRegistered_startsPkceBrowserSignInWithoutFakeConnection() {
+        // v0.9.1: 클라이언트 ID 등록 후에는 Google 버튼이 표준 브라우저(PKCE, drive.file 범위)를 엽니다.
         val activity = Robolectric.buildActivity(IntroActivity::class.java).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         activity.findViewById<View>(R.id.btnIntroGoogle).performClick()
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertNull("미등록 상태에서는 브라우저를 열지 않습니다", shadowOf(activity).nextStartedActivity)
-        val dialog = ShadowDialog.getLatestDialog() as? AlertDialog
-        assertNotNull("설정 안내 대화상자가 떠야 합니다", dialog)
-        val title = dialog!!.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.text?.toString().orEmpty()
-        val message = dialog.findViewById<TextView>(android.R.id.message)?.text?.toString().orEmpty()
-        assertTrue("제목: $title", title.contains("Google Cloud Console 설정이 필요합니다"))
-        assertTrue("본문: $message", message.contains("클라이언트 ID 미등록"))
-        // 아직 로그인되지 않았고 인트로도 끝나지 않았습니다(가짜 로그인 성공 없음)
+        val started = shadowOf(activity).nextStartedActivity
+        assertNotNull("등록 상태에서는 구글 로그인 브라우저를 엽니다", started)
+        assertEquals(android.content.Intent.ACTION_VIEW, started.action)
+        val url = started.dataString.orEmpty()
+        assertTrue("인증 주소: $url", url.startsWith(DriveConfig.AUTH_ENDPOINT))
+        assertTrue(url.contains("client_id=" + DriveConfig.OAUTH_CLIENT_ID))
+        assertTrue(url.contains("code_challenge_method=S256"))
+        assertTrue(url.contains("scope="))
+        assertFalse("드라이브 전체 범위 금지", url.contains("auth/drive%2F") || url.contains("auth/drive&"))
+        assertFalse("시크릿은 넣지 않습니다", url.contains("client_secret"))
+        // 브라우저를 열었을 뿐 로그인 완료로 꾸미지 않습니다
         assertNull(DriveConnectionStore.load(prefs()))
-        assertNull(DriveOAuthPendingStore.state(prefs()))
+        assertNotNull("PKCE state 가 저장돼야 합니다", DriveOAuthPendingStore.state(prefs()))
         assertFalse(prefs().getBoolean(DriveConfig.KEY_INTRO_SEEN, false))
-
-        // '로그인 없이 촬영하기'를 누르면 인트로를 끝내고 카메라로
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
-        shadowOf(Looper.getMainLooper()).idle()
-        assertTrue(prefs().getBoolean(DriveConfig.KEY_INTRO_SEEN, false))
-        val next = shadowOf(activity).nextStartedActivity
-        assertNotNull(next)
-        assertEquals(MainActivity::class.java.name, next.component?.className)
     }
 
     // ---------------------------------------------------------------- 메인 연결
@@ -935,14 +972,14 @@ class V090IntroDriveTest {
         val sheet = ShadowDialog.getLatestDialog()
         assertNotNull("드라이브 연동 시트가 열려야 합니다", sheet)
         assertNotNull(sheet.findViewById<View>(R.id.driveSheetScroll))
+        // v0.9.1: 클라이언트 ID가 등록되어 미등록 안내 카드는 숨김이고, 아직 로그인 전이라 상태는 '미연결'입니다.
         assertEquals(
-            "미등록 상태에서는 설정 안내가 보여야 합니다",
-            View.VISIBLE,
+            "등록 상태에서는 미등록 안내 카드가 숨겨져야 합니다",
+            View.GONE,
             sheet.findViewById<View>(R.id.driveConfigNoticeCard).visibility
         )
-        assertTrue(sheet.findViewById<TextView>(R.id.tvDriveConfigNotice).text.toString().contains("클라이언트 ID 미등록"))
         assertEquals("미연결", sheet.findViewById<TextView>(R.id.tvDriveStatus).text.toString())
-        // 미등록 상태에서는 자동 동기화를 시작하지 않습니다(대기열·연결 모두 그대로 비어 있음)
+        // 아직 로그인(연결) 전이므로 연결 정보는 비어 있습니다
         assertNull(DriveConnectionStore.load(prefs()))
 
         val moreAgain = Robolectric.buildActivity(MainActivity::class.java).setup().get()
@@ -960,7 +997,7 @@ class V090IntroDriveTest {
     }
 
     @Test
-    fun driveSyncCoordinator_enqueueRespectsAutoBackup_andSyncSkipsGracefullyWhenNotConfigured() {
+    fun driveSyncCoordinator_enqueueRespectsAutoBackup_andSyncSkipsGracefullyWhenNotConnected() {
         val prefs = prefs()
         val item = DriveSyncCoordinator.enqueuePhoto(prefs, "content://media/9", "도립리_001.jpg", 100L, monday, "도립리 창고")
         assertNotNull(item)
@@ -977,9 +1014,9 @@ class V090IntroDriveTest {
         assertNull(DriveSyncCoordinator.enqueuePhoto(prefs, "content://media/11", "b.jpg", 100L, monday, "도립리 창고"))
         assertEquals(2, DriveSyncQueue.load(prefs).size)
 
-        // 미등록 상태 동기화는 건너뛰기만 하고 큐를 건드리지 않음(네트워크 호출 없음)
+        // v0.9.1: 클라이언트 ID는 등록됐지만 아직 구글 로그인 전(연결 없음) → 동기화는 건너뛰기만 하고 큐를 건드리지 않음(네트워크 호출 없음)
         val outcome = DriveSyncCoordinator.sync(appContext(), manual = true)
-        assertEquals(DriveSyncSkip.NOT_CONFIGURED, outcome.skipped)
+        assertEquals(DriveSyncSkip.DISCONNECTED, outcome.skipped)
         assertEquals(2, outcome.remaining)
         assertEquals(2, DriveSyncQueue.load(prefs).size)
     }
@@ -1057,7 +1094,7 @@ class V090IntroDriveTest {
             val ctx = localized(language)
             assertTrue(ctx.getString(R.string.intro_skip).isNotBlank())
             assertTrue(ctx.getString(R.string.drive_sheet_title).isNotBlank())
-            assertEquals("v0.9.0", ctx.getString(R.string.intro_version, "0.9.0"))
+            assertEquals("v0.9.1", ctx.getString(R.string.intro_version, "0.9.1"))
         }
     }
 
@@ -1071,14 +1108,14 @@ class V090IntroDriveTest {
 
         // 1) 인트로 전체 화면 384dp
         val intro = inflate(R.layout.activity_intro, ko)
-        intro.findViewById<TextView>(R.id.tvIntroVersion).text = "v0.9.0"
+        intro.findViewById<TextView>(R.id.tvIntroVersion).text = "v0.9.1"
         intro.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(px(ko, 780), View.MeasureSpec.EXACTLY)
         )
         intro.layout(0, 0, w, px(ko, 780))
         val introBitmap = render(intro)
-        savePng("v090_01_intro_ko.png", introBitmap)
+        savePng("v091_01_intro_ko.png", introBitmap)
         // 배경이 딥 블루(#1E3A6E ~ #25477F)이고, 버튼이 흰색인지 픽셀로 확인
         val bg = introBitmap.getPixel(w / 2, px(ko, 4))
         assertTrue("배경은 파란 계열이어야 합니다", Color.blue(bg) > Color.red(bg) + 30)
@@ -1108,13 +1145,22 @@ class V090IntroDriveTest {
             View.MeasureSpec.makeMeasureSpec(px(ko, 1400), View.MeasureSpec.AT_MOST)
         )
         sheet.layout(0, 0, w, sheet.measuredHeight)
-        savePng("v090_02_drive_sheet_ko.png", render(sheet))
+        savePng("v091_02_drive_sheet_ko.png", render(sheet))
 
-        for (name in listOf("v090_01_intro_ko.png", "v090_02_drive_sheet_ko.png")) {
+        for (name in listOf("v091_01_intro_ko.png", "v091_02_drive_sheet_ko.png")) {
             val f = File(previewDir, name)
             assertTrue("preview missing: ${f.absolutePath}", f.isFile && f.length() > 500)
         }
         assertTrue("인트로 일러스트 drawable 이 있어야 합니다", ko.resources.getIdentifier("intro_hero", "drawable", appContext().packageName) != 0)
+        // v0.9.1: 새 인트로 일러스트(차니·라니 남매, 안전모·안전조끼 제거, 캐주얼 맨투맨) — 720×720 JPEG, 이전(59,002 B)과 비슷한 크기 유지
+        val heroFile = File("src/main/res/drawable-nodpi/intro_hero.jpg")
+        assertTrue("intro_hero.jpg 가 있어야 합니다", heroFile.isFile)
+        assertTrue("JPEG 크기: ${heroFile.length()}", heroFile.length() in 20_000..85_000)
+        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(heroFile.absolutePath, opts)
+        assertEquals("일러스트 너비", 720, opts.outWidth)
+        assertEquals("일러스트 높이", 720, opts.outHeight)
+        assertEquals("JPEG 형식", "image/jpeg", opts.outMimeType)
     }
 
     // ---------------------------------------------------------------- 소스 계약
@@ -1139,9 +1185,9 @@ class V090IntroDriveTest {
         assertTrue(manifest.contains("com.brinworks.logiscam") && manifest.contains("oauth2redirect"))
         assertTrue("리다이렉트 활동 주소는 DriveConfig 상수와 짝입니다", redirect.contains("OAuthRedirectActivity"))
         assertTrue(intro.contains("DriveConfig.KEY_INTRO_SEEN"))
-        assertTrue(intro.contains("DriveConfig.isConfigured()"))
+        assertTrue(intro.contains("DriveConfig.isConfigured(clientId)"))
         assertTrue(intro.contains("MaterialAlertDialogBuilder"))
-        assertTrue(intro.contains("GoogleSignInFlow.start(this)"))
+        assertTrue(intro.contains("GoogleSignInFlow.start(this, clientId)"))
         assertTrue(intro.contains("LocaleHelper.wrap(newBase)"))
 
         // 메인 연결: 더보기 → 드라이브 시트 · 인트로 다시 보기 · 저장 직후 대기열 기록 · 자동 동기화
@@ -1179,12 +1225,13 @@ class V090IntroDriveTest {
             assertFalse("$banned 를 추가하면 안 됩니다", gradle.contains(banned))
         }
         assertTrue(gradle.contains("applicationId = \"com.brinworks.logiscam\""))
-        assertTrue(gradle.contains("versionCode = 27"))
-        assertTrue(gradle.contains("versionName = \"0.9.0\""))
+        assertTrue(gradle.contains("versionCode = 28"))
+        assertTrue(gradle.contains("versionName = \"0.9.1\""))
         assertTrue(gradle.contains("storeFile = rootProject.file(\"debug.keystore\")"))
 
-        // 클라이언트 ID는 비어 있음(미등록) — 가짜 로그인 금지, 시크릿 하드코딩 금지
-        assertTrue(driveConfig.contains("const val OAUTH_CLIENT_ID = \"\""))
+        // v0.9.1: Android OAuth 클라이언트 ID 등록 완료 — 공개 식별자(*.apps.googleusercontent.com)만, 시크릿 없음
+        assertTrue(driveConfig.contains("const val OAUTH_CLIENT_ID = \"" + DriveConfig.OAUTH_CLIENT_ID + "\""))
+        assertTrue(DriveConfig.OAUTH_CLIENT_ID.endsWith(".apps.googleusercontent.com"))
         assertTrue(driveConfig.contains("https://www.googleapis.com/auth/drive.file"))
         assertFalse("드라이브 전체 접근 범위는 넣지 않습니다", driveConfig.contains("auth/drive\""))
         assertFalse(driveConfig.contains("auth/drive.readonly"))

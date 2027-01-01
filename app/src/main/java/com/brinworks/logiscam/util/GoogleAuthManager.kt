@@ -207,13 +207,13 @@ class GoogleAuthManager(
 object GoogleSignInFlow {
 
     /** 브라우저로 구글 로그인 화면을 엽니다. 클라이언트 ID 미등록이면 false(아무 것도 하지 않음). */
-    fun start(activity: Activity): Boolean {
-        if (!DriveConfig.isConfigured()) return false
+    fun start(activity: Activity, clientId: String = DriveConfig.OAUTH_CLIENT_ID): Boolean {
+        if (!DriveConfig.isConfigured(clientId)) return false
         val prefs = activity.getSharedPreferences(DriveConfig.PREFS_NAME, Context.MODE_PRIVATE)
         val verifier = Pkce.codeVerifier()
         val state = Pkce.state()
         DriveOAuthPendingStore.save(prefs, state, verifier, System.currentTimeMillis())
-        val url = GoogleAuthManager().buildAuthUrl(state, Pkce.codeChallenge(verifier))
+        val url = GoogleAuthManager(clientId).buildAuthUrl(state, Pkce.codeChallenge(verifier))
         return try {
             activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
             true
