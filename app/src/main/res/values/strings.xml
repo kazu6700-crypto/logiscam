@@ -90,7 +90,7 @@
     <string name="coach_body">아래 미리보기처럼 사진 왼쪽 아래에 메모와 날짜·시간·요일, 현장, 주소가 함께 찍힙니다.</string>
 
     <!-- 스탬프 시트 -->
-    <string name="stamp_sheet_title">스탬프</string>
+    <string name="stamp_sheet_title">스탬프 편집</string>
     <string name="stamp_keep_caption">기록 종류를 바꿔도 메모·현장명은 그대로 유지됩니다.</string>
     <string name="stamp_editor_preview">미리보기</string>
     <string name="stamp_template_label">기록 종류</string>
@@ -336,4 +336,28 @@
     <string name="pro_gate_auto_folder">자동 폴더 정리는 PRO 기능입니다.</string>
     <string name="sheet_csv">CSV 저장</string>
     <string name="more_auto_folder">자동 폴더 정리</string>
+
+    <!-- v0.7.0 워터마크 편집 시트(6칸 템플릿·항목 토글) + 온디바이스 AI 스마트 보정 -->
+    <string name="wm_template_commute">출퇴근</string>
+    <string name="wm_template_study">학습기록</string>
+    <string name="wm_template_daily">일상·식단</string>
+    <string name="stamp_items_label">표시할 항목</string>
+    <string name="stamp_item_logo">로고</string>
+    <string name="stamp_item_memo">메모/제목</string>
+    <string name="stamp_item_datetime">날짜·시간</string>
+    <string name="stamp_item_site">현장명</string>
+    <string name="stamp_item_address">주소</string>
+    <string name="stamp_item_coords">좌표</string>
+    <string name="stamp_items_caption">끄면 사진에서 그 항목이 빠집니다. 미리보기와 저장 사진에 똑같이 적용됩니다.</string>
+    <string name="enhance_section_label">AI 스마트 보정 · 온디바이스 · 오프라인</string>
+    <string name="enhance_caption">휴대폰 안에서만 자동으로 밝기·대비·색을 다듬는 온디바이스 보정입니다. 사진은 외부로 전송되지 않습니다(클라우드 생성형 AI 아님). 고른 모드는 다음 촬영부터 적용됩니다.</string>
+    <string name="enhance_chip_desc">스마트 보정 · %1$s</string>
+    <string name="enhance_compare_label">원본 ↔ 보정 비교</string>
+    <string name="enhance_changed">스마트 보정을 %1$s로 바꿨습니다.</string>
+    <string name="enhance_apply_note">다음 촬영부터 적용됩니다.</string>
+    <string name="enhance_hint_backlit">역광 기운이 있어요 · 밝은 쪽과 어두운 쪽 차이가 큽니다</string>
+    <string name="enhance_hint_dark">어두운 사진이에요 · 밝기를 올리는 보정이 어울립니다</string>
+    <string name="enhance_hint_bright">밝은 부분이 많아요 · 대비를 다듬는 보정이 어울립니다</string>
+    <string name="enhance_hint_ok">밝기가 고르게 나왔어요</string>
+    <string name="enhance_hint_detail">평균 밝기 %1$d · 권장 강도 %2$d%%</string>
 </resources>

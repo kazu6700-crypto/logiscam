@@ -47,7 +47,11 @@ enum class WatermarkTemplate(
 ) {
     INBOUND_CHECK("inbound_check", "입고검수", "Inbound check", "入库检验", "Орлогын шалгалт"),
     WORK_DONE("work_done", "작업완료", "Work done", "作业完成", "Ажил дууссан"),
-    DEFECT("defect", "불량기록", "Defect log", "不良记录", "Гэмтлийн бүртгэл");
+    DEFECT("defect", "불량기록", "Defect log", "不良记录", "Гэмтлийн бүртгэл"),
+    // v0.7.0: 라이프스타일 템플릿 3종 추가 (출퇴근·학습기록·일상·식단)
+    COMMUTE("commute", "출퇴근", "Clock in-out", "上下班", "Ирсэн·явсан"),
+    STUDY("study", "학습기록", "Study log", "学习记录", "Суралцсан бүртгэл"),
+    DAILY_MEAL("daily_meal", "일상·식단", "Daily & meal", "日常·饮食", "Өдөр тутам·хоол");
 
     fun title(language: AppLanguage): String = when (language) {
         AppLanguage.KOREAN -> titleKo
@@ -85,7 +89,9 @@ data class WatermarkData(
     /** 역지오코딩으로 다듬은 짧은 주소입니다. 예: 경기도 이천시 백사면 도립리 */
     val address: String? = null,
     val latitude: Double? = null,
-    val longitude: Double? = null
+    val longitude: Double? = null,
+    /** v0.7.0: 항목별 표시 토글(로고·메모·날짜·시간·현장명·주소·좌표). 기본값은 v0.6.7 동작과 같습니다. */
+    val config: WatermarkConfig = WatermarkConfig.DEFAULT
 )
 
 /** [WatermarkData]를 사진에 찍을 줄 목록으로 바꿉니다. 순서는 [WatermarkField]와 같습니다. */
@@ -244,22 +250,47 @@ object WatermarkComposer {
             siteLine(data, language) ?: "-",
             location,
             data.stampSize.step.toString(),
-            language.tag
+            language.tag,
+            // v0.7.0: 항목 표시 토글이 바뀌면 동영상 스탬프 텍스처도 다시 그립니다.
+            data.config.keyCode()
         ).joinToString("\u001F")
     }
 
-    /** 사진에 찍히는 줄 목록입니다. 위에서 아래 순서: 메모 → 날짜·시간·요일 → 현장 → 주소. */
+    /**
+     * v0.7.0: 좌표 줄입니다. `좌표` 토글을 켰을 때만 위경도를 한 줄 더 찍습니다.
+     * 주소가 없을 때 주소 자리에 위경도가 대신 찍히는 기존 폴백([locationLine])과 다릅니다.
+     */
+    fun coordinateLine(data: WatermarkData, language: AppLanguage): String? {
+        if (!data.config.showCoordinates) return null
+        return AddressFormat.coordinateText(data.latitude, data.longitude, language)
+    }
+
+    /** v0.7.0: 주소 줄입니다. `주소` 토글이 꺼져 있으면 null입니다(없으면 위경도 폴백은 기존 그대로). */
+    fun visibleAddressLine(data: WatermarkData, language: AppLanguage): String? {
+        if (!data.config.showAddress) return null
+        return locationLine(data, language)
+    }
+
+    /**
+     * 사진에 찍히는 줄 목록입니다. 위에서 아래 순서: 메모 → 날짜·시간·요일 → 현장 → 주소 → (좌표).
+     * v0.7.0: [WatermarkData.config]의 항목 토글을 따릅니다. 기본값은 v0.6.7과 같은 목록입니다.
+     */
     fun lines(data: WatermarkData, language: AppLanguage): List<String> {
-        val out = ArrayList<String>(4)
+        val out = ArrayList<String>(5)
+        val config = data.config
         for (field in WatermarkField.entries) {
             when (field) {
-                WatermarkField.MEMO -> memoLine(data)?.let { out += it }
-                WatermarkField.DATE_TIME -> out += dateTimeText(
+                WatermarkField.MEMO -> if (config.showMemo) memoLine(data)?.let { out += it }
+                WatermarkField.DATE_TIME -> if (config.showDateTime) out += dateTimeText(
                     data.capturedAtMillis, data.zone, language
                 )
-                WatermarkField.SITE -> siteLine(data, language)?.let { out += it }
-                WatermarkField.ADDRESS -> locationLine(data, language)?.let { out += it }
+                WatermarkField.SITE -> if (config.showSite) siteLine(data, language)?.let { out += it }
+                WatermarkField.ADDRESS -> if (config.showAddress) locationLine(data, language)?.let { out += it }
             }
+        }
+        // 좌표 줄은 따로 켰을 때만 맨 아래에 더합니다(주소 폴백으로 이미 같은 문구가 있으면 겹치지 않게).
+        coordinateLine(data, language)?.let { coord ->
+            if (out.lastOrNull() != coord) out += coord
         }
         return out
     }

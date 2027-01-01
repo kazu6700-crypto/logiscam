@@ -34,6 +34,7 @@ import android.widget.LinearLayout
 import android.widget.MediaController
 import android.widget.TextView
 import android.widget.Toast
+import android.widget.CompoundButton
 import android.widget.VideoView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,6 +65,8 @@ import com.brinworks.logiscam.core.BackResetPolicy
 import com.brinworks.logiscam.core.BeforeAfterPlan
 import com.brinworks.logiscam.core.ClockReading
 import com.brinworks.logiscam.core.ClockSource
+import com.brinworks.logiscam.core.EnhanceAnalysis
+import com.brinworks.logiscam.core.EnhanceMode
 import com.brinworks.logiscam.core.ExportPlan
 import com.brinworks.logiscam.core.LevelGuide
 import com.brinworks.logiscam.core.LevelIndicator
@@ -90,10 +93,13 @@ import com.brinworks.logiscam.core.VideoExportPlan
 import com.brinworks.logiscam.core.VideoPreviewTransform
 import com.brinworks.logiscam.core.VideoQuality
 import com.brinworks.logiscam.core.WatermarkComposer
+import com.brinworks.logiscam.core.WatermarkConfig
+import com.brinworks.logiscam.core.WatermarkConfigStore
 import com.brinworks.logiscam.core.WatermarkData
 import com.brinworks.logiscam.core.WatermarkTemplate
 import com.brinworks.logiscam.core.ZoomControl
 import com.brinworks.logiscam.ui.CameraOverlayView
+import com.brinworks.logiscam.ui.EnhanceSheetUi
 import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.LanguageSheetUi
 import com.brinworks.logiscam.ui.PhotoQualitySheetUi
@@ -101,6 +107,7 @@ import com.brinworks.logiscam.ui.ProSheetUi
 import com.brinworks.logiscam.ui.ShutterButton
 import com.brinworks.logiscam.ui.VideoControlsUi
 import com.brinworks.logiscam.ui.VideoShutterButton
+import com.brinworks.logiscam.ui.WatermarkEditSheetUi
 import com.brinworks.logiscam.ui.WatermarkPreviewView
 import com.brinworks.logiscam.util.AndroidCaptureClock
 import com.brinworks.logiscam.util.BeforeAfterComposer
@@ -111,7 +118,9 @@ import com.brinworks.logiscam.util.LocationAddressProvider
 import com.brinworks.logiscam.util.LocaleHelper
 import com.brinworks.logiscam.util.PdfReportWriter
 import com.brinworks.logiscam.util.PhotoEncoder
+import com.brinworks.logiscam.util.PhotoEnhancer
 import com.brinworks.logiscam.util.PhotoStore
+import com.brinworks.logiscam.util.SavedPhotoPair
 import com.brinworks.logiscam.util.ShareHelper
 import com.brinworks.logiscam.util.SavedVideo
 import com.brinworks.logiscam.util.ShotQualityAnalyzer
@@ -158,7 +167,20 @@ class MainActivity : AppCompatActivity() {
         val originalBytes: ByteArray?,
         val stampedBytes: ByteArray,
         val originalUri: Uri?,
-        val stampedUri: Uri?
+        val stampedUri: Uri?,
+        /** v0.7.0: 촬영 직후 분석한 밝기·역광 요약(결과 시트 안내용) */
+        val analysis: EnhanceAnalysis? = null,
+        /** v0.7.0: 이 사진을 저장할 때 적용한 보정 모드(끄기 포함) */
+        val enhanceMode: EnhanceMode = EnhanceMode.OFF
+    )
+
+    /** v0.7.0: 날짜 촬영 저장 결과 묶음(보정 요약·모드 포함) */
+    private data class DateCaptureOutcome(
+        val stampedBytes: ByteArray,
+        val saved: SavedPhotoPair?,
+        val originalBytes: ByteArray,
+        val analysis: EnhanceAnalysis,
+        val enhanceMode: EnhanceMode
     )
 
     /**
@@ -256,6 +278,8 @@ class MainActivity : AppCompatActivity() {
     private var recSite: String? = null
     private var recMemo: String? = null
     private var recStampSize: StampSize = StampSize.DEFAULT
+    /** v0.7.0: 녹화 시작 시점에 고정한 워터마크 항목 토글 */
+    private var recConfig: WatermarkConfig = WatermarkConfig.DEFAULT
     private var recZone: ZoneId = ZoneId.systemDefault()
     private var recLanguage: AppLanguage = AppLanguage.KOREAN
     private var recClockSource: ClockSource? = null
@@ -281,6 +305,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var ivQuickGrid: ImageView
     private lateinit var btnQuickStamp: View
     private var stampSize: StampSize = StampSize.DEFAULT
+    /** v0.7.0: 워터마크 항목별 표시 토글(로고·메모·날짜·시간·현장명·주소·좌표). 기본값은 v0.6.7 동작과 같습니다. */
+    private var watermarkConfig: WatermarkConfig = WatermarkConfig.DEFAULT
+    /** v0.7.0: 온디바이스 AI 스마트 보정 모드(기본 끄기 — v0.6.7 동작 유지) */
+    private var enhanceMode: EnhanceMode = EnhanceMode.DEFAULT
 
     // 현장·메모 데이터 (v0.4.0: 입력칸 대신 시트에서 편집)
     private var template: WatermarkTemplate = WatermarkTemplate.INBOUND_CHECK
@@ -601,6 +629,9 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putString("wm_memo", savedMemo).apply()
         }
         stampSize = StampSize.fromStep(prefs.getInt(StampSize.PREFS_KEY, StampSize.DEFAULT.step))
+        // v0.7.0: 워터마크 항목 토글·스마트 보정 모드 복원(저장값이 없으면 v0.6.7 기본값)
+        watermarkConfig = WatermarkConfigStore.load(prefs)
+        enhanceMode = EnhanceMode.fromName(prefs.getString(EnhanceMode.PREFS_KEY, null))
         gridOn = prefs.getBoolean("grid_on", false)
         refType = ReferenceType.entries.firstOrNull { it.name == prefs.getString("ref_type", null) }
             ?: ReferenceType.SHIPPING_LABEL
@@ -1064,7 +1095,9 @@ class MainActivity : AppCompatActivity() {
         stampSize = recStampSize,
         address = recAddress,
         latitude = recLatitude,
-        longitude = recLongitude
+        longitude = recLongitude,
+        // v0.7.0: 녹화 시작 시점에 고정한 항목 토글
+        config = recConfig
     )
 
     private fun startVideoRecordingInternal(withAudio: Boolean, notifyMuted: Boolean = false) {
@@ -1091,6 +1124,7 @@ class MainActivity : AppCompatActivity() {
         recSite = siteName.trim().takeIf { it.isNotEmpty() }
         recMemo = memo.trim().takeIf { it.isNotEmpty() }
         recStampSize = stampSize
+        recConfig = watermarkConfig
         recZone = ZoneId.systemDefault()
         recLanguage = language
         recClockSource = clock?.source
@@ -1276,6 +1310,8 @@ class MainActivity : AppCompatActivity() {
             .putString("wm_memo", memo)
             .putInt(StampSize.PREFS_KEY, stampSize.step)
             .apply()
+        // v0.7.0: 항목별 표시 토글도 함께 저장합니다.
+        WatermarkConfigStore.save(prefs, watermarkConfig)
     }
 
     /** v0.4.4: 기록 종류(템플릿)를 바꿉니다. 메모·현장명은 그대로 유지합니다(기본 메모 자동 입력 없음). */
@@ -1299,30 +1335,6 @@ class MainActivity : AppCompatActivity() {
         val preview = view.findViewById<WatermarkPreviewView>(R.id.stampPreviewView)
         val etMemo = view.findViewById<EditText>(R.id.etStampMemo)
         val etSite = view.findViewById<EditText>(R.id.etStampSite)
-        val tplButtons = listOf(
-            view.findViewById<TextView>(R.id.btnTplInbound) to WatermarkTemplate.INBOUND_CHECK,
-            view.findViewById<TextView>(R.id.btnTplWork) to WatermarkTemplate.WORK_DONE,
-            view.findViewById<TextView>(R.id.btnTplDefect) to WatermarkTemplate.DEFECT
-        )
-        val sizeButtons = listOf(
-            view.findViewById<TextView>(R.id.btnSize0) to StampSize.XSMALL,
-            view.findViewById<TextView>(R.id.btnSize1) to StampSize.SMALL,
-            view.findViewById<TextView>(R.id.btnSize2) to StampSize.MEDIUM,
-            view.findViewById<TextView>(R.id.btnSize3) to StampSize.LARGE,
-            view.findViewById<TextView>(R.id.btnSize4) to StampSize.XLARGE
-        )
-
-        fun styleChip(button: TextView, selected: Boolean) {
-            if (selected) {
-                button.setBackgroundResource(R.drawable.bg_chip_active)
-                button.setTextColor(ContextCompat.getColor(this, R.color.white))
-                button.setTypeface(Typeface.create("sans-serif", Typeface.BOLD))
-            } else {
-                button.setBackgroundResource(R.drawable.bg_chip)
-                button.setTextColor(ContextCompat.getColor(this, R.color.text2))
-                button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
-            }
-        }
 
         fun freshPreviewData(): WatermarkData {
             val clock = try {
@@ -1344,7 +1356,9 @@ class MainActivity : AppCompatActivity() {
                 stampSize = stampSize,
                 address = loc?.address,
                 latitude = loc?.latitude,
-                longitude = loc?.longitude
+                longitude = loc?.longitude,
+                // v0.7.0: 항목별 표시 토글을 미리보기에도 그대로 반영합니다(저장 사진과 WYSIWYG).
+                config = watermarkConfig
             )
         }
 
@@ -1353,28 +1367,35 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun refreshSheet() {
-            tplButtons.forEach { (button, tpl) -> styleChip(button, template == tpl) }
-            sizeButtons.forEach { (button, size) ->
-                button.text = size.label(language)
-                styleChip(button, stampSize == size)
-            }
+            // v0.7.0: 6칸 템플릿 격자·항목 토글 6개·글자 크기 5단계를 상태에 맞춰 다시 칠합니다.
+            WatermarkEditSheetUi.render(view, template, watermarkConfig, stampSize)
             refreshSheetPreview()
         }
 
-        tplButtons.forEach { (button, tpl) ->
-            button.setOnClickListener {
+        // v0.7.0: 스탬프 편집 시트의 템플릿 6칸·항목 토글 6개·글자 크기 5단계를 한 곳(WatermarkEditSheetUi)에서 연결합니다.
+        WatermarkEditSheetUi.bind(
+            view = view,
+            language = language,
+            template = template,
+            config = watermarkConfig,
+            stampSize = stampSize,
+            onTemplate = { tpl ->
                 selectTemplate(tpl)
                 refreshSheet()
-            }
-        }
-        sizeButtons.forEach { (button, size) ->
-            button.setOnClickListener {
+            },
+            onConfig = { cfg ->
+                watermarkConfig = cfg
+                persistWatermarkSettings()
+                refreshLiveWatermark()
+                refreshSheet()
+            },
+            onSize = { size ->
                 stampSize = size
                 persistWatermarkSettings()
                 refreshLiveWatermark()
                 refreshSheet()
             }
-        }
+        )
 
         etMemo.setText(memo)
         etMemo.doAfterTextChanged { text ->
@@ -1832,7 +1853,9 @@ class MainActivity : AppCompatActivity() {
             stampSize = stampSize,
             address = loc?.address,
             latitude = loc?.latitude,
-            longitude = loc?.longitude
+            longitude = loc?.longitude,
+            // v0.7.0: 항목 토글(로고·메모·날짜·시간·현장명·주소·좌표)을 뷰파인더 미리보기에 실시간 반영합니다.
+            config = watermarkConfig
         )
         watermarkPreview.show(data, language)
     }
@@ -2299,6 +2322,9 @@ class MainActivity : AppCompatActivity() {
         val lang = language
         val shotStampSize = stampSize
         val shotQuality = photoQuality
+        // v0.7.0: 촬영 시점의 워터마크 항목 토글·스마트 보정 모드를 고정합니다.
+        val shotConfig = watermarkConfig
+        val shotEnhance = enhanceMode
         // v0.6.5: 자동 폴더 정리(PRO 전용). 무료이거나 스위치를 끈 경우 null → 기존 Pictures/LogiScam 평면 저장입니다.
         val autoFolder = ProFolderPolicy.subFolder(
             isPro = proEntitlement.isPro,
@@ -2321,30 +2347,36 @@ class MainActivity : AppCompatActivity() {
             stampSize = shotStampSize,
             address = loc?.address,
             latitude = loc?.latitude,
-            longitude = loc?.longitude
+            longitude = loc?.longitude,
+            config = shotConfig
         )
         lifecycleScope.launch {
-            val result = withContext(Dispatchers.Default) {
+            val outcome = withContext(Dispatchers.Default) {
                 val bitmap = jpeg.decode() ?: return@withContext null
                 // v0.5.3: 사진 화질 상한(고화질은 없음)에 맞춰 비율을 유지하며 줄인 뒤 그 위에 스탬프를 굽습니다.
                 val scaled = PhotoEncoder.scaleIfNeeded(bitmap, shotQuality)
                 if (scaled !== bitmap) bitmap.recycle()
                 val originalBytes = PhotoEncoder.originalJpegBytes(jpeg.bytes, scaled, scaled === bitmap, shotQuality)
-                val stamped = WatermarkRenderer.render(scaled, data, lang)
-                scaled.recycle()
+                // v0.7.0: ① 원본 사진을 먼저 분석·보정하고 ② 워터마크(날짜·시간·주소)는 마지막에 얹습니다.
+                // 보정을 먼저 하면 글자 위에 필터가 걸려 번지거나 왜곡되는 일이 없습니다.
+                val analysis = PhotoEnhancer.analyze(scaled)
+                val enhanced = PhotoEnhancer.enhance(scaled, shotEnhance, analysis)
+                if (enhanced !== scaled) scaled.recycle()
+                val stamped = WatermarkRenderer.render(enhanced, data, lang)
+                if (enhanced !== stamped) enhanced.recycle()
                 val bytes = PhotoEncoder.encodeJpeg(stamped, shotQuality)
                 // v0.6.2: 갤러리에는 워터마크 사진 1장만 저장합니다(원본 파일은 만들지 않음).
                 // v0.6.5: PRO 자동 폴더 정리이면 Pictures/LogiScam/{yyyyMMdd}_{현장명} 하위 폴더에 저장합니다.
                 val saved = PhotoStore.saveDateStamp(this@MainActivity, stamped, shotQuality.jpegQuality, autoFolder)
                 stamped.recycle()
-                Triple(bytes, saved, originalBytes)
+                DateCaptureOutcome(bytes, saved, originalBytes, analysis, shotEnhance)
             }
             resetShutter()
-            if (result == null) {
+            if (outcome == null) {
                 showSnack(getString(R.string.time_save_failed))
                 return@launch
             }
-            val (stampedBytes, saved, originalBytes) = result
+            val (stampedBytes, saved, originalBytes, analysis, appliedEnhance) = outcome
             if (saved == null) {
                 showSnack(getString(R.string.time_save_failed))
             }
@@ -2368,7 +2400,9 @@ class MainActivity : AppCompatActivity() {
                 originalBytes = originalBytes,
                 stampedBytes = stampedBytes,
                 originalUri = saved?.originalUri,
-                stampedUri = saved?.stampUri
+                stampedUri = saved?.stampUri,
+                analysis = analysis,
+                enhanceMode = appliedEnhance
             )
             updateSessionUi()
             // v0.6.3: 촬영 직후 촬영 결과 시트를 자동으로 열지 않습니다. 저장 안내만 짧게 띄우고,
@@ -2594,10 +2628,14 @@ class MainActivity : AppCompatActivity() {
         val btnSheetZip = view.findViewById<TextView>(R.id.btnSheetZip)
         val btnSheetCsv = view.findViewById<TextView>(R.id.btnSheetCsv)
         val btnSheetKakao = view.findViewById<TextView>(R.id.btnSheetKakao)
+        // v0.7.0: AI 스마트 보정 모드 칩 4개 + 원본↔보정 비교 스위치 + 촬영 직후 분석 안내
+        val rowEnhanceCompare = view.findViewById<View>(R.id.rowEnhanceCompare)
+        val swEnhanceCompare = view.findViewById<SwitchCompat>(R.id.swEnhanceCompare)
 
         var previewId = focusShotId ?: session.all().last().id
         var showOriginal = false
         var busy = false
+        var compareListener: CompoundButton.OnCheckedChangeListener? = null
         val density = resources.displayMetrics.density
         val screenHeight = resources.displayMetrics.heightPixels
         // 미리보기 높이(v0.4.1): min(340dp, 화면 40%) — 비율 기반으로 컴팩트하게. 측정값 줄이 뜨면 그만큼 줄입니다.
@@ -2640,6 +2678,14 @@ class MainActivity : AppCompatActivity() {
                 button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
             }
             button.alpha = if (enabled) 1f else 0.45f
+        }
+
+        // v0.7.0: 보정 모드 칩 — 고르면 바로 저장되고 다음 촬영부터 적용됩니다(온디바이스·오프라인).
+        EnhanceSheetUi.bindModes(view, language, enhanceMode) { picked ->
+            enhanceMode = picked
+            prefs.edit().putString(EnhanceMode.PREFS_KEY, picked.name).apply()
+            EnhanceSheetUi.renderModes(view, enhanceMode)
+            showSnack(getString(R.string.enhance_changed, picked.label(language)))
         }
 
         fun refresh() {
@@ -2687,6 +2733,17 @@ class MainActivity : AppCompatActivity() {
 
             styleSegment(btnPreviewStamped, active = !showOriginal)
             styleSegment(btnPreviewOriginal, active = showOriginal, enabled = canOriginal)
+
+            // v0.7.0: 원본(보정 전) ↔ 보정 후 비교 스위치를 현재 상태에 맞추고, 촬영 직후 분석 안내를 보여 줍니다.
+            val compareOn = showOriginal && !isMeasurePreview
+            if (swEnhanceCompare.isChecked != compareOn) {
+                val listener = compareListener
+                swEnhanceCompare.setOnCheckedChangeListener(null)
+                swEnhanceCompare.isChecked = compareOn
+                swEnhanceCompare.setOnCheckedChangeListener(listener)
+            }
+            rowEnhanceCompare.visibility = if (isMeasurePreview) View.GONE else View.VISIBLE
+            EnhanceSheetUi.showHint(view, if (isMeasurePreview) null else EnhanceSheetUi.hint(this, shotAssets?.analysis))
 
             val canCompare = selected.size >= 2 && !busy
             styleSegment(btnBeforeAfter, active = false, enabled = canCompare)
@@ -2959,6 +3016,20 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+
+        // v0.7.0: 원본 ↔ 보정 비교 스위치(또는 행 클릭) — 원본은 보정 전 사진입니다.
+        compareListener = CompoundButton.OnCheckedChangeListener { _, checked ->
+            if (checked && assets[previewId]?.originalBytes == null) {
+                showSnack(getString(R.string.shot_original_missing))
+                showOriginal = false
+                refresh()
+            } else {
+                showOriginal = checked
+                refresh()
+            }
+        }
+        swEnhanceCompare.setOnCheckedChangeListener(compareListener)
+        rowEnhanceCompare.setOnClickListener { swEnhanceCompare.toggle() }
 
         btnPreviewStamped.setOnClickListener {
             showOriginal = false

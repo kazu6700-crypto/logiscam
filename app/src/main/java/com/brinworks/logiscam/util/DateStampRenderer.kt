@@ -6,13 +6,31 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import com.brinworks.logiscam.core.WatermarkConfig
 import kotlin.math.max
 
-/** 날짜 모드 사진의 오른쪽 아래 모서리에 날짜·시간을 고정 서식으로 박습니다. */
+/**
+ * 날짜 모드 사진의 오른쪽 아래 모서리에 날짜·시간을 고정 서식으로 박습니다.
+ * v0.7.0: [WatermarkConfig] 항목 토글을 따릅니다 — 날짜·시간을 끄면 이 상자를 아예 그리지 않고,
+ * 로고를 켜면 상자 맨 위에 `LIN CAM` 한 줄을 함께 찍습니다. 기본값은 v0.6.7과 같습니다.
+ */
 object DateStampRenderer {
 
-    fun render(source: Bitmap, stamp: String, provenance: String): Bitmap {
+    fun render(
+        source: Bitmap,
+        stamp: String,
+        provenance: String,
+        config: WatermarkConfig = WatermarkConfig.DEFAULT
+    ): Bitmap {
         val output = source.copy(Bitmap.Config.ARGB_8888, true)
+        val lines = ArrayList<String>(3)
+        if (config.showLogo) lines += WatermarkRenderer.LOGO_TEXT
+        if (config.showDateTime) {
+            lines += stamp
+            lines += provenance
+        }
+        if (lines.isEmpty()) return output
+
         val canvas = Canvas(output)
         val width = output.width.toFloat()
         val height = output.height.toFloat()
@@ -23,7 +41,6 @@ object DateStampRenderer {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         }
         val maxTextWidth = width * 0.55f
-        val lines = listOf(stamp, provenance)
         val measured = lines.maxOf { textPaint.measureText(it) }
         if (measured > maxTextWidth) {
             textPaint.textSize = textPaint.textSize * (maxTextWidth / measured)

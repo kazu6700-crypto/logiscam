@@ -71,7 +71,7 @@
     <string name="date_saved">Зураг хадгалагдлаа. Хураангуй эсвэл тооны тэмдгийг дарж үр дүнг нээнэ үү.</string>
     <string name="coach_title">Цаг зураг дээр шууд хэвлэгдэнэ</string>
     <string name="coach_body">Доорх урьдчилан харалтын адил зургийн зүүн доод буланд тэмдэглэл, огноо·цаг·гараг, талбай, хаяг хамт бичигдэнэ.</string>
-    <string name="stamp_sheet_title">Тамга</string>
+    <string name="stamp_sheet_title">Тамга засах</string>
     <string name="stamp_keep_caption">Бүртгэлийн төрлийг сольсон ч тэмдэглэл, талбайн нэр хэвээр үлдэнэ.</string>
     <string name="stamp_editor_preview">Урьдчилан харах</string>
     <string name="stamp_template_label">Бүртгэлийн төрөл</string>
@@ -289,4 +289,27 @@
     <string name="pro_gate_auto_folder">Автомат хавтас цэвэрлэх нь PRO функц юм.</string>
     <string name="sheet_csv">CSV хадгалах</string>
     <string name="more_auto_folder">Автомат хавтас цэвэрлэх</string>
+
+    <string name="wm_template_commute">Ирсэн·явсан</string>
+    <string name="wm_template_study">Суралцсан бүртгэл</string>
+    <string name="wm_template_daily">Өдөр тутам·хоол</string>
+    <string name="stamp_items_label">Харуулах зүйлс</string>
+    <string name="stamp_item_logo">Лого</string>
+    <string name="stamp_item_memo">Тэмдэглэл/гарчиг</string>
+    <string name="stamp_item_datetime">Огноо·цаг</string>
+    <string name="stamp_item_site">Талбайн нэр</string>
+    <string name="stamp_item_address">Хаяг</string>
+    <string name="stamp_item_coords">Координат</string>
+    <string name="stamp_items_caption">Унтраавал зурагт гарахгүй. Урьдчилан харалт болон хадгалсан зурагт адилхан үйлчилнэ.</string>
+    <string name="enhance_section_label">AI ухаалаг засвар · Утсан дотор · Офлайн</string>
+    <string name="enhance_caption">Зөвхөн утсан дотор гэрэлтэлт, тодрол, өнгийг автоматаар засна. Зураг гадагш илгээгдэхгүй (үүлэн дэх generative AI биш). Сонгосон горим дараагийн зураг авалтаас эхлэн үйлчилнэ.</string>
+    <string name="enhance_chip_desc">Ухаалаг засвар · %1$s</string>
+    <string name="enhance_compare_label">Эх ↔ засвар харьцуулах</string>
+    <string name="enhance_changed">Ухаалаг засварыг %1$s болголоо.</string>
+    <string name="enhance_apply_note">Дараагийн зураг авалтаас эхлэн үйлчилнэ.</string>
+    <string name="enhance_hint_backlit">Гэрэл сөрж байгаа бололтой · гэрэлтэй, харанхуй хэсгийн зөрүү их</string>
+    <string name="enhance_hint_dark">Харанхуй зураг · гэрэлтүүлэх засвар тохирно</string>
+    <string name="enhance_hint_bright">Гэрэлт хэсэг их · тодролыг засах засвар тохирно</string>
+    <string name="enhance_hint_ok">Гэрэлтэлт жигд байна</string>
+    <string name="enhance_hint_detail">Дундаж гэрэлтэлт %1$d · санал болгох хүч %2$d%%</string>
 </resources>

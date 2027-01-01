@@ -90,7 +90,7 @@
     <string name="coach_body">As shown in the preview, the memo, date, time, weekday, site and address are stamped at the bottom-left of the photo.</string>
 
     <!-- Stamp sheet -->
-    <string name="stamp_sheet_title">Stamp</string>
+    <string name="stamp_sheet_title">Edit stamp</string>
     <string name="stamp_keep_caption">Switching the record type keeps your memo and site.</string>
     <string name="stamp_editor_preview">Preview</string>
     <string name="stamp_template_label">Record type</string>
@@ -335,4 +335,28 @@
     <string name="pro_gate_auto_folder">Auto folder sorting is a PRO feature.</string>
     <string name="sheet_csv">Save CSV</string>
     <string name="more_auto_folder">Auto folder sorting</string>
+
+    <!-- v0.7.0 watermark edit sheet (6-slot templates · per-item toggles) + on-device AI smart enhance -->
+    <string name="wm_template_commute">Clock in-out</string>
+    <string name="wm_template_study">Study log</string>
+    <string name="wm_template_daily">Daily &amp; meal</string>
+    <string name="stamp_items_label">Show on stamp</string>
+    <string name="stamp_item_logo">Logo</string>
+    <string name="stamp_item_memo">Memo / title</string>
+    <string name="stamp_item_datetime">Date and time</string>
+    <string name="stamp_item_site">Site name</string>
+    <string name="stamp_item_address">Address</string>
+    <string name="stamp_item_coords">Coordinates</string>
+    <string name="stamp_items_caption">Turn off to leave it out of the photo. The same applies to the preview and the saved photo.</string>
+    <string name="enhance_section_label">AI smart enhance · On-device · Offline</string>
+    <string name="enhance_caption">On-device auto correction that adjusts brightness, contrast and color on your phone only. Photos are never uploaded (not cloud generative AI). The chosen mode applies from the next shot.</string>
+    <string name="enhance_chip_desc">Smart enhance · %1$s</string>
+    <string name="enhance_compare_label">Compare original ↔ enhanced</string>
+    <string name="enhance_changed">Smart enhance set to %1$s.</string>
+    <string name="enhance_apply_note">Applies from the next shot.</string>
+    <string name="enhance_hint_backlit">Looks backlit · big gap between bright and dark areas</string>
+    <string name="enhance_hint_dark">Dark photo · brightening it would help</string>
+    <string name="enhance_hint_bright">Lots of bright areas · adjusting contrast would help</string>
+    <string name="enhance_hint_ok">Lighting is fairly even</string>
+    <string name="enhance_hint_detail">Mean brightness %1$d · suggested strength %2$d%%</string>
 </resources>

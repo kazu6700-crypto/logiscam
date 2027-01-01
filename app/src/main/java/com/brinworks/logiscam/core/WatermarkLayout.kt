@@ -32,6 +32,9 @@ object WatermarkLayout {
     /** 주소 줄 3.0% W Medium — v0.5.2: 예전 시간 신뢰 줄(2.6% W, 초록색) 자리를 대신합니다. */
     const val ADDRESS_RATIO = 0.030f
 
+    /** v0.7.0: 로고(브랜드 표식) 글자 4.2% W Bold — 1080px 사진에서 약 45px. 켰을 때만 그립니다. */
+    const val LOGO_RATIO = 0.042f
+
     /** 시계와 날짜 사이 파란 세로바 0.5% W — 1080px 사진에서 5px */
     const val BAR_RATIO = 0.005f
 
@@ -61,6 +64,7 @@ object WatermarkLayout {
     fun dateSize(width: Float, scale: Float = 1f): Float = width * DATE_RATIO * scale
     fun bodySize(width: Float, scale: Float = 1f): Float = width * BODY_RATIO * scale
     fun addressSize(width: Float, scale: Float = 1f): Float = width * ADDRESS_RATIO * scale
+    fun logoSize(width: Float, scale: Float = 1f): Float = width * LOGO_RATIO * scale
 
     /** 세로바 폭: 최소 2px, 1080px 폭 사진에서 약 5px. */
     fun barWidth(width: Float, scale: Float = 1f): Float = max(2f, width * BAR_RATIO * scale)
