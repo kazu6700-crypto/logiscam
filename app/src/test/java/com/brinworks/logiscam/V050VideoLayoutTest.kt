@@ -331,10 +331,10 @@ class V050VideoLayoutTest {
         assertTrue("v0.5.2 needs INTERNET for reverse geocoding", "android.permission.INTERNET" in permissions)
         assertTrue("v0.5.2 needs COARSE location for address stamp", "android.permission.ACCESS_COARSE_LOCATION" in permissions)
         assertTrue("v0.5.2 needs FINE location for address stamp", "android.permission.ACCESS_FINE_LOCATION" in permissions)
-        // v0.9.2: Google OAuth 맞춤 URI 스킴 설정 + AndroidManifest 리다이렉트 path 수정 + 촬영 결과 시트 사진 스와이프 — 앞 버전 기능 모두 포함.
-        assertEquals("0.9.2", info.versionName)
+        // v0.10.0: 온디바이스 AI 자동 분석(손 21관절 + 사물 감지) — 앞 버전 기능 모두 포함.
+        assertEquals("0.10.0", info.versionName)
         @Suppress("DEPRECATION")
-        assertEquals(29, info.versionCode)
+        assertEquals(30, info.versionCode)
     }
 
     @Test

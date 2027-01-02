@@ -857,7 +857,7 @@ class V090IntroDriveTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         assertNotNull("첫 실행에는 인트로 버튼이 있어야 합니다", activity.findViewById<View>(R.id.btnIntroGoogle))
-        assertEquals("v0.9.2", activity.findViewById<TextView>(R.id.tvIntroVersion).text.toString())
+        assertEquals("v0.10.0", activity.findViewById<TextView>(R.id.tvIntroVersion).text.toString())
         assertEquals("린캠", activity.findViewById<TextView>(R.id.tvIntroAppName).text.toString())
         assertNull("첫 실행에는 저절로 카메라로 넘어가지 않습니다", shadowOf(activity).nextStartedActivity)
         assertFalse(prefs().getBoolean(DriveConfig.KEY_INTRO_SEEN, false))
@@ -1029,7 +1029,7 @@ class V090IntroDriveTest {
         val en = parseStrings(File("src/main/res/values-en/strings.xml").readText())
         val zh = parseStrings(File("src/main/res/values-zh-rCN/strings.xml").readText())
         val mn = parseStrings(File("src/main/res/values-mn/strings.xml").readText())
-        assertEquals(418, ko.size)
+        assertEquals(430, ko.size)
         assertEquals("en keys", ko.keys.toList(), en.keys.toList())
         assertEquals("zh keys", ko.keys.toList(), zh.keys.toList())
         assertEquals("mn keys", ko.keys.toList(), mn.keys.toList())
@@ -1225,8 +1225,8 @@ class V090IntroDriveTest {
             assertFalse("$banned 를 추가하면 안 됩니다", gradle.contains(banned))
         }
         assertTrue(gradle.contains("applicationId = \"com.brinworks.logiscam\""))
-        assertTrue(gradle.contains("versionCode = 29"))
-        assertTrue(gradle.contains("versionName = \"0.9.2\""))
+        assertTrue(gradle.contains("versionCode = 30"))
+        assertTrue(gradle.contains("versionName = \"0.10.0\""))
         assertTrue(gradle.contains("storeFile = rootProject.file(\"debug.keystore\")"))
 
         // v0.9.1: Android OAuth 클라이언트 ID 등록 완료 — 공개 식별자(*.apps.googleusercontent.com)만, 시크릿 없음

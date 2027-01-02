@@ -1,0 +1,25 @@
+LIN CAM v0.10.0 — 온디바이스 AI 모델 고지 (AI model notice)
+
+이 앱은 기기 안에서만 동작하는 무료 AI 모델 두 개를 앱에 포함합니다(오프라인 추론, 사진을 서버로 보내지 않음).
+
+1) Hand Landmarker (손 21관절) — hand_landmarker.task
+   - 제공: Google LLC / MediaPipe
+     https://developers.google.com/mediapipe/solutions/vision/hand_landmarker
+   - 원본: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+   - 크기: 7,819,105 바이트 (float16)
+   - SHA-256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+   - 라이선스: Apache License 2.0
+
+2) EfficientDet-Lite0 Object Detector (사물 감지) — efficientdet_lite0.tflite
+   - 제공: Google LLC / MediaPipe
+     https://developers.google.com/mediapipe/solutions/vision/object_detector
+   - 원본: https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite
+   - 크기: 4,602,795 바이트 (int8)
+   - SHA-256: 0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb
+   - 라이선스: Apache License 2.0
+
+3) 실행 라이브러리: com.google.mediapipe:tasks-vision:0.10.21 — Apache License 2.0
+   https://github.com/google-ai-edge/mediapipe
+
+모델 파일은 원본 그대로(수정 없음)입니다.
+Apache License 2.0 전문: https://www.apache.org/licenses/LICENSE-2.0

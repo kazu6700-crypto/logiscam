@@ -120,8 +120,8 @@ class IntroActivity : AppCompatActivity() {
     }
 
     private fun appVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.9.2"
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "0.10.0"
     } catch (_: Throwable) {
-        "0.9.2"
+        "0.10.0"
     }
 }

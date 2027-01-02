@@ -300,6 +300,20 @@
     <string name="measure_status_reference_selected">기준물 %1$s · %2$s — 다음을 누르세요.</string>
     <string name="measure_status_corners_ready">네 모서리를 확인했어요. \'다음: 물체 가로 재기\'를 누르세요.</string>
 
+    <!-- v0.10.0 AI 자동 분석 -->
+    <string name="measure_ai_button">AI 자동 분석</string>
+    <string name="measure_ai_analyzing">AI 분석 중…</string>
+    <string name="measure_ai_perspective_hint">손과 사물을 같은 거리에 두면 오차가 줄어듭니다</string>
+    <string name="measure_ai_hint_card">AI가 기준물과 사물을 찾았어요 · 점을 끌어 보정할 수 있습니다</string>
+    <string name="measure_ai_fail_no_hand">사진에서 손을 찾지 못했어요. 손이 또렷하게 보이게 다시 찍거나, 내 손 2탭으로 직접 재 주세요.</string>
+    <string name="measure_ai_fail_low_confidence">손을 확실히 찾지 못했어요. 내 손 2탭으로 직접 재 주세요.</string>
+    <string name="measure_ai_fail_hand_length">내 손 길이를 먼저 입력해 주세요.</string>
+    <string name="measure_ai_fail_reference_short">손가락이 너무 작게 보여요. 가까이서 다시 찍거나 내 손 2탭으로 재 주세요.</string>
+    <string name="measure_ai_fail_no_object">잴 사물을 찾지 못했어요. 사물을 가운데에 크게 두고 다시 찍거나, 물체 2탭으로 직접 재 주세요.</string>
+    <string name="measure_ai_fail_invalid_size">사물 크기를 계산하지 못했어요. 사물이 사진 안에 다 보이게 다시 찍어 주세요.</string>
+    <string name="measure_ai_fail_reference_not_found">기준물 네 모서리를 찾지 못했어요. 직접 네 모서리를 찍어 주세요.</string>
+    <string name="measure_ai_fail_engine">AI 모델을 불러오지 못했어요. 수동 2탭으로 측정해 주세요.</string>
+
     <!-- v0.6.4 상단 언어 선택 칩·언어 선택 시트 -->
     <string name="language_chip_desc">언어 · %1$s</string>
     <string name="language_sheet_title">언어 선택</string>

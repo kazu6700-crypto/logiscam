@@ -11,8 +11,8 @@ android {
         applicationId = "com.brinworks.logiscam"
         minSdk = 26
         targetSdk = 34
-        versionCode = 29
-        versionName = "0.9.2"
+        versionCode = 30
+        versionName = "0.10.0"
 
         ndk {
             // 시험본 배포용으로 실제 휴대폰에서 쓰는 두 ABI만 담습니다.
@@ -52,6 +52,11 @@ android {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 
+    // v0.10.0: 온디바이스 AI 모델(.task·.tflite)은 MediaPipe 가 자산 경로로 바로 읽으므로 압축하지 않습니다.
+    androidResources {
+        noCompress += listOf("task", "tflite")
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -86,6 +91,9 @@ dependencies {
 
     // Apache 2.0. 자동 사각형 검출에만 사용합니다. 실패해도 수동 네 모서리 지정으로 동작합니다.
     implementation("org.opencv:opencv:4.9.0")
+
+    // v0.10.0: 온디바이스 무료 AI — 손 21관절(Hand Landmarker) + 사물 감지(Object Detector). Apache 2.0, 오프라인.
+    implementation("com.google.mediapipe:tasks-vision:0.10.21")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")

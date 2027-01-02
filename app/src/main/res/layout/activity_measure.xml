@@ -247,6 +247,43 @@
                     android:textSize="11sp" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
+        <!-- v0.10.0: AI 자동 분석 중 사진 위에 뜨는 작은 로딩 칩. 안내 카드(stepGuideCard)보다 위에 그려집니다.
+             clickable=false 라서 사진 터치를 막지 않고(UI 블로킹 없음), 분석이 끝나면 사라집니다. -->
+        <LinearLayout
+            android:id="@+id/aiLoading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_ai_loading"
+            android:clickable="false"
+            android:focusable="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:id="@+id/aiProgress"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:indeterminate="true" />
+
+            <TextView
+                android:id="@+id/tvAiLoading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                android:text="@string/measure_ai_analyzing"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </FrameLayout>
 
     <!-- 하단 카드 -->
@@ -458,6 +495,18 @@
             android:maxLines="2"
             android:textColor="@color/text2"
             android:textSize="13sp" />
+
+        <!-- v0.10.0: AI 자동 분석 결과 안내 — 성공이면 원근감 안내, 실패면 정직한 실패 사유 -->
+        <TextView
+            android:id="@+id/tvAiHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/accent_soft"
+            android:textSize="11sp"
+            android:visibility="gone" />
 
         <!-- 값 3칸 56dp — 3단계에서는 칸을 탭해 활성 축을 바꾸거나 다시 잽니다.
              칸 구조: [라벨] / [`약`(작게) + 숫자(자동 축소 24→9sp, 한 줄) + 단위(작게)] -->
@@ -700,36 +749,83 @@
             android:textColor="@color/text3"
             android:textSize="11sp" />
 
-        <!-- 주 버튼 1개 52dp: 1단계 `다음: 네 모서리 찍기` → 2단계 `다음: 물체 가로 재기` -->
-        <TextView
-            android:id="@+id/btnMeasureStart"
+        <!-- v0.10.0: 실행 줄 — `AI 자동 분석` + 단계 주 버튼(`다음`/`치수 확정 · 저장`).
+             기존 주 버튼 52dp 높이를 그대로 써서 사진 영역을 줄이지 않습니다.
+             (360dp 폭에서도 글자가 잘리지 않게 autoSize 로 맞춥니다.) -->
+        <LinearLayout
+            android:id="@+id/measureActionRow"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_btn_primary"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="@string/measure_next_corners"
-            android:textColor="@color/white"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <!-- 3단계 주 버튼: `치수 확정 · 저장` -->
-        <TextView
-            android:id="@+id/btnSaveResult"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_btn_primary"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="@string/measure_confirm_save"
-            android:textColor="@color/white"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            <TextView
+                android:id="@+id/btnAiAnalyze"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:background="@drawable/bg_btn_ai"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="@string/measure_ai_button"
+                android:textColor="@color/accent_soft"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnMeasureStart"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1.4"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:background="@drawable/bg_btn_primary"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="@string/measure_next_corners"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnSaveResult"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1.4"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:background="@drawable/bg_btn_primary"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:text="@string/measure_confirm_save"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <!-- 보조 버튼 2개 48dp: 되돌리기 · (단계별 보조) -->
         <LinearLayout

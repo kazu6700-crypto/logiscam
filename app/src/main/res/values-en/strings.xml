@@ -299,6 +299,20 @@
     <string name="measure_status_reference_selected">Reference %1$s · %2$s — tap Next.</string>
     <string name="measure_status_corners_ready">Four corners ready. Tap \'Next: measure width\'.</string>
 
+    <!-- v0.10.0 AI auto analysis -->
+    <string name="measure_ai_button">AI auto analysis</string>
+    <string name="measure_ai_analyzing">Analyzing with AI…</string>
+    <string name="measure_ai_perspective_hint">Keep your hand and the object at the same distance to reduce error</string>
+    <string name="measure_ai_hint_card">AI found the reference and the object · drag the points to adjust</string>
+    <string name="measure_ai_fail_no_hand">No hand found in the photo. Retake with the hand clearly visible, or measure manually with 2 taps.</string>
+    <string name="measure_ai_fail_low_confidence">Couldn\'t confirm the hand clearly. Measure manually with 2 taps.</string>
+    <string name="measure_ai_fail_hand_length">Enter your hand length first.</string>
+    <string name="measure_ai_fail_reference_short">The finger looks too small. Move closer and retake, or measure manually with 2 taps.</string>
+    <string name="measure_ai_fail_no_object">No object to measure was found. Put the object large in the center and retake, or tap the object edges manually.</string>
+    <string name="measure_ai_fail_invalid_size">Couldn\'t calculate the object size. Retake with the whole object inside the photo.</string>
+    <string name="measure_ai_fail_reference_not_found">Couldn\'t find the four corners of the reference. Tap the four corners manually.</string>
+    <string name="measure_ai_fail_engine">Couldn\'t load the AI model. Measure manually with 2 taps.</string>
+
     <!-- v0.6.4 top-bar language chip · language picker sheet -->
     <string name="language_chip_desc">Language · %1$s</string>
     <string name="language_sheet_title">Choose language</string>

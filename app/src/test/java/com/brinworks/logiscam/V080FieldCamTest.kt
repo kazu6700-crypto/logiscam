@@ -1072,7 +1072,7 @@ class V080FieldCamTest {
         val en = parseStrings(File("src/main/res/values-en/strings.xml").readText())
         val zh = parseStrings(File("src/main/res/values-zh-rCN/strings.xml").readText())
         val mn = parseStrings(File("src/main/res/values-mn/strings.xml").readText())
-        assertEquals(418, ko.size)
+        assertEquals(430, ko.size)
         assertEquals("en keys", ko.keys.toList(), en.keys.toList())
         assertEquals("zh keys", ko.keys.toList(), zh.keys.toList())
         assertEquals("mn keys", ko.keys.toList(), mn.keys.toList())

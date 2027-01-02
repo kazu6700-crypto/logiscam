@@ -299,6 +299,20 @@
     <string name="measure_status_reference_selected">参照物 %1$s · %2$s — 请点击下一步。</string>
     <string name="measure_status_corners_ready">已确认四个角。请点击“下一步：测量物品宽度”。</string>
 
+    <!-- v0.10.0 AI 自动分析 -->
+    <string name="measure_ai_button">AI 自动分析</string>
+    <string name="measure_ai_analyzing">AI 分析中…</string>
+    <string name="measure_ai_perspective_hint">让手和物体保持相同距离，可减小误差</string>
+    <string name="measure_ai_hint_card">AI 已找到参照物和物体 · 拖动点可修正</string>
+    <string name="measure_ai_fail_no_hand">照片中未找到手。请让手清晰可见后重拍，或手动点两下测量。</string>
+    <string name="measure_ai_fail_low_confidence">未能确认手。请手动点两下测量。</string>
+    <string name="measure_ai_fail_hand_length">请先输入手的长度。</string>
+    <string name="measure_ai_fail_reference_short">手指看起来太小。请靠近重拍，或手动测量。</string>
+    <string name="measure_ai_fail_no_object">未找到要测量的物体。请把物体放在画面中央并放大后重拍，或手动点选物体两端。</string>
+    <string name="measure_ai_fail_invalid_size">无法计算物体尺寸。请让物体完整出现在照片中后重拍。</string>
+    <string name="measure_ai_fail_reference_not_found">未找到参照物的四个角。请手动点选四个角。</string>
+    <string name="measure_ai_fail_engine">无法加载 AI 模型。请手动点两下测量。</string>
+
     <!-- v0.6.4 上端语言选择芯片·语言选择面板 -->
     <string name="language_chip_desc">语言 · %1$s</string>
     <string name="language_sheet_title">选择语言</string>

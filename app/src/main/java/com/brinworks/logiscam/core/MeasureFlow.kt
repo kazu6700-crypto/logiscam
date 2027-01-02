@@ -484,6 +484,72 @@ object MeasureFlow {
         return recomputeValues(state.copy(measurePoints = trimmed, heightSkipped = true, error = null, focusedSide = null))
     }
 
+    // ------------------------------------------------------------------ v0.10.0: AI 자동 분석 결과 반영
+
+    /**
+     * AI 자동 분석(내 손) 결과를 한 번에 반영합니다.
+     * 손가락 기준 두 점([refStart]→[refEnd])과 사물 박스의 가로·세로 중심선 네 점을 넣으면 곧바로 3단계(MEASURE)가 되고
+     * 기존 [recomputeValues] 로 가로·세로 값이 계산됩니다. 그 뒤에는 수동 흐름과 똑같이 점을 끌거나 되돌리기로 고칠 수 있습니다.
+     * 손 길이(cm)가 없거나 기준선이 너무 짧거나 점이 모자라면 상태를 바꾸지 않고 그대로 돌려줍니다.
+     */
+    fun applyAiHand(
+        state: MeasureFlowState,
+        refStart: Vec2,
+        refEnd: Vec2,
+        boxPoints: List<Vec2>
+    ): MeasureFlowState {
+        if (!state.isHandMode || !HandLengthInput.isValidCm(state.handLengthCm)) return state
+        if (!refStart.isFinite() || !refEnd.isFinite()) return state
+        if (boxPoints.size < 4 || boxPoints.take(4).any { !it.isFinite() }) return state
+        val px = refStart.distanceTo(refEnd)
+        if (!LinearScaleMeasure.isReferencePxValid(px)) return state
+        val next = state.copy(
+            step = MeasureStep.MEASURE,
+            corners = emptyList(),
+            cornersAuto = false,
+            cornersValid = false,
+            cornersDetecting = false,
+            handRefPoints = listOf(refStart, refEnd),
+            measurePoints = boxPoints.take(4),
+            heightSkipped = false,
+            error = null,
+            focusedSide = null
+        )
+        return recomputeValues(next)
+    }
+
+    /**
+     * AI 자동 분석(카드·A4·운송장) 결과를 한 번에 반영합니다.
+     * 기준물 네 모서리([corners])를 자동 감지 결과로 넣고 사물 박스의 가로·세로 중심선 네 점으로 3단계(MEASURE)를 시작합니다.
+     * 모서리가 사각형이 아니거나 너무 작으면 상태를 바꾸지 않고 그대로 돌려줍니다.
+     */
+    fun applyAiCard(
+        state: MeasureFlowState,
+        corners: List<Vec2>,
+        boxPoints: List<Vec2>
+    ): MeasureFlowState {
+        if (state.isHandMode) return state
+        if (boxPoints.size < 4 || boxPoints.take(4).any { !it.isFinite() }) return state
+        val ordered = orderQuad(corners) ?: return state
+        if (!isQuadBigEnough(ordered)) return state
+        val inferred = if (state.orientationUserSet) state.longHorizontal else inferLongHorizontal(ordered)
+        calibratePlane(state.refType, ordered, inferred) ?: return state
+        val next = state.copy(
+            step = MeasureStep.MEASURE,
+            corners = ordered,
+            cornersAuto = true,
+            cornersValid = true,
+            cornersDetecting = false,
+            longHorizontal = inferred,
+            handRefPoints = emptyList(),
+            measurePoints = boxPoints.take(4),
+            heightSkipped = false,
+            error = null,
+            focusedSide = null
+        )
+        return recomputeValues(next)
+    }
+
     // ------------------------------------------------------------------ v0.5.1: 활성 변 고르기
 
     /** 3단계에서 강조할 변만 바꿉니다(점·값은 그대로). 사진 위 점 핸들을 잡기 시작할 때도 씁니다. */

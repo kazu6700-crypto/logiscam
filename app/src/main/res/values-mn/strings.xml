@@ -243,7 +243,8 @@
     <string name="measure_prompt_end">%1$s: төгсгөл цэгийг дарна уу.</string>
     <string name="measure_status_all_done">Гурван талын хэмжилт дууслаа. Хэмжээг батлах · хадгалах-ыг дарна уу.</string>
     <string name="measure_status_height_skipped_v2">Өндрийг алгаслаа. Хэмжээг батлах · хадгалах-ыг дарна уу.</string>
-    <string name="measure_approx_prefix">ойролцоогоор</string>
+    <!-- v0.10.0: 값 칸이 좁을 때 숫자가 밀리지 않도록 긴 단어를 짧게 줄인 표기입니다(ойролцоогоор → ойролц.). -->
+    <string name="measure_approx_prefix">ойролц.</string>
     <string name="measure_ref_change">Солих</string>
     <string name="measure_ref_collapse">Хураах</string>
     <string name="measure_ref_summary_hand">Жишиг %1$s · %2$s</string>
@@ -256,6 +257,20 @@
     <string name="measure_center_result">%1$s %2$s</string>
     <string name="measure_status_reference_selected">Жишиг %1$s · %2$s — Дараахийг дарна уу.</string>
     <string name="measure_status_corners_ready">Дөрвөн буланг шалгалаа. Дараах: зүйлийн өргөн хэмжих-ийг дарна уу.</string>
+
+    <!-- v0.10.0 AI автомат шинжилгээ -->
+    <string name="measure_ai_button">AI автомат шинжилгээ</string>
+    <string name="measure_ai_analyzing">AI шинжилж байна…</string>
+    <string name="measure_ai_perspective_hint">Гар болон зүйлийг нэг зайд байлгавал алдаа багасна</string>
+    <string name="measure_ai_hint_card">AI нь жишиг болон зүйлийг оллоо · цэгийг чирж засаж болно</string>
+    <string name="measure_ai_fail_no_hand">Зурагт гар олдсонгүй. Гарыг тод харагдахаар дахин авна уу, эсвэл гараар 2 товшилтоор хэмжинэ үү.</string>
+    <string name="measure_ai_fail_low_confidence">Гарыг тодорхой таньж чадсангүй. Гараар 2 товшилтоор хэмжинэ үү.</string>
+    <string name="measure_ai_fail_hand_length">Эхлээд гарынхаа уртыг оруулна уу.</string>
+    <string name="measure_ai_fail_reference_short">Хуруу хэт жижиг харагдаж байна. Ойртож дахин авна уу, эсвэл гараар хэмжинэ үү.</string>
+    <string name="measure_ai_fail_no_object">Хэмжих зүйл олдсонгүй. Зүйлийг голд томоор байрлуулж дахин авна уу, эсвэл гараар хэмжинэ үү.</string>
+    <string name="measure_ai_fail_invalid_size">Зүйлийн хэмжээг тооцож чадсангүй. Зүйлийг бүхэлд нь зурагт багтааж дахин авна уу.</string>
+    <string name="measure_ai_fail_reference_not_found">Жишгийн дөрвөн буланг олсонгүй. Дөрвөн буланг гараар тэмдэглэнэ үү.</string>
+    <string name="measure_ai_fail_engine">AI загварыг ачаалж чадсангүй. Гараар 2 товшилтоор хэмжинэ үү.</string>
     <string name="language_chip_desc">Хэл · %1$s</string>
     <string name="language_sheet_title">Хэл сонгох</string>
     <string name="language_sheet_caption">Сонговол дэлгэц, усан тэмдэг, видео, экспортын хэл шууд солигдоно.</string>

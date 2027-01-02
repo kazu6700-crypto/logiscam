@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import com.brinworks.logiscam.core.AiBox
 import com.brinworks.logiscam.core.LabelLayout
 import com.brinworks.logiscam.core.LabelPlacement
 import com.brinworks.logiscam.core.LabelRequest
@@ -50,6 +51,18 @@ class MeasureView @JvmOverloads constructor(
     private val refPoints = ArrayList<Vec2>()
     private val measurePoints = ArrayList<Vec2>()
     private var measureLabels: List<String?> = emptyList()
+
+    /**
+     * v0.10.0: AI 자동 분석이 찾은 사물 박스(사진 원본 픽셀 좌표)입니다.
+     * 파란 기준선과 구분되는 포인트색(초록 `ok #3DDC97`) 사각형으로 그립니다. null 이면 그리지 않습니다.
+     */
+    var aiObjectBox: AiBox? = null
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
 
     private var dragHandle: Handle? = null
     private var tapDownPoint: Vec2? = null
@@ -238,6 +251,29 @@ class MeasureView @JvmOverloads constructor(
     }
     private val clipPath = Path()
     private val roundRect = RectF()
+
+    // v0.10.0: AI 사물 박스 — 포인트색(ok #3DDC97) 테두리 + 옅은 채움 + 모서리 점
+    private val pointGreen = 0xFF3DDC97.toInt()
+    private val aiBoxFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(36, 61, 220, 151)
+        style = Paint.Style.FILL
+    }
+    private val aiBoxShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(140, 0, 0, 0)
+        style = Paint.Style.STROKE
+        strokeWidth = 4.5f * density
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val aiBoxStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = pointGreen
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f * density
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val aiBoxCornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = pointGreen
+        style = Paint.Style.FILL
+    }
 
     init {
         isClickable = true
@@ -667,6 +703,7 @@ class MeasureView @JvmOverloads constructor(
         }
 
         drawReference(canvas)
+        drawAiBox(canvas)
         drawMeasurements(canvas)
         if (magnifierEnabled && touchActive && !exportRendering) {
             drawMagnifier(canvas, w, h)
@@ -780,6 +817,28 @@ class MeasureView @JvmOverloads constructor(
         refFillPaint.alpha = 46
         refIndexPaint.alpha = 255
         refIndexPaint.textSize = 12f * scaledDensity
+    }
+
+    /** v0.10.0: AI가 찾은 사물 박스를 포인트색 사각형으로 그립니다(기준선·측정선과 겹쳐도 구분되게). */
+    private fun drawAiBox(canvas: Canvas) {
+        val box = aiObjectBox ?: return
+        if (!box.isValid) return
+        val topLeft = imageToViewPoint(Vec2(box.left, box.top))
+        val bottomRight = imageToViewPoint(Vec2(box.right, box.bottom))
+        val rect = RectF(topLeft.x.toFloat(), topLeft.y.toFloat(), bottomRight.x.toFloat(), bottomRight.y.toFloat())
+        if (rect.width() <= 1f || rect.height() <= 1f) return
+        val radius = 6f * density
+        canvas.drawRoundRect(rect, radius, radius, aiBoxFillPaint)
+        canvas.drawRoundRect(rect, radius, radius, aiBoxShadowPaint)
+        canvas.drawRoundRect(rect, radius, radius, aiBoxStrokePaint)
+        val dot = 3.5f * density
+        for (corner in listOf(
+            Vec2(box.left, box.top), Vec2(box.right, box.top),
+            Vec2(box.right, box.bottom), Vec2(box.left, box.bottom)
+        )) {
+            val v = imageToViewPoint(corner)
+            canvas.drawCircle(v.x.toFloat(), v.y.toFloat(), dot, aiBoxCornerPaint)
+        }
     }
 
     private data class LabelItem(val text: String, val ax: Float, val ay: Float, val bx: Float, val by: Float, val active: Boolean)

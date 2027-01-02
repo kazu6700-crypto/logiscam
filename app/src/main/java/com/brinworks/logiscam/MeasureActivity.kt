@@ -15,6 +15,10 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.brinworks.logiscam.core.AiBox
+import com.brinworks.logiscam.core.AiMeasureAnalyzer
+import com.brinworks.logiscam.core.AiMeasureFailure
+import com.brinworks.logiscam.core.AiMeasureOutcome
 import com.brinworks.logiscam.core.AppLanguage
 import com.brinworks.logiscam.core.DetectionConfidence
 import com.brinworks.logiscam.core.HandLengthInput
@@ -29,6 +33,7 @@ import com.brinworks.logiscam.core.Vec2
 import com.brinworks.logiscam.core.formatDistance
 import com.brinworks.logiscam.core.orderQuad
 import com.brinworks.logiscam.core.splitMeasureValue
+import com.brinworks.logiscam.detect.AiMeasureService
 import com.brinworks.logiscam.detect.ReferenceDetector
 import com.brinworks.logiscam.ui.HandLengthSheet
 import com.brinworks.logiscam.ui.MeasureView
@@ -131,12 +136,26 @@ class MeasureActivity : AppCompatActivity() {
     private lateinit var tvDepthApprox: TextView
     private lateinit var tvHeightApprox: TextView
     private lateinit var btnZoomReset: TextView
+    private lateinit var btnAiAnalyze: TextView
+    private lateinit var aiLoading: View
+    private lateinit var tvAiHint: TextView
 
     private var bitmap: Bitmap? = null
     private lateinit var flow: MeasureFlowState
     private lateinit var handStore: HandReferenceStore
     private var detectJob: Job? = null
     private var saving = false
+
+    /** v0.10.0: AI 자동 분석 상태 — 진행 중 여부, 결과 표시 중 여부, 안내/실패 문구. */
+    private var aiJob: Job? = null
+    private var aiAnalyzing = false
+    private var aiActive = false
+    private var aiHintText: String? = null
+    private var aiHintWarning = false
+    /** 분석을 시작한 단계입니다. 분석 중에 사용자가 단계를 옮기면 늦게 온 결과를 버립니다. */
+    private var aiStartStep: MeasureStep? = null
+    /** AI 사물 박스의 라벨·점수입니다. 점을 끌면 좌표만 다시 계산하고 이 값은 보존합니다. */
+    private var aiBoxMeta: AiBox? = null
 
     /** v0.5.1: 3단계에서 `변경`을 눌러 기준물 칩 영역을 펼쳤는지입니다. */
     private var chipsExpanded = false
@@ -224,6 +243,10 @@ class MeasureActivity : AppCompatActivity() {
         tvDepthApprox = findViewById(R.id.tvDepthApprox)
         tvHeightApprox = findViewById(R.id.tvHeightApprox)
         btnZoomReset = findViewById(R.id.btnZoomReset)
+        btnAiAnalyze = findViewById(R.id.btnAiAnalyze)
+        aiLoading = findViewById(R.id.aiLoading)
+        tvAiHint = findViewById(R.id.tvAiHint)
+        btnAiAnalyze.setOnClickListener { onAiAnalyze() }
 
         // 메인 화면에서 고른 기준물과 긴 변 방향을 이어받아 3단계 상태머신을 시작합니다.
         // 내 손 기준이면 저장해 둔 길이(cm)도 함께 불러옵니다.
@@ -277,6 +300,7 @@ class MeasureActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         detectJob?.cancel()
+        aiJob?.cancel()
         mainHandler.removeCallbacks(hideResultPill)
         if (isFinishing) {
             val path = intent.getStringExtra(EXTRA_PHOTO_PATH)
@@ -292,6 +316,7 @@ class MeasureActivity : AppCompatActivity() {
 
     private fun selectReference(type: ReferenceType) {
         detectJob?.cancel()
+        resetAiState()
         if (type.isHand) {
             val saved = handStore.lengthCm(type)
             flow = MeasureFlow.setHandLength(MeasureFlow.selectReference(flow, type), saved)
@@ -315,6 +340,7 @@ class MeasureActivity : AppCompatActivity() {
             } else {
                 MeasureFlow.setHandLength(current, cm)
             }
+            clearAiNotice()
             render()
         }
     }
@@ -328,12 +354,14 @@ class MeasureActivity : AppCompatActivity() {
                     return
                 }
                 flow = MeasureFlow.confirmReference(flow)
+                clearAiNotice()
                 if (flow.step == MeasureStep.CORNERS) startCornerDetection()
                 render()
             }
             MeasureStep.CORNERS -> {
                 if (!flow.cornersValid) return
                 flow = MeasureFlow.confirmCorners(flow)
+                clearAiNotice()
                 render()
             }
             MeasureStep.HAND_REF -> Unit
@@ -346,18 +374,14 @@ class MeasureActivity : AppCompatActivity() {
             MeasureStep.CORNERS -> {
                 detectJob?.cancel()
                 flow = MeasureFlow.undoCorner(flow)
-                render()
             }
-            MeasureStep.HAND_REF -> {
-                flow = MeasureFlow.undoHandRefPoint(flow)
-                render()
-            }
-            MeasureStep.MEASURE -> {
-                flow = MeasureFlow.undoMeasure(flow)
-                render()
-            }
+            MeasureStep.HAND_REF -> flow = MeasureFlow.undoHandRefPoint(flow)
+            MeasureStep.MEASURE -> flow = MeasureFlow.undoMeasure(flow)
             MeasureStep.REFERENCE -> Unit
         }
+        // 3단계에서 점이 4개 밑으로 줄면 AI 사물 박스와 안내도 거둡니다(수동 흐름은 그대로).
+        if (flow.step != MeasureStep.MEASURE || flow.measurePoints.size < 4) clearAiNotice()
+        render()
     }
 
     /** 보조 버튼: 2단계 = 자동으로 찾기 ↔ 직접 찍기, 3단계 = 높이 건너뛰기. */
@@ -383,6 +407,8 @@ class MeasureActivity : AppCompatActivity() {
     }
 
     private fun handleTap(point: Vec2) {
+        // 수동으로 직접 점을 찍기 시작하면 지난 AI 안내 문구는 거둡니다(AI 결과 보정 중이면 유지).
+        if (!aiActive) clearAiNotice()
         when (flow.step) {
             MeasureStep.REFERENCE -> Unit
             MeasureStep.CORNERS -> {
@@ -465,6 +491,23 @@ class MeasureActivity : AppCompatActivity() {
         // 오버레이는 항상 상태머신의 점 목록과 같게 맞춥니다(내 손 모드면 손가락 두 점).
         measureView.setReferencePoints(flow.referencePoints)
         measureView.setMeasurePoints(flow.measurePoints)
+        // v0.10.0: AI 사물 박스 — 점을 끌어 옮기면 그 점들로 다시 계산한 박스가 함께 움직입니다.
+        measureView.aiObjectBox = if (aiActive && flow.step == MeasureStep.MEASURE) {
+            AiMeasureAnalyzer.boxFromMeasurePoints(flow.measurePoints)?.let { box ->
+                aiBoxMeta?.let { meta -> box.copy(label = meta.label, score = meta.score) } ?: box
+            }
+        } else null
+
+        // v0.10.0: AI 로딩 칩·안내 문구
+        aiLoading.visibility = if (aiAnalyzing) View.VISIBLE else View.GONE
+        val hint = aiHintText
+        if (hint != null) {
+            tvAiHint.text = hint
+            tvAiHint.setTextColor(ContextCompat.getColor(this, if (aiHintWarning) R.color.warn else R.color.accent_soft))
+            tvAiHint.visibility = View.VISIBLE
+        } else {
+            tvAiHint.visibility = View.GONE
+        }
 
         applyReferenceCopy()
         styleStepBar()
@@ -825,6 +868,130 @@ class MeasureActivity : AppCompatActivity() {
                 btnResetRef.alpha = if (enabled) 1f else 0.45f
             }
         }
+
+        // v0.10.0: `AI 자동 분석` 버튼 — 분석 중에는 글자를 바꾸고 비활성으로 진행을 보여 줍니다.
+        btnAiAnalyze.text = getString(if (aiAnalyzing) R.string.measure_ai_analyzing else R.string.measure_ai_button)
+        val aiEnabled = !aiAnalyzing && !saving
+        btnAiAnalyze.isEnabled = aiEnabled
+        btnAiAnalyze.alpha = if (aiEnabled) 1f else 0.45f
+    }
+
+    // ------------------------------------------------------------------ v0.10.0 AI 자동 분석
+
+    /**
+     * `AI 자동 분석` 버튼입니다. 온디바이스 모델(손 21관절 + 사물 감지)을 `Dispatchers.Default` 에서 돌리고
+     * UI 스레드는 막지 않습니다. 성공하면 기준선·사물 박스·가로·세로 추정치를 한 번에 채우고,
+     * 실패하면 정직한 사유를 보여 준 뒤 기존 수동 2탭·네 모서리 흐름을 그대로 둡니다.
+     */
+    private fun onAiAnalyze() {
+        if (aiAnalyzing || saving) return
+        val bmp = bitmap ?: return
+        val type = flow.refType
+        if (type.isHand && !HandLengthInput.isValidCm(flow.handLengthCm)) {
+            val message = getString(R.string.measure_ai_fail_hand_length)
+            aiHintText = message
+            aiHintWarning = true
+            render()
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            showHandLengthSheet(type)
+            return
+        }
+        detectJob?.cancel()
+        aiJob?.cancel()
+        aiAnalyzing = true
+        aiActive = false
+        aiHintText = null
+        aiHintWarning = false
+        measureView.aiObjectBox = null
+        render()
+
+        val orientationUserSet = flow.orientationUserSet
+        val longHorizontal = flow.longHorizontal
+        val handCm = flow.handLengthCm
+        val startStep = flow.step
+        val appContext = applicationContext
+        aiStartStep = startStep
+        aiJob = lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.Default) {
+                AiMeasureService.analyze(appContext, bmp, type, longHorizontal, orientationUserSet, handCm)
+            }
+            if (isFinishing || isDestroyed) return@launch
+            aiAnalyzing = false
+            if (flow.refType != type || flow.step != startStep) {
+                render()
+                return@launch
+            }
+            when (outcome) {
+                is AiMeasureOutcome.Success -> applyAiOutcome(outcome)
+                is AiMeasureOutcome.Failure -> onAiFailed(outcome.reason)
+            }
+        }
+    }
+
+    /** AI 성공 결과를 기존 [MeasureFlow] 상태에 반영합니다. 이후 점 끌기·되돌리기는 수동 흐름과 똑같이 동작합니다. */
+    private fun applyAiOutcome(outcome: AiMeasureOutcome.Success) {
+        val next = if (flow.refType.isHand) {
+            val refs = outcome.referencePoints
+            if (refs.size < 2) {
+                onAiFailed(AiMeasureFailure.NO_HAND)
+                return
+            }
+            MeasureFlow.applyAiHand(flow, refs[0], refs[1], outcome.measurePoints())
+        } else {
+            MeasureFlow.applyAiCard(flow, outcome.referencePoints, outcome.measurePoints())
+        }
+        if (next.step != MeasureStep.MEASURE || !next.canSave) {
+            onAiFailed(if (flow.refType.isHand) AiMeasureFailure.INVALID_SIZE else AiMeasureFailure.REFERENCE_NOT_FOUND)
+            return
+        }
+        flow = next
+        aiActive = true
+        aiBoxMeta = outcome.objectBox
+        aiHintText = getString(
+            if (outcome.perspectiveHint) R.string.measure_ai_perspective_hint else R.string.measure_ai_hint_card
+        )
+        aiHintWarning = false
+        chipsExpanded = false
+        render()
+    }
+
+    /** AI 실패: 사유를 숨기지 않고 보여 주고, 수동 흐름(지금 단계·점)은 건드리지 않습니다. */
+    private fun onAiFailed(reason: AiMeasureFailure) {
+        val message = getString(aiFailureMessage(reason))
+        aiHintText = message
+        aiHintWarning = true
+        aiActive = false
+        aiBoxMeta = null
+        measureView.aiObjectBox = null
+        render()
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun aiFailureMessage(reason: AiMeasureFailure): Int = when (reason) {
+        AiMeasureFailure.NO_HAND -> R.string.measure_ai_fail_no_hand
+        AiMeasureFailure.LOW_CONFIDENCE -> R.string.measure_ai_fail_low_confidence
+        AiMeasureFailure.HAND_LENGTH_MISSING -> R.string.measure_ai_fail_hand_length
+        AiMeasureFailure.REFERENCE_TOO_SHORT -> R.string.measure_ai_fail_reference_short
+        AiMeasureFailure.NO_OBJECT -> R.string.measure_ai_fail_no_object
+        AiMeasureFailure.INVALID_SIZE -> R.string.measure_ai_fail_invalid_size
+        AiMeasureFailure.REFERENCE_NOT_FOUND -> R.string.measure_ai_fail_reference_not_found
+        AiMeasureFailure.ENGINE_UNAVAILABLE -> R.string.measure_ai_fail_engine
+    }
+
+    /** AI 결과 표시·안내만 거둡니다(흐름·점은 그대로). */
+    private fun clearAiNotice() {
+        aiActive = false
+        aiBoxMeta = null
+        aiHintText = null
+        aiHintWarning = false
+    }
+
+    /** 기준물을 바꾸면 진행 중인 AI 분석도 함께 멈추고 결과 표시를 지웁니다. */
+    private fun resetAiState() {
+        aiJob?.cancel()
+        aiAnalyzing = false
+        clearAiNotice()
+        if (::measureView.isInitialized) measureView.aiObjectBox = null
     }
 
     // ------------------------------------------------------------------ 저장

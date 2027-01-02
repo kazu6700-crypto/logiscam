@@ -7,6 +7,9 @@ import kotlin.math.hypot
 /** 화면·사진 픽셀 좌표와 기준 평면의 mm 좌표에 함께 쓰는 2차원 점입니다. */
 data class Vec2(val x: Double, val y: Double) {
     fun distanceTo(other: Vec2): Double = hypot(other.x - x, other.y - y)
+
+    /** v0.10.0: x·y 가 모두 유한한 숫자인지(NaN·무한대 방어)입니다. */
+    fun isFinite(): Boolean = x.isFinite() && y.isFinite()
 }
 
 /** Shoelace 공식으로 다각형 넓이를 구합니다. */
