@@ -1,16 +1,34 @@
-# 린캠 (LIN CAM) — 시험본 v0.9.2 (배포 · 2027-01-02)
+# 린캠 (LIN CAM) — 시험본 v0.10.0 (배포 · 2027-01-02)
 
 브린웍스(BRINWORKS)의 물류센터용 카메라 앱 시험본입니다. 패키지명은 `com.brinworks.logiscam`입니다.
 
-**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.** **v0.7.0에서 워터마크 편집 시트(6칸 템플릿 격자·항목 토글 6개·스탬프 크기 5단계)·6종 템플릿(입고검수·작업완료·불량기록·출퇴근·학습기록·일상·식단)·4개 언어 310키·온디바이스 AI 스마트 보정(끄기·자연스럽게·선명하게·화사하게, 원본↔보정 비교, 촬영 분석 안내)을 더했습니다.** **v0.8.0에서 자동 파일명·넘버링(`현장명_001_점검자.jpg`, 필 탭 1초 수정)·`DCIM/LINCAM/{분류}` 자동 폴더 정리·현장보드(표) 오버레이·볼륨키 촬영·터치 잠금·촬영 번호 TTS·공유 EXIF GPS 제거(기본 ON)·100장 분할 안내를 더했습니다.** **v0.9.0에서 출근온 스타일 첫 화면 인트로(`intro_hero.jpg` 720×720, 최초 1회 노출·더보기에서 `인트로 다시 보기`)·`Google로 시작하기`/`로그인 없이 바로 촬영하기`·구글 로그인(`drive.file` 최소 권한·PKCE·state 검증, 외부 SDK 없음)·구글 드라이브 특정 폴더 연동(폴더 선택·새 폴더 만들기·현장별/날짜별/단일 폴더·Wi-Fi에서만 업로드·자동 백업·지금 동기화·오프라인 안전 큐)을 더했습니다. **v0.9.1에서 Google Cloud Console(`BRINWORKS LIN CAM` 프로젝트)에 Android OAuth 클라이언트를 등록해 `DriveConfig.OAUTH_CLIENT_ID`를 채웠고(이제 `Google로 시작하기`가 실제 구글 로그인을 엶), 인트로 일러스트를 안전모·안전조끼 없는 차니·라니 남매로 교체했습니다.** **v0.9.2에서 Google 로그인 `400 invalid_request`를 고쳤습니다 — Console Android OAuth 클라이언트에 `커스텀 URI 스킴 사용 설정`을 켜고 매니페스트 `OAuthRedirectActivity` `<data>`를 `android:path="/oauth2redirect"`로 수정. 촬영 결과 시트 미리보기 사진은 왼쪽으로 드래그하면 직전 사진, 오른쪽으로 드래그하면 다음 사진으로 넘어가며 우상단에 `3 / 3` 위치 배지가 보입니다.**
+**사진 한 장으로 치수가 나옵니다.** 날짜·워터마크 사진(주소 스탬프), **동영상 타임스탬프 녹화(v0.5.0)+0.6× 초광각(v0.5.2)**, 사진 측정(카드·A4 4모서리 + 내 손 빠른 측정)을 한 화면에서 씁니다. 하단 모드는 `동영상 | 날짜 | 사진 측정` 3탭입니다(v0.6.0에서 AR 줄자 제거). **v0.6.1에서 뒤로가기로 촬영 목록을 즉시 비우고, v0.6.2부터 날짜(워터마크) 사진은 갤러리에 워터마크본 1장만 저장합니다.** **v0.6.3에서 날짜 촬영 직후 촬영 결과 시트가 저절로 열리지 않게 했고, v0.6.4에서 중국어(간체) 지원과 상단바 언어 선택 칩(한국어 · EN · 中文)을 더했습니다.** **v0.6.5에서 PRO 구독 게이트(상단 PRO 배지·PRO 안내 시트·PDF/ZIP/CSV/전·후 비교·자동 폴더 잠금)를 로컬로 넣었고(결제 SDK 없음, Google Play Billing 미연동), v0.6.6에서 스탬프 주소를 앱에서 고른 언어로 받아오게 고쳤습니다(Geocoder 앱 언어 로캘·캐시 언어 태그·중국어/영어 주소 포맷·EN 하단 탭 `Measure`).** **v0.6.7에서 몽골어(`Монгол`)를 4번째 언어로 더하고(각 언어 288키), 중국어(zh-CN)·몽골어(mn) 화면에서 Google Geocoder가 영문 로마자만 돌려줄 때 무료 OpenStreetMap Nominatim 역지오코딩을 보조로 부르며, 영문 주소를 큰 단위부터(`Gyeonggi-do, Icheon, Baeksa-myeon, Mojeon-ri`) 찍도록 고쳤습니다.** **v0.7.0에서 워터마크 편집 시트(6칸 템플릿 격자·항목 토글 6개·스탬프 크기 5단계)·6종 템플릿(입고검수·작업완료·불량기록·출퇴근·학습기록·일상·식단)·4개 언어 310키·온디바이스 AI 스마트 보정(끄기·자연스럽게·선명하게·화사하게, 원본↔보정 비교, 촬영 분석 안내)을 더했습니다.** **v0.8.0에서 자동 파일명·넘버링(`현장명_001_점검자.jpg`, 필 탭 1초 수정)·`DCIM/LINCAM/{분류}` 자동 폴더 정리·현장보드(표) 오버레이·볼륨키 촬영·터치 잠금·촬영 번호 TTS·공유 EXIF GPS 제거(기본 ON)·100장 분할 안내를 더했습니다.** **v0.9.0에서 출근온 스타일 첫 화면 인트로(`intro_hero.jpg` 720×720, 최초 1회 노출·더보기에서 `인트로 다시 보기`)·`Google로 시작하기`/`로그인 없이 바로 촬영하기`·구글 로그인(`drive.file` 최소 권한·PKCE·state 검증, 외부 SDK 없음)·구글 드라이브 특정 폴더 연동(폴더 선택·새 폴더 만들기·현장별/날짜별/단일 폴더·Wi-Fi에서만 업로드·자동 백업·지금 동기화·오프라인 안전 큐)을 더했습니다. **v0.9.1에서 Google Cloud Console(`BRINWORKS LIN CAM` 프로젝트)에 Android OAuth 클라이언트를 등록해 `DriveConfig.OAUTH_CLIENT_ID`를 채웠고(이제 `Google로 시작하기`가 실제 구글 로그인을 엶), 인트로 일러스트를 안전모·안전조끼 없는 차니·라니 남매로 교체했습니다.** **v0.9.2에서 Google 로그인 `400 invalid_request`를 고쳤습니다 — Console Android OAuth 클라이언트에 `커스텀 URI 스킴 사용 설정`을 켜고 매니페스트 `OAuthRedirectActivity` `<data>`를 `android:path="/oauth2redirect"`로 수정. 촬영 결과 시트 미리보기 사진은 왼쪽으로 드래그하면 직전 사진, 오른쪽으로 드래그하면 다음 사진으로 넘어가며 우상단에 `3 / 3` 위치 배지가 보입니다.** **v0.10.0에서 사진 측정 화면에 `AI 자동 분석` 버튼을 더했습니다 — 온디바이스 무료 AI(MediaPipe `Hand Landmarker` 손 21관절 + `EfficientDet-Lite0` 사물 감지)가 기준선과 사물 박스를 찾아 가로·세로 치수를 자동으로 계산하고, 에지 보정(`BoxEdgeRefiner`)과 점 끌기 보정을 거쳐 기존 수동 2탭·네 모서리 흐름으로 그대로 돌아갈 수 있습니다. 모델 2개(12.4MB)와 MediaPipe JNI(21.0MB)가 들어가 APK는 80,195,804바이트(+36.2MB)이며, 추론은 기기 안에서만 하고 사진을 서버로 보내지 않습니다.**
 
-- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.9.2)
-- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.9.2.apk
-- SHA-256(배포본): `bb4dea0abacd47944a2efeae22e3a145ab927ced36cf4bf22d422187b9001b2d` (44,012,797바이트, versionCode 29)
-- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.9.2.apk` — 44,012,797바이트, SHA-256 `bb4dea0abacd47944a2efeae22e3a145ab927ced36cf4bf22d422187b9001b2d`, versionCode 29 / versionName 0.9.2
-- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트), `work/lincam/v070_preview/` (v0.7.0 스탬프 편집 시트·AI 보정 시트·워터마크 전체 항목·보정 전후), `work/logiscam/app/build/v080_preview/` (v0.8.0 현장 촬영 설정 시트·현장보드 표·현장 필; `browser/lincam-v080_01~03*.png`), `work/logiscam/app/build/v090_preview/` (v0.9.0 인트로·구글 드라이브 연동 시트; `browser/lincam-v090_01_intro_ko.png`·`browser/lincam-v090_02_drive_sheet_ko.png`), `work/logiscam/app/build/v091_preview/` (v0.9.1 차니·라니 인트로; `browser/lincam-v091_01_intro_ko.png`)
-- 이전 배포본은 v0.9.1(`docs/logiscam-v0.9.1.apk`, 43,995,845바이트, SHA-256 `f2c96e2465260db959348563ef86fdaabd7df557d64e8e95e2a49f3d03cac52b`, versionCode 28)입니다. 그 전은 v0.9.0(`docs/logiscam-v0.9.0.apk`, 43,996,629바이트, SHA-256 `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e`, versionCode 27)입니다. 그 전은 v0.8.0(`docs/logiscam-v0.8.0.apk`, 43,837,578바이트, SHA-256 `0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f`, versionCode 26)입니다. 그 전은 v0.7.0(`docs/logiscam-v0.7.0.apk`, 43,768,652바이트, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25)입니다. 그 전은 v0.6.7(`docs/logiscam-v0.6.7.apk`, 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24)입니다. 그 전은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
+- 설치 페이지: https://kazu6700-crypto.github.io/logiscam/ (배포본 v0.10.0)
+- APK(배포본): https://kazu6700-crypto.github.io/logiscam/logiscam-v0.10.0.apk
+- SHA-256(배포본): `2593a4e22fab3bbfe7c79e8c8dbb1c6640bbc8dfebd52166af0b2e44cc2b26ed` (80,195,804바이트, versionCode 30)
+- 배포 APK: `app/build/outputs/apk/debug/app-debug.apk` = `docs/logiscam-v0.10.0.apk` — 80,195,804바이트, SHA-256 `2593a4e22fab3bbfe7c79e8c8dbb1c6640bbc8dfebd52166af0b2e44cc2b26ed`, versionCode 30 / versionName 0.10.0
+- 미리보기 PNG: `work/lincam/tmp/v053_robolectric/` (v0.5.3), `work/lincam/tmp/v060_01~05*.jpg` (v0.6.0 브린폰 스크린샷), `work/lincam/v067_preview/` (v0.6.7 몽골어 상단바·언어 시트), `work/lincam/v070_preview/` (v0.7.0 스탬프 편집 시트·AI 보정 시트·워터마크 전체 항목·보정 전후), `work/logiscam/app/build/v080_preview/` (v0.8.0 현장 촬영 설정 시트·현장보드 표·현장 필; `browser/lincam-v080_01~03*.png`), `work/logiscam/app/build/v090_preview/` (v0.9.0 인트로·구글 드라이브 연동 시트; `browser/lincam-v090_01_intro_ko.png`·`browser/lincam-v090_02_drive_sheet_ko.png`), `work/logiscam/app/build/v091_preview/` (v0.9.1 차니·라니 인트로; `browser/lincam-v091_01_intro_ko.png`), `work/logiscam/app/build/v010_preview/` (v0.10.0 AI 자동 분석 성공·로딩·실패·4개 언어; `browser/lincam-v010_01_ai_measure_ko.png`·`lincam-v010_02_ai_loading_ko.png`·`lincam-v010_03_ai_fail_ko.png`·`lincam-v010_04~06_ai_measure_en/zh/mn.png`)
+- 이전 배포본은 v0.9.2(`docs/logiscam-v0.9.2.apk`, 44,012,797바이트, SHA-256 `bb4dea0abacd47944a2efeae22e3a145ab927ced36cf4bf22d422187b9001b2d`, versionCode 29)입니다. 그 전은 v0.9.1(`docs/logiscam-v0.9.1.apk`, 43,995,845바이트, SHA-256 `f2c96e2465260db959348563ef86fdaabd7df557d64e8e95e2a49f3d03cac52b`, versionCode 28)입니다. 그 전은 v0.9.0(`docs/logiscam-v0.9.0.apk`, 43,996,629바이트, SHA-256 `3bb6ea9532c9271bf0ce75ee5a3ebbc9da1e032981d1f1d42ee1d4e6b246917e`, versionCode 27)입니다. 그 전은 v0.8.0(`docs/logiscam-v0.8.0.apk`, 43,837,578바이트, SHA-256 `0175b2ca75e84391c1da1db692a09f5c5e23a5c59323f6c656a066308abb7c1f`, versionCode 26)입니다. 그 전은 v0.7.0(`docs/logiscam-v0.7.0.apk`, 43,768,652바이트, SHA-256 `73631c032223b511607321526ca060da6076496d0d5879534a9d13e5deb62486`, versionCode 25)입니다. 그 전은 v0.6.7(`docs/logiscam-v0.6.7.apk`, 43,719,400바이트, SHA-256 `685af43daa2f532b7203ca6217bf99037b25c7dec5d0036a8090428ba2fcca62`, versionCode 24)입니다. 그 전은 v0.6.6(`docs/logiscam-v0.6.6.apk`, 43,678,132바이트, SHA-256 `320e23acb4691fb13febe0b2cdb9f34ae27e794a25a98ff823f3b8df233fb079`, versionCode 23)입니다. 그 전은 v0.6.4(`docs/logiscam-v0.6.4.apk`, 43,643,040바이트, SHA-256 `1a291bb97d81106f1437bcc90e917f2eebd57f7f86aea08423bf2dc1a8b4c6eb`)입니다. 그 전은 v0.6.2(`docs/logiscam-v0.6.2.apk`, 43,622,465바이트, SHA-256 `2703421bb581b9aada0796859c0e76324d31bb059614682818cf29f26b1ffd40`), 그 전은 v0.6.0(`docs/logiscam-v0.6.0.apk`, 43,621,385바이트, SHA-256 `3130f489066752660a88ded77069643b2d6a765498ac1df79ca6be28582efafc`), 그 전은 v0.5.3(`docs/logiscam-v0.5.3.apk`, 44,331,703바이트, SHA-256 `9bf7cf9598b0bf055656eede390cdf62a31f520a2f70e53bbc2231a76cbc12b2`).
 - 이전 로컬 빌드 v0.5.4(미배포, v0.6.0에 포함): 44,191,125바이트, SHA-256 `4352924b2a636e55793b3df6aedf92782131488c56317605fb053b580f9e24f0`, versionCode 16 / versionName 0.5.4.
+
+## v0.10.0에서 달라진 점 — 온디바이스 AI 자동 측정(MediaPipe 손 21관절·EfficientDet-Lite0 사물 감지, 자동 치수·에지 보정, 4개 언어 안내) (배포 · versionCode 30)
+
+대표님 승인에 따라 v0.10.0을 빌드·배포했습니다. 코드 커밋 `c032e3b`, 백업 브랜치 `backup/pre-v010-ai-measure`(`4ffdeb2`, v0.9.2 배포 지점).
+
+### 1. 온디바이스 AI 자동 측정 — `AI 자동 분석` 버튼
+- 사진 측정 화면(`MeasureActivity`) 실행 줄 왼쪽에 `AI 자동 분석` 버튼을 더했습니다(주 버튼 `다음`·`치수 확정 · 저장`과 52dp 한 줄, 360dp 폭 autoSize). 누르면 `Dispatchers.Default`에서 `AiMeasureService.analyze` → `MediaPipeAiEngine`이 CPU로 추론합니다. 분석 중에는 사진 위 가운데 로딩 칩 `AI 분석 중…`(터치 비차단)이 뜨고 버튼은 비활성으로 바뀌며, 분석 중 기준물을 바꾸거나 단계를 옮기면 늦게 온 결과는 버립니다.
+- **손 21관절 `Hand Landmarker`** (`assets/hand_landmarker.task`, float16 7,819,105 B, SHA-256 `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`, Apache 2.0): `내 손(검지)`는 검지 MCP(5)→TIP(8), `내 손(한 뼘)`은 엄지 TIP(4)→새끼 TIP(20)을 기준선으로 씁니다. 손 판별 신뢰도 0.5 미만이면 수동 2탭을 안내하고, 손 길이(cm)가 없으면 AI를 돌리지 않고 손 길이 입력 시트를 엽니다.
+- **사물 감지 `EfficientDet-Lite0`** (`assets/efficientdet_lite0.tflite`, int8 4,602,795 B, SHA-256 `0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb`, Apache 2.0): 점수 0.30 이상 박스 최대 8개 중 손·기준물과 IoU 30% 초과 박스를 버리고, 사진 면적 0.8%~80%·가운데 가깝고 면적이 알맞은 1개를 `AiMeasureAnalyzer`(순수 Kotlin)가 고릅니다. `BoxEdgeRefiner`가 고른 박스 네 변을 ±4%(최대 24px) 안에서 사진 밝기 경계에 맞춰 다듬습니다. 카드·A4·운송장은 기존 OpenCV 네 모서리 검출 + AI 사물 감지 조합입니다.
+- 성공하면 `MeasureFlow.applyAiHand`/`applyAiCard`로 3단계(측정)에 바로 들어가 가로·세로 값이 채워지고, 초록(`#3DDC97`) 사물 박스·`AI가 기준물과 사물을 찾았어요 · 점을 끌어 보정할 수 있습니다` 안내(원근감이 의심되면 `손과 사물을 같은 거리에 두면 오차가 줄어듭니다`)가 보입니다. 점을 끌면 값과 박스가 함께 다시 계산되고 되돌리기·저장은 수동 흐름과 같습니다. 실패 8가지(손 없음·신뢰도 미달·손 길이 없음·기준선 너무 짧음·사물 없음·크기 계산 실패·기준물 네 모서리 못 찾음·모델 로드 실패)는 4개 언어 정직한 안내를 띄우고 기존 수동 2탭·네 모서리 흐름을 그대로 둡니다.
+- 분석용으로 긴 변을 최대 1024px로 줄여 추론하고 좌표는 원본 사진 기준으로 되돌립니다. 모델 고지: `assets/AI_MODELS_NOTICE.txt`. 무료·오프라인이며 사진을 서버로 보내지 않습니다.
+
+### 2. 테스트·버전 (v0.10.0)
+- `./gradlew :app:testDebugUnitTest --offline` → **601/601 통과(실패 0, 66개 클래스)** — v0.9.2의 550개에 `V0100AiMeasureTest` 17개, `AiMeasureAnalyzerTest` 27개, `BoxEdgeRefinerTest` 7개를 더했습니다(가짜 AI 엔진으로 화면 흐름, 실제 로직으로 분석·치수·에지 보정 검증, JVM에서 실제 MediaPipe는 크래시 없이 정직하게 실패).
+- 4개 언어(ko/en/zh-rCN/mn) **430키**(AI 안내 키 12개, 몽골어 `measure_approx_prefix` → `ойролц.`). `versionCode 30` / `versionName 0.10.0`, `OsmAddress.USER_AGENT` 0.10.0, 패키지 `com.brinworks.logiscam`, 같은 debug 서명. 새 의존성은 `com.google.mediapipe:tasks-vision:0.10.21`(Apache 2.0) 하나이며 광고·추적·결제 SDK 없음, 권한 변화 없음.
+- APK **80,195,804바이트**(v0.9.2 44,012,797바이트보다 +36.2MB = 모델 2개 12.4MB + `libmediapipe_tasks_vision_jni.so` 2개 21.0MB + 코드), SHA-256 `2593a4e22fab3bbfe7c79e8c8dbb1c6640bbc8dfebd52166af0b2e44cc2b26ed`.
+- **미확인**: 브린폰(갤럭시 A33 5G) 실기기에서의 모델 로딩·AI 추론 속도(사진 한 장당 시간)·손 21관절 인식률·사물 감지 정확도·원근감(손과 사물이 같은 거리가 아닐 때) 오차·저사양 기기 메모리, 그리고 80.2MB APK의 설치·실행 시간은 아직 미검증입니다. v0.9.2의 구글 로그인·드라이브 업로드·가로 스와이프도 여전히 실기기 미검증입니다.
+- 미리보기 렌더: `work/logiscam/app/build/v010_preview/` (`browser/lincam-v010_01_ai_measure_ko.png`·`lincam-v010_02_ai_loading_ko.png`·`lincam-v010_03_ai_fail_ko.png`·`lincam-v010_04~06_ai_measure_en/zh/mn.png`).
 
 ## v0.9.2에서 달라진 점 — Google 로그인 400 invalid_request 수정, 촬영 결과 시트 사진 스와이프 (배포 · versionCode 29)
 
@@ -727,6 +745,7 @@
 ## 정확도와 한계 (시험본)
 - **사진 측정은 단일 평면 가정입니다.** 기준물의 네 모서리로 만든 호모그래피는 기준물과 같은 평면 위의 두 점 거리만 일관되게 계산합니다. 다른 면(옆면·윗면)에 있는 변은 오차가 커집니다.
 - 기준물에서 멀리 떨어진 곳을 잴수록 원근 외삽 때문에 오차가 커집니다. 0.5~1.0m 촬영 거리와 기준물 가까이를 권합니다.
+- **v0.10.0 AI 자동 측정의 한계**: AI는 손 21관절과 사물 박스(축 정렬 사각형)만 주므로, 손과 사물이 같은 거리에 있지 않으면 원근감 오차가 커집니다(같은 거리 안내 문구 표시). 사물 박스는 가로·세로 변에 맞춘 축 정렬 상자라 기울어진 물체는 과대·과소 추정될 수 있고, 에지 보정(±4%, 최대 24px)은 밝기 경계가 뚜렷할 때만 동작합니다. 브린폰 실기기 추론 속도·인식률·정확도는 아직 미검증입니다.
 - v0.6.0에서 AR 줄자(ARCore) 모드를 제거했습니다.
 - 네트워크 시각은 OS가 받아 둔 동기화 값일 수 있고, 이번 촬영에서 NTP 패킷이 오갔거나 시계가 조작 불가임을 보증하지 않습니다.
 - 저조도·흔들림 기준값과 수평 판정 범위는 출발값이며, 창고 실사진과 실기기로 보정이 필요합니다.
@@ -740,6 +759,7 @@
 - `ACCESS_NETWORK_STATE` — Android 13 이상에서 OS 네트워크 시각을 읽어도 되는 연결인지 확인할 때만 사용합니다.
 - `INTERNET` (v0.5.2) — 스탬프 주소를 만들 때 `Geocoder` 역지오코딩에만 사용합니다. 그 밖의 서버 호출은 없습니다.
 - `ACCESS_COARSE_LOCATION`·`ACCESS_FINE_LOCATION` (v0.5.2) — 스탬프 주소(시·군·구+읍·면·동·리)에만 사용합니다. 거부해도 촬영·저장은 정상이고 주소 줄만 빠집니다. v0.4.4에서 제거했었다가 v0.5.2에서 주소 스탬프용으로 다시 넣었습니다.
+- v0.10.0 온디바이스 AI — MediaPipe tasks-vision 0.10.21(Apache 2.0)과 모델 2개(`hand_landmarker.task` 7,819,105 B·`efficientdet_lite0.tflite` 4,602,795 B)를 앱에 포함하며, 추론은 기기 안에서만 하고 사진을 서버로 보내지 않습니다. 새 권한은 없습니다.
 - 연락처, 문자, 전체 저장소 접근 권한은 없습니다. 광고·추적·계정·서버도 없습니다.
 - ARCore(`com.google.ar:core`)는 **v0.6.0에서 제거**했습니다. 앱에 ARCore 라이브러리·`com.google.ar.core` 메타데이터·`ARMeasureActivity`가 없습니다.
 - 모든 계산과 보고서 생성은 기기 안에서만 합니다.
@@ -751,20 +771,23 @@
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
 ./gradlew testDebugUnitTest assembleDebug assembleRelease --max-workers=1
-# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.9.0 로컬분), app/build/outputs/apk/release/app-release.apk
+# 산출물: app/build/outputs/apk/debug/app-debug.apk (v0.10.0 로컬분), app/build/outputs/apk/release/app-release.apk
 ```
 
 - Kotlin, AGP 8.5.2, Gradle 8.9, compileSdk/targetSdk 34, minSdk 26.
 - 이 환경은 메모리 3GB라 `gradle.properties`에 `-Xmx900m`, `org.gradle.workers.max=1`, `kotlin.compiler.execution.strategy=in-process`를 두었습니다. 메모리가 넉넉한 PC에서는 값을 올려도 됩니다.
-- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, v0.6.6은 43,678,132바이트, v0.6.7은 43,719,400바이트, v0.7.0은 43,768,652바이트, v0.8.0은 43,837,578바이트, **v0.9.0은 43,996,629바이트**입니다.
+- APK에는 `arm64-v8a`, `armeabi-v7a` OpenCV 네이티브 라이브러리가 담깁니다. v0.6.0에서 ARCore(`com.google.ar:core`)를 빼 debug APK가 44,191,125 → 43,621,385바이트로 줄었고, v0.6.2는 43,622,465바이트, v0.6.4는 43,643,040바이트, v0.6.6은 43,678,132바이트, v0.6.7은 43,719,400바이트, v0.7.0은 43,768,652바이트, v0.8.0은 43,837,578바이트, v0.9.0은 43,996,629바이트, v0.9.1은 43,995,845바이트, v0.9.2는 44,012,797바이트, **v0.10.0은 80,195,804바이트**(온디바이스 AI 모델 2개 12.4MB + MediaPipe JNI 2개 21.0MB)입니다.
 - v0.3.0까지는 릴리스 APK를 배포했고, v0.3.1·v0.3.2는 `assembleDebug` 산출물을 배포했습니다. 두 빌드 모두 같은 `debug.keystore`로 서명해 덮어 설치됩니다.
 - 릴리스 APK도 저장소의 `debug.keystore`(Android 공개 테스트 키, `CN=Android Debug`)로 서명했습니다. 정식 배포 전에는 별도 키로 바꿔야 합니다.
 
 ## 단위 테스트
-`./gradlew testDebugUnitTest --offline` 결과 **532개 통과(실패 0, 62개 테스트 클래스)** (v0.9.0 — v0.8.0 512개 + `V090IntroDriveTest` 20개).
+`./gradlew testDebugUnitTest --offline` 결과 **601개 통과(실패 0, 66개 테스트 클래스)** (v0.10.0 — v0.9.2 550개 + `V0100AiMeasureTest` 17개 + `AiMeasureAnalyzerTest` 27개 + `BoxEdgeRefinerTest` 7개).
 
 | 테스트 | 개수 | 내용 |
 | --- | --- | --- |
+| `V0100AiMeasureTest` | 17 | v0.10.0 가짜 AI 엔진으로 화면 흐름(성공 한 번에 채우기·로딩 칩·버튼 비활성·손 길이 없으면 시트·실패 안내·드래그 보정·되돌리기·저장 전달·4개 언어 미리보기 렌더·JVM 실제 MediaPipe 정직 실패), 레이아웃 계약 |
+| `AiMeasureAnalyzerTest` | 27 | v0.10.0 손 21관절 끝점(검지·한 뼘)·신뢰도 문턱·사물 박스 선택(IoU 제외·면적·중심·순위)·치수 계산·실패 사유·박스↔측정점 변환 |
+| `BoxEdgeRefinerTest` | 7 | v0.10.0 밝기 경계 보정·흐린 경계 유지·최소 크기·탐색 반지름 상한·ARGB→밝기 변환 |
 | `V090IntroDriveTest` | 20 | v0.9.0 DriveConfig 미등록·범위, 폴더 정책·이름 안전·표시 경로, 설정 기본값·저장, 큐 영속·중복·백오프·포기·깨진 JSON, 작업자 건너뛰기·Wi-Fi 제한·업로드·날짜 폴더 캐시·401 중단, PKCE RFC 벡터·인증 URL 최소 범위·토큰 교환/갱신·리다이렉트 state, REST about/files/create/multipart, 시트 UI 바인딩, 384dp 4개 언어 레이아웃, 인트로 최초·재실행·다시 보기·미등록 안내, 더보기→드라이브 시트, 4개 언어 417키, 미리보기 PNG 2장, 소스 계약(Robolectric) |
 | `V080FieldCamTest` | 25 | v0.8.0 자동 파일명·특수문자·길이·번호 파싱·분류 경로·주소→현장명, 카운터 증가·수정·범위, 설정 기본값·저장, 현장보드 4개 언어·빈 값·토글·stampKey, 렌더러 보드 픽셀·미리보기 일치, PhotoStore 파일명·DCIM 분류·안전 폴백, TTS 문구, 현장 필·번호 수정 대화상자, 터치 잠금·볼륨키 소비, 더보기→현장 설정 저장, 384dp 4개 언어 칩 맞춤·상단바 유지, EXIF GPS 제거 LE/BE·XMP·손상 입력, ShareSplit·100장 분할 대화상자, 4개 언어 356키, 소스 계약(Robolectric) |
 | `V070WatermarkAiTest` | 21 | v0.7.0 항목 토글 6개 기본값·prefs 저장/로드, 6종 템플릿 4개 언어·`fromId`, 4개 언어 310키 일치, composer 토글·좌표 줄·stampKey, 렌더러 토글별 픽셀·모두 끄면 원본 동일·DateStampRenderer·WatermarkPreviewView 실시간, 편집 시트 UI 바인딩·콜백·384dp 4개 언어 칩 맞춤, 보정 4모드 라벨·분석(역광/어두움/밝음)·WB·노출/대비/채도·극단 입력 안전, Bitmap 보정, 결과 시트 칩·비교 스위치·모드 저장, 384dp 상단바, 보정→워터마크 순서·금지 SDK 없음 소스 계약(Robolectric) |
@@ -836,9 +859,9 @@ app/src/main/java/com/brinworks/logiscam/
   core/       Geometry, Homography, ReferenceSpec, PlaneCalibration, LinearScaleMeasure, DateStampFormatter,
               CaptureClock, SizingEvidenceGate, LevelIndicator, ShotQuality, AppLanguage,
               WatermarkTemplate, ExportPlan, TimeSource, ShotSession, TimeTrust, BeforeAfterPlan,
-              PhotoMeasurement, StampSize, LabelLayout, ShareConfirm,
+              PhotoMeasurement, StampSize, LabelLayout, ShareConfirm, AiMeasureAnalyzer, BoxEdgeRefiner,
               RecordingTimeline, VideoQuality, VideoSizeChooser, VideoExportPlan, WatermarkTextureLayout, VideoPreviewTransform, AddressFormat, VideoZoomModel, PhotoFrame, PhotoQuality, ProEntitlement (순수 Kotlin)
-  detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출)
+  detect/     ReferenceDetector (OpenCV 윤곽 기반 사각형 후보 검출), AiMeasureService·MediaPipeAiEngine (v0.10.0 온디바이스 AI — Hand Landmarker 21관절·EfficientDet-Lite0 사물 감지)
   ui/         MeasureView, CameraOverlayView, HandLengthSheet, ReferenceGuideView, GuideText, HelpCopy, WatermarkPreviewView, ShutterButton, VideoShutterButton, VideoControlsUi, PhotoQualitySheetUi, LanguageSheetUi, ProSheetUi
   util/       DateStampRenderer, PhotoStore, PhotoEncoder, CameraBitmap, AndroidCaptureClock,
               LocaleHelper, ShotQualityAnalyzer, WatermarkRenderer,
@@ -846,11 +869,13 @@ app/src/main/java/com/brinworks/logiscam/
               BeforeAfterComposer,
               VideoRecorderEngine, VideoModeController, VideoMuxerSink, VideoAudioRecorder, VideoWatermarkTexture, VideoStore, LocationAddressProvider
   MainActivity.kt (타임마크 UI·세션·내보내기), MeasureActivity.kt (사진 측정)
-app/src/test/  단위 테스트(431개, 58클래스)
+app/src/test/  단위 테스트(601개, 66클래스)
 docs/          GitHub Pages 설치 페이지와 APK
 ```
 
 ## 제3자 라이선스
 - OpenCV 4.9.0 for Android — Apache License 2.0. 자동 사각형 검출에만 사용합니다.
+- MediaPipe Tasks Vision 0.10.21 (`com.google.mediapipe:tasks-vision`) — Apache License 2.0. 온디바이스 AI 추론에만 사용합니다.
+- MediaPipe 모델 2개 — Hand Landmarker(`hand_landmarker.task`, float16)와 EfficientDet-Lite0(`efficientdet_lite0.tflite`, int8), Google LLC / MediaPipe, Apache License 2.0. 원본 그대로이며 고지는 `app/src/main/assets/AI_MODELS_NOTICE.txt`에 있습니다.
 - AndroidX CameraX, Core/AppCompat — Apache License 2.0.
 - Material Components — Apache License 2.0.
